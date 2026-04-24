@@ -39,6 +39,7 @@ __KERNEL_RCSID(0, "$NetBSD: uhid_si.c,v 1.1 2026/01/09 22:54:30 jmcneill Exp $")
 #include <dev/hid/uhid.h>
 
 #include "si.h"
+#include "joybus.h"
 
 #define UHID_SI_VENDOR	0x057e	/* Nintendo */
 #define UHID_SI_PRODUCT	0x0337	/* GameCube adapter */
@@ -55,7 +56,16 @@ CFATTACH_DECL_NEW(uhid_si, sizeof(struct uhid_softc),
 static int
 uhid_si_match(device_t parent, cfdata_t cf, void *aux)
 {
-	return 1;
+	struct si_softc * const sc = device_private(parent);
+	struct si_attach_args * const saa = aux;
+	struct si_channel *ch;
+
+	ch = &sc->sc_chan[saa->saa_index];
+	if (IS_GCPAD(ch->ch_id)) {
+		return 1;
+	}
+
+	return 0;
 }
 
 static void
