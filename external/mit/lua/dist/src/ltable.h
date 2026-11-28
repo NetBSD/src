@@ -1,4 +1,4 @@
-/*	$NetBSD: ltable.h,v 1.10 2023/06/08 21:12:08 nikita Exp $	*/
+/*	$NetBSD: ltable.h,v 1.11 2026/11/28 22:43:02 alnsn Exp $	*/
 
 /*
 ** Id: ltable.h 
@@ -43,8 +43,6 @@ LUAI_FUNC void luaH_setint (lua_State *L, Table *t, lua_Integer key,
 LUAI_FUNC const TValue *luaH_getshortstr (Table *t, TString *key);
 LUAI_FUNC const TValue *luaH_getstr (Table *t, TString *key);
 LUAI_FUNC const TValue *luaH_get (Table *t, const TValue *key);
-LUAI_FUNC void luaH_newkey (lua_State *L, Table *t, const TValue *key,
-                                                    TValue *value);
 LUAI_FUNC void luaH_set (lua_State *L, Table *t, const TValue *key,
                                                  TValue *value);
 LUAI_FUNC void luaH_finishset (lua_State *L, Table *t, const TValue *key,

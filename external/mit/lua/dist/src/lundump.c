@@ -1,4 +1,4 @@
-/*	$NetBSD: lundump.c,v 1.11 2023/06/08 21:12:08 nikita Exp $	*/
+/*	$NetBSD: lundump.c,v 1.12 2026/11/28 22:43:02 alnsn Exp $	*/
 
 /*
 ** Id: lundump.c 
@@ -85,7 +85,7 @@ static size_t loadUnsigned (LoadState *S, size_t limit) {
 
 
 static size_t loadSize (LoadState *S) {
-  return loadUnsigned(S, ~(size_t)0);
+  return loadUnsigned(S, MAX_SIZET);
 }
 
 
@@ -126,7 +126,7 @@ static TString *loadStringN (LoadState *S, Proto *p) {
     ts = luaS_createlngstrobj(L, size);  /* create string */
     setsvalue2s(L, L->top.p, ts);  /* anchor it ('loadVector' can GC) */
     luaD_inctop(L);
-    loadVector(S, getstr(ts), size);  /* load directly in final place */
+    loadVector(S, getlngstr(ts), size);  /* load directly in final place */
     L->top.p--;  /* pop string */
   }
   luaC_objbarrier(L, p, ts);

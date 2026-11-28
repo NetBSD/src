@@ -1,4 +1,4 @@
-/*	$NetBSD: ldebug.h,v 1.11 2023/06/08 21:12:08 nikita Exp $	*/
+/*	$NetBSD: ldebug.h,v 1.12 2026/11/28 22:43:02 alnsn Exp $	*/
 
 /*
 ** Id: ldebug.h 
@@ -60,6 +60,7 @@ LUAI_FUNC const char *luaG_addinfo (lua_State *L, const char *msg,
                                                   TString *src, int line);
 LUAI_FUNC l_noret luaG_errormsg (lua_State *L);
 LUAI_FUNC int luaG_traceexec (lua_State *L, const Instruction *pc);
+LUAI_FUNC int luaG_tracecall (lua_State *L);
 
 
 #endif

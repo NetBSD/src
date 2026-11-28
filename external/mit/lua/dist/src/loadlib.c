@@ -1,4 +1,4 @@
-/*	$NetBSD: loadlib.c,v 1.11 2023/06/08 21:12:08 nikita Exp $	*/
+/*	$NetBSD: loadlib.c,v 1.12 2026/11/28 22:43:02 alnsn Exp $	*/
 
 /*
 ** Id: loadlib.c 
@@ -24,15 +24,6 @@
 
 #include "lauxlib.h"
 #include "lualib.h"
-
-
-/*
-** LUA_IGMARK is a mark to ignore all before it when building the
-** luaopen_ function name.
-*/
-#if !defined (LUA_IGMARK)
-#define LUA_IGMARK		"-"
-#endif
 
 
 /*

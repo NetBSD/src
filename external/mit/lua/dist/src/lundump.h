@@ -1,4 +1,4 @@
-/*	$NetBSD: lundump.h,v 1.8 2023/04/16 20:46:17 nikita Exp $	*/
+/*	$NetBSD: lundump.h,v 1.9 2026/11/28 22:43:02 alnsn Exp $	*/
 
 /*
 ** Id: lundump.h 
@@ -23,8 +23,7 @@
 /*
 ** Encode major-minor version in one byte, one nibble for each
 */
-#define MYINT(s)	(s[0]-'0')  /* assume one-digit numerals */
-#define LUAC_VERSION	(MYINT(LUA_VERSION_MAJOR)*16+MYINT(LUA_VERSION_MINOR))
+#define LUAC_VERSION  (((LUA_VERSION_NUM / 100) * 16) + LUA_VERSION_NUM % 100)
 
 #define LUAC_FORMAT	0	/* this is the official format */
 

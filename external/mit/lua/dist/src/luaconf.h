@@ -1,4 +1,4 @@
-/*	$NetBSD: luaconf.h,v 1.25 2023/06/08 21:12:08 nikita Exp $	*/
+/*	$NetBSD: luaconf.h,v 1.26 2026/11/28 22:43:02 alnsn Exp $	*/
 
 /*
 ** Id: luaconf.h 
@@ -263,6 +263,15 @@
 #endif
 
 #endif
+
+
+/*
+** LUA_IGMARK is a mark to ignore all after it when building the
+** module name (e.g., used to build the luaopen_ function name).
+** Typically, the suffix after the mark is the module version,
+** as in "mod-v1.2.so".
+*/
+#define LUA_IGMARK		"-"
 
 /* }================================================================== */
 
