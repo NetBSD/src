@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2282 2026/11/24 13:47:41 wiz Exp $
+#	$NetBSD: 3RDPARTY,v 1.2283 2026/11/28 22:54:12 alnsn Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -869,11 +869,11 @@ under src/usr.sbin). We don't use tcpd; that functionality is built
 into inetd. The provided libwrap2netbsd script handles just libwrap.
 
 Package:	Lua
-Version:	Lua 5.4.6
-Current Vers:	Lua 5.4.8/5.5.1
+Version:	Lua 5.4.9
+Current Vers:	Lua 5.4.9/5.5.1
 Maintainer:	PUC Rio
 Home Page:	https://www.lua.org/
-Date:		2026-09-27
+Date:		2026-11-28
 Mailing List:
 Responsible:	mbalmer, lneto, salazar, alnsn
 License:	MIT
@@ -881,7 +881,7 @@ Location:	external/mit/lua/dist
 Notes:
 The default module paths have been changed to not include the current
 working directory '.' to avoid potential security problems.
-All 11 bugfixes listed on http://www.lua.org/bugs.html#5.4.4 as of 2023-04-18
+All bugfixes listed on http://www.lua.org/bugs.html#5.4.9 as of 2026-11-27
 have been applied.
 
 Package:	Lutok
