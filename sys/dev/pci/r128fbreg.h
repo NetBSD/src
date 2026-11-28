@@ -1,4 +1,4 @@
-/*	$NetBSD: r128fbreg.h,v 1.5 2012/01/06 13:59:50 macallan Exp $	*/
+/*	$NetBSD: r128fbreg.h,v 1.6 2026/11/28 14:57:10 macallan Exp $	*/
 
 /*
  * Copyright 1999, 2000 ATI Technologies Inc., Markham, Ontario,
@@ -373,6 +373,19 @@
 #define R128_CRTC_OFFSET                  0x0224
 #define R128_CRTC_OFFSET_CNTL             0x0228
 #define R128_CRTC_PITCH                   0x022c
+
+#define R128_CUR_CLR0                     0x026c
+#define R128_CUR_CLR1                     0x0270
+#define R128_CUR_HORZ_VERT_OFF            0x0268
+#define R128_CUR_HORZ_VERT_POSN           0x0264
+#define R128_CUR_OFFSET                   0x0260
+#       define R128_CUR_LOCK              (1 << 31)
+#define R128_CUR2_CLR0                    0x036c
+#define R128_CUR2_CLR1                    0x0370
+#define R128_CUR2_HORZ_VERT_OFF           0x0368
+#define R128_CUR2_HORZ_VERT_POSN          0x0364
+#define R128_CUR2_OFFSET                  0x0360
+#       define R128_CUR2_LOCK             (1 << 31)
 
 #define R128_CRTC2_H_TOTAL_DISP           0x0300
 #       define R128_CRTC2_H_TOTAL          (0x01ff << 0)
