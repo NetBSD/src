@@ -1,4 +1,4 @@
-/*	$NetBSD: lstate.h,v 1.1.1.15 2024/06/26 21:35:31 nikita Exp $	*/
+/*	$NetBSD: lstate.h,v 1.1.1.16 2026/11/28 22:19:49 alnsn Exp $	*/
 
 /*
 ** Id: lstate.h 
@@ -397,7 +397,7 @@ union GCUnion {
 
 LUAI_FUNC void luaE_setdebt (global_State *g, l_mem debt);
 LUAI_FUNC void luaE_freethread (lua_State *L, lua_State *L1);
-LUAI_FUNC CallInfo *luaE_extendCI (lua_State *L);
+LUAI_FUNC CallInfo *luaE_extendCI (lua_State *L, int err);
 LUAI_FUNC void luaE_shrinkCI (lua_State *L);
 LUAI_FUNC void luaE_checkcstack (lua_State *L);
 LUAI_FUNC void luaE_incCstack (lua_State *L);
