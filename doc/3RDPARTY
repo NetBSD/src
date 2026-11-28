@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2283 2026/11/28 22:54:12 alnsn Exp $
+#	$NetBSD: 3RDPARTY,v 1.2284 2026/11/28 22:57:33 alnsn Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -881,7 +881,7 @@ Location:	external/mit/lua/dist
 Notes:
 The default module paths have been changed to not include the current
 working directory '.' to avoid potential security problems.
-All bugfixes listed on http://www.lua.org/bugs.html#5.4.9 as of 2026-11-27
+All bugfixes listed on http://www.lua.org/bugs.html#5.4.9 as of 2026-11-28
 have been applied.
 
 Package:	Lutok
