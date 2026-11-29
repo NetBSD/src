@@ -1,4 +1,4 @@
-/* $NetBSD: s3c2800_intr.c,v 1.14 2022/09/27 06:36:43 skrll Exp $ */
+/* $NetBSD: s3c2800_intr.c,v 1.15 2026/11/29 08:44:39 skrll Exp $ */
 
 /*
  * Copyright (c) 2002 Fujitsu Component Limited
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: s3c2800_intr.c,v 1.14 2022/09/27 06:36:43 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: s3c2800_intr.c,v 1.15 2026/11/29 08:44:39 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -174,7 +174,7 @@ s3c2800_intr_establish(int irqno, int level, int type,
 
 	restore_interrupts(save);
 
-	return (&handler[irqno]);
+	return &handler[irqno];
 }
 
 

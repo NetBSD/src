@@ -1,4 +1,4 @@
-/*	$NetBSD: s3c2xx0_intr.h,v 1.15 2014/03/14 21:39:29 matt Exp $ */
+/*	$NetBSD: s3c2xx0_intr.h,v 1.16 2026/11/29 08:36:02 skrll Exp $ */
 
 /*
  * Copyright (c) 2002, 2003 Fujitsu Component Limited
@@ -146,13 +146,13 @@ s3c2xx0_splraise(int ipl)
 	int	old, psw;
 
 	old = curcpl();
-	if( ipl > old ){
+	if (ipl > old) {
 		psw = disable_interrupts(I32_bit);
 		s3c2xx0_setipl(ipl);
 		restore_interrupts(psw);
 	}
 
-	return (old);
+	return old;
 }
 
 static inline int

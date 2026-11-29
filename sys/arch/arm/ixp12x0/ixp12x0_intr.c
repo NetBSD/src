@@ -1,4 +1,4 @@
-/* $NetBSD: ixp12x0_intr.c,v 1.34 2026/11/10 03:49:17 thorpej Exp $ */
+/* $NetBSD: ixp12x0_intr.c,v 1.35 2026/11/29 08:44:39 skrll Exp $ */
 
 /*
  * Copyright (c) 2002 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ixp12x0_intr.c,v 1.34 2026/11/10 03:49:17 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ixp12x0_intr.c,v 1.35 2026/11/29 08:44:39 skrll Exp $");
 
 /*
  * Interrupt support for the Intel ixp12x0
@@ -282,7 +282,7 @@ _splraise(int ipl)
 		set_curcpl(ipl);
 	}
 	restore_interrupts(oldirqstate);
-	return (old);
+	return old;
 }
 
 int
@@ -291,9 +291,9 @@ _spllower(int ipl)
 	int	old = curcpl();
 
 	if (old <= ipl)
-		return (old);
+		return old;
 	splx(ipl);
-	return (old);
+	return old;
 }
 
 /*
@@ -358,7 +358,7 @@ ixp12x0_intr_establish(int irq, int ipl, int (*ih_func)(void *), void *arg)
 	ixp12x0_intr_calculate_masks();
 	restore_interrupts(oldirqstate);
 
-	return (ih);
+	return ih;
 }
 
 void
