@@ -1,4 +1,4 @@
-/*	$NetBSD: r128fbreg.h,v 1.6 2026/11/28 14:57:10 macallan Exp $	*/
+/*	$NetBSD: r128fbreg.h,v 1.7 2026/11/29 12:08:51 macallan Exp $	*/
 
 /*
  * Copyright 1999, 2000 ATI Technologies Inc., Markham, Ontario,
@@ -58,6 +58,9 @@
 /* RAMDAC */
 #define R128_PALETTE_DATA		0x00b4
 #define R128_PALETTE_INDEX		0x00b0
+
+/* memory controller */
+#define R128_MEMORY_CONFIG		0x00f8
 
 /* flat panel registers */
 #define R128_FP_PANEL_CNTL		0x0288
