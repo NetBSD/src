@@ -1,4 +1,4 @@
-/*	$NetBSD: pxa2x0_intr.c,v 1.26 2023/07/13 19:42:24 riastradh Exp $	*/
+/*	$NetBSD: pxa2x0_intr.c,v 1.27 2026/11/29 08:44:39 skrll Exp $	*/
 
 /*
  * Copyright (c) 2002  Genetec Corporation.  All rights reserved.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pxa2x0_intr.c,v 1.26 2023/07/13 19:42:24 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pxa2x0_intr.c,v 1.27 2026/11/29 08:44:39 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -105,9 +105,9 @@ pxaintc_match(device_t parent, cfdata_t cf, void *aux)
 	struct pxaip_attach_args *pxa = aux;
 
 	if (pxaintc_attached || pxa->pxa_addr != PXA2X0_INTCTL_BASE)
-		return (0);
+		return 0;
 
-	return (1);
+	return 1;
 }
 
 void
@@ -301,7 +301,7 @@ pxa2x0_intr_establish(int irqno, int level,
 
 	restore_interrupts(psw);
 
-	return (&handler[irqno]);
+	return &handler[irqno];
 }
 
 void

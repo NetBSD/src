@@ -1,4 +1,4 @@
-/*	$NetBSD: i80321_intr.h,v 1.14 2026/11/11 05:31:23 skrll Exp $	*/
+/*	$NetBSD: i80321_intr.h,v 1.15 2026/11/29 08:44:39 skrll Exp $	*/
 
 /*
  * Copyright (c) 2001, 2002, 2006 Wasabi Systems, Inc.
@@ -113,7 +113,7 @@ i80321_spllower(int ipl)
 {
 	int old = curcpl();
 	i80321_splx(ipl);
-	return(old);
+	return old;
 }
 
 

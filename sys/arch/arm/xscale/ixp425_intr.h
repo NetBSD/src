@@ -1,4 +1,4 @@
-/*	$NetBSD: ixp425_intr.h,v 1.12 2026/11/11 05:31:32 skrll Exp $	*/
+/*	$NetBSD: ixp425_intr.h,v 1.13 2026/11/29 08:44:39 skrll Exp $	*/
 
 /*
  * Copyright (c) 2001, 2002 Wasabi Systems, Inc.
@@ -105,7 +105,7 @@ ixp425_spllower(int ipl)
 {
 	int old = curcpl();
 	ixp425_splx(ipl);
-	return(old);
+	return old;
 }
 
 #if !defined(EVBARM_SPL_NOINLINE)

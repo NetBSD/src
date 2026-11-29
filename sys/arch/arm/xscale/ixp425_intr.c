@@ -1,4 +1,4 @@
-/*	$NetBSD: ixp425_intr.c,v 1.28 2020/11/20 18:49:45 thorpej Exp $ */
+/*	$NetBSD: ixp425_intr.c,v 1.29 2026/11/29 08:44:39 skrll Exp $ */
 
 /*
  * Copyright (c) 2003
@@ -62,7 +62,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ixp425_intr.c,v 1.28 2020/11/20 18:49:45 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ixp425_intr.c,v 1.29 2026/11/29 08:44:39 skrll Exp $");
 
 #ifndef EVBARM_SPL_NOINLINE
 #define	EVBARM_SPL_NOINLINE
@@ -180,7 +180,7 @@ ixp425_irq2gpio_bit(int irq)
 	if (int2gpio[irq] == 0xff)
 		panic("ixp425_irq2gpio_bit: bad GPIO irq: %d\n", irq);
 #endif
-	return (1U << int2gpio[irq]);
+	return 1U << int2gpio[irq];
 }
 
 /*
@@ -264,13 +264,13 @@ splx(int new)
 int
 _spllower(int ipl)
 {
-	return (ixp425_spllower(ipl));
+	return ixp425_spllower(ipl);
 }
 
 int
 _splraise(int ipl)
 {
-	return (ixp425_splraise(ipl));
+	return ixp425_splraise(ipl);
 }
 
 /*
@@ -362,7 +362,7 @@ ixp425_intr_establish(int irq, int ipl, int (*func)(void *), void *arg)
 
 	restore_interrupts(oldirqstate);
 
-	return (ih);
+	return ih;
 }
 
 void

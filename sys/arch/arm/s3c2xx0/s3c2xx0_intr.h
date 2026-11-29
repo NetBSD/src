@@ -1,4 +1,4 @@
-/*	$NetBSD: s3c2xx0_intr.h,v 1.16 2026/11/29 08:36:02 skrll Exp $ */
+/*	$NetBSD: s3c2xx0_intr.h,v 1.17 2026/11/29 08:44:39 skrll Exp $ */
 
 /*
  * Copyright (c) 2002, 2003 Fujitsu Component Limited
@@ -162,7 +162,7 @@ s3c2xx0_spllower(int ipl)
 	int psw = disable_interrupts(I32_bit);
 	s3c2xx0_splx(ipl);
 	restore_interrupts(psw);
-	return(old);
+	return old;
 }
 
 int	_splraise(int);
