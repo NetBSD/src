@@ -1,4 +1,4 @@
-#	$NetBSD: README,v 1.7 2025/02/24 14:41:29 christos Exp $
+#	$NetBSD: README,v 1.8 2026/11/29 16:16:05 christos Exp $
 
 This is the Intel ACPI Component Architecture, Intel's reference
 implementation of the core operating system ACPI support.  The
@@ -33,4 +33,4 @@ external/bsd/acpica		The iasl build glue
 sys/external/bsd/acpica/dist	The imported source
 sys/external/bsd/acpica/conf	The config glue
 sys/dev/acpi			Device drivers
-sys/dev/acpica			OS dependent functions that are required
+sys/dev/acpi/acpica		OS dependent functions that are required
