@@ -1,4 +1,4 @@
-/*	$NetBSD: pxa2x0_intr.h,v 1.16 2023/07/13 19:42:24 riastradh Exp $ */
+/*	$NetBSD: pxa2x0_intr.h,v 1.17 2026/11/29 08:45:44 skrll Exp $ */
 
 /* Derived from i80321_intr.h */
 
@@ -91,11 +91,11 @@ pxa2x0_splx(int new)
 static inline int
 pxa2x0_splraise(int ipl)
 {
-	int old, psw;
+	int old = curcpl();
 
-	old = curcpl();
 	if (ipl > old) {
-		psw = disable_interrupts(I32_bit);
+		int psw = disable_interrupts(I32_bit);
+
 		pxa2x0_setipl(ipl);
 		restore_interrupts(psw);
 	}
