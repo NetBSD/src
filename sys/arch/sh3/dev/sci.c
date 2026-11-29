@@ -1,4 +1,4 @@
-/* $NetBSD: sci.c,v 1.65 2023/09/17 14:22:28 andvar Exp $ */
+/* $NetBSD: sci.c,v 1.66 2026/11/29 21:01:53 andvar Exp $ */
 
 /*-
  * Copyright (C) 1999 T.Horiuchi and SAITOH Masanobu.  All rights reserved.
@@ -93,7 +93,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sci.c,v 1.65 2023/09/17 14:22:28 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sci.c,v 1.66 2026/11/29 21:01:53 andvar Exp $");
 
 #include "opt_kgdb.h"
 #include "opt_sci.h"
@@ -269,7 +269,7 @@ const struct cdevsw sci_cdevsw = {
 void InitializeSci (unsigned int);
 
 /*
- * following functions are debugging prupose only
+ * following functions are debugging purpose only
  */
 #define	CR      0x0D
 #define	I2C_ADRS (*(volatile unsigned int *)0xa8000000)

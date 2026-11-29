@@ -1,4 +1,4 @@
-/*	$NetBSD: cpu.c,v 1.214 2025/05/02 07:08:11 imil Exp $	*/
+/*	$NetBSD: cpu.c,v 1.215 2026/11/29 21:01:53 andvar Exp $	*/
 
 /*
  * Copyright (c) 2000-2020 NetBSD Foundation, Inc.
@@ -62,7 +62,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cpu.c,v 1.214 2025/05/02 07:08:11 imil Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cpu.c,v 1.215 2026/11/29 21:01:53 andvar Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mpbios.h"		/* for MPDEBUG */
@@ -929,7 +929,7 @@ cpu_hatch(void *v)
 	 *   curcpu(), and curlwp.
 	 *
 	 *   (On i386, CPUVAR(...), curcpu(), and curlwp are made to
-	 *   work first by the conifguration of segment descriptors in
+	 *   work first by the configuration of segment descriptors in
 	 *   the Global Descriptor Table (GDT) in initgdt.)
 	 *
 	 * - Enables the no-execute bit if supported.

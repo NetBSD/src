@@ -1,4 +1,4 @@
-/*	$NetBSD: power.h,v 1.23 2022/05/28 10:36:23 andvar Exp $	*/
+/*	$NetBSD: power.h,v 1.24 2026/11/29 21:01:53 andvar Exp $	*/
 
 /*
  * Copyright (c) 2003 Wasabi Systems, Inc.
@@ -181,7 +181,7 @@ struct pswitch_state {
  *
  * 	PENVSYS_EVENT_WARNUNDER		A warning over limit.
  *
- * The folowing event applies to all sensors, when the state is
+ * The following event applies to all sensors, when the state is
  * valid or the warning or critical limit is not valid anymore:
  *
  * 	PENVSYS_EVENT_NORMAL		Normal state in the sensor.
