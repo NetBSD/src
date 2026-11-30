@@ -1,4 +1,4 @@
-/*	$NetBSD: r128fb.c,v 1.50 2026/11/30 09:50:57 macallan Exp $	*/
+/*	$NetBSD: r128fb.c,v 1.51 2026/11/30 10:43:11 macallan Exp $	*/
 
 /*
  * Copyright (c) 2007, 2012 Michael Lorenz
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: r128fb.c,v 1.50 2026/11/30 09:50:57 macallan Exp $");
+__KERNEL_RCSID(0, "$NetBSD: r128fb.c,v 1.51 2026/11/30 10:43:11 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -116,10 +116,12 @@ static void	r128fb_init(struct r128fb_softc *);
 static void	r128fb_flush_engine(struct r128fb_softc *);
 static void	r128fb_rectfill(struct r128fb_softc *, int, int, int, int,
 			    uint32_t);
+static void	r128fb_rectfill_a(void *, int, int, int, int, long);
 static void	r128fb_bitblt(void *, int, int, int, int, int,
 			    int, int);
 
 static void	r128fb_cursor(void *, int, int, int);
+static int	r128fb_allocattr(void *, int, int, int, long *);
 static void	r128fb_putchar(void *, int, int, u_int, long);
 static void	r128fb_putchar_aa(void *, int, int, u_int, long);
 static void	r128fb_copycols(void *, int, int, int, int);
@@ -298,6 +300,7 @@ r128fb_attach(device_t parent, device_t self, void *aux)
 	ri = &sc->sc_console_screen.scr_ri;
 
 	sc->sc_gc.gc_bitblt = r128fb_bitblt;
+	sc->sc_gc.gc_rectfill = r128fb_rectfill_a;
 	sc->sc_gc.gc_blitcookie = sc;
 	sc->sc_gc.gc_rop = R128_ROP3_S;
 	if (is_console) {
@@ -600,6 +603,7 @@ r128fb_init_screen(void *cookie, struct vcons_screen *scr,
 	ri->ri_ops.copycols = r128fb_copycols;
 	ri->ri_ops.eraserows = r128fb_eraserows;
 	ri->ri_ops.erasecols = r128fb_erasecols;
+	ri->ri_ops.allocattr = r128fb_allocattr;
 	ri->ri_ops.cursor = r128fb_cursor;
 	if (FONT_IS_ALPHA(ri->ri_font)) {
 		ri->ri_ops.putchar = r128fb_putchar_aa;
@@ -820,6 +824,16 @@ r128fb_rectfill(struct r128fb_softc *sc, int x, int y, int wi, int he,
 }
 
 static void
+r128fb_rectfill_a(void *cookie, int dstx, int dsty,
+    int width, int height, long attr)
+{
+	struct r128fb_softc *sc = cookie;
+
+	r128fb_rectfill(sc, dstx, dsty, width, height,
+	    sc->vd.active->scr_ri.ri_devcmap[(attr >> 24 & 0xf)]);
+}
+
+static void
 r128fb_bitblt(void *cookie, int xs, int ys, int xd, int yd,
     int wi, int he, int rop)
 {
@@ -891,6 +905,28 @@ r128fb_cursor(void *cookie, int on, int row, int col)
 
 }
 
+static int
+r128fb_allocattr(void *cookie, int fg0, int bg0, int flg, long *attr)
+{
+	struct rasops_info *ri = cookie;
+	int fg = fg0, bg = bg0;
+
+	if ((flg & WSATTR_BLINK) != 0)
+		return EINVAL;
+
+	if ((flg & WSATTR_REVERSE) != 0) {
+		fg = bg0;
+		bg = fg0;
+	}
+
+	if (FONT_IS_ALPHA(ri->ri_font) && ((flg & WSATTR_HILIT) != 0)) {
+		fg = fg0 < 8 ? fg0 + 8 : fg0;
+	}
+
+	*attr = (bg << 16) | (fg << 24) | flg;
+	return 0;
+}
+
 static void
 r128fb_putchar(void *cookie, int row, int col, u_int c, long attr)
 {
@@ -918,7 +954,7 @@ r128fb_putchar(void *cookie, int row, int col, u_int c, long attr)
 
 	if (c == 0x20) {
 		r128fb_rectfill(sc, x, y, wi, he, bg);
-		return;
+		goto out;
 	}
 
 	data = WSFONT_GLYPH(c, font);
@@ -965,30 +1001,63 @@ r128fb_putchar(void *cookie, int row, int col, u_int c, long attr)
 	    R128_DST_WIDTH_HEIGHT, (32 << 16) | he);
 
 	r128fb_wait(sc, he);
-	switch (font->stride) {
-		case 1: {
-			uint8_t *data8 = data;
-			uint32_t reg;
-			for (i = 0; i < he; i++) {
-				reg = *data8;
-				bus_space_write_stream_4(sc->sc_memt, 
-				    sc->sc_regh, R128_HOST_DATA0, reg);
-				data8++;
+	if (attr & WSATTR_HILIT) {
+		switch (font->stride) {
+			case 1: {
+				uint8_t *data8 = data;
+				uint32_t reg;
+				for (i = 0; i < he; i++) {
+					reg = *data8;
+					reg |= reg >> 1;
+					bus_space_write_stream_4(sc->sc_memt, 
+					    sc->sc_regh, R128_HOST_DATA0, reg);
+					data8++;
+				}
+				break;
 			}
-			break;
+			case 2: {
+				uint16_t *data16 = data;
+				uint32_t reg;
+				for (i = 0; i < he; i++) {
+					reg = *data16;
+					reg |= reg >> 1;
+					bus_space_write_stream_4(sc->sc_memt, 
+					    sc->sc_regh, R128_HOST_DATA0, reg);
+					data16++;
+				}
+				break;
+			}
 		}
-		case 2: {
-			uint16_t *data16 = data;
-			uint32_t reg;
-			for (i = 0; i < he; i++) {
-				reg = *data16;
-				bus_space_write_stream_4(sc->sc_memt, 
-				    sc->sc_regh, R128_HOST_DATA0, reg);
-				data16++;
+	} else {
+		switch (font->stride) {
+			case 1: {
+				uint8_t *data8 = data;
+				uint32_t reg;
+				for (i = 0; i < he; i++) {
+					reg = *data8;
+					bus_space_write_stream_4(sc->sc_memt, 
+					    sc->sc_regh, R128_HOST_DATA0, reg);
+					data8++;
+				}
+				break;
 			}
-			break;
+			case 2: {
+				uint16_t *data16 = data;
+				uint32_t reg;
+				for (i = 0; i < he; i++) {
+					reg = *data16;
+					bus_space_write_stream_4(sc->sc_memt, 
+					    sc->sc_regh, R128_HOST_DATA0, reg);
+					data16++;
+				}
+				break;
+			}
 		}
 	}
+out:
+	if (attr & WSATTR_UNDERLINE)
+		r128fb_rectfill(sc, x, y + he - 2, wi, 1, fg);
+
 }
 
 static void
@@ -1018,7 +1087,7 @@ r128fb_putchar_aa(void *cookie, int row, int col, u_int c, long attr)
 	y = ri->ri_yorigin + row * he;
 	if (c == 0x20) {
 		r128fb_rectfill(sc, x, y, wi, he, bg);
-		return;
+		goto out;
 	}
 
 	rv = glyphcache_try(&sc->sc_gc, c, x, y, attr);
@@ -1107,6 +1176,9 @@ r128fb_putchar_aa(void *cookie, int row, int col, u_int c, long attr)
 	if (rv == GC_ADD) {
 		glyphcache_add(&sc->sc_gc, c, x, y);
 	}
+out:
+	if (attr & WSATTR_UNDERLINE)
+		glyphcache_underline(&sc->sc_gc, x, y, attr);
 }
 
 static void
