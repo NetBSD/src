@@ -1,4 +1,4 @@
-/*	$NetBSD: lfs_segment.c,v 1.322 2026/11/27 19:57:44 perseant Exp $	*/
+/*	$NetBSD: lfs_segment.c,v 1.323 2026/11/30 18:45:55 perseant Exp $	*/
 
 /*-
  * Copyright (c) 1999, 2000, 2001, 2002, 2003 The NetBSD Foundation, Inc.
@@ -60,7 +60,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: lfs_segment.c,v 1.322 2026/11/27 19:57:44 perseant Exp $");
+__KERNEL_RCSID(0, "$NetBSD: lfs_segment.c,v 1.323 2026/11/30 18:45:55 perseant Exp $");
 
 #ifdef DEBUG
 # define vndebug(vp, str) do {						\
@@ -233,7 +233,7 @@ lfs_vflush(struct vnode *vp)
 	KASSERT(!(ip->i_state & IN_CLEANING));
 
 	/* If we're supposed to flush a freed inode, just toss it */
-	if (ip->i_lfs_iflags & LFSI_DELETED) {
+	if ((ip->i_lfs_iflags & LFSI_DELETED) /* || (ip->i_mode == 0) */) {
 		DLOG((DLOG_VNODE, "lfs_vflush: ino %d freed, not flushing\n",
 		      ip->i_number));
 		/* Drain v_numoutput */
@@ -2188,11 +2188,15 @@ lfs_writeseg(struct lfs *fs, struct segment *sp)
 			      (intmax_t)VTOI(bp->b_vp)->i_lfs_effnblks,
 			      lfs_dino_getblocks(fs, VTOI(bp->b_vp)->i_din)));
 			/* Make a copy we'll make changes to */
-			newbp = lfs_newbuf(fs, bp->b_vp, bp->b_lblkno,
-					   bp->b_bcount, LFS_NB_IBLOCK);
-			newbp->b_blkno = bp->b_blkno;
-			memcpy(newbp->b_data, bp->b_data,
-			       newbp->b_bcount);
+			if (VTOI(bp->b_vp)->i_lfs_iflags & LFSI_DELETED)
+				newbp = bp;
+			else {
+				newbp = lfs_newbuf(fs, bp->b_vp, bp->b_lblkno,
+				    bp->b_bcount, LFS_NB_IBLOCK);
+				newbp->b_blkno = bp->b_blkno;
+				memcpy(newbp->b_data, bp->b_data,
+				    newbp->b_bcount);
+			}
 
 			changed = 0;
 			iblimit = newbp->b_bcount / LFS_BLKPTRSIZE(fs);
@@ -2207,7 +2211,7 @@ lfs_writeseg(struct lfs *fs, struct segment *sp)
 			 * Get rid of the old buffer.  Don't mark it clean,
 			 * though, if it still has dirty data on it.
 			 */
-			if (changed) {
+			if (changed && !(VTOI(bp->b_vp)->i_lfs_iflags & LFSI_DELETED)) {
 				DLOG((DLOG_SEG, "lfs_writeseg: replacing UNWRITTEN(%d):"
 				      " bp = %p newbp = %p\n", changed, bp,
 				      newbp));
