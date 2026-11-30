@@ -1,4 +1,4 @@
-/*	$NetBSD: mk48txx.c,v 1.30 2026/09/03 05:52:43 jdc Exp $ */
+/*	$NetBSD: mk48txx.c,v 1.31 2026/11/30 12:13:20 jdc Exp $ */
 /*-
  * Copyright (c) 2000 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: mk48txx.c,v 1.30 2026/09/03 05:52:43 jdc Exp $");
+__KERNEL_RCSID(0, "$NetBSD: mk48txx.c,v 1.31 2026/11/30 12:13:20 jdc Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -149,7 +149,8 @@ mk48txx_attach(struct mk48txx_softc *sc)
 	else {
 		sysctl_createv(NULL, 0, NULL, &node,
 		    CTLFLAG_READWRITE | CTLFLAG_OWNDESC,
-		    CTLTYPE_INT, "stop_oscillator", "Stop the chip oscillator",
+		    CTLTYPE_INT, "stop_oscillator",
+		    SYSCTL_DESCR("Stop the chip oscillator"),
 		    sysctl_mk48txx_osc, 1, (void *)sc, 0,
 		    CTL_HW, me->sysctl_num, CTL_CREATE, CTL_EOL);
 		if (node == NULL)
@@ -179,7 +180,8 @@ mk48txx_gettime_ymdhms(todr_chip_handle_t handle, struct clock_ymdhms *dt)
 	csr |= MK48TXX_CSR_READ;
 	(*sc->sc_nvwr)(sc, clkoff + MK48TXX_ICSR, csr);
 
-	dt->dt_sec = bcdtobin((*sc->sc_nvrd)(sc, clkoff + MK48TXX_ISEC));
+	dt->dt_sec = bcdtobin((*sc->sc_nvrd)(sc, clkoff + MK48TXX_ISEC) &
+	    ~MK48TXX_SEC_STOP);
 	dt->dt_min = bcdtobin((*sc->sc_nvrd)(sc, clkoff + MK48TXX_IMIN));
 	dt->dt_hour = bcdtobin((*sc->sc_nvrd)(sc, clkoff + MK48TXX_IHOUR));
 	dt->dt_day = bcdtobin((*sc->sc_nvrd)(sc, clkoff + MK48TXX_IDAY));
