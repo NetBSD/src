@@ -1,7 +1,7 @@
-/*	$NetBSD: gfrtc_mainbus.c,v 1.3 2024/03/05 11:19:30 isaki Exp $	*/
+/*	$NetBSD: gfrtc_mainbus.c,v 1.4 2026/11/30 01:34:32 thorpej Exp $	*/
 
 /*-
- * Copyright (c) 2023, 2024 The NetBSD Foundation, Inc.
+ * Copyright (c) 2023, 2024, 2026 The NetBSD Foundation, Inc.
  * All rights reserved.
  *
  * This code is derived from software contributed to The NetBSD Foundation
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: gfrtc_mainbus.c,v 1.3 2024/03/05 11:19:30 isaki Exp $");
+__KERNEL_RCSID(0, "$NetBSD: gfrtc_mainbus.c,v 1.4 2026/11/30 01:34:32 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -56,50 +56,56 @@ static const struct device_compatible_entry compat_data[] = {
 
 struct gfrtc_mainbus_softc {
 	struct gfrtc_softc	sc_gfrtc;
-	struct clock_attach_args sc_clock_args;
+	struct clock_if		sc_clkif;
 	uint64_t		sc_interval_ns;
 	uint64_t		sc_alarm_time;
-	void			(*sc_handler)(struct clockframe *);
-	struct evcnt *		sc_evcnt;
+	int			sc_irq;
 	void *			sc_ih;
 };
 
-#define	CLOCK_HANDLER()							\
-do {									\
-	/* Clear the interrupt condition. */				\
-	gfrtc_clear_interrupt(&sc->sc_gfrtc);				\
-									\
-	/* Get the next alarm set. */					\
-	sc->sc_alarm_time += sc->sc_interval_ns;			\
-	gfrtc_set_alarm(&sc->sc_gfrtc, sc->sc_alarm_time);		\
-									\
-	/* Increment the counter and call the handler. */		\
-	sc->sc_evcnt->ev_count++;					\
-	sc->sc_handler((struct clockframe *)v);				\
-} while (/*CONSTCOND*/0)
-
-static int
-gfrtc_mainbus_hardclock(void *v)
+static void
+gfrtc_mainbus_delay(struct clock_if *clk, unsigned int usec)
 {
-	struct gfrtc_mainbus_softc *sc = clock_devices[CLOCK_HARDCLOCK];
+	struct gfrtc_mainbus_softc *sc =
+	    container_of(clk, struct gfrtc_mainbus_softc, sc_clkif);
 
-	CLOCK_HANDLER();
-	return 1;
+	gfrtc_delay(sc->sc_gfrtc.sc_dev, usec);
 }
 
-static void *gfrtc_isrs[] = {
-[CLOCK_HARDCLOCK]	=	gfrtc_mainbus_hardclock,
-};
-
-static void
-gfrtc_mainbus_initclock(void *arg, unsigned int interval_us,
-    struct evcnt *ev, void (*func)(struct clockframe *))
+static int
+gfrtc_mainbus_init(struct clock_if *clk, int (*intrfunc)(void *))
 {
-	struct gfrtc_mainbus_softc *sc = arg;
+	struct gfrtc_mainbus_softc *sc =
+	    container_of(clk, struct gfrtc_mainbus_softc, sc_clkif);
+	char intrstr[128];
+
+	KASSERT(sc->sc_gfrtc.sc_dev == clk->clk_dev);
+
+	/* Nothing to do if we're just the delay timer. */
+	if (intrfunc == NULL) {
+		return 0;
+	}
+
+	sc->sc_ih = intr_establish(intrfunc, NULL, sc->sc_irq, IPL_SCHED, 0);
+	KASSERT(sc->sc_ih != NULL);
+	aprint_normal_dev(sc->sc_gfrtc.sc_dev, "interrupting at %s\n",
+	    intr_string(sc->sc_ih, intrstr, sizeof(intrstr)));
+
+	return 0;
+}
+
+static int
+gfrtc_mainbus_arm(struct clock_if *clk, unsigned int interval_us)
+{
+	struct gfrtc_mainbus_softc *sc =
+	    container_of(clk, struct gfrtc_mainbus_softc, sc_clkif);
+
+	/* Nothing to do if we're just the delay timer. */
+	if (interval_us == 0) {
+		return 0;
+	}
 
 	sc->sc_interval_ns = (uint64_t)interval_us * 1000;
-	sc->sc_handler = func;
-	sc->sc_evcnt = ev;
 
 	/* Enable the interrupt. */
 	gfrtc_enable_interrupt(&sc->sc_gfrtc);
@@ -107,6 +113,32 @@ gfrtc_mainbus_initclock(void *arg, unsigned int interval_us,
 	/* Start the first alarm! */
 	sc->sc_alarm_time = gfrtc_get_time(&sc->sc_gfrtc) + sc->sc_interval_ns;
 	gfrtc_set_alarm(&sc->sc_gfrtc, sc->sc_alarm_time);
+
+	return 0;
+}
+
+static void
+gfrtc_mainbus_intr(struct clock_if *clk)
+{
+	struct gfrtc_mainbus_softc *sc =
+	    container_of(clk, struct gfrtc_mainbus_softc, sc_clkif);
+
+	/* Clear the interrupt condition. */
+	gfrtc_clear_interrupt(&sc->sc_gfrtc);
+
+	/* Get the next alarm set. */
+	sc->sc_alarm_time += sc->sc_interval_ns;
+	gfrtc_set_alarm(&sc->sc_gfrtc, sc->sc_alarm_time);
+}
+
+static void
+gfrtc_mainbus_disarm(struct clock_if *clk)
+{
+	struct gfrtc_mainbus_softc *sc =
+	    container_of(clk, struct gfrtc_mainbus_softc, sc_clkif);
+
+	/* Disable the interrupt. */
+	gfrtc_disable_interrupt(&sc->sc_gfrtc);
 }
 
 static int
@@ -123,7 +155,6 @@ gfrtc_mainbus_attach(device_t parent, device_t self, void *aux)
 	struct gfrtc_mainbus_softc * const sc = device_private(self);
 	struct mainbus_attach_args * const ma = aux;
 	const struct device_compatible_entry *dce;
-	char strbuf[INTR_STRING_BUFSIZE];
 
 	sc->sc_gfrtc.sc_dev = self;
 	sc->sc_gfrtc.sc_bst = ma->ma_st;
@@ -143,16 +174,14 @@ gfrtc_mainbus_attach(device_t parent, device_t self, void *aux)
 		/*
 		 * We are the one of the clock interrupts.
 		 */
-		sc->sc_ih = intr_establish(gfrtc_isrs[(int)dce->value],
-		    NULL, ma->ma_irq, IPL_SCHED, 0);
-		KASSERT(sc->sc_ih != NULL);
-		aprint_normal_dev(self, "%s interrupting at %s\n",
-		    clock_name((int)dce->value),
-		    intr_string(sc->sc_ih, strbuf, sizeof(strbuf)));
-		sc->sc_clock_args.ca_initfunc = gfrtc_mainbus_initclock;
-		sc->sc_clock_args.ca_arg = sc;
-		sc->sc_clock_args.ca_which = (int)dce->value;
-		clock_attach(self, &sc->sc_clock_args, gfrtc_delay);
+		sc->sc_irq = ma->ma_irq;
+		sc->sc_clkif.clk_dev = self;
+		sc->sc_clkif.clk_delay = gfrtc_mainbus_delay;
+		sc->sc_clkif.clk_init = gfrtc_mainbus_init;
+		sc->sc_clkif.clk_arm = gfrtc_mainbus_arm;
+		sc->sc_clkif.clk_intr = gfrtc_mainbus_intr;
+		sc->sc_clkif.clk_disarm = gfrtc_mainbus_disarm;
+		clock_attach(&sc->sc_clkif);
 		break;
 
 	default:

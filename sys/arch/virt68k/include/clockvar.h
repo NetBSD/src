@@ -1,4 +1,4 @@
-/*	$NetBSD: clockvar.h,v 1.1 2024/01/02 07:41:00 thorpej Exp $	*/
+/*	$NetBSD: clockvar.h,v 1.2 2026/11/30 01:34:32 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 1996, 2002, 2023 The NetBSD Foundation, Inc.
@@ -33,6 +33,7 @@
 #define _VIRT68K_CLOCKVAR_H_
 
 #include <sys/evcnt.h>
+#include <sys/queue.h>
 #include <dev/clock_subr.h>
 
 extern	int clock_statvar;
@@ -42,22 +43,29 @@ struct clockframe;
 #define	CLOCK_NONE		-1
 #define	CLOCK_HARDCLOCK		0
 #define	CLOCK_STATCLOCK		1
-#define	NCLOCKS			2
+#define	CLOCK_DELAYCLOCK	2
+#define	NCLOCKS			3
 
-struct clock_attach_args {
-	void			(*ca_initfunc)(void *, unsigned int,
-				    struct evcnt *ev,
-				    void (*func)(struct clockframe *));
-	void			*ca_arg;
-	struct evcnt		*ca_parent_evcnt;
-	int			ca_which;
+struct clock_if {
+	TAILQ_ENTRY(clock_if)	clk_list;
+
+	/* Initialized by clock hardware driver */
+	device_t		clk_dev;
+	struct evcnt		*clk_parent_evcnt;
+	int			clk_priority;
+	void			(*clk_delaycal)(struct clock_if *,
+						unsigned int *);
+	void			(*clk_delay)(struct clock_if *, unsigned int);
+	int			(*clk_init)(struct clock_if *, int (*)(void *));
+	int			(*clk_arm)(struct clock_if *, unsigned int);
+	void			(*clk_intr)(struct clock_if *);
+	void			(*clk_disarm)(struct clock_if *);
+
+	/* Initialized by clock_attach() */
+	int			clk_which;
 };
 
-const char *clock_name(int);
-void	clock_attach(device_t, struct clock_attach_args *,
-	    void (*)(device_t, unsigned int));
-
-extern void *clock_devices[NCLOCKS];
+void	clock_attach(struct clock_if *);
 
 /*
  * Macro to compute a new randomized interval.  The intervals are
@@ -71,11 +79,5 @@ extern void *clock_devices[NCLOCKS];
 		do { r = random() & (var - 1); } while (r == 0);	\
 		(statmin + r);						\
 	})
-
-/*
- * Sun chose the year `68' as their base count, so that
- * cl_year==0 means 1968.
- */
-#define YEAR0   1968
 
 #endif /* _VIRT68K_CLOCKVAR_H_ */

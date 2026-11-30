@@ -1,7 +1,7 @@
-/*      $NetBSD: clock.c,v 1.2 2024/01/08 05:11:32 thorpej Exp $	*/
+/*      $NetBSD: clock.c,v 1.3 2026/11/30 01:34:32 thorpej Exp $	*/
 
 /*-
- * Copyright (c) 2023 The NetBSD Foundation, Inc.
+ * Copyright (c) 2023, 2025, 2026 The NetBSD Foundation, Inc.
  * All rights reserved.
  *
  * This code is derived from software contributed to The NetBSD Foundation
@@ -70,7 +70,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: clock.c,v 1.2 2024/01/08 05:11:32 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: clock.c,v 1.3 2026/11/30 01:34:32 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/kernel.h>
@@ -82,21 +82,23 @@ __KERNEL_RCSID(0, "$NetBSD: clock.c,v 1.2 2024/01/08 05:11:32 thorpej Exp $");
 #include <machine/bus.h>
 
 static struct clock_vars {
-	struct clock_attach_args *args;
-	struct evcnt counter;
-} virt68k_clocks[NCLOCKS];
-
-static struct clock_handlers {
 	const char *name;
-	void (*func)(struct clockframe *);
-} virt68k_clock_handlers[] = {
-[CLOCK_HARDCLOCK]	=	{ .name = "hardclock",
-				  .func = hardclock },
-[CLOCK_STATCLOCK]	=	{ .name = "statclock",
-				  .func = statclock },
+	struct clock_if *clkif;
+	struct evcnt counter;
+} m68k_clocks[NCLOCKS] = {
+	[CLOCK_HARDCLOCK] = {
+		.name = "hardclock",
+	},
+	[CLOCK_STATCLOCK] = {
+		.name = "statclock",
+	},
+	[CLOCK_DELAYCLOCK] = {
+		.name = "delay",
+	},
 };
 
-void	*clock_devices[NCLOCKS];
+static TAILQ_HEAD(, clock_if) clock_candidates =
+    TAILQ_HEAD_INITIALIZER(clock_candidates);
 
 /*
  * Statistics clock interval and variance, in usec.  Variance must be a
@@ -110,52 +112,73 @@ void	*clock_devices[NCLOCKS];
 int	clock_statvar = 8192;
 int	clock_statmin;		/* statclock interval - (1/2 * variance) */
 
-static void (*clock_delay_func)(device_t, unsigned int);
-static device_t clock_delay_dev;
+static int
+clock_hardclock_intr(void *v)
+{
+	struct clock_if * const clk = m68k_clocks[CLOCK_HARDCLOCK].clkif;
+
+	/* ACK interrupt, re-load timer. */
+	(*clk->clk_intr)(clk);
+
+	m68k_clocks[CLOCK_HARDCLOCK].counter.ev_count++;
+	hardclock((struct clockframe *)v);
+
+	return 1;
+}
+
+static int
+clock_statclock_intr(void *v)
+{
+	struct clock_if * const clk = m68k_clocks[CLOCK_STATCLOCK].clkif;
+
+	/* ACK interrupt, re-load timer. */
+	/* XXX add variance */
+	(*clk->clk_intr)(clk);
+
+	m68k_clocks[CLOCK_STATCLOCK].counter.ev_count++;
+	statclock((struct clockframe *)v);
+
+	return 1;
+}
 
 /*
  * Common parts of clock autoconfiguration.
  */
 void
-clock_attach(device_t dev, struct clock_attach_args *ca,
-    void (*delay_func)(device_t, unsigned int))
+clock_attach(struct clock_if *clk)
 {
-	/* Hook up that which we need. */
-	KASSERT(ca->ca_which >= 0);
-	KASSERT(ca->ca_which < NCLOCKS);
+	struct clock_if *lclk;
 
-	KASSERT(clock_devices[ca->ca_which] == NULL);
-	KASSERT(virt68k_clocks[ca->ca_which].args == NULL);
+	clk->clk_which = CLOCK_NONE;
 
-	clock_devices[ca->ca_which] = ca->ca_arg;
-	virt68k_clocks[ca->ca_which].args = ca;
-
-	evcnt_attach_dynamic(&virt68k_clocks[ca->ca_which].counter,
-	    EVCNT_TYPE_INTR, ca->ca_parent_evcnt,
-	    device_xname(dev), virt68k_clock_handlers[ca->ca_which].name);
-
-	if (delay_func != NULL && clock_delay_dev == NULL) {
-		aprint_normal_dev(dev, "Using as delay() timer.\n");
-		clock_delay_func = delay_func;
-		clock_delay_dev = dev;
+	TAILQ_FOREACH(lclk, &clock_candidates, clk_list) {
+		if (clk->clk_priority > lclk->clk_priority) {
+			TAILQ_INSERT_BEFORE(lclk, clk, clk_list);
+			return;
+		}
 	}
+
+	TAILQ_INSERT_TAIL(&clock_candidates, clk, clk_list);
+
 }
 
 void
 delay(unsigned int usec)
 {
-	if (clock_delay_func != NULL) {
-		(*clock_delay_func)(clock_delay_dev, usec);
+	struct clock_if * const clk = m68k_clocks[CLOCK_DELAYCLOCK].clkif;
+
+	if (__predict_true(clk != NULL)) {
+		(*clk->clk_delay)(clk, usec);
 	}
 }
 
-const char *
+static const char *
 clock_name(int which)
 {
 	KASSERT(which >= 0);
 	KASSERT(which < NCLOCKS);
 
-	return virt68k_clock_handlers[which].name;
+	return m68k_clocks[which].name;
 }
 
 /*
@@ -168,9 +191,38 @@ void
 cpu_initclocks(void)
 {
 	int i, statint = 0, minint = 0;
+	struct clock_if *clk;
 
-	if (virt68k_clocks[CLOCK_HARDCLOCK].args == NULL) {
+	/*
+	 * Assign the clocks.  All the clocks with pre-assigned roles
+	 * are at the head of the list, and all of the unassigned clocks
+	 * are at the end, in priority order.
+	 */
+	TAILQ_FOREACH(clk, &clock_candidates, clk_list) {
+		if (clk->clk_which != CLOCK_NONE) {
+			KASSERT(m68k_clocks[clk->clk_which].clkif == NULL);
+			m68k_clocks[clk->clk_which].clkif = clk;
+		} else if (m68k_clocks[CLOCK_HARDCLOCK].clkif == NULL) {
+			clk->clk_which = CLOCK_HARDCLOCK;
+			m68k_clocks[CLOCK_HARDCLOCK].clkif = clk;
+		} else if (m68k_clocks[CLOCK_STATCLOCK].clkif == NULL) {
+			clk->clk_which = CLOCK_STATCLOCK;
+			m68k_clocks[CLOCK_STATCLOCK].clkif = clk;
+		}
+		if (m68k_clocks[CLOCK_DELAYCLOCK].clkif == NULL &&
+		    clk->clk_delay != NULL) {
+			if (clk->clk_which == CLOCK_NONE) {
+				clk->clk_which = CLOCK_DELAYCLOCK;
+			}
+			m68k_clocks[CLOCK_DELAYCLOCK].clkif = clk;
+		}
+	}
+
+	if (m68k_clocks[CLOCK_HARDCLOCK].clkif == NULL) {
 		panic("Clock not configured");
+	}
+	if (m68k_clocks[CLOCK_DELAYCLOCK].clkif == NULL) {
+		panic("Delay clock not configured");
 	}
 
 	if (1000000 % hz) {
@@ -179,7 +231,7 @@ cpu_initclocks(void)
 		tick = 1000000 / hz;
 	}
 
-	if (virt68k_clocks[CLOCK_STATCLOCK].args == NULL) {
+	if (m68k_clocks[CLOCK_STATCLOCK].clkif == NULL) {
 		aprint_normal("No statclock; using hardclock.\n");
 		stathz = 0;
 		statint = 0;
@@ -199,32 +251,57 @@ cpu_initclocks(void)
 	}
 
 	for (i = 0; i < NCLOCKS; i++) {
-		struct clock_attach_args *ca = virt68k_clocks[i].args;
+		clk = m68k_clocks[i].clkif;
 		unsigned int freq, interval;
+		int (*func)(void *);
+		int error;
 
-		if (ca == NULL) {
+		if (clk == NULL) {
 			continue;
 		}
 		switch (i) {
 		case CLOCK_HARDCLOCK:
 			freq = hz;
 			interval = tick;
+			func = clock_hardclock_intr;
 			break;
 
 		case CLOCK_STATCLOCK:
 			freq = stathz;
 			interval = statint;
+			func = clock_statclock_intr;
+			break;
+
+		case CLOCK_DELAYCLOCK:
+			freq = 0;
+			interval = 0;
+			func = NULL;
 			break;
 
 		default:
 			KASSERT(0);
 		}
 
-		aprint_normal("Initialzing %s: freq=%u Hz, interval=%u usec\n",
-		    clock_name(i), freq, interval);
-		ca->ca_initfunc(ca->ca_arg, interval,
-		    &virt68k_clocks[i].counter,
-		    virt68k_clock_handlers[i].func);
+		if (freq) {
+			aprint_normal_dev(clk->clk_dev,
+			    "%s: freq=%u Hz, interval=%u usec\n",
+			    clock_name(i), freq, interval);
+		} else {
+			aprint_normal_dev(clk->clk_dev, "%s\n",
+			    clock_name(i));
+		}
+		error = (*clk->clk_init)(clk, func);
+		if (error) {
+			panic("Failed to initialize %s for %s (error %d)",
+			    device_xname(clk->clk_dev),
+			    clock_name(i), error);
+		}
+		error = (*clk->clk_arm)(clk, interval);
+		if (error) {
+			panic("Failed to arm %s for %s (error %d)",
+			    device_xname(clk->clk_dev),
+			    clock_name(i), error);
+		}
 	}
 }
 
