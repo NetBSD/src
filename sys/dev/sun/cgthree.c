@@ -1,4 +1,4 @@
-/*	$NetBSD: cgthree.c,v 1.36 2022/09/25 21:30:29 thorpej Exp $ */
+/*	$NetBSD: cgthree.c,v 1.37 2026/11/30 22:30:31 uwe Exp $ */
 
 /*-
  * Copyright (c) 1998 The NetBSD Foundation, Inc.
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cgthree.c,v 1.36 2022/09/25 21:30:29 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cgthree.c,v 1.37 2026/11/30 22:30:31 uwe Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -71,7 +71,7 @@ __KERNEL_RCSID(0, "$NetBSD: cgthree.c,v 1.36 2022/09/25 21:30:29 thorpej Exp $")
 #include "ioconf.h"
 
 static void	cgthreeunblank(device_t);
-static void	cgthreeloadcmap(struct cgthree_softc *, int, int);
+static void	cgthreeloadcmap(struct cgthree_softc *, u_int, u_int);
 static void	cgthree_set_video(struct cgthree_softc *, int);
 static int	cgthree_get_video(struct cgthree_softc *);
 
@@ -344,11 +344,11 @@ cgthree_get_video(struct cgthree_softc *sc)
  * Load a subset of the current (new) colormap into the Brooktree DAC.
  */
 static void
-cgthreeloadcmap(struct cgthree_softc *sc, int start, int ncolors)
+cgthreeloadcmap(struct cgthree_softc *sc, u_int start, u_int ncolors)
 {
 	volatile struct bt_regs *bt;
 	u_int *ip;
-	int count;
+	u_int count;
 
 	ip = &sc->sc_cmap.cm_chip[BT_D4M3(start)];	/* start/4 * 3 */
 	count = BT_D4M3(start + ncolors - 1) - BT_D4M3(start) + 3;
