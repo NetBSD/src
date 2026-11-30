@@ -1,4 +1,4 @@
-/*	$NetBSD: r128fb.c,v 1.49 2026/11/29 12:09:12 macallan Exp $	*/
+/*	$NetBSD: r128fb.c,v 1.50 2026/11/30 09:50:57 macallan Exp $	*/
 
 /*
  * Copyright (c) 2007, 2012 Michael Lorenz
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: r128fb.c,v 1.49 2026/11/29 12:09:12 macallan Exp $");
+__KERNEL_RCSID(0, "$NetBSD: r128fb.c,v 1.50 2026/11/30 09:50:57 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -481,7 +481,7 @@ r128fb_ioctl(void *v, void *vs, u_long cmd, void *data, int flag,
 
 	case WSDISPLAYIO_GET_FBINFO:
 	{
-			struct wsdisplayio_fbinfo *fbi = data;
+		struct wsdisplayio_fbinfo *fbi = data;
 
 		return wsdisplayio_get_fbinfo(&ms->scr_ri, fbi);
 	}
@@ -565,13 +565,6 @@ r128fb_mmap(void *v, void *vs, off_t offset, int prot)
 	}
 #endif
 
-#ifdef OFB_ALLOW_OTHERS
-	if (offset >= 0x80000000) {
-		pa = bus_space_mmap(sc->sc_memt, offset, 0, prot,
-		    BUS_SPACE_MAP_LINEAR);
-		return pa;
-	}
-#endif
 	return -1;
 }
 
@@ -1339,7 +1332,7 @@ r128fb_set_cursor(struct r128fb_softc *sc, struct wsdisplay_cursor *wc)
 	if (redo_shape) {
 		/*
 		 * the cursor sprite is stored in video memory as a 64x64
-		 * bitmap with image and mask line-interleaved, and mask 
+		 * bitmap with mask and image line-interleaved, and mask 
 		 * inverted
 		 */
 		uint32_t *csr = sc->sc_cursor;
