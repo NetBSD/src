@@ -1,4 +1,4 @@
-/*	$NetBSD: cgsix.c,v 1.78 2026/08/08 13:15:15 macallan Exp $ */
+/*	$NetBSD: cgsix.c,v 1.79 2026/11/30 20:39:04 uwe Exp $ */
 
 /*-
  * Copyright (c) 1998 The NetBSD Foundation, Inc.
@@ -78,7 +78,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cgsix.c,v 1.78 2026/08/08 13:15:15 macallan Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cgsix.c,v 1.79 2026/11/30 20:39:04 uwe Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -145,7 +145,7 @@ static struct fbdriver cg6_fbdriver = {
 };
 
 static void cg6_reset (struct cgsix_softc *);
-static void cg6_loadcmap (struct cgsix_softc *, int, int);
+static void cg6_loadcmap (struct cgsix_softc *, u_int, u_int);
 static void cg6_loadomap (struct cgsix_softc *);
 static void cg6_setcursor (struct cgsix_softc *);/* set position */
 static void cg6_loadcursor (struct cgsix_softc *);/* set shape */
@@ -919,11 +919,11 @@ cg6_loadcursor(struct cgsix_softc *sc)
  * Load a subset of the current (new) colormap into the color DAC.
  */
 static void
-cg6_loadcmap(struct cgsix_softc *sc, int start, int ncolors)
+cg6_loadcmap(struct cgsix_softc *sc, u_int start, u_int ncolors)
 {
 	volatile struct bt_regs *bt;
 	u_int *ip, i;
-	int count;
+	u_int count;
 
 	ip = &sc->sc_cmap.cm_chip[BT_D4M3(start)];	/* start/4 * 3 */
 	count = BT_D4M3(start + ncolors - 1) - BT_D4M3(start) + 3;
