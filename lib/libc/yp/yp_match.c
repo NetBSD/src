@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_match.c,v 1.22 2026/12/01 21:54:22 riastradh Exp $	 */
+/*	$NetBSD: yp_match.c,v 1.23 2026/12/01 21:59:28 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_match.c,v 1.22 2026/12/01 21:54:22 riastradh Exp $");
+__RCSID("$NetBSD: yp_match.c,v 1.23 2026/12/01 21:59:28 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -165,7 +165,7 @@ int
 yp_match(const char *indomain, const char *inmap, const char *inkey,
 	int inkeylen, char **outval, int *outvallen)
 {
-	struct dom_binding *ysd;
+	struct dom_binding *ysd = NULL;
 	struct ypresp_val yprv;
 	struct ypreq_key yprk;
 	int r = ~RPC_SUCCESS, nerrs = 0, error;

@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_order.c,v 1.16 2026/12/01 21:53:18 riastradh Exp $	 */
+/*	$NetBSD: yp_order.c,v 1.17 2026/12/01 21:59:28 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_order.c,v 1.16 2026/12/01 21:53:18 riastradh Exp $");
+__RCSID("$NetBSD: yp_order.c,v 1.17 2026/12/01 21:59:28 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -45,7 +45,7 @@ __weak_alias(yp_order,_yp_order)
 int
 yp_order(const char *indomain, const char *inmap, int *outorder)
 {
-	struct dom_binding *ysd;
+	struct dom_binding *ysd = NULL;
 	struct ypresp_order ypro;
 	struct ypreq_nokey yprnk;
 	int r = ~RPC_SUCCESS, nerrs = 0, error;
