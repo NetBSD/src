@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.28 2019/06/02 17:18:57 thorpej Exp $
+#	$NetBSD: Makefile,v 1.29 2026/12/01 12:13:45 hkenken Exp $
 
 .include <bsd.own.mk>
 .include "${NETBSDSRCDIR}/distrib/common/Makefile.distrib"
@@ -56,6 +56,10 @@ ARCH_TARGETS=	ADI_BRH		ADI_BRH		ADI_BRH_sd0	\
 								\
 		TEAMASA_NPWR	IQ80310		TEAMASA_NPWR_sd0 \
 		0x00080000	netbsd-sd0
+.elif ${MACHINE_ARCH} == "earmv7" || ${MACHINE_ARCH} == "earmv7hf"
+# Little endian ARMv7 platforms.
+ARCH_TARGETS=	NETWALKER	NETWALKER	NETWALKER	\
+		0x90008000	netbsd-ld0
 .elif ${MACHINE_ARCH} == "armeb" || \
       ${MACHINE_ARCH} == "earmeb" || ${MACHINE_ARCH} == "earmv5eb"
 # Big endian ARMv5 platforms.

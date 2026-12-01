@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.12 2013/05/02 03:56:41 matt Exp $
+#	$NetBSD: Makefile,v 1.13 2026/12/01 12:13:44 hkenken Exp $
 
 .include <bsd.endian.mk>
 
@@ -13,6 +13,11 @@ SUBDIR+= SMDK2410_flash_0x00000000
 SUBDIR+= SMDK2800_flash_0x00000000
 SUBDIR+= SMDK2800_flash_0x00100000
 SUBDIR+= TS7200_flash_0x60660000
+
+.if !empty(MACHINE_ARCH:Mearmv7*)
+SUBDIR+= NETWALKER_dram_0x90008000
+.endif
+
 .endif
 
 .include <bsd.subdir.mk>

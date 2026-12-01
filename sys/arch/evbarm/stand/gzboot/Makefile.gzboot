@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile.gzboot,v 1.38 2020/02/12 19:55:32 thorpej Exp $
+#	$NetBSD: Makefile.gzboot,v 1.39 2026/12/01 12:13:44 hkenken Exp $
 
 NOMAN=  # defined
 
@@ -36,7 +36,6 @@ STARTFILE= srtbegin.o
 CPPFLAGS+= -nostdinc -I. -I${EVBARM_STAND}/gzboot -I${EVBARM_STAND}/board
 CPPFLAGS+= -I${S} -I${S}/arch -I${S}/lib/libsa
 CPPFLAGS+= -I${S}/../common/dist/zlib
-CPPFLAGS+= ${ARM_APCS_FLAGS}
 
 CPPFLAGS+= -D_STANDALONE
 
@@ -52,6 +51,9 @@ CPPFLAGS+= -DLOADADDR=${LOADADDR}
 .if defined(GZSRCADDR)
 CPPFLAGS+= -DGZSRCADDR=${GZSRCADDR}
 .endif
+
+CPPFLAGS+= -mfloat-abi=soft
+CPPFLAGS+= -mno-unaligned-access
 
 COPTS+=	-ffreestanding
 COPTS+=	-fno-stack-protector

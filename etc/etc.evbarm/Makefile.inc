@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile.inc,v 1.145 2026/10/04 03:44:46 gutteridge Exp $
+#	$NetBSD: Makefile.inc,v 1.146 2026/12/01 12:13:45 hkenken Exp $
 #
 #	etc.evbarm/Makefile.inc -- evbarm-specific etc Makefile targets
 #
@@ -68,6 +68,8 @@ KERNEL_SETS.armv6hf+=	 	RPI2
 
 KERNEL_SETS.armv7+=		GENERIC
 KERNEL_SETS.armv7hf+=		GENERIC
+KERNEL_SETS.armv7+=		NETWALKER
+KERNEL_SETS.armv7hf+=		NETWALKER
 
 KERNEL_SETS.arm64+=		GENERIC64
 KERNEL_SETS.arm64+=		GENERIC64_PMAPMI
