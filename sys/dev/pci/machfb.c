@@ -1,4 +1,4 @@
-/*	$NetBSD: machfb.c,v 1.110 2026/09/06 17:29:26 macallan Exp $	*/
+/*	$NetBSD: machfb.c,v 1.111 2026/12/01 11:25:11 macallan Exp $	*/
 
 /*
  * Copyright (c) 2002 Bang Jun-Young
@@ -34,7 +34,7 @@
 
 #include <sys/cdefs.h>
 __KERNEL_RCSID(0,
-	"$NetBSD: machfb.c,v 1.110 2026/09/06 17:29:26 macallan Exp $");
+	"$NetBSD: machfb.c,v 1.111 2026/12/01 11:25:11 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -2028,6 +2028,9 @@ mach64_ioctl(void *v, void *vs, u_long cmd, void *data, int flag,
 		machfb_blank(sc, new_mode == WSDISPLAYIO_VIDEO_ON ? 0 : 1);
 		return 0;
 	}
+	case WSDISPLAYIO_GVIDEO:
+		*(int*)data = sc->sc_blanked ? WSDISPLAYIO_VIDEO_OFF : WSDISPLAYIO_VIDEO_ON;
+		return 0;
 	}
 	return EPASSTHROUGH;
 }
