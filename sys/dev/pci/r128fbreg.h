@@ -1,4 +1,4 @@
-/*	$NetBSD: r128fbreg.h,v 1.7 2026/11/29 12:08:51 macallan Exp $	*/
+/*	$NetBSD: r128fbreg.h,v 1.8 2026/12/01 08:45:58 macallan Exp $	*/
 
 /*
  * Copyright 1999, 2000 ATI Technologies Inc., Markham, Ontario,
@@ -311,7 +311,7 @@
 #       define R128_V2CLK_SRC_SEL_P2PLLCLK 0x03
 #define R128_HTOTAL2_CNTL                 0x002e /* PLL */
 
-/* CTRCs */
+/* CRTCs */
 #define R128_CRTC_GEN_CNTL                0x0050
 #       define R128_CRTC_DBL_SCAN_EN      (1 <<  0)
 #       define R128_CRTC_INTERLACE_EN     (1 <<  1)
