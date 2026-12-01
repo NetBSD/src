@@ -1,4 +1,4 @@
-/*	$NetBSD: float.h,v 1.10 2005/12/11 12:19:34 christos Exp $	*/
+/*	$NetBSD: float.h,v 1.11 2026/12/01 16:37:59 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1989 Regents of the University of California.
@@ -40,11 +40,8 @@
 #define FLT_RADIX	2		/* b */
 #define FLT_ROUNDS	1		/* FP addition rounds to nearest */
 
-#if !defined(_ANSI_SOURCE) && !defined(_POSIX_C_SOURCE) && \
-    !defined(_XOPEN_SOURCE) || \
-    ((__STDC_VERSION__ - 0) >= 199901L) || \
+#if ((__STDC_VERSION__ - 0) >= 199901L) || \
     ((_POSIX_C_SOURCE - 0) >= 200112L) || \
-    ((_XOPEN_SOURCE  - 0) >= 600) || \
     defined(_ISOC99_SOURCE) || defined(_NETBSD_SOURCE)
 #if __GNUC_PREREQ__(3, 3)
 #define	FLT_EVAL_METHOD	__FLT_EVAL_METHOD__
@@ -53,8 +50,8 @@
 					   constants just to the range and
 					   precision of the type */
 #endif /* GCC >= 3.3 */
-#endif /* !defined(_ANSI_SOURCE) && ... */
-					   
+#endif /* C99 || POSIX.1-2001 || _NETBSD_SOURCE */
+
 #define FLT_MANT_DIG	24		/* p */
 #define FLT_EPSILON	1.19209290E-7F	/* b**(1-p) */
 #define FLT_DIG		6		/* floor((p-1)*log10(b))+(b == 10) */
@@ -85,12 +82,22 @@
 #define LDBL_MAX	DBL_MAX
 #define LDBL_MAX_10_EXP	DBL_MAX_10_EXP
 
-#if !defined(_ANSI_SOURCE) && !defined(_POSIX_C_SOURCE) && \
-    !defined(_XOPEN_SOURCE) || \
-    ((__STDC_VERSION__ - 0) >= 199901L) || \
+#if ((__STDC_VERSION__ - 0) >= 199901L) || \
     ((_POSIX_C_SOURCE - 0) >= 200112L) || \
-    ((_XOPEN_SOURCE  - 0) >= 600) || \
     defined(_ISOC99_SOURCE) || defined(_NETBSD_SOURCE)
 #define	DECIMAL_DIG	18		/* ceil((1+p*log10(b))-(b==10) */
-#endif
+#endif	/* C99 || POSIX.1-2001 || _NETBSD_SOURCE */
+
+/* C11 and POSIX.1-2024 additions */
+#if ((__STDC_VERSION__ - 0) >= 201112L) || \
+    ((_POSIX_C_SOURCE - 0) >= 202405L) || \
+    defined(_ISOC11_SOURCE) || defined(_NETBSD_SOURCE)
+#define	FLT_DECIMAL_DIG		__FLT_DECIMAL_DIG__
+#define	DBL_DECIMAL_DIG		__DBL_DECIMAL_DIG__
+#define	LDBL_DECIMAL_DIG	__LDBL_DECIMAL_DIG__
+#define	FLT_TRUE_MIN		__FLT_MIN__
+#define	DBL_TRUE_MIN		__DBL_MIN__
+#define	LDBL_TRUE_MIN		__LDBL_MIN__
+#endif	/* C11 || POSIX.1-2024 || _NETBSD_SOURCE */
+
 #endif	/* _VAX_FLOAT_H_ */
