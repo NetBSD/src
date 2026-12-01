@@ -1,4 +1,4 @@
-/*	$NetBSD: pam_ksu.c,v 1.11 2023/09/07 11:27:57 riastradh Exp $	*/
+/*	$NetBSD: pam_ksu.c,v 1.12 2026/12/01 10:26:38 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2002 Jacques A. Vidrine <nectar@FreeBSD.org>
@@ -29,7 +29,7 @@
 #ifdef __FreeBSD__
 __FBSDID("$FreeBSD: src/lib/libpam/modules/pam_ksu/pam_ksu.c,v 1.5 2004/02/10 10:13:21 des Exp $");
 #else
-__RCSID("$NetBSD: pam_ksu.c,v 1.11 2023/09/07 11:27:57 riastradh Exp $");
+__RCSID("$NetBSD: pam_ksu.c,v 1.12 2026/12/01 10:26:38 riastradh Exp $");
 #endif
 
 #include <sys/param.h>
@@ -53,6 +53,7 @@ static const char superuser[] = "root";
 
 static void	log_krb5(krb5_context, krb5_error_code, const char *, ...)
     __printflike(3, 4);
+static int	auth_krb5_possible(krb5_context);
 static krb5_error_code	get_su_principal(krb5_context, const char *,
     const char *, char **, krb5_principal *);
 static int	auth_krb5(pam_handle_t *, krb5_context, const char *,
@@ -86,6 +87,11 @@ pam_sm_authenticate(pam_handle_t *pamh, int flags __unused,
 		pamret = PAM_SERVICE_ERR;
 		goto out;
 	}
+	rv = auth_krb5_possible(context);
+	if (rv != 0) {
+		pamret = PAM_AUTH_ERR;
+		goto out;
+	}
 	rv = get_su_principal(context, user, ruser, &su_principal_name, &su_principal);
 	if (rv != 0) {
 		pamret = PAM_AUTH_ERR;
@@ -109,6 +115,139 @@ pam_sm_setcred(pam_handle_t *pamh __unused, int flags __unused,
 {
 
 	return (PAM_SUCCESS);
+}
+
+/*
+ * Quietly test whether krb5 authentication is possible: whether we
+ * have a service key that we can use to authenticate a ticket in order
+ * to verify a user's password.  Do this without any any network
+ * traffic or log messages.
+ */
+static int
+auth_krb5_possible(krb5_context context)
+{
+	krb5_keytab keytab = NULL;
+	char hostname[MAXHOSTNAMELEN];
+	krb5_principal princ = NULL;
+	krb5_kt_cursor cursor;
+	krb5_keytab_entry entry;
+	int iterating = 0, foundcandidate = 0;
+	krb5_error_code rv;
+
+	/*
+	 * Get the default keytab.  We will iterate over it.
+	 */
+	rv = krb5_kt_default(context, &keytab);
+	if (rv) {
+		log_krb5(context, rv, "krb5_kt_default");
+		goto out;
+	}
+
+	/*
+	 * Create a principal host/$(hostname) to look for in any realm
+	 * in the keytab.
+	 *
+	 * Use an empty realm rather than NULL so we don't trigger any
+	 * default realm resolution, which may incur network traffic
+	 * for DNS autoconfiguration -- we're not going to use the
+	 * realm anyway.
+	 */
+	if (gethostname(hostname, sizeof(hostname)) == -1) {
+		rv = ENOENT;
+		goto out;
+	}
+	rv = krb5_make_principal(context, &princ, /*realm*/"",
+	    "host", hostname, NULL);
+	if (rv) {
+		log_krb5(context, rv, "krb5_make_principal");
+		goto out;
+	}
+
+	/*
+	 * Iterate over the keytab until we find host/$(hostname) in
+	 * any realm.  If we can't find one, we have no hope of
+	 * authenticating any user with krb5.
+	 *
+	 * We do this instead of krb5_sname_to_principal and
+	 * krb5_kt_read_service_key because krb5_sname_to_principal
+	 * tries to determine a realm for the hostname first -- which
+	 * may entail network traffic, which we are trying to avoid
+	 * before we have even decided to do krb5-based password
+	 * verification.
+	 *
+	 * https://github.com/heimdal/heimdal/issues/1157
+	 */
+	rv = krb5_kt_start_seq_get(context, keytab, &cursor);
+	if (rv) {
+		log_krb5(context, rv, "krb5_kt_start_seq_get");
+		goto out;
+	}
+	iterating = 1;
+
+	while ((rv = krb5_kt_next_entry(context, keytab, &entry, &cursor))
+	    == 0) {
+		if (krb5_principal_compare_any_realm(context, entry.principal,
+			princ)) {
+			foundcandidate = 1;
+			break;
+		}
+	}
+
+	/*
+	 * If we didn't find a candidate service key for
+	 * host/$(hostname), we're done -- we cannot possibly do secure
+	 * krb5 login.  (We could do insecure krb5 login, which is to
+	 * say, using login(1) as a kinit(1) wrapper; if you really
+	 * want that, you can use pam-based login(1) with pam_krb5(8)
+	 * and the `allow_kdc_spoof' option.)
+	 */
+	if (!foundcandidate) {
+		rv = ENOENT;
+		goto out;
+	}
+
+	/*
+	 * Stop iteration; if anything went wrong with iteration, fail.
+	 */
+	iterating = 0;
+	rv = krb5_kt_end_seq_get(context, keytab, &cursor);
+	if (rv) {
+		log_krb5(context, rv, "krb5_kt_end_seq_get");
+		goto out;
+	}
+
+	/*
+	 * At this point, we could also try krb5_sname_to_principal and
+	 * krb5_kt_read_service_key to determine the realm for this
+	 * hostname and verify we have a service key for
+	 * host/$(hostname)@${REALM} -- not just host/$(hostname) in
+	 * some other realm.
+	 *
+	 * But krb5_sname_to_principal can already trigger network
+	 * traffic just to determine the realm for this hostname, and
+	 * that's all we're trying to avoid before we let Kerberos
+	 * taste the user's password at all.
+	 */
+
+	/*
+	 * Success!
+	 *
+	 * Note: We don't need to keep the keytab entry around; it will
+	 * be loaded again later.  This isn't a TOCTOU security issue
+	 * because we're only testing whether we have a key to avoid
+	 * wasting time waiting for any network traffic -- the current
+	 * service key will still be used to verify tickets later for
+	 * security.
+	 */
+	rv = 0;
+
+out:	if (iterating)
+		krb5_kt_end_seq_get(context, keytab, &cursor);
+	if (keytab)
+		krb5_kt_close(context, keytab);
+	if (princ)
+		krb5_free_principal(context, princ);
+	return rv;
 }
 
 /* Authenticate using Kerberos 5.
