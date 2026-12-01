@@ -1,4 +1,4 @@
-/*	$NetBSD: k5login.c,v 1.35 2026/12/01 10:25:50 riastradh Exp $	*/
+/*	$NetBSD: k5login.c,v 1.36 2026/12/01 10:26:06 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1990 The Regents of the University of California.
@@ -51,7 +51,7 @@
 #if 0
 static char sccsid[] = "@(#)klogin.c	5.11 (Berkeley) 7/12/92";
 #endif
-__RCSID("$NetBSD: k5login.c,v 1.35 2026/12/01 10:25:50 riastradh Exp $");
+__RCSID("$NetBSD: k5login.c,v 1.36 2026/12/01 10:26:06 riastradh Exp $");
 #endif /* not lint */
 
 #ifdef KERBEROS5
@@ -320,16 +320,19 @@ k5_verify_creds(krb5_context c, krb5_ccache ccache)
 {
 	char phost[MAXHOSTNAMELEN];
 	int retval;
-	krb5_principal princ;
+	krb5_principal princ = NULL;
 	krb5_error_code kerror;
 	krb5_data packet;
 	krb5_auth_context auth_context = NULL;
 	krb5_ticket *ticket = NULL;
 
+	krb5_data_zero(&packet);
+
 	kerror = krb5_sname_to_principal(c, 0, 0, KRB5_NT_SRV_HST, &princ);
 	if (kerror) {
 		krb5_warn(kcontext, kerror, "constructing local service name");
-		return (-1);
+		retval = -1;
+		goto EGRESS;
 	}
 
 	/* XXX there should be a krb5 function like mk_req, but taking a full
@@ -374,8 +377,11 @@ k5_verify_creds(krb5_context c, krb5_ccache ccache)
 EGRESS:
 	if (auth_context)
 		krb5_auth_con_free(c, auth_context);
-	krb5_free_principal(c, princ);
-	/* possibly ticket and packet need freeing here as well */
+	if (ticket)
+		krb5_free_ticket(c, ticket);
+	krb5_data_free(&packet);
+	if (princ)
+		krb5_free_principal(c, princ);
 	return (retval);
 }
 
