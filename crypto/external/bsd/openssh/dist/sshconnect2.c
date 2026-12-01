@@ -1,4 +1,4 @@
-/*	$NetBSD: sshconnect2.c,v 1.55 2026/10/07 17:32:08 christos Exp $	*/
+/*	$NetBSD: sshconnect2.c,v 1.56 2026/12/01 17:14:45 riastradh Exp $	*/
 /* $OpenBSD: sshconnect2.c,v 1.394 2026/09/16 00:31:27 djm Exp $ */
 
 /*
@@ -27,7 +27,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: sshconnect2.c,v 1.55 2026/10/07 17:32:08 christos Exp $");
+__RCSID("$NetBSD: sshconnect2.c,v 1.56 2026/12/01 17:14:45 riastradh Exp $");
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -336,6 +336,9 @@ struct cauthctxt {
 	/* gssapi */
 	gss_OID_set gss_supported_mechs;
 	u_int mech_tried;
+#endif
+#ifdef KRB5
+	int krb5_tried;
 #endif
 	/* pubkey */
 	struct idlist keys;
@@ -2521,6 +2524,9 @@ userauth_kerberos(struct ssh *ssh)
 	int r;
 	Authctxt *authctxt = ssh->authctxt;
 
+	if (authctxt->krb5_tried)
+		return (0);
+	authctxt->krb5_tried = 1;
 	if (ssh_krb5_helper(ssh, &ap) == 0)
 		return (0);
 
