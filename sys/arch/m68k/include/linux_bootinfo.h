@@ -1,4 +1,4 @@
-/*	$NetBSD: linux_bootinfo.h,v 1.6 2026/07/12 22:21:59 thorpej Exp $	*/
+/*	$NetBSD: linux_bootinfo.h,v 1.7 2026/12/01 04:38:23 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 2023 The NetBSD Foundation, Inc.
@@ -70,6 +70,7 @@ struct bi_record {
 #define	BI_VIRT_GF_TTY_BASE	BI_MACHDEP(3)
 #define	BI_VIRT_VIRTIO_BASE	BI_MACHDEP(4)
 #define	BI_VIRT_CTRL_BASE	BI_MACHDEP(5)
+			/*	BI_MACHDEP(6) deprecated for VIRT */
 
 /*
  * FDT bootinfo record types.
