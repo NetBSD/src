@@ -1,4 +1,4 @@
-/*	$NetBSD: monitor.c,v 1.53 2026/10/07 17:32:07 christos Exp $	*/
+/*	$NetBSD: monitor.c,v 1.54 2026/12/01 09:12:56 riastradh Exp $	*/
 /* $OpenBSD: monitor.c,v 1.259 2026/09/16 00:37:07 djm Exp $ */
 
 /*
@@ -28,7 +28,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: monitor.c,v 1.53 2026/10/07 17:32:07 christos Exp $");
+__RCSID("$NetBSD: monitor.c,v 1.54 2026/12/01 09:12:56 riastradh Exp $");
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
@@ -1221,7 +1221,7 @@ mm_answer_pam_query(struct ssh *ssh, int sock, struct sshbuf *m)
 	}
 	free(prompts);
 	free(echo_on);
-	auth_method = "keyboard-interactive/pam";
+	auth_method = "keyboard-interactive";
 	auth_submethod = "pam";
 	mm_request_send(sock, MONITOR_ANS_PAM_QUERY, m);
 	return (0);
@@ -1261,7 +1261,7 @@ mm_answer_pam_respond(struct ssh *ssh, int sock, struct sshbuf *m)
 	if ((r = sshbuf_put_u32(m, ret)) != 0)
 		fatal("%s: buffer error: %s", __func__, ssh_err(r));
 	mm_request_send(sock, MONITOR_ANS_PAM_RESPOND, m);
-	auth_method = "keyboard-interactive/pam";
+	auth_method = "keyboard-interactive";
 	auth_submethod = "pam";
 	if (ret == 0)
 		sshpam_authok = sshpam_ctxt;
@@ -1282,7 +1282,7 @@ mm_answer_pam_free_ctx(struct ssh *ssh, int sock, struct sshbuf *m)
 	mm_request_send(sock, MONITOR_ANS_PAM_FREE_CTX, m);
 	/* Allow another attempt */
 	monitor_permit(mon_dispatch, MONITOR_REQ_PAM_INIT_CTX, 1);
-	auth_method = "keyboard-interactive/pam";
+	auth_method = "keyboard-interactive";
 	auth_submethod = "pam";
 	return r;
 }
