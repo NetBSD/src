@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.S,v 1.111 2026/11/06 07:14:04 skrll Exp $	*/
+/*	$NetBSD: locore.S,v 1.112 2026/12/01 18:23:30 skrll Exp $	*/
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -37,7 +37,7 @@
 #include <aarch64/asm.h>
 #include "assym.h"
 
-RCSID("$NetBSD: locore.S,v 1.111 2026/11/06 07:14:04 skrll Exp $")
+RCSID("$NetBSD: locore.S,v 1.112 2026/12/01 18:23:30 skrll Exp $")
 
 #ifdef AARCH64_DEVICE_MEM_NONPOSTED
 #define	MAIR_DEVICE_MEM		MAIR_DEVICE_nGnRnE
@@ -881,7 +881,7 @@ init_mmutable:
 	adrl	x8, _C_LABEL(fdt_addr_r)
 	ldr	x8, [x8]
 
-	mov	x0, x8				/* va */
+	mov	x0, x8				/* va = fdt_addr_r (physical) */
 	mov	x1, x8				/* pa */
 	mov	x2, #L2_SIZE			/* size */
 	mov	x3, #L2_SIZE			/* blocksize */
