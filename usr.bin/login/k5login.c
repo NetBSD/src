@@ -1,4 +1,4 @@
-/*	$NetBSD: k5login.c,v 1.33 2012/04/24 16:52:26 christos Exp $	*/
+/*	$NetBSD: k5login.c,v 1.34 2026/12/01 10:25:33 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1990 The Regents of the University of California.
@@ -51,7 +51,7 @@
 #if 0
 static char sccsid[] = "@(#)klogin.c	5.11 (Berkeley) 7/12/92";
 #endif
-__RCSID("$NetBSD: k5login.c,v 1.33 2012/04/24 16:52:26 christos Exp $");
+__RCSID("$NetBSD: k5login.c,v 1.34 2026/12/01 10:25:33 riastradh Exp $");
 #endif /* not lint */
 
 #ifdef KERBEROS5
@@ -123,7 +123,7 @@ int
 k5_verify_creds(krb5_context c, krb5_ccache ccache)
 {
 	char phost[MAXHOSTNAMELEN];
-	int retval, have_keys;
+	int retval;
 	krb5_principal princ;
 	krb5_keyblock *kb = 0;
 	krb5_error_code kerror;
@@ -144,7 +144,11 @@ k5_verify_creds(krb5_context c, krb5_ccache ccache)
 	if (kb)
 		krb5_free_keyblock(c, kb);
 	/* any failure means we don't have keys at all. */
-	have_keys = kerror ? 0 : 1;
+	if (kerror) {
+		krb5_warn(kcontext, kerror, "no keytab to authenticate kdc");
+		retval = -1;
+		goto EGRESS;
+	}
 
 	/* XXX there should be a krb5 function like mk_req, but taking a full
 	 * principal, instead of a service/hostname.  (Did I miss one?) */
@@ -159,22 +163,7 @@ k5_verify_creds(krb5_context c, krb5_ccache ccache)
 		krb5_auth_con_free(c, auth_context);
 		auth_context = NULL;
 	}
-	if (kerror == KRB5KDC_ERR_S_PRINCIPAL_UNKNOWN) {
-		/* we have a service key, so something should be
-		 * in the database, therefore this error packet could
-		 * have come from an attacker. */
-		if (have_keys) {
-			retval = -1;
-			goto EGRESS;
-		}
-		/* but if it is unknown and we've got no key, we don't
-		 * have any security anyhow, so it is ok. */
-		else {
-			retval = 0;
-			goto EGRESS;
-		}
-	}
-	else if (kerror) {
+	if (kerror) {
 		krb5_warn(kcontext, kerror,
 			  "Unable to verify Kerberos V5 TGT: %s", phost);
 		k5_log(kcontext, kerror, "Kerberos V5 TGT bad");
@@ -185,25 +174,9 @@ k5_verify_creds(krb5_context c, krb5_ccache ccache)
 	kerror = krb5_rd_req(c, &auth_context, &packet,
 	                     princ, NULL, NULL, &ticket);
 	if (kerror) {
-		if (!have_keys) {
-			/* The krb5 errors aren't specified well, but I think
-			 * these values cover the cases we expect. */
-			switch (kerror) {
-			case ENOENT:	/* no keytab */
-			case KRB5_KT_NOTFOUND:
-				retval = 0;
-				break;
-			default:
-				/* unexpected error: fail */
-				retval = -1;
-				break;
-			}
-		}
-		else {
-			/* we have keys, so if we got any error, we could be
-			 * under attack. */
-			retval = -1;
-		}
+		/* we have keys, so if we got any error, we could be
+		 * under attack. */
+		retval = -1;
 		krb5_warn(kcontext, kerror, "Unable to verify host ticket");
 		k5_log(kcontext, kerror, "can't verify v5 ticket (%s)",
 		    retval ? "keytab found, assuming failure" :
