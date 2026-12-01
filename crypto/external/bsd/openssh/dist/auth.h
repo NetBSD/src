@@ -1,4 +1,4 @@
-/*	$NetBSD: auth.h,v 1.28 2026/10/07 17:32:06 christos Exp $	*/
+/*	$NetBSD: auth.h,v 1.29 2026/12/01 10:24:56 riastradh Exp $	*/
 /* $OpenBSD: auth.h,v 1.111 2026/09/16 00:16:52 djm Exp $ */
 
 /*
@@ -162,7 +162,6 @@ void	 auth2_update_session_info(Authctxt *, const char *, const char *);
 
 #ifdef KRB5
 int	auth_krb5(struct ssh *, krb5_data *auth, char **client, krb5_data *);
-int	auth_krb5_tgt(Authctxt *authctxt, krb5_data *tgt);
 int	auth_krb5_password(Authctxt *authctxt, const char *password);
 void	krb5_cleanup_proc(Authctxt *authctxt);
 #endif /* KRB5 */

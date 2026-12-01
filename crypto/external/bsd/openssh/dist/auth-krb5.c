@@ -1,4 +1,4 @@
-/*	$NetBSD: auth-krb5.c,v 1.20 2026/04/08 18:58:40 christos Exp $	*/
+/*	$NetBSD: auth-krb5.c,v 1.21 2026/12/01 10:24:56 riastradh Exp $	*/
 /* $OpenBSD: auth-krb5.c,v 1.26 2026/02/08 19:54:31 dtucker Exp $ */
 
 /*
@@ -31,7 +31,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth-krb5.c,v 1.20 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: auth-krb5.c,v 1.21 2026/12/01 10:24:56 riastradh Exp $");
 #include <sys/types.h>
 #include <stdio.h>
 #include <pwd.h>
@@ -165,71 +165,6 @@ auth_krb5(struct ssh *ssh, krb5_data *auth, char **client, krb5_data *reply)
 
 	return (ret);
 }
-
-int
-auth_krb5_tgt(Authctxt *authctxt, krb5_data *tgt)
-{
-	krb5_error_code problem;
-	krb5_ccache ccache = NULL;
-	char *pname;
-	const char *errtxt;
-
-	if (authctxt->pw == NULL || authctxt->krb5_user == NULL)
-		return (0);
-
-	temporarily_use_uid(authctxt->pw);
-
-	problem = krb5_cc_new_unique(authctxt->krb5_ctx, "FILE", NULL, &ccache);
-	if (problem)
-		goto fail;
-
-	problem = krb5_cc_initialize(authctxt->krb5_ctx, ccache,
-	    authctxt->krb5_user);
-	if (problem)
-		goto fail;
-
-	problem = krb5_rd_cred2(authctxt->krb5_ctx, authctxt->krb5_auth_ctx,
-	    ccache, tgt);
-	if (problem)
-		goto fail;
-
-	authctxt->krb5_fwd_ccache = ccache;
-	ccache = NULL;
-
-	authctxt->krb5_ticket_file = __UNCONST(krb5_cc_get_name(authctxt->krb5_ctx, authctxt->krb5_fwd_ccache));
-
-	problem = krb5_unparse_name(authctxt->krb5_ctx, authctxt->krb5_user,
-	    &pname);
-	if (problem)
-		goto fail;
-
-#ifdef USE_PAM
-	if (options.use_pam)
-		do_pam_putenv(__UNCONST("KRB5CCNAME"), authctxt->krb5_ticket_file);
-#endif
-	debug("Kerberos v5 TGT accepted (%s)", pname);
-
-	restore_uid();
-
-	return (1);
-
- fail:
-	if (problem) {
-		errtxt = krb5_get_error_message(authctxt->krb5_ctx, problem);
-		if (errtxt != NULL) {
-			debug("Kerberos v5 TGT passing failed: %s", errtxt);
-			krb5_free_error_message(authctxt->krb5_ctx, errtxt);
-		} else
-			debug("Kerberos v5 TGT passing failed: %d", problem);
-	}
-	if (ccache)
-		krb5_cc_destroy(authctxt->krb5_ctx, ccache);
-
-	restore_uid();
-
-	return (0);
-}
-
 
 int
 auth_krb5_password(Authctxt *authctxt, const char *password)
