@@ -1,4 +1,4 @@
-/*	$NetBSD: context.c,v 1.8 2023/09/11 15:12:12 christos Exp $	*/
+/*	$NetBSD: context.c,v 1.9 2026/12/01 10:30:48 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1997 - 2010 Kungliga Tekniska Högskolan
@@ -684,7 +684,7 @@ krb5_set_config_files(krb5_context context, char **filenames)
 	}
 	filenames++;
     }
-#if 1
+#if 0
     /* with this enabled and if there are no config files, Kerberos is
        considererd disabled */
     if(tmp == NULL)
