@@ -1,4 +1,4 @@
-/*	$NetBSD: sockaddr_snprintf.c,v 1.16 2025/09/14 22:03:16 christos Exp $	*/
+/*	$NetBSD: sockaddr_snprintf.c,v 1.17 2026/12/01 20:06:34 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2004, 2016 The NetBSD Foundation, Inc.
@@ -34,7 +34,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: sockaddr_snprintf.c,v 1.16 2025/09/14 22:03:16 christos Exp $");
+__RCSID("$NetBSD: sockaddr_snprintf.c,v 1.17 2026/12/01 20:06:34 riastradh Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -50,6 +50,7 @@ __RCSID("$NetBSD: sockaddr_snprintf.c,v 1.16 2025/09/14 22:03:16 christos Exp $"
 #include <net/if_dl.h>
 #endif
 
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -176,11 +177,22 @@ sockaddr_snprintf(char * const sbuf, const size_t len, const char * const fmt,
 		(void)snprintf(port = pbuf, sizeof(pbuf), "%d", p);
 		break;
 #endif
-	case AF_LOCAL:
-		salen = sizeof(*sun);
+	case AF_LOCAL: {
+		size_t pathlen;
+
 		sun = ((const struct sockaddr_un *)(const void *)sa);
-		(void)strlcpy(addr = abuf, sun->sun_path, sizeof(abuf));
+		if (sun->sun_len < offsetof(struct sockaddr_un, sun_path)) {
+			errno = EINVAL;
+			return -1;
+		}
+		salen = sun->sun_len;
+		pathlen = strnlen(sun->sun_path,
+		    salen - offsetof(struct sockaddr_un, sun_path));
+		pathlen = MIN(sizeof(abuf) - 1, pathlen); /* paranoia */
+		(void)memcpy(addr = abuf, sun->sun_path, pathlen);
+		addr[pathlen] = '\0';
 		break;
+	}
 	case AF_INET:
 		salen = sizeof(*sin4);
 		sin4 = ((const struct sockaddr_in *)(const void *)sa);

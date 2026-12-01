@@ -1,4 +1,4 @@
-/* $NetBSD: t_sockaddr_snprintf.c,v 1.7 2026/12/01 20:06:01 riastradh Exp $ */
+/* $NetBSD: t_sockaddr_snprintf.c,v 1.8 2026/12/01 20:06:34 riastradh Exp $ */
 
 /*
  * Copyright (c) 2002, 2004, 2008, 2010 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 #include <sys/cdefs.h>
 __COPYRIGHT("@(#) Copyright (c) 2008, 2010\
  The NetBSD Foundation, inc. All rights reserved.");
-__RCSID("$NetBSD: t_sockaddr_snprintf.c,v 1.7 2026/12/01 20:06:01 riastradh Exp $");
+__RCSID("$NetBSD: t_sockaddr_snprintf.c,v 1.8 2026/12/01 20:06:34 riastradh Exp $");
 
 #include <stdio.h>
 #include <sys/socket.h>		/* AF_ */
@@ -212,9 +212,6 @@ ATF_TC_BODY(sockaddr_snprintf_un_short, tc)
 	i = sockaddr_snprintf(buf, sizeof(buf), "%f %l %a",
 		(struct sockaddr *)&sun);
 
-	atf_tc_expect_fail("PR lib/61108: sockaddr_snprintf(3):"
-	    " buffer overread for AF_LOCAL");
-
 	ATF_CHECK_EQ_MSG(i, 14, "bad length for sun: %d", i);
 	ATF_CHECK_STREQ(buf, "1 11 /tmp/sock");
 }
@@ -244,9 +241,6 @@ ATF_TC_BODY(sockaddr_snprintf_un_long, tc)
 	make_un_long(&addr.sun, sizeof(addr));
 
 	i = sockaddr_snprintf(buf, sizeof(buf), "%f %l %a", &addr.sa);
-
-	atf_tc_expect_fail("PR lib/61108: sockaddr_snprintf(3):"
-	    " buffer overread for AF_LOCAL");
 
 	ATF_CHECK_EQ_MSG(i, 259, "bad length for sun: %d", i);
 	ATF_CHECK_STREQ(buf, "1 255 /tmp/sockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
