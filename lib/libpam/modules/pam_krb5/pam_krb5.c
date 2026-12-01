@@ -1,4 +1,4 @@
-/*	$NetBSD: pam_krb5.c,v 1.32 2023/09/28 02:31:04 riastradh Exp $	*/
+/*	$NetBSD: pam_krb5.c,v 1.33 2026/12/01 10:26:21 riastradh Exp $	*/
 
 /*-
  * This pam_krb5 module contains code that is:
@@ -53,7 +53,7 @@
 #ifdef __FreeBSD__
 __FBSDID("$FreeBSD: src/lib/libpam/modules/pam_krb5/pam_krb5.c,v 1.22 2005/01/24 16:49:50 rwatson Exp $");
 #else
-__RCSID("$NetBSD: pam_krb5.c,v 1.32 2023/09/28 02:31:04 riastradh Exp $");
+__RCSID("$NetBSD: pam_krb5.c,v 1.33 2026/12/01 10:26:21 riastradh Exp $");
 #endif
 
 #include <sys/types.h>
@@ -92,7 +92,6 @@ static int	verify_krb_v5_tgt(krb5_context, krb5_ccache, char *, int,
 static void	verify_krb_v5_tgt_cleanup(krb5_context, int,
     const char *, krb5_principal, char[static BUFSIZ], struct syslog_data *);
 static void	cleanup_cache(pam_handle_t *, void *, int);
-static const	char *compat_princ_component(krb5_context, krb5_principal, int);
 static void	compat_free_data_contents(krb5_context, krb5_data *);
 
 #define USER_PROMPT		"Username: "
@@ -949,9 +948,12 @@ verify_krb_v5_tgt_begin(krb5_context context, char *pam_service, int debug,
     struct syslog_data *datap)
 {
 	krb5_error_code retval;
-	krb5_principal princ;
-	krb5_keyblock *keyblock;
+	krb5_keytab keytab = NULL;
 	const char *services[3], **service;
+	krb5_principal princ = NULL;
+	krb5_kt_cursor cursor;
+	krb5_keytab_entry entry;
+	int iterating = 0, foundcandidate = 0;
 
 	*servicep = NULL;
 	*princp = NULL;
@@ -959,50 +961,130 @@ verify_krb_v5_tgt_begin(krb5_context context, char *pam_service, int debug,
 	if (debug)
 		openlog_r("pam_krb5", LOG_PID, LOG_AUTHPRIV, datap);
 
+	/*
+	 * Get the default keytab.  We will iterate over it.
+	 */
+	retval = krb5_kt_default(context, &keytab);
+	if (retval) {
+		log_krb5(context, retval, datap, "krb5_kt_default");
+		goto out;
+	}
+
+	/*
+	 * Get the hostname to assemble service principals with it.
+	 */
+	if (gethostname(phost, BUFSIZ) == -1) {
+		retval = ENOENT;
+		log_krb5(context, retval, datap, "gethostname");
+		goto out;
+	}
+
 	/* If possible we want to try and verify the ticket we have
 	 * received against a keytab.  We will try multiple service
 	 * principals, including at least the host principal and the PAM
 	 * service principal.  The host principal is preferred because access
 	 * to that key is generally sufficient to compromise root, while the
 	 * service key for this PAM service may be less carefully guarded.
-	 * It is important to check the keytab first before the KDC so we do
-	 * not get spoofed by a fake KDC.
+	 * It is important to check the keytab first so we don't waste
+	 * time on network traffic with the KDC that we can't
+	 * authenticate anyway.
 	 */
 	services[0] = "host";
 	services[1] = pam_service;
 	services[2] = NULL;
-	keyblock = 0;
-	retval = -1;
+	retval = ENOENT;
 	for (service = &services[0]; *service != NULL; service++) {
-		retval = krb5_sname_to_principal(context, NULL, *service,
-		    KRB5_NT_SRV_HST, &princ);
-		if (retval != 0 && debug)
+		/*
+		 * Create a principal ${service}/$(hostname) to look
+		 * for in any realm in the keytab.
+		 *
+		 * Use an empty realm rather than NULL so we don't
+		 * trigger any default realm resolution, which may
+		 * incur network traffic for DNS autoconfiguration --
+		 * we're not going to use the realm anyway.
+		 */
+		retval = krb5_make_principal(context, &princ, /*realm*/"",
+		    *service, phost, NULL);
+		if (retval) {
 			log_krb5(context, retval, datap,
-			    "pam_krb5: verify_krb_v5_tgt: "
-			    "krb5_sname_to_principal");
-		if (retval != 0)
-			return (retval);
-
-		/* Extract the name directly. */
-		strlcpy(phost, compat_princ_component(context, princ, 1),
-		    BUFSIZ);
+			    "krb5_make_principal");
+			goto out;
+		}
 
 		/*
-		 * Do we have service/<host> keys?
-		 * (use default/configured keytab, kvno IGNORE_VNO to get the
-		 * first match, and ignore enctype.)
+		 * Iterate over the keytab until we find
+		 * ${service}/$(hostname) in any realm.  If we can't
+		 * find one, we have no hope of authenticating any user
+		 * with krb5.
+		 *
+		 * We do this instead of krb5_sname_to_principal and
+		 * krb5_kt_read_service_key because
+		 * krb5_sname_to_principal tries to determine a realm
+		 * for the hostname first -- which may entail network
+		 * traffic, which we are trying to avoid before we have
+		 * even decided to do krb5-based password verification.
+		 *
+		 * https://github.com/heimdal/heimdal/issues/1157
 		 */
-		retval = krb5_kt_read_service_key(context, NULL, princ, 0, 0,
-		    &keyblock);
-		if (retval != 0)
-			continue;
-		*servicep = *service;
-		*princp = princ;
-		break;
-	}
-	if (keyblock)
-		krb5_free_keyblock(context, keyblock);
+		retval = krb5_kt_start_seq_get(context, keytab, &cursor);
+		if (retval) {
+			log_krb5(context, retval, datap,
+			    "krb5_kt_start_seq_get");
+			goto out;
+		}
 
+		while ((retval = krb5_kt_next_entry(context, keytab, &entry,
+			    &cursor))
+		    == 0) {
+			if (krb5_principal_compare_any_realm(context,
+				entry.principal, princ)) {
+				foundcandidate = 1;
+				break;
+			}
+		}
+
+		/*
+		 * If we found a candidate, stop here.  If anything
+		 * went wrong with iteration, give up.
+		 */
+		if (foundcandidate) {
+			*servicep = *service;
+			*princp = princ;
+			princ = NULL;
+			retval = 0;
+			break;
+		}
+		if (retval != KRB5_KT_END) {
+			log_krb5(context, retval, datap,
+			    "krb5_kt_next_entry");
+			goto out;
+		}
+
+		/*
+		 * Stop iteration; if anything went wrong with
+		 * iteration, give up.
+		 */
+		iterating = 0;
+		retval = krb5_kt_end_seq_get(context, keytab, &cursor);
+		if (retval) {
+			log_krb5(context, retval, datap,
+			    "krb5_kt_end_seq_get");
+			goto out;
+		}
+
+		/*
+		 * Give up on this principal and try the next one.
+		 */
+		krb5_free_principal(context, princ);
+		princ = NULL;
+	}
+
+out:	if (iterating)
+		krb5_kt_end_seq_get(context, keytab, &cursor);
+	if (princ)
+		krb5_free_principal(context, princ);
+	if (keytab)
+		krb5_kt_close(context, keytab);
 	return (retval);
 }
 
@@ -1106,13 +1188,6 @@ cleanup_cache(pam_handle_t *pamh __unused, void *data, int pam_end_status __unus
 
 #ifdef COMPAT_HEIMDAL
 /* ARGSUSED */
-static const char *
-compat_princ_component(krb5_context context __unused, krb5_principal princ, int n)
-{
-	return princ->name.name_string.val[n];
-}
-
-/* ARGSUSED */
 static void
 compat_free_data_contents(krb5_context context __unused, krb5_data * data)
 {
@@ -1121,12 +1196,6 @@ compat_free_data_contents(krb5_context context __unused, krb5_data * data)
 #endif
 
 #ifdef COMPAT_MIT
-static const char *
-compat_princ_component(krb5_context context, krb5_principal princ, int n)
-{
-	return krb5_princ_component(context, princ, n)->data;
-}
-
 static void
 compat_free_data_contents(krb5_context context, krb5_data * data)
 {
