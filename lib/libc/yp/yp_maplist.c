@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_maplist.c,v 1.14 2024/01/03 18:41:53 christos Exp $	 */
+/*	$NetBSD: yp_maplist.c,v 1.15 2026/12/01 21:53:18 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_maplist.c,v 1.14 2024/01/03 18:41:53 christos Exp $");
+__RCSID("$NetBSD: yp_maplist.c,v 1.15 2026/12/01 21:53:18 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -45,17 +45,21 @@ __weak_alias(yp_maplist,_yp_maplist)
 int
 yp_maplist( const char *indomain, struct ypmaplist **outmaplist)
 {
-	struct dom_binding *ysd;
+	struct dom_binding *ysd = NULL;
 	struct ypresp_maplist ypml;
-	int r, nerrs = 0;
+	int r, nerrs = 0, error;
 
 	if (_yp_invalid_domain(indomain))
 		return YPERR_BADARGS;
 	if (outmaplist == NULL)
 		return YPERR_BADARGS;
+
+	YPLOCK();
 again:
-	if (_yp_dobind(indomain, &ysd) != 0)
-		return YPERR_DOMAIN;
+	if (_yp_dobind(indomain, &ysd) != 0) {
+		error = YPERR_DOMAIN;
+		goto out;
+	}
 
 	memset(&ypml, 0, sizeof ypml);
 
@@ -66,13 +70,19 @@ again:
 		if (_yplib_bindtries <= 0 && ++nerrs == _yplib_nerrs) {
 			clnt_perror(ysd->dom_client, "yp_maplist: clnt_call");
 			nerrs = 0;
-		} else if (_yplib_bindtries > 0 && ++nerrs == _yplib_bindtries)
-			return YPERR_YPSERV;
+		} else if (_yplib_bindtries > 0 && ++nerrs ==
+		    _yplib_bindtries) {
+			error = YPERR_YPSERV;
+			goto out;
+		}
 		ysd->dom_vers = -1;
 		goto again;
 	}
 	*outmaplist = ypml.list;
 	/* NO: xdr_free(xdr_ypresp_maplist, &ypml); */
-	__yp_unbind(ysd);
-	return ypprot_err(ypml.status);
+	error = ypprot_err(ypml.status);
+out:	if (ysd)
+		__yp_unbind(ysd);
+	YPUNLOCK();
+	return error;
 }

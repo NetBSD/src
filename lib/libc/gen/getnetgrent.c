@@ -1,4 +1,4 @@
-/*	$NetBSD: getnetgrent.c,v 1.43 2016/05/31 03:43:10 dholland Exp $	*/
+/*	$NetBSD: getnetgrent.c,v 1.44 2026/12/01 21:53:17 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1994 Christos Zoulas
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: getnetgrent.c,v 1.43 2016/05/31 03:43:10 dholland Exp $");
+__RCSID("$NetBSD: getnetgrent.c,v 1.44 2026/12/01 21:53:17 riastradh Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 #include "namespace.h"
@@ -252,7 +252,7 @@ _nis_lookup(void *rv, void *cb_data, va_list ap)
 	char	**line = va_arg(ap, char **);
 	int	  bywhat = va_arg(ap, int);
 
-	static char	*__ypdomain;
+	char		*__ypdomain = NULL;
 	int              i;
 	const char      *map = NULL;
 

@@ -1,4 +1,4 @@
-/*	$NetBSD: yplib.c,v 1.46 2014/09/18 13:58:20 christos Exp $	 */
+/*	$NetBSD: yplib.c,v 1.47 2026/12/01 21:53:18 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yplib.c,v 1.46 2014/09/18 13:58:20 christos Exp $");
+__RCSID("$NetBSD: yplib.c,v 1.47 2026/12/01 21:53:18 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -59,6 +59,7 @@ __RCSID("$NetBSD: yplib.c,v 1.46 2014/09/18 13:58:20 christos Exp $");
 
 struct dom_binding *_ypbindlist;
 char _yp_domain[MAXHOSTNAMELEN];
+static int _yp_domain_error;
 
 #define YPLIB_TIMEOUT		10
 #define YPLIB_RPC_RETRIES	4
@@ -77,21 +78,20 @@ __weak_alias(yp_setbindtries, _yp_setbindtries)
 #endif
 
 #ifdef _REENTRANT
-static 	mutex_t			_ypmutex = MUTEX_INITIALIZER;
-#define YPLOCK()		mutex_lock(&_ypmutex)
-#define YPUNLOCK()		mutex_unlock(&_ypmutex)
-#else
-#define YPLOCK()
-#define YPUNLOCK()
+__dso_hidden	mutex_t			_ypmutex = MUTEX_INITIALIZER;
 #endif
 
 int
 yp_setbindtries(int ntries)
 {
-	int old_val = _yplib_bindtries;
+	int old_val;
 
+	YPLOCK();
+	old_val = _yplib_bindtries;
 	if (ntries >= 0)
 		_yplib_bindtries = ntries;
+	YPUNLOCK();
+
 	return old_val;
 }
 
@@ -293,10 +293,15 @@ __yp_unbind(struct dom_binding *ypb)
 int
 yp_bind(const char *dom)
 {
+	int error;
+
 	if (_yp_invalid_domain(dom))
 		return YPERR_BADARGS;
 
-	return _yp_dobind(dom, NULL);
+	YPLOCK();
+	error = _yp_dobind(dom, NULL);
+	YPUNLOCK();
+	return error;
 }
 
 void
@@ -307,6 +312,7 @@ yp_unbind(const char *dom)
 	if (_yp_invalid_domain(dom))
 		return;
 
+	YPLOCK();
 	ypbp = NULL;
 	for (ypb = _ypbindlist; ypb; ypb = ypb->dom_pnext) {
 		if (strcmp(dom, ypb->dom_domain) == 0) {
@@ -316,22 +322,34 @@ yp_unbind(const char *dom)
 			else
 				_ypbindlist = ypb->dom_pnext;
 			free(ypb);
-			return;
+			break;
 		}
 		ypbp = ypb;
 	}
-	return;
+	YPUNLOCK();
+}
+
+static once_t _yp_get_default_domain_once;
+static void
+_yp_get_default_domain_oncefn(void)
+{
+
+	if (getdomainname(_yp_domain, sizeof _yp_domain))
+		_yp_domain_error = errno;
 }
 
 int
 yp_get_default_domain(char **domp)
 {
+
 	if (domp == NULL)
 		return YPERR_BADARGS;
 	*domp = NULL;
-	if (_yp_domain[0] == '\0')
-		if (getdomainname(_yp_domain, sizeof _yp_domain))
-			return YPERR_NODOM;
+	thr_once(&_yp_get_default_domain_once, _yp_get_default_domain_oncefn);
+	if (_yp_domain_error) {
+		errno = _yp_domain_error;
+		return YPERR_NODOM;
+	}
 	*domp = _yp_domain;
 	return 0;
 }
@@ -339,23 +357,10 @@ yp_get_default_domain(char **domp)
 int
 _yp_check(char **dom)
 {
-	char           *unused;
-	int 		good;
 
-	YPLOCK();
-
-	if (_yp_domain[0] == '\0')
-		if (yp_get_default_domain(&unused)) {
-			good = 0;
-			goto done;
-		}
-	if (dom)
-		*dom = _yp_domain;
-
-	good = yp_bind(_yp_domain) == 0;
-done:
-	YPUNLOCK();
-	return good;
+	if (yp_get_default_domain(dom))
+		return 0;
+	return yp_bind(_yp_domain) == 0;
 }
 
 /*

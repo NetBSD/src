@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_match.c,v 1.20 2024/01/03 18:41:53 christos Exp $	 */
+/*	$NetBSD: yp_match.c,v 1.21 2026/12/01 21:53:18 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_match.c,v 1.20 2024/01/03 18:41:53 christos Exp $");
+__RCSID("$NetBSD: yp_match.c,v 1.21 2026/12/01 21:53:18 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -168,7 +168,7 @@ yp_match(const char *indomain, const char *inmap, const char *inkey,
 	struct dom_binding *ysd;
 	struct ypresp_val yprv;
 	struct ypreq_key yprk;
-	int r, nerrs = 0;
+	int r = ~RPC_SUCCESS, nerrs = 0, error;
 
 	if (outval == NULL || outvallen == NULL)
 		return YPERR_BADARGS;
@@ -183,19 +183,25 @@ yp_match(const char *indomain, const char *inmap, const char *inkey,
 	if (inkey == NULL || inkeylen == 0)
 		return YPERR_BADARGS;
 
+	YPLOCK();
 again:
-	if (_yp_dobind(indomain, &ysd) != 0)
-		return YPERR_DOMAIN;
+	if (_yp_dobind(indomain, &ysd) != 0) {
+		error = YPERR_DOMAIN;
+		goto out;
+	}
 
 #ifdef YPMATCHCACHE
 	if (!strcmp(_yp_domain, indomain) && ypmatch_find(inmap, inkey,
 			 inkeylen, &yprv.valdat.dptr, &yprv.valdat.dsize)) {
 		*outvallen = yprv.valdat.dsize;
-		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL)
-			return YPERR_YPERR;
+		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL) {
+			error = YPERR_YPERR;
+			goto out;
+		}
 		(void)memcpy(*outval, yprv.valdat.dptr, (size_t)*outvallen);
 		(*outval)[*outvallen] = '\0';
-		return 0;
+		error = 0;
+		goto out;
 	}
 #endif
 
@@ -216,31 +222,37 @@ again:
 			nerrs = 0;
 		}
 		else if (_yplib_bindtries > 0 && ++nerrs == _yplib_bindtries) {
-			return YPERR_YPSERV;
+			error = YPERR_YPSERV;
+			goto out;
 		}
 		ysd->dom_vers = -1;
 		goto again;
 	}
-	if (!(r = ypprot_err(yprv.status))) {
+	if (!(error = ypprot_err(yprv.status))) {
 		*outvallen = yprv.valdat.dsize;
-		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL)
-			return YPERR_YPERR;
+		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL) {
+			error = YPERR_YPERR;
+			goto out;
+		}
 		(void)memcpy(*outval, yprv.valdat.dptr, (size_t)*outvallen);
 		(*outval)[*outvallen] = '\0';
 #ifdef YPMATCHCACHE
 		if (strcmp(_yp_domain, indomain) == 0)
 			if (!ypmatch_add(inmap, inkey, inkeylen,
 					 *outval, *outvallen))
-				r = YPERR_RESRC;
+				error = YPERR_RESRC;
 #endif
 	}
-	xdr_free((xdrproc_t)xdr_ypresp_val, (char *)(void *)&yprv);
-	__yp_unbind(ysd);
-	if (r != 0) {
+out:	if (r == RPC_SUCCESS)
+		xdr_free((xdrproc_t)xdr_ypresp_val, (char *)(void *)&yprv);
+	if (ysd)
+		__yp_unbind(ysd);
+	YPUNLOCK();
+	if (error) {
 		if (*outval) {
 			free(*outval);
 			*outval = NULL;
 		}
 	}
-	return r;
+	return error;
 }

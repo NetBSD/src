@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_order.c,v 1.15 2024/01/03 18:41:53 christos Exp $	 */
+/*	$NetBSD: yp_order.c,v 1.16 2026/12/01 21:53:18 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_order.c,v 1.15 2024/01/03 18:41:53 christos Exp $");
+__RCSID("$NetBSD: yp_order.c,v 1.16 2026/12/01 21:53:18 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -48,7 +48,7 @@ yp_order(const char *indomain, const char *inmap, int *outorder)
 	struct dom_binding *ysd;
 	struct ypresp_order ypro;
 	struct ypreq_nokey yprnk;
-	int r, nerrs = 0;
+	int r = ~RPC_SUCCESS, nerrs = 0, error;
 
 	if (_yp_invalid_domain(indomain))
 		return YPERR_BADARGS;
@@ -58,9 +58,12 @@ yp_order(const char *indomain, const char *inmap, int *outorder)
 	if (outorder == NULL)
 		return YPERR_BADARGS;
 
+	YPLOCK();
 again:
-	if (_yp_dobind(indomain, &ysd) != 0)
-		return YPERR_DOMAIN;
+	if (_yp_dobind(indomain, &ysd) != 0) {
+		error = YPERR_DOMAIN;
+		goto out;
+	}
 
 	yprnk.domain = indomain;
 	yprnk.map = inmap;
@@ -75,20 +78,25 @@ again:
 		if (_yplib_bindtries <= 0 && ++nerrs == _yplib_nerrs) {
 			clnt_perror(ysd->dom_client, "yp_order: clnt_call");
 			nerrs = 0;
-		} else if (_yplib_bindtries > 0 && ++nerrs == _yplib_bindtries)
-			return YPERR_YPSERV;
+		} else if (_yplib_bindtries > 0 && ++nerrs ==
+		    _yplib_bindtries) {
+			error = YPERR_YPSERV;
+			goto out;
+		}
 	        if (r == RPC_PROCUNAVAIL) {
 			/* Case of NIS+ server in NIS compat mode */
-			r = YPERR_YPERR;
-			goto bail;
-	        } 
+			error = YPERR_YPERR;
+			goto out;
+	        }
 		ysd->dom_vers = -1;
 		goto again;
 	}
 	*outorder = ypro.ordernum;
-	xdr_free((xdrproc_t)xdr_ypresp_order, (char *)(void *)&ypro);
-	r = ypprot_err(ypro.status);
-bail:
-	__yp_unbind(ysd);
-	return r;
+	error = ypprot_err(ypro.status);
+out:	if (r == RPC_SUCCESS)
+		xdr_free((xdrproc_t)xdr_ypresp_order, (char *)(void *)&ypro);
+	if (ysd)
+		__yp_unbind(ysd);
+	YPUNLOCK();
+	return error;
 }

@@ -1,4 +1,4 @@
-/*	$NetBSD: local.h,v 1.5 2024/01/03 18:41:53 christos Exp $	*/
+/*	$NetBSD: local.h,v 1.6 2026/12/01 21:53:18 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1996 Christos Zoulas.  All rights reserved.
@@ -24,6 +24,18 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifndef	LIBC_YP_LOCAL_H
+#define	LIBC_YP_LOCAL_H
+
+#include <time.h>
+
+#include "reentrant.h"
+
+struct dom_binding;
+
+#define YPLOCK()		mutex_lock(&_ypmutex)
+#define YPUNLOCK()		mutex_unlock(&_ypmutex)
+
 __BEGIN_DECLS
 void __yp_unbind(struct dom_binding *);
 int _yp_invalid_domain(const char *);
@@ -32,5 +44,9 @@ extern struct timeval _yplib_timeout;
 extern int _yplib_nerrs;
 extern int _yplib_bindtries;
 extern char _yp_domain[];
-
+#ifdef _REENTRANT
+extern mutex_t _ypmutex __dso_hidden;
+#endif
 __END_DECLS
+
+#endif	/* LIBC_YP_LOCAL_H */

@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_master.c,v 1.16 2024/01/03 18:41:53 christos Exp $	 */
+/*	$NetBSD: yp_master.c,v 1.17 2026/12/01 21:53:18 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_master.c,v 1.16 2024/01/03 18:41:53 christos Exp $");
+__RCSID("$NetBSD: yp_master.c,v 1.17 2026/12/01 21:53:18 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -46,10 +46,10 @@ __weak_alias(yp_master,_yp_master)
 int
 yp_master(const char *indomain, const char *inmap, char **outname)
 {
-	struct dom_binding *ysd;
+	struct dom_binding *ysd = NULL;
 	struct ypresp_master yprm;
 	struct ypreq_nokey yprnk;
-	int r, nerrs = 0;
+	int r = ~RPC_SUCCESS, nerrs = 0, error;
 
 	if (outname == NULL)
 		return YPERR_BADARGS;
@@ -61,9 +61,12 @@ yp_master(const char *indomain, const char *inmap, char **outname)
 	    || strlen(inmap) > YPMAXMAP)
 		return YPERR_BADARGS;
 
+	YPLOCK();
 again:
-	if (_yp_dobind(indomain, &ysd) != 0)
-		return YPERR_DOMAIN;
+	if (_yp_dobind(indomain, &ysd) != 0) {
+		error = YPERR_DOMAIN;
+		goto out;
+	}
 
 	yprnk.domain = indomain;
 	yprnk.map = inmap;
@@ -77,22 +80,28 @@ again:
 		if (_yplib_bindtries <= 0 && ++nerrs == _yplib_nerrs) {
 			clnt_perror(ysd->dom_client, "yp_master: clnt_call");
 			nerrs = 0;
-		} else if (_yplib_bindtries > 0 && ++nerrs == _yplib_bindtries)
-			return YPERR_YPSERV;
+		} else if (_yplib_bindtries > 0 && ++nerrs ==
+		    _yplib_bindtries) {
+			error = YPERR_YPSERV;
+			goto out;
+		}
 		ysd->dom_vers = -1;
 		goto again;
 	}
-	if (!(r = ypprot_err(yprm.status))) {
+	if (!(error = ypprot_err(yprm.status))) {
 		if ((*outname = strdup(yprm.master)) == NULL)
-			r = YPERR_RESRC;
+			error = YPERR_RESRC;
 	}
-	xdr_free((xdrproc_t)xdr_ypresp_master, (char *)(void *)&yprm);
-	__yp_unbind(ysd);
-	if (r != 0) {
+out:	if (r == RPC_SUCCESS)
+		xdr_free((xdrproc_t)xdr_ypresp_master, (char *)(void *)&yprm);
+	if (ysd)
+		__yp_unbind(ysd);
+	YPUNLOCK();
+	if (error) {
 		if (*outname) {
 			free(*outname);
 			*outname = NULL;
 		}
 	}
-	return r;
+	return error;
 }

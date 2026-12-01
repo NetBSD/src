@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_first.c,v 1.17 2024/01/03 18:41:53 christos Exp $	 */
+/*	$NetBSD: yp_first.c,v 1.18 2026/12/01 21:53:18 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_first.c,v 1.17 2024/01/03 18:41:53 christos Exp $");
+__RCSID("$NetBSD: yp_first.c,v 1.18 2026/12/01 21:53:18 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -50,8 +50,8 @@ yp_first(const char *indomain, const char *inmap, char **outkey,
 {
 	struct ypresp_key_val yprkv;
 	struct ypreq_nokey yprnk;
-	struct dom_binding *ysd;
-	int r, nerrs = 0;
+	struct dom_binding *ysd = NULL;
+	int r = ~RPC_SUCCESS, nerrs = 0, error;
 
 	if (outkey == NULL || outkeylen == NULL || \
 	    outval == NULL || outvallen == NULL)
@@ -64,9 +64,12 @@ yp_first(const char *indomain, const char *inmap, char **outkey,
 	    || strlen(inmap) > YPMAXMAP)
 		return YPERR_BADARGS;
 
+	YPLOCK();
 again:
-	if (_yp_dobind(indomain, &ysd) != 0)
-		return YPERR_DOMAIN;
+	if (_yp_dobind(indomain, &ysd) != 0) {
+		error = YPERR_DOMAIN;
+		goto out;
+	}
 
 	yprnk.domain = indomain;
 	yprnk.map = inmap;
@@ -79,15 +82,18 @@ again:
 		if (_yplib_bindtries <= 0 && ++nerrs == _yplib_nerrs) {
 			clnt_perror(ysd->dom_client, "yp_first: clnt_call");
 			nerrs = 0;
-		} else if (_yplib_bindtries > 0 && ++nerrs == _yplib_bindtries)
-			return YPERR_YPSERV;
+		} else if (_yplib_bindtries > 0 && ++nerrs ==
+		    _yplib_bindtries) {
+			error = YPERR_YPSERV;
+			goto out;
+		}
 		ysd->dom_vers = -1;
 		goto again;
 	}
-	if (!(r = ypprot_err(yprkv.status))) {
+	if (!(error = ypprot_err(yprkv.status))) {
 		*outkeylen = yprkv.keydat.dsize;
 		if ((*outkey = malloc((size_t)(*outkeylen + 1))) == NULL)
-			r = YPERR_RESRC;
+			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outkey, yprkv.keydat.dptr, 
 			    (size_t)*outkeylen);
@@ -95,16 +101,21 @@ again:
 		}
 		*outvallen = yprkv.valdat.dsize;
 		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL)
-			r = YPERR_RESRC;
+			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outval, yprkv.valdat.dptr,
 			    (size_t)*outvallen);
 			(*outval)[*outvallen] = '\0';
 		}
 	}
-	xdr_free((xdrproc_t)xdr_ypresp_key_val, (char *)(void *)&yprkv);
-	__yp_unbind(ysd);
-	if (r != 0) {
+out:	if (r == RPC_SUCCESS) {
+		xdr_free((xdrproc_t)xdr_ypresp_key_val,
+		    (char *)(void *)&yprkv);
+	}
+	if (ysd)
+		__yp_unbind(ysd);
+	YPUNLOCK();
+	if (error) {
 		if (*outkey) {
 			free(*outkey);
 			*outkey = NULL;
@@ -114,7 +125,7 @@ again:
 			*outval = NULL;
 		}
 	}
-	return r;
+	return error;
 }
 
 int
@@ -123,8 +134,8 @@ yp_next(const char *indomain, const char *inmap, const char *inkey,
 {
 	struct ypresp_key_val yprkv;
 	struct ypreq_key yprk;
-	struct dom_binding *ysd;
-	int r, nerrs = 0;
+	struct dom_binding *ysd = NULL;
+	int r, nerrs = 0, error;
 
 	if (outkey == NULL || outkeylen == NULL || \
 	    outval == NULL || outvallen == NULL || \
@@ -139,9 +150,12 @@ yp_next(const char *indomain, const char *inmap, const char *inkey,
 	    || strlen(inmap) > YPMAXMAP)
 		return YPERR_BADARGS;
 
+	YPLOCK();
 again:
-	if (_yp_dobind(indomain, &ysd) != 0)
-		return YPERR_DOMAIN;
+	if (_yp_dobind(indomain, &ysd) != 0) {
+		error = YPERR_DOMAIN;
+		goto out;
+	}
 
 	yprk.domain = indomain;
 	yprk.map = inmap;
@@ -156,15 +170,18 @@ again:
 		if (_yplib_bindtries <= 0 && ++nerrs == _yplib_nerrs) {
 			clnt_perror(ysd->dom_client, "yp_next: clnt_call");
 			nerrs = 0;
-		} else if (_yplib_bindtries > 0 && ++nerrs == _yplib_bindtries)
-			return YPERR_YPSERV;
+		} else if (_yplib_bindtries > 0 && ++nerrs ==
+		    _yplib_bindtries) {
+			error = YPERR_YPSERV;
+			goto out;
+		}
 		ysd->dom_vers = -1;
 		goto again;
 	}
-	if (!(r = ypprot_err(yprkv.status))) {
+	if (!(error = ypprot_err(yprkv.status))) {
 		*outkeylen = yprkv.keydat.dsize;
 		if ((*outkey = malloc((size_t)(*outkeylen + 1))) == NULL)
-			r = YPERR_RESRC;
+			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outkey, yprkv.keydat.dptr,
 			    (size_t)*outkeylen);
@@ -172,16 +189,21 @@ again:
 		}
 		*outvallen = yprkv.valdat.dsize;
 		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL)
-			r = YPERR_RESRC;
+			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outval, yprkv.valdat.dptr,
 			    (size_t)*outvallen);
 			(*outval)[*outvallen] = '\0';
 		}
 	}
-	xdr_free((xdrproc_t)xdr_ypresp_key_val, (char *)(void *)&yprkv);
-	__yp_unbind(ysd);
-	if (r != 0) {
+out:	if (r == RPC_SUCCESS) {
+		xdr_free((xdrproc_t)xdr_ypresp_key_val,
+		    (char *)(void *)&yprkv);
+	}
+	if (ysd)
+		__yp_unbind(ysd);
+	YPUNLOCK();
+	if (error) {
 		if (*outkey) {
 			free(*outkey);
 			*outkey = NULL;
@@ -191,5 +213,5 @@ again:
 			*outval = NULL;
 		}
 	}
-	return r;
+	return error;
 }

@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_all.c,v 1.14 2024/01/03 18:41:53 christos Exp $	 */
+/*	$NetBSD: yp_all.c,v 1.15 2026/12/01 21:53:18 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_all.c,v 1.14 2024/01/03 18:41:53 christos Exp $");
+__RCSID("$NetBSD: yp_all.c,v 1.15 2026/12/01 21:53:18 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -48,11 +48,12 @@ yp_all(const char *indomain, const char *inmap,
     struct ypall_callback *incallback)
 {
 	struct ypreq_nokey yprnk;
-	struct dom_binding *ysd;
+	struct dom_binding *ysd = NULL;
 	struct sockaddr_in clnt_sin;
 	enum clnt_stat  status;
 	CLIENT         *clnt;
 	int             clnt_sock;
+	int		error;
 
 	if (_yp_invalid_domain(indomain))
 		return YPERR_BADARGS;
@@ -62,8 +63,12 @@ yp_all(const char *indomain, const char *inmap,
 	if (incallback == NULL)
 		return YPERR_BADARGS;
 
-	if (_yp_dobind(indomain, &ysd) != 0)
-		return YPERR_DOMAIN;
+	YPLOCK();
+
+	if (_yp_dobind(indomain, &ysd) != 0) {
+		error = YPERR_DOMAIN;
+		goto out;
+	}
 
 	clnt_sock = RPC_ANYSOCK;
 	clnt_sin = ysd->dom_server_addr;
@@ -71,7 +76,8 @@ yp_all(const char *indomain, const char *inmap,
 	clnt = clnttcp_create(&clnt_sin, YPPROG, YPVERS, &clnt_sock, 0, 0);
 	if (clnt == NULL) {
 		warnx("clnttcp_create failed");
-		return YPERR_PMAP;
+		error = YPERR_PMAP;
+		goto out;
 	}
 	yprnk.domain = indomain;
 	yprnk.map = inmap;
@@ -81,11 +87,14 @@ yp_all(const char *indomain, const char *inmap,
 	    (xdrproc_t)xdr_ypall, (char *)(void *)incallback, _yplib_timeout);
 	clnt_destroy(clnt);
 
-	/* not really needed... */
-	__yp_unbind(ysd);
+	if (status != RPC_SUCCESS) {
+		error = YPERR_RPC;
+		goto out;
+	}
+	error = 0;
 
-	if (status != RPC_SUCCESS)
-		return YPERR_RPC;
-
-	return 0;
+out:	if (ysd)
+		__yp_unbind(ysd);
+	YPUNLOCK();
+	return error;
 }
