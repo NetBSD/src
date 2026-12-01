@@ -1,4 +1,4 @@
-/*	$NetBSD: imxpwm.c,v 1.2 2020/05/20 05:10:42 hkenken Exp $	*/
+/*	$NetBSD: imxpwm.c,v 1.3 2026/12/01 06:04:55 hkenken Exp $	*/
 
 /*
  * Copyright (c) 2014  Genetec Corporation.  All rights reserved.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: imxpwm.c,v 1.2 2020/05/20 05:10:42 hkenken Exp $");
+__KERNEL_RCSID(0, "$NetBSD: imxpwm.c,v 1.3 2026/12/01 06:04:55 hkenken Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -97,7 +97,7 @@ imxpwm_get_config(pwm_tag_t pwm, struct pwm_config *conf)
 	const u_int cycles	=  __SHIFTOUT(pr, PWM_PR_PERIOD) + 2;
 	const u_int act_cycles	= __SHIFTOUT(sar, PWM_SAR_SAMPLE);
 
-	conf->polarity	 = polarity ? PWM_ACTIVE_HIGH : PWM_ACTIVE_LOW;
+	conf->polarity	 = polarity ? PWM_ACTIVE_LOW : PWM_ACTIVE_HIGH;
 	conf->period	 = (u_int)(((uint64_t)cycles * 1000000000) / rate);
 	conf->duty_cycle = (u_int)(((uint64_t)act_cycles * 1000000000) / rate);
 
@@ -130,7 +130,7 @@ imxpwm_set_config(pwm_tag_t pwm, const struct pwm_config *conf)
 		cr |= __SHIFTIN(1, PWM_CR_POUTC);
 
 	u_int act_cycles = (u_int)((conf->duty_cycle * rate) / 1000000000);
-	sar = __SHIFTIN(act_cycles, PWM_PR_PERIOD);
+	sar = __SHIFTIN(act_cycles, PWM_SAR_SAMPLE);
 
 	PWM_WRITE(sc, PWM_SAR, sar);
 	PWM_WRITE(sc, PWM_PR, pr);
@@ -161,7 +161,7 @@ imxpwm_attach_common(struct imxpwm_softc *sc)
 	}
 
 	reg = PWM_READ(sc, PWM_CR);
-	reg &= PWM_CR_CLKSRC;
+	reg &= ~PWM_CR_CLKSRC;
 	reg |= __SHIFTIN(CLKSRC_IPG_CLK, PWM_CR_CLKSRC);
 	PWM_WRITE(sc, PWM_CR, reg);
 

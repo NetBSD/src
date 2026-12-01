@@ -1,4 +1,4 @@
-/*	$NetBSD: imx6_pwm.c,v 1.3 2021/01/27 03:10:20 thorpej Exp $	*/
+/*	$NetBSD: imx6_pwm.c,v 1.4 2026/12/01 06:04:55 hkenken Exp $	*/
 /*-
  * Copyright (c) 2019  Genetec Corporation.  All rights reserved.
  * Written by Hashimoto Kenichi for Genetec Corporation.
@@ -26,7 +26,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: imx6_pwm.c,v 1.3 2021/01/27 03:10:20 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: imx6_pwm.c,v 1.4 2026/12/01 06:04:55 hkenken Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -65,7 +65,7 @@ imxpwm_get_tag(device_t dev, const void *data, size_t len)
 	sc->sc_conf.period = period;
 	if (len >= 16) {
 		const u_int polarity = be32toh(pwm[3]);
-		sc->sc_conf.period = polarity ? PWM_ACTIVE_LOW : PWM_ACTIVE_HIGH;
+		sc->sc_conf.polarity = polarity ? PWM_ACTIVE_LOW : PWM_ACTIVE_HIGH;
 	}
 
 	return &sc->sc_pwm;
