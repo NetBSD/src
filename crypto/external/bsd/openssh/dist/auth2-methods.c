@@ -1,4 +1,4 @@
-/*	$NetBSD: auth2-methods.c,v 1.2 2024/07/08 22:33:43 christos Exp $	*/
+/*	$NetBSD: auth2-methods.c,v 1.3 2026/12/01 09:14:43 riastradh Exp $	*/
 
 /*
  * Copyright (c) 2012,2023 Damien Miller <djm@mindrot.org>
@@ -17,7 +17,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth2-methods.c,v 1.2 2024/07/08 22:33:43 christos Exp $");
+__RCSID("$NetBSD: auth2-methods.c,v 1.3 2026/12/01 09:14:43 riastradh Exp $");
 
 #include <sys/types.h>
 
@@ -91,6 +91,9 @@ static struct authmethod_cfg *authmethod_cfgs[] = {
 	&methodcfg_passwd,
 	&methodcfg_kbdint,
 	&methodcfg_hostbased,
+#ifdef KRB5
+	&methodcfg_krb5,
+#endif
 	NULL
 };
 

@@ -1,4 +1,4 @@
-/*	$NetBSD: monitor.c,v 1.54 2026/12/01 09:12:56 riastradh Exp $	*/
+/*	$NetBSD: monitor.c,v 1.55 2026/12/01 09:14:43 riastradh Exp $	*/
 /* $OpenBSD: monitor.c,v 1.259 2026/09/16 00:37:07 djm Exp $ */
 
 /*
@@ -28,7 +28,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: monitor.c,v 1.54 2026/12/01 09:12:56 riastradh Exp $");
+__RCSID("$NetBSD: monitor.c,v 1.55 2026/12/01 09:14:43 riastradh Exp $");
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
@@ -1837,7 +1837,7 @@ mm_answer_krb5(struct ssh *ssh, int xsocket, struct sshbuf *m)
 	}
 	mm_request_send(xsocket, MONITOR_ANS_KRB5, m);
 
-	auth_method = "kerberos";
+	auth_method = "kerberos-2@ssh.com";
 
 	return success;
 }
