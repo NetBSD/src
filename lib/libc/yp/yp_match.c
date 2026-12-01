@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_match.c,v 1.21 2026/12/01 21:53:18 riastradh Exp $	 */
+/*	$NetBSD: yp_match.c,v 1.22 2026/12/01 21:54:22 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_match.c,v 1.21 2026/12/01 21:53:18 riastradh Exp $");
+__RCSID("$NetBSD: yp_match.c,v 1.22 2026/12/01 21:54:22 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -180,7 +180,7 @@ yp_match(const char *indomain, const char *inmap, const char *inkey,
 	if (inmap == NULL || *inmap == '\0'
 	    || strlen(inmap) > YPMAXMAP)
 		return YPERR_BADARGS;
-	if (inkey == NULL || inkeylen == 0)
+	if (inkey == NULL || inkeylen <= 0)
 		return YPERR_BADARGS;
 
 	YPLOCK();
@@ -194,7 +194,8 @@ again:
 	if (!strcmp(_yp_domain, indomain) && ypmatch_find(inmap, inkey,
 			 inkeylen, &yprv.valdat.dptr, &yprv.valdat.dsize)) {
 		*outvallen = yprv.valdat.dsize;
-		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL) {
+		if (*outvallen < 0 || (size_t)*outvallen > SIZE_MAX - 1 ||
+		    (*outval = malloc((size_t)*outvallen + 1)) == NULL) {
 			error = YPERR_YPERR;
 			goto out;
 		}
@@ -230,7 +231,8 @@ again:
 	}
 	if (!(error = ypprot_err(yprv.status))) {
 		*outvallen = yprv.valdat.dsize;
-		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL) {
+		if (*outvallen < 0 || (size_t)*outvallen > SIZE_MAX - 1 ||
+		    (*outval = malloc((size_t)*outvallen + 1)) == NULL) {
 			error = YPERR_YPERR;
 			goto out;
 		}

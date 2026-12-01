@@ -1,4 +1,4 @@
-/*	$NetBSD: yp_first.c,v 1.18 2026/12/01 21:53:18 riastradh Exp $	 */
+/*	$NetBSD: yp_first.c,v 1.19 2026/12/01 21:54:22 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yp_first.c,v 1.18 2026/12/01 21:53:18 riastradh Exp $");
+__RCSID("$NetBSD: yp_first.c,v 1.19 2026/12/01 21:54:22 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -92,7 +92,8 @@ again:
 	}
 	if (!(error = ypprot_err(yprkv.status))) {
 		*outkeylen = yprkv.keydat.dsize;
-		if ((*outkey = malloc((size_t)(*outkeylen + 1))) == NULL)
+		if (*outkeylen < 0 || (size_t)*outkeylen > SIZE_MAX - 1 ||
+		    (*outkey = malloc((size_t)*outkeylen + 1)) == NULL)
 			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outkey, yprkv.keydat.dptr, 
@@ -100,7 +101,8 @@ again:
 			(*outkey)[*outkeylen] = '\0';
 		}
 		*outvallen = yprkv.valdat.dsize;
-		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL)
+		if (*outvallen < 0 || (size_t)*outvallen > SIZE_MAX - 1 ||
+		    (*outval = malloc((size_t)*outvallen + 1)) == NULL)
 			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outval, yprkv.valdat.dptr,
@@ -180,7 +182,8 @@ again:
 	}
 	if (!(error = ypprot_err(yprkv.status))) {
 		*outkeylen = yprkv.keydat.dsize;
-		if ((*outkey = malloc((size_t)(*outkeylen + 1))) == NULL)
+		if (*outkeylen < 0 || (size_t)*outkeylen > SIZE_MAX - 1 ||
+		    (*outkey = malloc((size_t)*outkeylen + 1)) == NULL)
 			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outkey, yprkv.keydat.dptr,
@@ -188,7 +191,8 @@ again:
 			(*outkey)[*outkeylen] = '\0';
 		}
 		*outvallen = yprkv.valdat.dsize;
-		if ((*outval = malloc((size_t)(*outvallen + 1))) == NULL)
+		if (*outvallen < 0 || (size_t)*outvallen > SIZE_MAX - 1 ||
+		    (*outval = malloc((size_t)*outvallen + 1)) == NULL)
 			error = YPERR_RESRC;
 		else {
 			(void)memcpy(*outval, yprkv.valdat.dptr,
