@@ -1,4 +1,4 @@
-/*	$NetBSD: su.c,v 1.76 2026/11/30 02:22:39 riastradh Exp $	*/
+/*	$NetBSD: su.c,v 1.77 2026/12/01 10:25:16 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1988 The Regents of the University of California.
@@ -39,7 +39,7 @@ __COPYRIGHT("@(#) Copyright (c) 1988\
 #if 0
 static char sccsid[] = "@(#)su.c	8.3 (Berkeley) 4/2/94";*/
 #else
-__RCSID("$NetBSD: su.c,v 1.76 2026/11/30 02:22:39 riastradh Exp $");
+__RCSID("$NetBSD: su.c,v 1.77 2026/12/01 10:25:16 riastradh Exp $");
 #endif
 #endif /* not lint */
 
@@ -441,22 +441,111 @@ main(int argc, char **argv)
 	/* NOTREACHED */
 }
 
-
 #ifdef KERBEROS5
 static int
 kerberos5(char *username, const char *user, uid_t uid)
 {
 	krb5_error_code ret;
-	krb5_context context;
+	krb5_context context = NULL;
+	krb5_keytab keytab = NULL;
+	char hostname[MAXHOSTNAMELEN];
 	krb5_principal princ = NULL;
-	krb5_ccache ccache, ccache2;
-	char *cc_name;
+	krb5_kt_cursor cursor;
+	krb5_keytab_entry entry;
+	int iterating = 0, foundcandidate = 0;
+	krb5_ccache ccache = NULL, ccache2 = NULL;
+	char *cc_name = NULL;
 	const char *filename;
 
+	/*
+	 * Initialize krb5 context first.
+	 */
 	ret = krb5_init_context(&context);
 	if (ret)
-		return 1;
+		goto out;
 
+	/*
+	 * Get the default keytab.  We will iterate over it.
+	 */
+	ret = krb5_kt_default(context, &keytab);
+	if (ret)
+		goto out;
+
+	/*
+	 * Create a principal host/$(hostname) to look for in any realm
+	 * in the keytab.
+	 *
+	 * Use an empty realm rather than NULL so we don't trigger any
+	 * default realm resolution, which may incur network traffic
+	 * for DNS autoconfiguration -- we're not going to use the
+	 * realm anyway.
+	 */
+	if (gethostname(hostname, sizeof(hostname)) == -1)
+		goto out;
+	ret = krb5_make_principal(context, &princ, /*realm*/"",
+	    "host", hostname, NULL);
+	if (ret)
+		goto out;
+
+	/*
+	 * Iterate over the keytab until we find host/$(hostname) in
+	 * any realm.  If we can't find one, we have no hope of
+	 * authenticating any user with krb5.
+	 *
+	 * We do this instead of krb5_sname_to_principal and
+	 * krb5_kt_read_service_key because krb5_sname_to_principal
+	 * tries to determine a realm for the hostname first -- which
+	 * may entail network traffic, which we are trying to avoid
+	 * before we have even decided to do krb5-based password
+	 * verification.
+	 *
+	 * https://github.com/heimdal/heimdal/issues/1157
+	 */
+	ret = krb5_kt_start_seq_get(context, keytab, &cursor);
+	if (ret)
+		goto out;
+	iterating = 1;
+	while ((ret = krb5_kt_next_entry(context, keytab, &entry, &cursor))
+	    == 0) {
+		if (krb5_principal_compare_any_realm(context, entry.principal,
+			princ)) {
+			foundcandidate = 1;
+			break;
+		}
+	}
+
+	/*
+	 * If we didn't find a candidate service key for
+	 * host/$(hostname), we're done -- we cannot possibly do secure
+	 * krb5 su(1).
+	 */
+	if (!foundcandidate) {
+		ret = ENOENT;
+		goto out;
+	}
+
+	/*
+	 * Stop iteration; if anything went wrong with iteration, fail.
+	 */
+	iterating = 0;
+	ret = krb5_kt_end_seq_get(context, keytab, &cursor);
+	if (ret)
+		goto out;
+
+	/*
+	 * If the caller jrandomuser wants root, check whether
+	 * krb5_kuserok("jrandomuser/root@REALM", "root").
+	 *
+	 * Otherwise if the caller jrandomuser wants some other user
+	 * alyssaphacker, check whether
+	 * krb5_kuserok("alyssaphacker@REALM", "alyssaphacker").
+	 *
+	 * If the principal in question isn't authorized to take on the
+	 * identity of the target user, stop here -- no matter what
+	 * passwords the caller knows, they're not allowed.
+	 */
+	krb5_free_principal(context, princ);
+	princ = NULL;
 	if (strcmp(user, "root") == 0)
 		ret = krb5_make_principal(context, &princ,
 					  NULL, username, "root", NULL);
@@ -464,65 +553,90 @@ kerberos5(char *username, const char *user, uid_t uid)
 		ret = krb5_make_principal(context, &princ,
 					  NULL, user, NULL);
 	if (ret)
-		goto fail;
+		goto out;
 	if (!krb5_kuserok(context, princ, user) && !uid) {
 		warnx("kerberos5: not in %s's ACL.", user);
-		goto fail;
+		goto out;
 	}
+
+	/*
+	 * Create an in-memory credential cache to store the initial
+	 * ticket that we will use to verify the caller's knowledge of
+	 * the principal's password.  Later, once we have verified the
+	 * credentials with the host service key, we will copy them
+	 * into a file cache instead for the target user's session.
+	 */
 	ret = krb5_cc_new_unique(context, krb5_mcc_ops.prefix, NULL, &ccache);
 	if (ret)
-		goto fail;
+		goto out;
+
+	/*
+	 * Prompt the caller for a password so we can:
+	 *
+	 * (a) get a ticket-granting ticket from the KDC with it,
+	 * (b) get a service ticket for our host with the TGT, and
+	 * (c) verify the service ticket with our service key.
+	 */
 	ret = krb5_verify_user_lrealm(context, princ, ccache, NULL, TRUE,
 				      NULL);
 	if (ret) {
-		krb5_cc_destroy(context, ccache);
 		switch (ret) {
-		case KRB5_LIBOS_PWDINTR :
+		case KRB5_LIBOS_PWDINTR:
 			break;
 		case KRB5KRB_AP_ERR_BAD_INTEGRITY:
 		case KRB5KRB_AP_ERR_MODIFIED:
 			krb5_warnx(context, "Password incorrect");
 			break;
-		default :
+		default:
 			krb5_warn(context, ret, "krb5_verify_user");
 			break;
 		}
-		goto fail;
+		goto out;
 	}
+
+	/*
+	 * User's credentials are verified.  Copy them into a file
+	 * cache for use in the user's session and set KRB5CCNAME to
+	 * point there.
+	 */
 	ret = krb5_cc_new_unique(context, krb5_fcc_ops.prefix, NULL, &ccache2);
-	if (ret) {
-		krb5_cc_destroy(context, ccache);
-		goto fail;
-	}
+	if (ret)
+		goto out;
 	ret = krb5_cc_copy_cache(context, ccache, ccache2);
-	if (ret) {
-		krb5_cc_destroy(context, ccache);
-		krb5_cc_destroy(context, ccache2);
-		goto fail;
-	}
+	if (ret)
+		goto out;
 
 	filename = krb5_cc_get_name(context, ccache2);
 	(void)easprintf(&cc_name, "%s:%s", krb5_cc_get_type(context, ccache2),
 		 filename);
 	if (chown(filename, uid, NOGROUP) == -1) {
 		warn("chown %s", filename);
-		free(cc_name);
-		krb5_cc_destroy(context, ccache);
-		krb5_cc_destroy(context, ccache2);
-		goto fail;
+		ret = errno;
+		goto out;
 	}
 
+	/*
+	 * Sucess!
+	 */
 	(void)setenv("KRB5CCNAME", cc_name, 1);
-	free(cc_name);
-	krb5_cc_close(context, ccache2);
-	krb5_cc_destroy(context, ccache);
-	return 0;
+	krb5_cc_close(context, ccache2); /* don't destroy */
+	ccache2 = NULL;
+	ret = 0;
 
- fail:
-	if (princ != NULL)
+out:	free(cc_name);
+	if (ccache2)
+		krb5_cc_destroy(context, ccache2);
+	if (ccache)
+		krb5_cc_destroy(context, ccache);
+	if (iterating)
+		krb5_kt_end_seq_get(context, keytab, &cursor);
+	if (princ)
 		krb5_free_principal(context, princ);
-	krb5_free_context(context);
-	return 1;
+	if (keytab)
+		krb5_kt_close(context, keytab);
+	if (context)
+		krb5_free_context(context);
+	return ret == 0 ? 0 : 1;
 }
 #endif /* KERBEROS5 */
 
