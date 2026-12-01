@@ -1,4 +1,4 @@
-/*	$NetBSD: auth2-krb5.c,v 1.12 2025/12/28 09:39:35 nia Exp $	*/
+/*	$NetBSD: auth2-krb5.c,v 1.13 2026/12/01 09:14:16 riastradh Exp $	*/
 /*
  * Copyright (c) 2003 Markus Friedl.  All rights reserved.
  *
@@ -24,7 +24,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth2-krb5.c,v 1.12 2025/12/28 09:39:35 nia Exp $");
+__RCSID("$NetBSD: auth2-krb5.c,v 1.13 2026/12/01 09:14:16 riastradh Exp $");
 
 #include <krb5.h>
 #include <stdio.h>
@@ -53,15 +53,15 @@ userauth_kerberos(struct ssh *ssh, const char *method)
 {
 	krb5_data tkt, reply;
 	size_t dlen;
-	char *passwd;
+	u_char *data;
 	char *client = NULL;
 	int authenticated = 0, r;
 
-	if ((r = sshpkt_get_cstring(ssh, &passwd, &dlen)) != 0 ||
+	if ((r = sshpkt_get_string(ssh, &data, &dlen)) != 0 ||
 	     (r = sshpkt_get_end(ssh)) != 0)
 		 fatal("%s: %s", __func__, ssh_err(r));
 
-	tkt.data = passwd;
+	tkt.data = data;
 	tkt.length = dlen;
 	if (mm_auth_krb5(ssh, &tkt, &client, &reply)) {
 		authenticated = 1;
