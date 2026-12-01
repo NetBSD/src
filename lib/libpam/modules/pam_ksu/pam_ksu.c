@@ -1,4 +1,4 @@
-/*	$NetBSD: pam_ksu.c,v 1.12 2026/12/01 10:26:38 riastradh Exp $	*/
+/*	$NetBSD: pam_ksu.c,v 1.13 2026/12/01 10:27:14 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2002 Jacques A. Vidrine <nectar@FreeBSD.org>
@@ -29,7 +29,7 @@
 #ifdef __FreeBSD__
 __FBSDID("$FreeBSD: src/lib/libpam/modules/pam_ksu/pam_ksu.c,v 1.5 2004/02/10 10:13:21 des Exp $");
 #else
-__RCSID("$NetBSD: pam_ksu.c,v 1.12 2026/12/01 10:26:38 riastradh Exp $");
+__RCSID("$NetBSD: pam_ksu.c,v 1.13 2026/12/01 10:27:14 riastradh Exp $");
 #endif
 
 #include <sys/param.h>
@@ -64,11 +64,11 @@ pam_sm_authenticate(pam_handle_t *pamh, int flags __unused,
     int argc __unused, const char *argv[] __unused)
 {
 	krb5_boolean	 allow_homedir;
-	krb5_context	 context;
-	krb5_principal	 su_principal;
+	krb5_context	 context = NULL;
+	krb5_principal	 su_principal = NULL;
 	const char	*user;
 	const void	*ruser;
-	char		*su_principal_name;
+	char		*su_principal_name = NULL;
 	krb5_error_code	 rv;
 	int		 pamret;
 
@@ -102,10 +102,12 @@ pam_sm_authenticate(pam_handle_t *pamh, int flags __unused,
 	rv = krb5_kuserok(context, su_principal, user);
 	(void)krb5_set_home_dir_access(NULL, FALSE);
 	pamret = rv ? auth_krb5(pamh, context, su_principal_name, su_principal) : PAM_AUTH_ERR;
-	free(su_principal_name);
-	krb5_free_principal(context, su_principal);
-	krb5_free_context(context);
-out:	(void)krb5_set_home_dir_access(NULL, allow_homedir);
+out:	free(su_principal_name);
+	if (su_principal)
+		krb5_free_principal(context, su_principal);
+	if (context)
+		krb5_free_context(context);
+	(void)krb5_set_home_dir_access(NULL, allow_homedir);
 	return (pamret);
 }
 
