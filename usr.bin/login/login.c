@@ -1,4 +1,4 @@
-/*	$NetBSD: login.c,v 1.105 2014/11/12 22:23:38 aymeric Exp $	*/
+/*	$NetBSD: login.c,v 1.106 2026/12/01 10:25:50 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1980, 1987, 1988, 1991, 1993, 1994
@@ -39,7 +39,7 @@ __COPYRIGHT("@(#) Copyright (c) 1980, 1987, 1988, 1991, 1993, 1994\
 #if 0
 static char sccsid[] = "@(#)login.c	8.4 (Berkeley) 4/2/94";
 #endif
-__RCSID("$NetBSD: login.c,v 1.105 2014/11/12 22:23:38 aymeric Exp $");
+__RCSID("$NetBSD: login.c,v 1.106 2026/12/01 10:25:50 riastradh Exp $");
 #endif /* not lint */
 
 /*
@@ -101,6 +101,7 @@ static int login_krb5_retain_ccache = 0;
 
 static void	 checknologin(char *);
 #ifdef KERBEROS5
+int	 k5init(void);
 int	 k5login(struct passwd *, char *, char *, char *);
 void	 k5destroy(void);
 int	 k5_read_creds(const char *);
@@ -119,7 +120,6 @@ static void	 usage(void) __attribute__((__noreturn__));
 #if defined(KERBEROS5)
 int	has_ccache = 0;
 int	notickets = 1;
-extern krb5_context kcontext;
 extern int	have_forward;
 static char	*instance;
 extern char	*krb5tkfile_env;
@@ -155,7 +155,6 @@ main(int argc, char *argv[])
 	char *loginname = NULL;
 #ifdef KERBEROS5
 	int Fflag;
-	krb5_error_code kerror;
 #endif
 #if defined(KERBEROS5)
 	int got_tickets = 0;
@@ -296,22 +295,7 @@ main(int argc, char *argv[])
 #endif
 
 #ifdef KERBEROS5
-	kerror = krb5_init_context(&kcontext);
-	if (kerror) {
-		/*
-		 * If Kerberos is not configured, that is, we are
-		 * not using Kerberos, do not log the error message.
-		 * However, if Kerberos is configured,  and the
-		 * context init fails for some other reason, we need
-		 * to issue a no tickets warning to the user when the
-		 * login succeeds.
-		 */
-		if (kerror != ENXIO) {	/* XXX NetBSD-local Heimdal hack */
-			syslog(LOG_NOTICE,
-			    "%s when initializing Kerberos context",
-			    error_message(kerror));
-			krb5_configured = 1;
-		}
+	if (k5init() != 0) {
 		login_krb5_get_tickets = 0;
 	}
 #endif /* KERBEROS5 */
