@@ -1,4 +1,4 @@
-/* $NetBSD: t_sockaddr_snprintf.c,v 1.6 2025/12/24 18:05:23 thorpej Exp $ */
+/* $NetBSD: t_sockaddr_snprintf.c,v 1.7 2026/12/01 20:06:01 riastradh Exp $ */
 
 /*
  * Copyright (c) 2002, 2004, 2008, 2010 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 #include <sys/cdefs.h>
 __COPYRIGHT("@(#) Copyright (c) 2008, 2010\
  The NetBSD Foundation, inc. All rights reserved.");
-__RCSID("$NetBSD: t_sockaddr_snprintf.c,v 1.6 2025/12/24 18:05:23 thorpej Exp $");
+__RCSID("$NetBSD: t_sockaddr_snprintf.c,v 1.7 2026/12/01 20:06:01 riastradh Exp $");
 
 #include <stdio.h>
 #include <sys/socket.h>		/* AF_ */
@@ -41,6 +41,7 @@ __RCSID("$NetBSD: t_sockaddr_snprintf.c,v 1.6 2025/12/24 18:05:23 thorpej Exp $"
 #include <netatalk/at.h>	/* sat */
 #include <netinet/in.h>		/* sin/sin6 */
 
+#include <limits.h>
 #include <netdb.h>
 #include <string.h>
 #include <util.h>
@@ -100,6 +101,31 @@ make_un(struct sockaddr_un *sun)
 	sun->sun_len = sizeof(*sun);
 	sun->sun_family = AF_UNIX;
 	strncpy(sun->sun_path, "/tmp/sock", sizeof(sun->sun_path));
+}
+
+static void
+make_un_short(struct sockaddr_un *sun)
+{
+	const char path[] = "/tmp/sock";
+
+	memset(sun, 0, sizeof(*sun));
+	sun->sun_family = AF_UNIX;
+	__CTASSERT(sizeof(sun->sun_path) >= sizeof(path));
+	strncpy(sun->sun_path, path, sizeof(sun->sun_path));
+	sun->sun_len = offsetof(struct sockaddr_un,
+	    sun_path[strlen(sun->sun_path)]);
+	sun->sun_path[strlen(sun->sun_path)] = 'x';
+}
+
+static void
+make_un_long(struct sockaddr_un *sun, size_t len)
+{
+	const char path[] = "/tmp/sock";
+
+	memset(sun, 'x', len);
+	sun->sun_len = len;
+	sun->sun_family = AF_UNIX;
+	memcpy(sun->sun_path, path, strlen(path));
 }
 
 ATF_TC(sockaddr_snprintf_in);
@@ -165,8 +191,65 @@ ATF_TC_BODY(sockaddr_snprintf_un, tc)
 	i = sockaddr_snprintf(buf, sizeof(buf), "%f %l %a",
 		(struct sockaddr *)&sun);
 
-	ATF_REQUIRE_EQ_MSG(i, 15, "bad length for sun");
-	ATF_REQUIRE_STREQ(buf, "1 106 /tmp/sock");
+	ATF_CHECK_EQ_MSG(i, 15, "bad length for sun: %d", i);
+	ATF_CHECK_STREQ(buf, "1 106 /tmp/sock");
+}
+
+ATF_TC(sockaddr_snprintf_un_short);
+ATF_TC_HEAD(sockaddr_snprintf_un_short, tc)
+{
+	atf_tc_set_md_var(tc, "descr",
+		"Checks sockaddr_snprintf(3) with short sockaddr_un");
+}
+ATF_TC_BODY(sockaddr_snprintf_un_short, tc)
+{
+	char buf[1024];
+	struct sockaddr_un sun;
+	int i;
+
+	make_un_short(&sun);
+
+	i = sockaddr_snprintf(buf, sizeof(buf), "%f %l %a",
+		(struct sockaddr *)&sun);
+
+	atf_tc_expect_fail("PR lib/61108: sockaddr_snprintf(3):"
+	    " buffer overread for AF_LOCAL");
+
+	ATF_CHECK_EQ_MSG(i, 14, "bad length for sun: %d", i);
+	ATF_CHECK_STREQ(buf, "1 11 /tmp/sock");
+}
+
+ATF_TC(sockaddr_snprintf_un_long);
+ATF_TC_HEAD(sockaddr_snprintf_un_long, tc)
+{
+	atf_tc_set_md_var(tc, "descr",
+		"Checks sockaddr_snprintf(3) with short sockaddr_un");
+}
+ATF_TC_BODY(sockaddr_snprintf_un_long, tc)
+{
+	char buf[1024];
+	enum {
+		SAMAXLEN = __type_max(__typeof(((struct sockaddr *)0)->sa_len))
+	};
+	union {
+		struct sockaddr sa;
+		struct sockaddr_un sun;
+		char buf[SAMAXLEN];
+	} addr;
+	int i;
+
+	__CTASSERT(SAMAXLEN == 255);
+	__CTASSERT(SAMAXLEN <= NAME_MAX + 1);
+
+	make_un_long(&addr.sun, sizeof(addr));
+
+	i = sockaddr_snprintf(buf, sizeof(buf), "%f %l %a", &addr.sa);
+
+	atf_tc_expect_fail("PR lib/61108: sockaddr_snprintf(3):"
+	    " buffer overread for AF_LOCAL");
+
+	ATF_CHECK_EQ_MSG(i, 259, "bad length for sun: %d", i);
+	ATF_CHECK_STREQ(buf, "1 255 /tmp/sockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
 }
 
 ATF_TC(sockaddr_snprintf_at);
@@ -282,6 +365,8 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, sockaddr_snprintf_in);
 	ATF_TP_ADD_TC(tp, sockaddr_snprintf_in6);
 	ATF_TP_ADD_TC(tp, sockaddr_snprintf_un);
+	ATF_TP_ADD_TC(tp, sockaddr_snprintf_un_short);
+	ATF_TP_ADD_TC(tp, sockaddr_snprintf_un_long);
 	ATF_TP_ADD_TC(tp, sockaddr_snprintf_at);
 	ATF_TP_ADD_TC(tp, sockaddr_snprintf_dl);
 	ATF_TP_ADD_TC(tp, sockaddr_snprintf_generic);
