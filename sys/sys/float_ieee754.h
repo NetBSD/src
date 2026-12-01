@@ -1,4 +1,4 @@
-/*	$NetBSD: float_ieee754.h,v 1.11 2013/06/18 20:17:19 christos Exp $	*/
+/*	$NetBSD: float_ieee754.h,v 1.12 2026/12/01 16:37:45 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1992, 1993
@@ -54,18 +54,15 @@ __END_DECLS
 #define FLT_ROUNDS	__flt_rounds()
 #endif
 
-#if !defined(_ANSI_SOURCE) && !defined(_POSIX_C_SOURCE) && \
-    !defined(_XOPEN_SOURCE) || \
-    ((__STDC_VERSION__ - 0) >= 199901L) || \
+#if ((__STDC_VERSION__ - 0) >= 199901L) || \
     ((_POSIX_C_SOURCE - 0) >= 200112L) || \
-    ((_XOPEN_SOURCE  - 0) >= 600) || \
     defined(_ISOC99_SOURCE) || defined(_NETBSD_SOURCE)
 #ifndef FLT_EVAL_METHOD
 #if __GNUC_PREREQ__(3, 3)
 #define FLT_EVAL_METHOD	__FLT_EVAL_METHOD__
 #endif /* GCC >= 3.3 */
 #endif /* defined(FLT_EVAL_METHOD) */
-#endif /* !defined(_ANSI_SOURCE) && ... */
+#endif /* C99 || POSIX.1-2001 || _NETBSD_SOURCE */
 
 #if __GNUC_PREREQ__(3, 3)
 /*
@@ -142,18 +139,27 @@ __END_DECLS
 #define LDBL_MAX_EXP	DBL_MAX_EXP
 #define LDBL_MAX	DBL_MAX
 #define LDBL_MAX_10_EXP	DBL_MAX_10_EXP
-#if !defined(_ANSI_SOURCE) && !defined(_POSIX_C_SOURCE) && \
-    !defined(_XOPEN_SOURCE) || \
-    ((__STDC_VERSION__ - 0) >= 199901L) || \
+#if ((__STDC_VERSION__ - 0) >= 199901L) || \
     ((_POSIX_C_SOURCE - 0) >= 200112L) || \
-    ((_XOPEN_SOURCE  - 0) >= 600) || \
     defined(_ISOC99_SOURCE) || defined(_NETBSD_SOURCE)
 #if __GNUC_PREREQ__(3, 3)
 #define DECIMAL_DIG	__DECIMAL_DIG__
 #else
 #define DECIMAL_DIG	17		/* ceil((1+p*log10(b))-(b==10) */
 #endif
-#endif /* !defined(_ANSI_SOURCE) && ... */
+#endif	/* C99 || POSIX.1-2001 || _NETSD_SOURCE */
 #endif /* LDBL_MANT_DIG */
+
+/* C11 and POSIX.1-2024 additions */
+#if ((__STDC_VERSION__ - 0) >= 201112L) || \
+    ((_POSIX_C_SOURCE - 0) >= 202405L) || \
+    defined(_ISOC11_SOURCE) || defined(_NETBSD_SOURCE)
+#define	FLT_DECIMAL_DIG		__FLT_DECIMAL_DIG__
+#define	DBL_DECIMAL_DIG		__DBL_DECIMAL_DIG__
+#define	LDBL_DECIMAL_DIG	__LDBL_DECIMAL_DIG__
+#define	FLT_TRUE_MIN		__FLT_DENORM_MIN__
+#define	DBL_TRUE_MIN		__DBL_DENORM_MIN__
+#define	LDBL_TRUE_MIN		__LDBL_DENORM_MIN__
+#endif	/* C11 || POSIX.1-2024 || _NETBSD_SOURCE */
 
 #endif	/* _SYS_FLOAT_IEEE754_H_ */
