@@ -1,4 +1,4 @@
-/*	$NetBSD: auth2.c,v 1.37 2026/10/07 17:32:07 christos Exp $	*/
+/*	$NetBSD: auth2.c,v 1.38 2026/12/01 09:13:13 riastradh Exp $	*/
 /* $OpenBSD: auth2.c,v 1.176 2026/09/16 00:37:07 djm Exp $ */
 
 /*
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth2.c,v 1.37 2026/10/07 17:32:07 christos Exp $");
+__RCSID("$NetBSD: auth2.c,v 1.38 2026/12/01 09:13:13 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -412,6 +412,23 @@ userauth_finish(struct ssh *ssh, int authenticated, const char *packet_method,
 #endif
 	}
 
+	if (authenticated && options.num_auth_methods != 0) {
+		if (!auth2_update_methods_lists(authctxt, method, submethod)) {
+			authenticated = 0;
+			partial = 1;
+		}
+	}
+
+	/* Log before sending the reply */
+	auth_log(ssh, authenticated, partial, method, submethod);
+
+	/* Update information exposed to session */
+	if (authenticated || partial)
+		auth2_update_session_info(authctxt, method, submethod);
+
+	if (authctxt->postponed)
+		return;
+
 #ifdef USE_PAM
 	if (options.use_pam && authenticated) {
 		int success = mm_do_pam_account();
@@ -434,23 +451,6 @@ userauth_finish(struct ssh *ssh, int authenticated, const char *packet_method,
 		}
 	}
 #endif
-
-	if (authenticated && options.num_auth_methods != 0) {
-		if (!auth2_update_methods_lists(authctxt, method, submethod)) {
-			authenticated = 0;
-			partial = 1;
-		}
-	}
-
-	/* Log before sending the reply */
-	auth_log(ssh, authenticated, partial, method, submethod);
-
-	/* Update information exposed to session */
-	if (authenticated || partial)
-		auth2_update_session_info(authctxt, method, submethod);
-
-	if (authctxt->postponed)
-		return;
 
 	if (authenticated == 1) {
 		/* turn off userauth */
