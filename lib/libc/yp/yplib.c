@@ -1,4 +1,4 @@
-/*	$NetBSD: yplib.c,v 1.47 2026/12/01 21:53:18 riastradh Exp $	 */
+/*	$NetBSD: yplib.c,v 1.48 2026/12/01 21:54:52 riastradh Exp $	 */
 
 /*
  * Copyright (c) 1992, 1993 Theo de Raadt <deraadt@fsa.ca>
@@ -28,7 +28,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: yplib.c,v 1.47 2026/12/01 21:53:18 riastradh Exp $");
+__RCSID("$NetBSD: yplib.c,v 1.48 2026/12/01 21:54:52 riastradh Exp $");
 #endif
 
 #include "namespace.h"
@@ -316,7 +316,8 @@ yp_unbind(const char *dom)
 	ypbp = NULL;
 	for (ypb = _ypbindlist; ypb; ypb = ypb->dom_pnext) {
 		if (strcmp(dom, ypb->dom_domain) == 0) {
-			clnt_destroy(ypb->dom_client);
+			if (ypb->dom_client)
+				clnt_destroy(ypb->dom_client);
 			if (ypbp)
 				ypbp->dom_pnext = ypb->dom_pnext;
 			else
