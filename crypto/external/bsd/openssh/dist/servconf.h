@@ -1,4 +1,4 @@
-/*	$NetBSD: servconf.h,v 1.36 2026/10/07 17:32:08 christos Exp $	*/
+/*	$NetBSD: servconf.h,v 1.37 2026/12/01 16:37:24 riastradh Exp $	*/
 /* $OpenBSD: servconf.h,v 1.183 2026/09/16 00:29:44 djm Exp $ */
 
 /*
@@ -413,8 +413,6 @@ typedef struct ServerOptions {
 #ifdef AFS
 	int     afs_token_passing;      /* If true, permit AFS token passing. */
 #endif
-	int	kerberos_tgt_passing;		/* If true, permit Kerberos TGT
-						 * passing. */
 	int     none_enabled;           /* enable NONE cipher switch */
 	int     tcp_rcv_buf_poll;       /* poll tcp rcv window in autotuning kernels*/
 	int	hpn_disabled;		/* disable hpn functionality. false by default */

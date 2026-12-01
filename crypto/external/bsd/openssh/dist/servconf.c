@@ -1,4 +1,4 @@
-/*	$NetBSD: servconf.c,v 1.54 2026/10/07 17:32:08 christos Exp $	*/
+/*	$NetBSD: servconf.c,v 1.55 2026/12/01 16:37:24 riastradh Exp $	*/
 /* $OpenBSD: servconf.c,v 1.458 2026/10/03 00:46:58 djm Exp $ */
 
 /*
@@ -13,7 +13,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: servconf.c,v 1.54 2026/10/07 17:32:08 christos Exp $");
+__RCSID("$NetBSD: servconf.c,v 1.55 2026/12/01 16:37:24 riastradh Exp $");
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/queue.h>
@@ -1628,10 +1628,6 @@ process_server_config_line_depth(ServerOptions *options, char *line,
 		intptr = &options->kerberos_ticket_cleanup;
 		goto parse_flag;
 #ifdef USE_AFS
-	case sKerberosTgtPassing:
-		intptr = &options->kerberos_tgt_passing;
-		goto parse_flag;
-
 	case sKerberosGetAFSToken:
 		intptr = &options->kerberos_get_afs_token;
 		goto parse_flag;

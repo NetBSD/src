@@ -1,4 +1,4 @@
-/*	$NetBSD: readconf.c,v 1.53 2026/10/07 17:32:08 christos Exp $	*/
+/*	$NetBSD: readconf.c,v 1.54 2026/12/01 16:37:24 riastradh Exp $	*/
 /* $OpenBSD: readconf.c,v 1.419 2026/10/05 06:03:40 dtucker Exp $ */
 
 /*
@@ -15,7 +15,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: readconf.c,v 1.53 2026/10/07 17:32:08 christos Exp $");
+__RCSID("$NetBSD: readconf.c,v 1.54 2026/12/01 16:37:24 riastradh Exp $");
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/socket.h>
@@ -140,9 +140,6 @@ typedef enum {
 #if defined(KRB4) || defined(KRB5)
 	oKerberosAuthentication,
 #endif
-#if defined(AFS) || defined(KRB5)
-	oKerberosTgtPassing,
-#endif
 #ifdef AFS
 	oAFSTokenPassing,
 #endif
@@ -212,15 +209,9 @@ static struct {
 #else
 	{ "kerberosauthentication", oUnsupported },
 #endif
-#if defined(AFS) || defined(KRB5)
-	{ "kerberostgtpassing", oKerberosTgtPassing },
-	{ "kerberos5tgtpassing", oKerberosTgtPassing },		/* alias */
-	{ "kerberos4tgtpassing", oKerberosTgtPassing },		/* alias */
-#else
 	{ "kerberostgtpassing", oUnsupported },
 	{ "kerberos5tgtpassing", oUnsupported },
 	{ "kerberos4tgtpassing", oUnsupported },
-#endif
 	{ "rsaauthentication", oUnsupported },
 	{ "rhostsrsaauthentication", oUnsupported },
 	{ "compressionlevel", oUnsupported },
@@ -1367,11 +1358,6 @@ parse_time:
 #if defined(KRB4) || defined(KRB5)
 	case oKerberosAuthentication:
 		intptr = &options->kerberos_authentication;
-		goto parse_flag;
-#endif
-#if defined(AFS) || defined(KRB5)
-	case oKerberosTgtPassing:
-		intptr = &options->kerberos_tgt_passing;
 		goto parse_flag;
 #endif
 
@@ -2833,9 +2819,6 @@ initialize_options(Options * options)
 #if defined(KRB4) || defined(KRB5)
 	options->kerberos_authentication = -1;
 #endif
-#if defined(AFS) || defined(KRB5)
-	options->kerberos_tgt_passing = -1;
-#endif
 #ifdef AFS
 	options->afs_token_passing = -1;
 #endif
@@ -3015,10 +2998,6 @@ fill_default_options(Options * options)
 #if defined(KRB4) || defined(KRB5)
 	if (options->kerberos_authentication == -1)
 		options->kerberos_authentication = 1;
-#endif
-#if defined(AFS) || defined(KRB5)
-	if (options->kerberos_tgt_passing == -1)
-		options->kerberos_tgt_passing = 1;
 #endif
 #ifdef AFS
 	if (options->afs_token_passing == -1)
