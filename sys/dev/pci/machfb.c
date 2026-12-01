@@ -1,4 +1,4 @@
-/*	$NetBSD: machfb.c,v 1.111 2026/12/01 11:25:11 macallan Exp $	*/
+/*	$NetBSD: machfb.c,v 1.112 2026/12/01 11:37:38 macallan Exp $	*/
 
 /*
  * Copyright (c) 2002 Bang Jun-Young
@@ -34,7 +34,7 @@
 
 #include <sys/cdefs.h>
 __KERNEL_RCSID(0,
-	"$NetBSD: machfb.c,v 1.111 2026/12/01 11:25:11 macallan Exp $");
+	"$NetBSD: machfb.c,v 1.112 2026/12/01 11:37:38 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -272,6 +272,7 @@ static int	mach64_putpalreg(struct mach64_softc *, uint8_t, uint8_t,
 				 uint8_t, uint8_t);
 static void	mach64_bitblt(void *, int, int, int, int, int, int, int);
 static void	mach64_rectfill(struct mach64_softc *, int, int, int, int, int);
+static void	mach64_rectfill_a(void *, int, int, int, int, long);
 static void	mach64_setup_mono(struct mach64_softc *, int, int, int, int,
 				  uint32_t, uint32_t);
 static void	mach64_feed_bytes(struct mach64_softc *, int, uint8_t *);
@@ -685,7 +686,7 @@ mach64_attach(device_t parent, device_t self, void *aux)
 			if (mode == NULL) return; 
 			memcpy(&default_mode, mode, sizeof(default_mode));
 			if (!is_gx) sc->sc_setmode = 1;
-		}			
+		}
 	}
 
 	sc->sc_my_mode = &default_mode;
@@ -727,6 +728,7 @@ mach64_attach(device_t parent, device_t self, void *aux)
 	sc->vd.show_screen_cb = glyphcache_adapt;
 
 	sc->sc_gc.gc_bitblt = mach64_bitblt;
+	sc->sc_gc.gc_rectfill = mach64_rectfill_a;
 	sc->sc_gc.gc_blitcookie = sc;
 	sc->sc_gc.gc_rop = MIX_SRC;
 
@@ -1631,7 +1633,7 @@ mach64_putchar_aa8(void *cookie, int row, int col, u_int c, long attr)
 	struct wsdisplay_font *font = PICK_FONT(ri, c);
 	struct vcons_screen *scr = ri->ri_hw;
 	struct mach64_softc *sc = scr->scr_cookie;
-	uint32_t bg, fg, latch = 0, bg8, fg8, pixel;
+	uint32_t bg, latch = 0, bg8, fg8, pixel;
 	int i, x, y, wi, he, r, g, b, aval;
 	int r1, g1, b1, r0, g0, b0, fgo, bgo;
 	uint8_t *data8;
@@ -1646,15 +1648,12 @@ mach64_putchar_aa8(void *cookie, int row, int col, u_int c, long attr)
 	wi = font->fontwidth;
 	he = font->fontheight;
 	bg = (u_char)ri->ri_devcmap[(attr >> 16) & 0x0f];
-	fg = (u_char)ri->ri_devcmap[(attr >> 24) & 0x0f];
 	x = ri->ri_xorigin + col * wi;
 	y = ri->ri_yorigin + row * he;
 
 	if (c == 0x20) {
 		mach64_rectfill(sc, x, y, wi, he, bg);
-		if (attr & WSATTR_UNDERLINE)
-			mach64_rectfill(sc, x, y + he - 2, wi, 1, fg);
-		return;
+		goto out;
 	}
 
 	rv = glyphcache_try(&sc->sc_gc, c, x, y, attr);
@@ -1733,8 +1732,10 @@ mach64_putchar_aa8(void *cookie, int row, int col, u_int c, long attr)
 
 	if (rv == GC_ADD) {
 		glyphcache_add(&sc->sc_gc, c, x, y);
-	} else 	if (attr & WSATTR_UNDERLINE) {
-		mach64_rectfill(sc, x, y + he - 2, wi, 1, fg);
+	}
+out:
+	if (attr & WSATTR_UNDERLINE) {
+		glyphcache_underline(&sc->sc_gc, x, y, attr);
 	}
 
 }
@@ -1924,6 +1925,16 @@ mach64_rectfill(struct mach64_softc *sc, int x, int y, int width, int height,
 	regw(sc, SRC_WIDTH1, width);
 	regw(sc, DST_Y_X, (x << 16) | y);
 	regw(sc, DST_HEIGHT_WIDTH, (width << 16) | height);
+}
+
+static void
+mach64_rectfill_a(void *cookie, int dstx, int dsty,
+    int width, int height, long attr)
+{
+	struct mach64_softc *sc = cookie;
+
+	mach64_rectfill(sc, dstx, dsty, width, height,
+	    sc->vd.active->scr_ri.ri_devcmap[(attr >> 24 & 0xf)]);
 }
 
 static void
