@@ -1,4 +1,4 @@
-/*	$NetBSD: imx51_esdhc.c,v 1.4 2018/06/06 01:49:07 maya Exp $ */
+/*	$NetBSD: imx51_esdhc.c,v 1.5 2026/12/02 12:08:05 hkenken Exp $ */
 
 /*-
  * Copyright (c) 2012  Genetec Corporation.  All rights reserved.
@@ -30,7 +30,7 @@
 
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: imx51_esdhc.c,v 1.4 2018/06/06 01:49:07 maya Exp $");
+__KERNEL_RCSID(0, "$NetBSD: imx51_esdhc.c,v 1.5 2026/12/02 12:08:05 hkenken Exp $");
 
 #include "opt_imx.h"
 
@@ -129,6 +129,11 @@ sdhc_attach(device_t parent, device_t self, void *aux)
 	if (sc->sc_ih == NULL) {
 		aprint_error_dev(self, "can't establish interrupt\n");
 		return;
+	}
+
+	if (device_getprop_bool(self, "non-removable")) {
+		aprint_normal_dev(self, "(non-removable)\n");
+		sc->sc_sdhc.sc_flags |= SDHC_FLAG_NON_REMOVABLE;
 	}
 
 	if (sdhc_host_found(&sc->sc_sdhc, iot, ioh, ESDHC_SIZE)) {
