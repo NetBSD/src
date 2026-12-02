@@ -1,4 +1,4 @@
-/* $NetBSD: pmap.h,v 1.62 2026/05/21 10:07:02 skrll Exp $ */
+/* $NetBSD: pmap.h,v 1.63 2026/12/02 08:58:32 skrll Exp $ */
 
 /*-
  * Copyright (c) 2014 The NetBSD Foundation, Inc.
@@ -331,13 +331,8 @@ struct vm_page_md {
 		(pp)->pp_pv.pv_ptep = NULL;				\
 	} while (/*CONSTCOND*/ 0)
 
-/* saved permission bit for referenced/modified emulation */
-#define LX_BLKPAG_OS_READ		LX_BLKPAG_OS_0
-#define LX_BLKPAG_OS_WRITE		LX_BLKPAG_OS_1
-#define LX_BLKPAG_OS_RWMASK		(LX_BLKPAG_OS_WRITE | LX_BLKPAG_OS_READ)
-
-#define PMAP_PTE_OS0	"read"
-#define PMAP_PTE_OS1	"write"
+#define PMAP_PTE_OS0			"OS0"
+#define PMAP_PTE_OS1			"OS1"
 
 #define VTOPHYS_FAILED			((paddr_t)-1L)	/* POOL_PADDR_INVALID */
 #define POOL_VTOPHYS(va)		vtophys((vaddr_t) (va))
