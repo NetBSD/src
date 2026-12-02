@@ -1,4 +1,4 @@
-/*	$NetBSD: imx51_gpio.c,v 1.4 2019/07/24 12:33:18 hkenken Exp $ */
+/*	$NetBSD: imx51_gpio.c,v 1.5 2026/12/02 05:02:18 hkenken Exp $ */
 
 /* derived from imx31_gpio.c */
 /*-
@@ -30,7 +30,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: imx51_gpio.c,v 1.4 2019/07/24 12:33:18 hkenken Exp $");
+__KERNEL_RCSID(0, "$NetBSD: imx51_gpio.c,v 1.5 2026/12/02 05:02:18 hkenken Exp $");
 
 #include "opt_imx.h"
 
@@ -92,6 +92,7 @@ imxgpio_attach(device_t parent, device_t self, void *aux)
 	struct axi_attach_args * const aa = aux;
 	bus_space_handle_t ioh;
 	int error;
+	int unit;
 
 	if (aa->aa_irq == AXICF_IRQ_DEFAULT &&
 	    aa->aa_irqbase != AXICF_IRQBASE_DEFAULT) {
@@ -106,6 +107,16 @@ imxgpio_attach(device_t parent, device_t self, void *aux)
 
 	if (aa->aa_size == AXICF_SIZE_DEFAULT)
 		aa->aa_size = GPIO_SIZE;
+
+	for (unit = 0; unit < GPIO_NGROUPS; unit++) {
+		if (GPIO_BASE(unit+1) == aa->aa_addr)
+			break;
+	}
+	if (unit >= GPIO_NGROUPS) {
+		aprint_error(": invalid argument (GPIO Base addr : %#lx)\n",
+		    aa->aa_addr);
+		return;
+	}
 
 	error = bus_space_map(aa->aa_iot, aa->aa_addr, aa->aa_size,
 	    0, &ioh);
@@ -124,7 +135,7 @@ imxgpio_attach(device_t parent, device_t self, void *aux)
 
 	gpio->gpio_memt = aa->aa_iot;
 	gpio->gpio_memh = ioh;
-	gpio->gpio_unit = (aa->aa_addr - GPIO1_BASE) / 0x4000;
+	gpio->gpio_unit = unit;
 	gpio->gpio_irqbase = aa->aa_irqbase;
 
 	imxgpio_attach_common(self);

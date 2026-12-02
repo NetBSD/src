@@ -1,4 +1,4 @@
-/*	$NetBSD: imx51_intr.h,v 1.4 2024/02/07 04:20:26 msaitoh Exp $	*/
+/*	$NetBSD: imx51_intr.h,v 1.5 2026/12/02 05:02:18 hkenken Exp $	*/
 /*-
  * Copyright (c) 2009 SHIMIZU Ryo
  * All rights reserved.
@@ -288,7 +288,12 @@
 }
 
 #define	PIC_MAXSOURCES		128
-#define	PIC_MAXMAXSOURCES	(PIC_MAXSOURCES+128)
+
+/*
+ * PIC_MAXSOURCES + MAX GPIO Bank num x GPIO Pins
+ * i.MX50 has the most GPIO banks (6)
+ */
+#define	PIC_MAXMAXSOURCES	(PIC_MAXSOURCES+6*32)
 
 #include <arm/pic/picvar.h>
 
