@@ -1,4 +1,4 @@
-/*	$NetBSD: machfb.c,v 1.112 2026/12/01 11:37:38 macallan Exp $	*/
+/*	$NetBSD: machfb.c,v 1.113 2026/12/02 13:14:02 macallan Exp $	*/
 
 /*
  * Copyright (c) 2002 Bang Jun-Young
@@ -34,7 +34,7 @@
 
 #include <sys/cdefs.h>
 __KERNEL_RCSID(0,
-	"$NetBSD: machfb.c,v 1.112 2026/12/01 11:37:38 macallan Exp $");
+	"$NetBSD: machfb.c,v 1.113 2026/12/02 13:14:02 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -107,6 +107,7 @@ struct mach64_softc {
 	bus_space_tag_t sc_iot;
 	bus_space_handle_t sc_regh;
 	bus_space_handle_t sc_memh;
+	bus_space_handle_t sc_cursorh;
 #if 0
 	void *sc_aperture;		/* mapped aperture vaddr */
 	void *sc_registers;		/* mapped registers vaddr */
@@ -141,6 +142,10 @@ struct mach64_softc {
 	int mclk_fb_div;
 	int sc_clock;	/* which clock to use */
 	int minref, m;
+
+	int sc_cursor_offset;
+	uint32_t *sc_cursor;
+	int sc_cursor_x, sc_cursor_y, sc_hot_x, sc_hot_y;
 
 	struct videomode *sc_my_mode;
 	int sc_edid_size;
@@ -279,6 +284,9 @@ static void	mach64_feed_bytes(struct mach64_softc *, int, uint8_t *);
 #if 0
 static void	mach64_showpal(struct mach64_softc *);
 #endif
+
+static int 	mach64_set_cursor(struct mach64_softc *, struct wsdisplay_cursor *);
+static int 	mach64_set_curpos(struct mach64_softc *, struct wsdisplay_curpos *);
 
 static void	machfb_blank(struct mach64_softc *, int);
 static int	machfb_drm_print(void *, const char *);
@@ -487,6 +495,7 @@ mach64_attach(device_t parent, device_t self, void *aux)
 			use_mmio = TRUE;
 		}
 	}
+	sc->sc_memh = 0;
 	if (!use_mmio) {
 		if (bus_space_map(sc->sc_memt, sc->sc_aperbase,
 		    sc->sc_apersize, BUS_SPACE_MAP_LINEAR, &sc->sc_memh)) {
@@ -562,6 +571,30 @@ mach64_attach(device_t parent, device_t self, void *aux)
 	memtype_names = is_gx ? mach64_gx_memtype_names : mach64_memtype_names;
 
 	sc->memsize = mach64_get_memsize(sc);
+	/*
+	 * this is fine even if we have 8MB and the register area enabled - 
+	 * it's in the last 0x800, PAGE_SIZE is at least 0x1000, and we don't
+	 * need 0x800 bytes for the cursor image
+	 */
+	sc->sc_cursor_offset = (sc->memsize << 10) - PAGE_SIZE;
+	sc->sc_cursorh = 0;
+    	sc->sc_cursor = NULL;
+	if (sc->sc_memh == 0) {
+		/* we didn't map the aperture */
+		if (bus_space_map(sc->sc_memt,
+		    sc->sc_aperbase + sc->sc_cursor_offset,
+		    PAGE_SIZE, BUS_SPACE_MAP_LINEAR, &sc->sc_cursorh)) {
+		    	aprint_error_dev(sc->sc_dev, "failed to map cursor area\n");
+		}
+	} else {
+		/* we have it mapped, just get the address */
+		bus_space_subregion(sc->sc_memt, sc->sc_memh,
+		    sc->sc_cursor_offset,
+		    PAGE_SIZE, &sc->sc_cursorh);
+	}
+	if (sc->sc_cursorh != 0)
+		sc->sc_cursor = bus_space_vaddr(sc->sc_memt, sc->sc_cursorh);
+	DPRINTF("cursor at %08x\n", (uint32_t)sc->sc_cursor);
 
 	if(is_gx)
 		sc->memtype = (regr(sc, CONFIG_STAT0) >> 3) & 0x07;
@@ -671,7 +704,7 @@ mach64_attach(device_t parent, device_t self, void *aux)
 	if (default_mode.dot_clock == 0) {
 		sc->sc_setmode = 0;
 		mode = pick_mode_by_ref(width, height, 60);
-		if (mode != NULL) {	
+		if (mode != NULL) {
 			memcpy(&default_mode, mode, sizeof(default_mode));
 		} else if ((width > 0) && (height > 0)) {
 			default_mode.hdisplay = width;
@@ -1175,6 +1208,7 @@ static void
 mach64_init_engine(struct mach64_softc *sc)
 {
 	uint32_t pitch_value;
+	int i;
 
 	pitch_value = sc->stride;
 
@@ -1255,6 +1289,24 @@ mach64_init_engine(struct mach64_softc *sc)
 	regw(sc, GUI_TRAJ_CNTL, DST_X_LEFT_TO_RIGHT | DST_Y_TOP_TO_BOTTOM);
 
 	wait_for_idle(sc);
+
+	/* setup cursor */
+	regw(sc, CUR_OFFSET, sc->sc_cursor_offset >> 3);
+	regw(sc, CUR_CLR0, 0xff0000);
+	regw(sc, CUR_CLR1, 0xffff00);
+	regw(sc, CUR_HORZ_VERT_POSN, 0x00100010);
+	regw(sc, CUR_HORZ_VERT_OFF, 0);
+	for (i = 0; i < 64; i++) {
+		sc->sc_cursor[i] = 0;
+		sc->sc_cursor[i + 64] = 0x55555555;
+		sc->sc_cursor[i + 128] = 0x99999999;
+		sc->sc_cursor[i + 192] = 0xffffffff;
+	}
+	sc->sc_cursor_x = 0;
+	sc->sc_cursor_y = 0;
+	sc->sc_hot_x = 0;
+	sc->sc_hot_y = 0;
+
 }
 
 #if 0
@@ -2039,9 +2091,29 @@ mach64_ioctl(void *v, void *vs, u_long cmd, void *data, int flag,
 		machfb_blank(sc, new_mode == WSDISPLAYIO_VIDEO_ON ? 0 : 1);
 		return 0;
 	}
+
 	case WSDISPLAYIO_GVIDEO:
 		*(int*)data = sc->sc_blanked ? WSDISPLAYIO_VIDEO_OFF : WSDISPLAYIO_VIDEO_ON;
 		return 0;
+
+	case WSDISPLAYIO_GCURMAX:
+		((struct wsdisplay_curpos *)data)->x = 64;
+		((struct wsdisplay_curpos *)data)->y = 64;
+		return 0;
+
+	case WSDISPLAYIO_SCURSOR:
+		return mach64_set_cursor(sc, (struct wsdisplay_cursor *)data);
+
+	case WSDISPLAYIO_GCURSOR:
+		return EPASSTHROUGH;
+
+	case WSDISPLAYIO_GCURPOS:
+		((struct wsdisplay_curpos *)data)->x = sc->sc_cursor_x;
+		((struct wsdisplay_curpos *)data)->y = sc->sc_cursor_y;
+		return 0;
+
+	case WSDISPLAYIO_SCURPOS:
+		return mach64_set_curpos(sc, (struct wsdisplay_curpos *)data);
 	}
 	return EPASSTHROUGH;
 }
@@ -2136,4 +2208,142 @@ machfb_blank(struct mach64_softc *sc, int blank)
 		default:
         		break;
 	}
+}
+
+static uint32_t
+byteflip(uint32_t d)
+{
+	return ((d & 0xff00ff00) >> 8) | ((d & 0x00ff00ff) << 8);
+}
+
+static int
+mach64_set_cursor(struct mach64_softc *sc, struct wsdisplay_cursor *wc)
+{
+	unsigned	flags;
+
+	uint8_t		r[2], g[2], b[2];
+	unsigned	index, count;
+	int		i, j, err;
+	uint32_t 	clr, image[128], mask[128];
+	int		redo_shape = 0;
+
+	flags = wc->which;
+
+	if (flags & WSDISPLAY_CURSOR_DOCMAP) {
+		index = wc->cmap.index;
+		count = wc->cmap.count;
+
+		if (index >= 2 || count > 2 - index)
+			return EINVAL;
+
+		err = copyin(wc->cmap.red, &r[index], count);
+		if (err)
+			return err;
+		err = copyin(wc->cmap.green, &g[index], count);
+		if (err)
+			return err;
+		err = copyin(wc->cmap.blue, &b[index], count);
+		if (err)
+			return err;
+
+		clr = r[0] << 24 | g[0] << 16 | b[0] << 8;
+		regw(sc, CUR_CLR0, clr);
+		clr = r[1] << 24 | g[1] << 16 | b[1] << 8;
+		regw(sc, CUR_CLR1, clr);
+	}
+
+	if (flags & WSDISPLAY_CURSOR_DOSHAPE) {
+		if ((wc->size.x > 64) ||
+		    (wc->size.y > 64))
+			return EINVAL;
+
+		if ((err = copyin(wc->image, image, 512)) != 0)
+			return err;
+
+		if ((err = copyin(wc->mask, mask, 512)) != 0)
+			return err;
+		redo_shape = 1;
+	}
+
+	if (redo_shape) {
+		/*
+		 * the cursor sprite is stored in video memory as a 64x64
+		 * bitmap with mask and image bit-interleaved and mask 
+		 * inverted, and to be extra annoying, in LE16 units
+		 */
+		uint32_t *csr = sc->sc_cursor;
+		uint32_t latch, imask, lmask, m, c;
+		for (i = 0; i < 128; i++) {
+			imask = 0x80000000;
+			lmask = 0x80000000;
+			m = ~mask[i];
+			c = image[i];
+			latch = 0;
+			for (j = 0; j < 16; j++) {
+				latch |= (m & imask) ? lmask : 0;
+				lmask >>= 1;
+				latch |= (c & imask) ? lmask : 0;
+				lmask >>= 1;
+				imask >>= 1;
+			}
+			*csr = byteflip(latch);
+			csr++;
+			latch = 0;
+			lmask = 0x80000000;
+			for (j = 0; j < 16; j++) {
+				latch |= (m & imask) ? lmask : 0;
+				lmask >>= 1;
+				latch |= (c & imask) ? lmask : 0;
+				lmask >>= 1;
+				imask >>= 1;
+			}
+			*csr = byteflip(latch);
+			csr++;
+		}
+	}
+
+	if (flags & WSDISPLAY_CURSOR_DOHOT) {
+		sc->sc_hot_x = wc->hot.x;
+		sc->sc_hot_y = wc->hot.y;
+		flags |= WSDISPLAY_CURSOR_DOPOS;
+	}
+
+	if (flags & WSDISPLAY_CURSOR_DOPOS) {
+		mach64_set_curpos(sc, &wc->pos);
+	}
+	if (flags & WSDISPLAY_CURSOR_DOCUR) {
+		uint32_t reg;
+		reg = regr(sc, GEN_TEST_CNTL);
+		reg = wc->enable == 0 ? 
+		    reg & ~HWCURSOR_ENABLE : reg | HWCURSOR_ENABLE;
+		regw(sc, GEN_TEST_CNTL, reg);
+	}
+	return 0;
+}
+
+static int
+mach64_set_curpos(struct mach64_softc *sc, struct wsdisplay_curpos *p)
+{
+	uint32_t xoff = 0, yoff = 0, coff;
+	int x, y;
+
+	sc->sc_cursor_x = p->x;
+	x = p->x - sc->sc_hot_x;
+	sc->sc_cursor_y = p->y;
+	y = p->y - sc->sc_hot_y;
+	if (x < 0) {
+		xoff = -x;
+		x = 0;
+	}
+	if (y < 0) {
+		yoff = -y;
+		y = 0;
+		coff = sc->sc_cursor_offset + (16 * yoff);
+	} else
+		coff = sc->sc_cursor_offset;
+
+	regw(sc, CUR_HORZ_VERT_OFF, (xoff & 0xffff) | (yoff << 16));
+	regw(sc, CUR_HORZ_VERT_POSN, (x & 0xffff) | (y << 16));
+	regw(sc, CUR_OFFSET, coff >> 3);
+	return 0;
 }
