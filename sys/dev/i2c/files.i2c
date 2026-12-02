@@ -1,4 +1,4 @@
-#	$NetBSD: files.i2c,v 1.142 2026/10/30 13:53:09 jdc Exp $
+#	$NetBSD: files.i2c,v 1.143 2026/12/02 11:24:48 hkenken Exp $
 
 obsolete defflag	opt_i2cbus.h		I2C_SCAN
 define	i2cbus { }
@@ -486,3 +486,9 @@ file	dev/i2c/nxp75a.c			nxp75a
 device	adt7462sm: sysmon_envsys
 attach	adt7462sm at iic
 file	dev/i2c/adt7462.c			adt7462sm
+
+# Netronix MSP430 Embedded Controller for Kobo touch/glo
+# PMIC and RTC
+device	ntxec: sysmon_envsys
+attach	ntxec at iic
+file	dev/i2c/ntxec.c				ntxec

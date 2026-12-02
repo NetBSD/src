@@ -1,4 +1,4 @@
-/* $NetBSD: imx51reg.h,v 1.8 2019/08/19 11:41:36 hkenken Exp $ */
+/* $NetBSD: imx51reg.h,v 1.9 2026/12/02 11:24:48 hkenken Exp $ */
 /*-
  * Copyright (c) 2007 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -158,7 +158,7 @@
 #define	SLM_SIZE	0x4000
 
 #ifdef IMX50
-#define	I2C3_BASE	(AIPSTZ1_BASE + 0x00038000)
+#define	I2C3_BASE	(AIPSTZ1_BASE + 0x03fec000)
 #define	I2C3_SIZE	0x4000
 #else
 #define	HSI2C_BASE	(AIPSTZ1_BASE + 0x00038000)
