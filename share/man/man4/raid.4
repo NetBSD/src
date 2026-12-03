@@ -1,4 +1,4 @@
-.\"     $NetBSD: raid.4,v 1.41 2021/10/04 14:35:20 andvar Exp $
+.\"     $NetBSD: raid.4,v 1.42 2026/12/03 15:58:47 tls Exp $
 .\"
 .\" Copyright (c) 1998 The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -53,7 +53,7 @@
 .\" any improvements or extensions that they make and grant Carnegie the
 .\" rights to redistribute these changes.
 .\"
-.Dd May 26, 2021
+.Dd October 31, 2026
 .Dt RAID 4
 .Os
 .Sh NAME
@@ -196,7 +196,15 @@ Hot spares can also be hot-added using
 .Xr raidctl 8 .
 .Pp
 If a component cannot be detected when the RAID device is configured,
-that component will be simply marked as 'failed'.
+that component will be simply marked as
+.Sq failed .
+Components that fail or are replaced by a hot spare remain associated with
+the RAID set (as
+.Sq failed
+or
+.Sq spared )
+until explicitly removed using
+.Xr raidctl 8 .
 .Pp
 The user-land utility for doing all
 .Nm

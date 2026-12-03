@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_disks.c,v 1.99 2026/10/28 21:33:13 tls Exp $	*/
+/*	$NetBSD: rf_disks.c,v 1.100 2026/12/03 15:58:47 tls Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -60,7 +60,7 @@
  ***************************************************************/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_disks.c,v 1.99 2026/10/28 21:33:13 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_disks.c,v 1.100 2026/12/03 15:58:47 tls Exp $");
 
 #include <dev/raidframe/raidframevar.h>
 
@@ -388,12 +388,15 @@ rf_AutoConfigureDisks(RF_Raid_t *raidPtr, RF_Config_t *cfgPtr,
 	mod_counter = 0;
 	ac = auto_config;
 	while(ac!=NULL) {
-		if (mod_counter_found==0) {
-			mod_counter = ac->clabel->mod_counter;
-			mod_counter_found = 1;
-		} else {
-			if (ac->clabel->mod_counter > mod_counter) {
+		if (ac->clabel->status != rf_ds_spare &&
+		    ac->clabel->status != rf_ds_failed) {
+			if (mod_counter_found==0) {
 				mod_counter = ac->clabel->mod_counter;
+				mod_counter_found = 1;
+			} else {
+				if (ac->clabel->mod_counter > mod_counter) {
+					mod_counter = ac->clabel->mod_counter;
+				}
 			}
 		}
 		ac->flag = 0; /* clear the general purpose flag */
@@ -416,7 +419,9 @@ rf_AutoConfigureDisks(RF_Raid_t *raidPtr, RF_Config_t *cfgPtr,
 				/* big-time bad news. */
 				goto fail;
 			}
-			if ((ac->clabel->column == c) &&
+			if ((ac->clabel->status != rf_ds_spare) &&
+			    (ac->clabel->status != rf_ds_failed) &&
+			    (ac->clabel->column == c) &&
 			    (ac->clabel->mod_counter == mod_counter)) {
 				/* it's this one... */
 				/* flag it as 'used', so we don't
@@ -447,7 +452,8 @@ rf_AutoConfigureDisks(RF_Raid_t *raidPtr, RF_Config_t *cfgPtr,
 					/* big-time bad news. */
 					goto fail;
 				}
-				if (ac->clabel->column == c) {
+				if ((ac->clabel->status != rf_ds_spare) &&
+				    (ac->clabel->column == c)) {
 					if (best_ac == NULL ||
 					    ac->clabel->mod_counter >
 					    best_ac->clabel->mod_counter) {
@@ -518,13 +524,27 @@ rf_AutoConfigureDisks(RF_Raid_t *raidPtr, RF_Config_t *cfgPtr,
 			raidPtr->serial_number = ac->clabel->serial_number;
 			/* check the last time the label was modified */
 
-			if (ac->clabel->mod_counter != mod_counter) {
+			if (ac->clabel->status == rf_ds_failed ||
+			    ac->clabel->mod_counter != mod_counter) {
 				/* Even though we've filled in all of
 				   the above, we don't trust this
 				   component since its modification
 				   counter is not in sync with the
-				   rest, and we really consider it to
-				   be failed.  */
+				   rest (or it is explicitly marked
+				   failed), and we really consider it
+				   to be failed.  */
+				if (ac->clabel->mod_counter != mod_counter) {
+					printf("raid%d: component %s has stale "
+					    "mod_counter (%d != %d); "
+					    "marking failed\n",
+					    raidPtr->raidid, diskPtr->devname,
+					    ac->clabel->mod_counter,
+					    mod_counter);
+				} else {
+					printf("raid%d: component %s labeled "
+					    "failed; marking failed\n",
+					    raidPtr->raidid, diskPtr->devname);
+				}
 				disks[c].status = rf_ds_failed;
 				numFailuresThisRow++;
 			} else {
@@ -547,6 +567,75 @@ rf_AutoConfigureDisks(RF_Raid_t *raidPtr, RF_Config_t *cfgPtr,
 	if (numFailuresThisRow > 0) {
 		raidPtr->status = rf_rs_degraded;
 		raidPtr->numFailures = numFailuresThisRow;
+	}
+
+	/*
+	 * First attach any unused hot spares (rf_ds_spare) that belong to
+	 * this set, preserving their saved column order (breaking ties in
+	 * favor of higher mod_counter if a previously missing spare returns).
+	 */
+	for (;;) {
+		RF_AutoConfig_t *best_ac = NULL;
+
+		for (ac = auto_config; ac != NULL; ac = ac->next) {
+			if (ac->flag != 0 || ac->clabel->status != rf_ds_spare)
+				continue;
+			if (best_ac == NULL ||
+			    ac->clabel->column < best_ac->clabel->column ||
+			    (ac->clabel->column == best_ac->clabel->column &&
+			     ac->clabel->mod_counter >
+			     best_ac->clabel->mod_counter)) {
+				best_ac = ac;
+			}
+		}
+		if (best_ac == NULL)
+			break;
+
+		ac = best_ac;
+		{
+			RF_SectorCount_t spare_blks =
+			    rf_component_label_numblocks(ac->clabel) *
+			    rf_sizePercentage / 100;
+
+			if (raidPtr->numSpare < RF_MAXSPARE &&
+			    ac->clabel->blockSize == bs &&
+			    spare_blks >= min_numblks) {
+				RF_RowCol_t sparecol =
+				    raidPtr->numCol + raidPtr->numSpare;
+
+				diskPtr = &disks[sparecol];
+				diskPtr->blockSize = ac->clabel->blockSize;
+				diskPtr->numBlocks = min_numblks;
+				diskPtr->partitionSize =
+				    rf_component_label_partitionsize(
+					ac->clabel);
+				raidPtr->raid_cinfo[sparecol].ci_vp = ac->vp;
+				raidPtr->raid_cinfo[sparecol].ci_dev = ac->dev;
+
+				memcpy(raidget_component_label(raidPtr,
+				    sparecol), ac->clabel,
+				    sizeof(*ac->clabel));
+				snprintf(diskPtr->devname,
+				    sizeof(diskPtr->devname),
+				    "/dev/%s", ac->devname);
+				diskPtr->auto_configured = 1;
+				diskPtr->dev = ac->dev;
+				diskPtr->status = rf_ds_spare;
+
+				printf("raid%d: attaching hot spare %s\n",
+				    raidPtr->raidid, diskPtr->devname);
+
+				ac->flag = 1;
+				raidPtr->numSpare++;
+				raidPtr->maxQueue = raidPtr->numSpare;
+			} else {
+				vn_lock(ac->vp, LK_EXCLUSIVE | LK_RETRY);
+				VOP_CLOSE(ac->vp, FREAD | FWRITE, NOCRED);
+				vput(ac->vp);
+				ac->vp = NULL;
+				ac->flag = 1;
+			}
+		}
 	}
 
 	/*
@@ -583,13 +672,22 @@ rf_AutoConfigureDisks(RF_Raid_t *raidPtr, RF_Config_t *cfgPtr,
 				diskPtr->dev = ac->dev;
 				diskPtr->numBlocks = diskPtr->numBlocks *
 				    rf_sizePercentage / 100;
-				diskPtr->status = rf_ds_spared;
-
-				printf("raid%d: attaching spared component %s "
-				    "(column %d, mod_counter %d < %d)\n",
-				    raidPtr->raidid, diskPtr->devname,
-				    ac->clabel->column,
-				    ac->clabel->mod_counter, mod_counter);
+				if (ac->clabel->status == rf_ds_failed &&
+				    ac->clabel->column >= raidPtr->numCol) {
+					diskPtr->status = rf_ds_failed;
+					printf("raid%d: attaching failed "
+					    "spare %s\n", raidPtr->raidid,
+					    diskPtr->devname);
+				} else {
+					diskPtr->status = rf_ds_spared;
+					printf("raid%d: attaching spared "
+					    "component %s (column %d, "
+					    "mod_counter %d < %d)\n",
+					    raidPtr->raidid, diskPtr->devname,
+					    ac->clabel->column,
+					    ac->clabel->mod_counter,
+					    mod_counter);
+				}
 
 				ac->flag = 1;
 				raidPtr->numSpare++;
@@ -676,8 +774,10 @@ rf_ConfigureDisk(RF_Raid_t *raidPtr, char *bf, RF_RaidDisk_t *diskPtr,
 		}
 	}
 
-	if ((error = rf_getdisksize(vp, diskPtr)) != 0)
+	if ((error = rf_getdisksize(vp, diskPtr)) != 0) {
+		rf_close_component(raidPtr, vp, 0);
 		return (error);
+	}
 
 	/*
 	 * If this raidPtr's bytesPerSector is zero, fill it in with this
@@ -1039,7 +1139,6 @@ rf_add_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 {
 	RF_DiskQueue_t *spareQueues;
 	RF_RaidDisk_t *disks;
-	RF_ComponentLabel_t *clabel;
 	char *p;
 	int ret;
 	unsigned int bs;
@@ -1159,14 +1258,10 @@ rf_add_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 	}
 
 	/*
-	 * Clear any stale component label on the spare and verify that
-	 * the disk is writable before making it available.
+	 * Initialize and flush the component label on the spare so it will
+	 * be recognized during autoconfiguration across reboots.
 	 */
-	clabel = raidget_component_label(raidPtr,
-	    raidPtr->numCol + spare_number);
-	memset(clabel, 0, sizeof(*clabel));
-	ret = raidflush_component_label(raidPtr,
-	    raidPtr->numCol + spare_number);
+	ret = rf_init_spare_label(raidPtr, raidPtr->numCol + spare_number);
 	if (ret) {
 		rf_close_component(raidPtr,
 		    raidPtr->raid_cinfo[raidPtr->numCol + spare_number].ci_vp,
@@ -1290,6 +1385,8 @@ rf_remove_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 	rf_unlock_mutex2(raidPtr->mutex);
 
 	rf_ResumeNewRequests(raidPtr);
+
+	rf_update_component_labels(raidPtr, RF_NORMAL_COMPONENT_UPDATE);
 
 	ret = 0;
 

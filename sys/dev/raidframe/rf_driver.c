@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_driver.c,v 1.146 2026/10/24 00:20:24 tls Exp $	*/
+/*	$NetBSD: rf_driver.c,v 1.147 2026/12/03 15:58:47 tls Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -66,7 +66,7 @@
 
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_driver.c,v 1.146 2026/10/24 00:20:24 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_driver.c,v 1.147 2026/12/03 15:58:47 tls Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_raid_diagnostic.h"
@@ -857,6 +857,8 @@ rf_FailDisk(RF_Raid_t *raidPtr, int fcol, int initRecon)
 		/* must be failing something that is valid, or else it's
 		   already marked as failed (in which case we don't
 		   want to mark it failed again!) */
+		printf("raid%d: marking %s as failed\n",
+		    raidPtr->raidid, raidPtr->Disks[fcol].devname);
 		raidPtr->numFailures++;
 		raidPtr->Disks[fcol].status = rf_ds_failed;
 		raidPtr->status = rf_rs_degraded;
@@ -865,20 +867,6 @@ rf_FailDisk(RF_Raid_t *raidPtr, int fcol, int initRecon)
 
 	rf_update_component_labels(raidPtr, RF_NORMAL_COMPONENT_UPDATE);
 
-	/* Close the component, so that it's not "locked" if someone
-	   else want's to use it! */
-
-	rf_close_component(raidPtr, raidPtr->raid_cinfo[fcol].ci_vp,
-			   raidPtr->Disks[fcol].auto_configured);
-
-	rf_lock_mutex2(raidPtr->mutex);
-	raidPtr->raid_cinfo[fcol].ci_vp = NULL;
-
-	/* Need to mark the component as not being auto_configured
-	   (in case it was previously). */
-
-	raidPtr->Disks[fcol].auto_configured = 0;
-	rf_unlock_mutex2(raidPtr->mutex);
 	/* now we can allow IO to continue -- we'll be suspending it
 	   again in rf_ReconstructFailedDisk() if we have to.. */
 

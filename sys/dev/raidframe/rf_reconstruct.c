@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_reconstruct.c,v 1.132 2026/10/28 21:33:13 tls Exp $	*/
+/*	$NetBSD: rf_reconstruct.c,v 1.133 2026/12/03 15:58:47 tls Exp $	*/
 /*
  * Copyright (c) 1995 Carnegie-Mellon University.
  * All rights reserved.
@@ -33,7 +33,7 @@
  ************************************************************/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_reconstruct.c,v 1.132 2026/10/28 21:33:13 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_reconstruct.c,v 1.133 2026/12/03 15:58:47 tls Exp $");
 
 #include <sys/param.h>
 #include <sys/time.h>
@@ -375,7 +375,7 @@ rf_ReconstructInPlace(RF_Raid_t *raidPtr, RF_RowCol_t col)
 	uint64_t numsec;
 	unsigned int secsize, bs;
 	struct pathbuf *pb;
-	struct vnode *vp;
+	struct vnode *vp = NULL;
 	int retcode;
 	int ac;
 
@@ -463,9 +463,12 @@ rf_ReconstructInPlace(RF_Raid_t *raidPtr, RF_RowCol_t col)
 		c_label = raidget_component_label(raidPtr, scol);
 		memset(c_label, 0, sizeof(*c_label));
 		(void)raidflush_component_label(raidPtr, scol);
+		(void)rf_sync_component_cache(raidPtr, scol, 1);
 		rf_close_component(raidPtr, vp, ac);
 		rf_lock_mutex2(raidPtr->mutex);
 		raidPtr->raid_cinfo[scol].ci_vp = NULL;
+		raidPtr->raid_cinfo[scol].ci_dev = 0;
+		vp = NULL;
 	}
 	/* note that this disk was *not* auto_configured (any longer)*/
 	raidPtr->Disks[scol].auto_configured = 0;
@@ -481,47 +484,29 @@ rf_ReconstructInPlace(RF_Raid_t *raidPtr, RF_RowCol_t col)
 	} else {
 		retcode = vn_bdev_openpath(pb, &vp, curlwp);
 		pathbuf_destroy(pb);
+		if (retcode)
+			vp = NULL;
 	}
 
 	if (retcode) {
 		printf("raid%d: rebuilding: open device: %s failed: %d!\n",raidPtr->raidid,
 		       raidPtr->Disks[scol].devname, retcode);
-
-		/* the component isn't responding properly...
-		   must be still dead :-( */
-		rf_lock_mutex2(raidPtr->mutex);
-		raidPtr->Disks[scol].status = rf_ds_failed;
-		raidPtr->reconInProgress--;
-		rf_signal_cond2(raidPtr->waitForReconCond);
-		rf_unlock_mutex2(raidPtr->mutex);
-		return(retcode);
+		goto bad;
 	}
 
 	/* Ok, so we can at least do a lookup...
 	   How about actually getting a vp for it? */
 
 	retcode = getdisksize(vp, &numsec, &secsize);
-	if (retcode) {
-		vn_close(vp, FREAD | FWRITE, kauth_cred_get());
-		rf_lock_mutex2(raidPtr->mutex);
-		raidPtr->Disks[scol].status = rf_ds_failed;
-		raidPtr->reconInProgress--;
-		rf_signal_cond2(raidPtr->waitForReconCond);
-		rf_unlock_mutex2(raidPtr->mutex);
-		return(retcode);
-	}
+	if (retcode)
+		goto bad;
 
 	bs = 1 << raidPtr->logBytesPerSector;
 	if (secsize != bs) {
 		RF_ERRORMSG3("Block size of %d on disk %s is not the same as on other disks (%d)\n",
 		    secsize, raidPtr->Disks[scol].devname, bs);
-		vn_close(vp, FREAD | FWRITE, kauth_cred_get());
-		rf_lock_mutex2(raidPtr->mutex);
-		raidPtr->Disks[scol].status = rf_ds_failed;
-		raidPtr->reconInProgress--;
-		rf_signal_cond2(raidPtr->waitForReconCond);
-		rf_unlock_mutex2(raidPtr->mutex);
-		return (EINVAL);
+		retcode = EINVAL;
+		goto bad;
 	}
 
 	numBlocks = (numsec - rf_protectedSectors) * rf_sizePercentage / 100;
@@ -529,13 +514,8 @@ rf_ReconstructInPlace(RF_Raid_t *raidPtr, RF_RowCol_t col)
 		RF_ERRORMSG3("Disk %s (%" PRIu64 " blocks) is too small to rebuild (need %" PRIu64 " blocks)\n",
 		    raidPtr->Disks[scol].devname, numBlocks,
 		    raidPtr->sectorsPerDisk);
-		vn_close(vp, FREAD | FWRITE, kauth_cred_get());
-		rf_lock_mutex2(raidPtr->mutex);
-		raidPtr->Disks[scol].status = rf_ds_failed;
-		raidPtr->reconInProgress--;
-		rf_signal_cond2(raidPtr->waitForReconCond);
-		rf_unlock_mutex2(raidPtr->mutex);
-		return (EINVAL);
+		retcode = EINVAL;
+		goto bad;
 	}
 	if (numBlocks > raidPtr->sectorsPerDisk) {
 		RF_ERRORMSG3("Warning: truncating disk %s to %" PRIu64 " blocks (from %" PRIu64 ")\n",
@@ -559,7 +539,36 @@ rf_ReconstructInPlace(RF_Raid_t *raidPtr, RF_RowCol_t col)
 	rf_unlock_mutex2(raidPtr->mutex);
 
 	spareDiskPtr = &raidPtr->Disks[scol];
-	spareDiskPtr->status = rf_ds_rebuilding_spare;
+
+	/*
+	 * Write a temporary label so an unclean reboot mid-rebuild retains
+	 * the disk (as a hot spare or failed column) rather than dropping it.
+	 */
+	if (scol >= raidPtr->numCol) {
+		spareDiskPtr->status = rf_ds_rebuilding_spare;
+		retcode = rf_init_spare_label(raidPtr, scol);
+		if (retcode)
+			goto bad;
+		(void)rf_sync_component_cache(raidPtr, scol, 1);
+	} else {
+		c_label = raidget_component_label(raidPtr, fcol);
+		rf_lock_mutex2(raidPtr->mutex);
+		memset(c_label, 0, sizeof(*c_label));
+		raid_init_component_label(raidPtr, c_label);
+		c_label->row = 0;
+		c_label->column = fcol;
+		c_label->clean = RF_RAID_DIRTY;
+		c_label->status = rf_ds_failed;
+		c_label->mod_counter = (raidPtr->mod_counter > 1) ?
+		    0 : raidPtr->mod_counter - 1;
+		rf_component_label_set_partitionsize(c_label,
+		    raidPtr->Disks[fcol].partitionSize);
+		rf_unlock_mutex2(raidPtr->mutex);
+		retcode = raidflush_component_label(raidPtr, fcol);
+		if (retcode)
+			goto bad;
+		(void)rf_sync_component_cache(raidPtr, fcol, 1);
+	}
 
 	if (fcol == scol) {
 		printf("raid%d: initiating in-place reconstruction on column %d\n",
@@ -614,11 +623,15 @@ rf_ReconstructInPlace(RF_Raid_t *raidPtr, RF_RowCol_t col)
 
 		raidflush_component_label(raidPtr, fcol);
 	} else {
-		/* Reconstruct-in-place failed.  Disk goes back to
-		   "failed" status, regardless of what it was before.  */
+		/* Reconstruct-in-place failed. */
 		rf_lock_mutex2(raidPtr->mutex);
 		raidPtr->Disks[fcol].status = rf_ds_failed;
-		raidPtr->Disks[scol].status = rf_ds_failed;
+		if (scol >= raidPtr->numCol &&
+		    spareDiskPtr->status == rf_ds_rebuilding_spare) {
+			spareDiskPtr->status = rf_ds_spare;
+		} else {
+			raidPtr->Disks[scol].status = rf_ds_failed;
+		}
 		rf_unlock_mutex2(raidPtr->mutex);
 	}
 
@@ -630,6 +643,18 @@ rf_ReconstructInPlace(RF_Raid_t *raidPtr, RF_RowCol_t col)
 	rf_unlock_mutex2(raidPtr->mutex);
 
 	return (rc);
+
+bad:
+	if (vp != NULL)
+		rf_close_component(raidPtr, vp, 0);
+	rf_lock_mutex2(raidPtr->mutex);
+	raidPtr->raid_cinfo[scol].ci_vp = NULL;
+	raidPtr->raid_cinfo[scol].ci_dev = 0;
+	raidPtr->Disks[scol].status = rf_ds_failed;
+	raidPtr->reconInProgress--;
+	rf_signal_cond2(raidPtr->waitForReconCond);
+	rf_unlock_mutex2(raidPtr->mutex);
+	return (retcode);
 }
 
 
@@ -1030,6 +1055,10 @@ rf_ContinueReconstructFailedDisk(RF_RaidReconDesc_t *reconDesc)
 		 */
 		if (raidPtr->raid_cinfo[end].ci_vp == NULL) {
 			raidPtr->numSpare--;
+		} else {
+			printf("raid%d: component %s spared by %s\n",
+			    raidPtr->raidid, raidPtr->Disks[end].devname,
+			    raidPtr->Disks[col].devname);
 		}
 	}	
 	rf_unlock_mutex2(raidPtr->mutex);

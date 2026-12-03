@@ -1,4 +1,4 @@
-/* $NetBSD: rf_paritymap.c,v 1.12 2026/10/18 01:39:05 tls Exp $ */
+/* $NetBSD: rf_paritymap.c,v 1.13 2026/12/03 15:58:47 tls Exp $ */
 
 /*-
  * Copyright (c) 2009 Jed Davis.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_paritymap.c,v 1.12 2026/10/18 01:39:05 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_paritymap.c,v 1.13 2026/12/03 15:58:47 tls Exp $");
 
 #include <sys/param.h>
 #include <sys/callout.h>
@@ -377,13 +377,17 @@ rf_paritymap_set_params(struct rf_paritymap *pm,
 
 		/* handle the spares too... */
 		for (col = 0; col < raidPtr->numSpare; col++) {
-			if (raidPtr->Disks[raidPtr->numCol+col].status == rf_ds_used_spare) {
-				clabel = raidget_component_label(raidPtr, raidPtr->numCol+col);
+			RF_RowCol_t sparecol = raidPtr->numCol + col;
+			if (raidPtr->Disks[sparecol].status == rf_ds_spare ||
+			    raidPtr->Disks[sparecol].status ==
+			    rf_ds_rebuilding_spare) {
+				clabel = raidget_component_label(raidPtr,
+				    sparecol);
 				clabel->parity_map_ntick = cooldown;
 				clabel->parity_map_tickms = tickms;
 				clabel->parity_map_regions = regions;
-				raidflush_component_label(raidPtr, raidPtr->numCol+col);
-			}				
+				raidflush_component_label(raidPtr, sparecol);
+			}
 		}
 	}
 	return 0;
@@ -770,9 +774,11 @@ rf_paritymap_get_disable(RF_Raid_t *raidPtr)
 			dis = 1;
 	}
         for (col = 0; col < raidPtr->numSpare; col++) {
-		if (raidPtr->Disks[raidPtr->numCol+col].status != rf_ds_used_spare)
+		RF_RowCol_t sparecol = raidPtr->numCol + col;
+		if (raidPtr->Disks[sparecol].status != rf_ds_spare &&
+		    raidPtr->Disks[sparecol].status != rf_ds_rebuilding_spare)
                         continue;
-                clabel = raidget_component_label(raidPtr, raidPtr->numCol+col);
+                clabel = raidget_component_label(raidPtr, sparecol);
                 if (clabel->parity_map_flags & RF_PMLABEL_DISABLE)
                         dis = 1;
         }
@@ -798,16 +804,18 @@ rf_paritymap_set_disable(RF_Raid_t *raidPtr, int dis)
 		raidflush_component_label(raidPtr, col);
 	}
 
-	/* update any used spares as well */
+	/* update any spares as well */
 	for (col = 0; col < raidPtr->numSpare; col++) {
-		if (raidPtr->Disks[raidPtr->numCol+col].status != rf_ds_used_spare)
+		RF_RowCol_t sparecol = raidPtr->numCol + col;
+		if (raidPtr->Disks[sparecol].status != rf_ds_spare &&
+		    raidPtr->Disks[sparecol].status != rf_ds_rebuilding_spare)
 			continue;
 
-		clabel = raidget_component_label(raidPtr, raidPtr->numCol+col);
+		clabel = raidget_component_label(raidPtr, sparecol);
 		if (dis)
 			clabel->parity_map_flags |= RF_PMLABEL_DISABLE;
 		else
 			clabel->parity_map_flags &= ~RF_PMLABEL_DISABLE;
-		raidflush_component_label(raidPtr, raidPtr->numCol+col);
+		raidflush_component_label(raidPtr, sparecol);
 	}
 }

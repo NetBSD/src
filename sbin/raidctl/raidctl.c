@@ -1,4 +1,4 @@
-/*      $NetBSD: raidctl.c,v 1.92 2026/11/08 15:44:17 christos Exp $   */
+/*      $NetBSD: raidctl.c,v 1.93 2026/12/03 15:58:47 tls Exp $   */
 
 /*-
  * Copyright (c) 1996, 1997, 1998 The NetBSD Foundation, Inc.
@@ -39,7 +39,7 @@
 #include <sys/cdefs.h>
 
 #ifndef lint
-__RCSID("$NetBSD: raidctl.c,v 1.92 2026/11/08 15:44:17 christos Exp $");
+__RCSID("$NetBSD: raidctl.c,v 1.93 2026/12/03 15:58:47 tls Exp $");
 #endif
 
 
@@ -530,7 +530,11 @@ rf_get_device_status(int fd)
 			if ((device_config.spares[i].status ==
 			     rf_ds_optimal) ||
 			    (device_config.spares[i].status ==
-			     rf_ds_used_spare)) {
+			     rf_ds_used_spare) ||
+			    (device_config.spares[i].status ==
+			     rf_ds_rebuilding_spare) ||
+			    (device_config.spares[i].status ==
+			     rf_ds_spare)) {
 				get_component_label(fd,
 					    device_config.spares[i].devname);
 			} else {
@@ -830,6 +834,11 @@ get_component_label(int fd, char *component)
 	label_ptr = &component_label;
 	do_ioctl( fd, RAIDFRAME_GET_COMPONENT_LABEL, label_ptr,
 		  "RAIDFRAME_GET_COMPONENT_LABEL");
+
+	if (component_label.version == 0) {
+		printf("No component label for %s.\n", component);
+		return;
+	}
 
 	printf("Component label for %s:\n",component);
 

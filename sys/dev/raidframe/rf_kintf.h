@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_kintf.h,v 1.26 2020/09/27 21:39:08 christos Exp $	*/
+/*	$NetBSD: rf_kintf.h,v 1.27 2026/12/03 15:58:47 tls Exp $	*/
 /*
  * rf_kintf.h
  *
@@ -57,10 +57,12 @@ void rf_update_component_labels(RF_Raid_t *, int);
 int raidmarkclean(RF_Raid_t *, RF_RowCol_t);
 int raidmarkdirty(RF_Raid_t *, RF_RowCol_t);
 void raid_init_component_label(RF_Raid_t *, RF_ComponentLabel_t *);
+int rf_init_spare_label(RF_Raid_t *, RF_RowCol_t);
 void rf_print_component_label(RF_ComponentLabel_t *);
 void rf_UnconfigureVnodes( RF_Raid_t * );
 void rf_close_component( RF_Raid_t *, struct vnode *, int);
 int rf_getdisksize(struct vnode *, RF_RaidDisk_t *);
+int rf_sync_component_cache(RF_Raid_t *, int, int);
 int rf_sync_component_caches(RF_Raid_t *, int);
 
 void rf_check_recon_status_ext(RF_Raid_t *, RF_ProgressInfo_t *);

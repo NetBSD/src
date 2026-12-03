@@ -1,4 +1,4 @@
-.\"     $NetBSD: raidctl.8,v 1.82 2023/09/25 21:59:38 oster Exp $
+.\"     $NetBSD: raidctl.8,v 1.83 2026/12/03 15:58:47 tls Exp $
 .\"
 .\" Copyright (c) 1998, 2002 The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -53,7 +53,7 @@
 .\" any improvements or extensions that they make and grant Carnegie the
 .\" rights to redistribute these changes.
 .\"
-.Dd September 25, 2023
+.Dd October 31, 2026
 .Dt RAIDCTL 8
 .Os
 .Sh NAME
@@ -215,11 +215,9 @@ Add
 .Ar component
 as a hot spare for the device
 .Ar dev .
-Component labels (which identify the location of a given
-component within a particular RAID set) are automatically added to the
-hot spare after it has been used and are not required for
+A component label is written to
 .Ar component
-before it is used.
+so that hot spares are included when the RAID set is autoconfigured.
 .It Fl C Ar config_file Ar dev
 As for
 .Fl c ,
@@ -241,10 +239,20 @@ of the device, and immediately begin a reconstruction of the failed
 disk onto an available hot spare.
 This is one of the mechanisms used to start
 the reconstruction process if a component does have a hardware failure.
+The replaced
+.Ar component
+is marked as
+.Sq spared
+and remains associated with the RAID set until explicitly removed with
+.Fl r .
 .It Fl f Ar component Ar dev
 This marks the specified
 .Ar component
 as having failed, but does not initiate a reconstruction of that component.
+The failed
+.Ar component
+remains associated with the RAID set until rebuilt or explicitly removed with
+.Fl r .
 .It Fl G Ar dev
 Generate the configuration of the RAIDframe device in a format suitable for
 use with the
@@ -1035,7 +1043,7 @@ Components:
            /dev/sd2e: reconstructing
            /dev/sd3e: optimal
 Spares:
-           /dev/sd4e: used_spare
+           /dev/sd4e: rebuilding_spare
 [...]
 Parity status: clean
 Reconstruction is 10% complete.
@@ -1056,7 +1064,8 @@ Components:
            /dev/sd1e: optimal
            /dev/sd4e: optimal
            /dev/sd3e: optimal
-No spares.
+Spares:
+           /dev/sd2e: spared
 [...]
 Parity status: clean
 Reconstruction is 100% complete.
@@ -1065,8 +1074,15 @@ Parity Re-write is 100% complete.
 .Pp
 as
 .Pa /dev/sd2e
-has been removed and replaced with
+has been replaced in the array by
 .Pa /dev/sd4e .
+Failed and spared components remain associated with the RAID set
+(including across autoconfiguration) until explicitly removed with
+.Fl r
+or reused with
+.Fl R
+or
+.Fl a .
 .Pp
 If a component fails and there are no hot spares
 available on-line, the status of the RAID set might (in part) look like:
