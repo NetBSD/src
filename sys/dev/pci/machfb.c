@@ -1,4 +1,4 @@
-/*	$NetBSD: machfb.c,v 1.113 2026/12/02 13:14:02 macallan Exp $	*/
+/*	$NetBSD: machfb.c,v 1.114 2026/12/03 00:40:01 macallan Exp $	*/
 
 /*
  * Copyright (c) 2002 Bang Jun-Young
@@ -34,7 +34,7 @@
 
 #include <sys/cdefs.h>
 __KERNEL_RCSID(0,
-	"$NetBSD: machfb.c,v 1.113 2026/12/02 13:14:02 macallan Exp $");
+	"$NetBSD: machfb.c,v 1.114 2026/12/03 00:40:01 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -495,7 +495,6 @@ mach64_attach(device_t parent, device_t self, void *aux)
 			use_mmio = TRUE;
 		}
 	}
-	sc->sc_memh = 0;
 	if (!use_mmio) {
 		if (bus_space_map(sc->sc_memt, sc->sc_aperbase,
 		    sc->sc_apersize, BUS_SPACE_MAP_LINEAR, &sc->sc_memh)) {
@@ -577,9 +576,8 @@ mach64_attach(device_t parent, device_t self, void *aux)
 	 * need 0x800 bytes for the cursor image
 	 */
 	sc->sc_cursor_offset = (sc->memsize << 10) - PAGE_SIZE;
-	sc->sc_cursorh = 0;
     	sc->sc_cursor = NULL;
-	if (sc->sc_memh == 0) {
+	if (use_mmio) {
 		/* we didn't map the aperture */
 		if (bus_space_map(sc->sc_memt,
 		    sc->sc_aperbase + sc->sc_cursor_offset,
@@ -592,9 +590,7 @@ mach64_attach(device_t parent, device_t self, void *aux)
 		    sc->sc_cursor_offset,
 		    PAGE_SIZE, &sc->sc_cursorh);
 	}
-	if (sc->sc_cursorh != 0)
-		sc->sc_cursor = bus_space_vaddr(sc->sc_memt, sc->sc_cursorh);
-	DPRINTF("cursor at %08x\n", (uint32_t)sc->sc_cursor);
+	sc->sc_cursor = bus_space_vaddr(sc->sc_memt, sc->sc_cursorh);
 
 	if(is_gx)
 		sc->memtype = (regr(sc, CONFIG_STAT0) >> 3) & 0x07;
