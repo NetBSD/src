@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $NetBSD: sshd,v 1.37 2023/07/22 08:51:28 kim Exp $
+# $NetBSD: sshd,v 1.38 2026/12/03 14:05:39 kim Exp $
 #
 
 # PROVIDE: sshd
@@ -61,9 +61,10 @@ sshd_keygen()
 		    printf "ssh-keygen: " && "${keygen}" -f "${f}" -l
 		new_key_created=true
 	done << _EOF
-ecdsa	-1	ssh_host_ecdsa_key
-ed25519	-1	ssh_host_ed25519_key
-rsa	0	ssh_host_rsa_key
+ecdsa		-1	ssh_host_ecdsa_key
+ed25519		-1	ssh_host_ed25519_key
+mldsa44-ed25519	-1	ssh_host_mldsa44_ed25519_key
+rsa		0	ssh_host_rsa_key
 _EOF
 	if "${new_key_created}"; then
 		sshd_motd_unsafe_keys_warning
