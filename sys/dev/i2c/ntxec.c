@@ -1,4 +1,4 @@
-/*	$NetBSD: ntxec.c,v 1.2 2026/12/03 07:21:46 hkenken Exp $	*/
+/*	$NetBSD: ntxec.c,v 1.3 2026/12/03 12:12:21 hkenken Exp $	*/
 
 /*-
  * Copyright (c) 2026 Hashimoto Kenichi <hkenken@NetBSD.org>
@@ -13,23 +13,23 @@
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
- * ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
- * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- * POSSIBILITY OF SUCH DAMAGE.
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+ * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
  */
 
 #include "opt_fdt.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ntxec.c,v 1.2 2026/12/03 07:21:46 hkenken Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ntxec.c,v 1.3 2026/12/03 12:12:21 hkenken Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -42,6 +42,7 @@ __KERNEL_RCSID(0, "$NetBSD: ntxec.c,v 1.2 2026/12/03 07:21:46 hkenken Exp $");
 #include <dev/clock_subr.h>
 
 #include <dev/i2c/i2cvar.h>
+#include <dev/i2c/ntxec.h>
 
 #ifdef FDT
 #include <dev/fdt/fdtvar.h>
@@ -248,4 +249,45 @@ done:
 	}
 
 	return 0;
+}
+
+int
+ntxec_reboot(device_t dev)
+{
+	struct ntxec_softc * const sc = device_private(dev);
+	int error;
+	uint8_t reset = 0xff;
+	uint8_t reg = NTXEC_RESET_CTRL;
+
+	error = iic_acquire_bus(sc->sc_i2c, 0);
+	if (error == 0) {
+		error = iic_exec(sc->sc_i2c, I2C_OP_WRITE_WITH_STOP,
+		    sc->sc_addr, &reg, 1, &reset, 1, 0);
+		iic_release_bus(sc->sc_i2c, 0);
+	}
+	if (error) {
+		device_printf(dev, "WARNING: unable to reboot, error %d\n",
+		    error);
+	}
+
+	return error;
+}
+
+int
+ntxec_poweroff(device_t dev)
+{
+	struct ntxec_softc * const sc = device_private(dev);
+	int error;
+
+	error = iic_acquire_bus(sc->sc_i2c, 0);
+	if (error == 0) {
+		error = ntxec_write(sc, NTXEC_POWER_DOWN, 0x0100);
+		iic_release_bus(sc->sc_i2c, 0);
+	}
+	if (error) {
+		device_printf(dev, "WARNING: unable to power off, error %d\n",
+		    error);
+	}
+
+	return error;
 }

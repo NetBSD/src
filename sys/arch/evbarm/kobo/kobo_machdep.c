@@ -1,4 +1,4 @@
-/*	$NetBSD: kobo_machdep.c,v 1.10 2026/12/02 12:08:05 hkenken Exp $	*/
+/*	$NetBSD: kobo_machdep.c,v 1.11 2026/12/03 12:12:20 hkenken Exp $	*/
 
 /*
  * Copyright (c) 2002, 2003, 2005, 2010  Genetec Corporation.
@@ -102,7 +102,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: kobo_machdep.c,v 1.10 2026/12/02 12:08:05 hkenken Exp $");
+__KERNEL_RCSID(0, "$NetBSD: kobo_machdep.c,v 1.11 2026/12/03 12:12:20 hkenken Exp $");
 
 #include "opt_evbarm_boardtype.h"
 #include "opt_arm_debug.h"
@@ -117,6 +117,7 @@ __KERNEL_RCSID(0, "$NetBSD: kobo_machdep.c,v 1.10 2026/12/02 12:08:05 hkenken Ex
 #include "opt_imx.h"
 #include "opt_machdep.h"
 #include "sdhc.h"
+#include "ntxec.h"
 
 #include <sys/param.h>
 #include <sys/device.h>
@@ -133,6 +134,8 @@ __KERNEL_RCSID(0, "$NetBSD: kobo_machdep.c,v 1.10 2026/12/02 12:08:05 hkenken Ex
 #include <machine/autoconf.h>
 
 #include <arm/arm32/machdep.h>
+
+#include <dev/i2c/ntxec.h>
 
 #include <arm/imx/imx51reg.h>
 #include <arm/imx/imx51var.h>
@@ -542,12 +545,35 @@ consinit(void)
 #endif
 }
 
+#if NNTXEC > 0
+static device_t reset_dev;
+static void
+kobo_reset(void)
+{
+	ntxec_reboot(reset_dev);
+}
+
+static void
+kobo_powerdown(void)
+{
+	ntxec_poweroff(reset_dev);
+	delay(5 * 1000 * 1000); /* 5sec wait */
+}
+#endif
+
 static void
 kobo_device_register(device_t self, void *aux)
 {
 #if NSDHC > 0
 	if (device_is_a(self, "sdhc") && device_unit(self) == 0) {
 		device_setprop_bool(self, "non-removable", true);
+	}
+#endif
+#if NNTXEC > 0
+	if (device_is_a(self, "ntxec") && device_unit(self) == 0) {
+		reset_dev = self;
+		cpu_reset_address = kobo_reset;
+		cpu_powerdown_address = kobo_powerdown;
 	}
 #endif
 }
