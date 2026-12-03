@@ -1,4 +1,4 @@
-/* $NetBSD: imxuartvar.h,v 1.6 2017/09/08 05:29:12 hkenken Exp $ */
+/* $NetBSD: imxuartvar.h,v 1.7 2026/12/03 02:26:10 hkenken Exp $ */
 /*
  * driver include for Freescale i.MX31 and i.MX31L UARTs
  */
@@ -99,10 +99,10 @@ struct imxuart_softc {
 	(sc->sc_rbuf_in - sc->sc_rbuf_out) :			\
 	(sc->sc_rbuf_size - (sc->sc_rbuf_out - sc->sc_rbuf_in)))
 
-#define	IMXUART_RBUF_SPACE(sc)	\
-	((sc->sc_rbuf_in <= sc->sc_rbuf_out ?			    \
-	    sc->sc_rbuf_size - (sc->sc_rbuf_out - sc->sc_rbuf_in) : \
-	    sc->sc_rbuf_in - sc->sc_rbuf_out) - 1)
+#define	IMXUART_RBUF_SPACE(sc)					    \
+	(((sc->sc_rbuf_out <= sc->sc_rbuf_in) ?			    \
+	  (sc->sc_rbuf_size - (sc->sc_rbuf_in - sc->sc_rbuf_out)) : \
+	  (sc->sc_rbuf_out - sc->sc_rbuf_in)) - 1)
 /* increment ringbuffer pointer */
 #define	IMXUART_RBUF_INC(sc,v,i)	(((v) + (i))&((sc->sc_rbuf_size)-1))
 	u_int	sc_r_lowat;
