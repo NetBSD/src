@@ -1,4 +1,4 @@
-/*	$NetBSD: ntxec.c,v 1.1 2026/12/02 11:24:48 hkenken Exp $	*/
+/*	$NetBSD: ntxec.c,v 1.2 2026/12/03 07:21:46 hkenken Exp $	*/
 
 /*-
  * Copyright (c) 2026 Hashimoto Kenichi <hkenken@NetBSD.org>
@@ -29,7 +29,7 @@
 #include "opt_fdt.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ntxec.c,v 1.1 2026/12/02 11:24:48 hkenken Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ntxec.c,v 1.2 2026/12/03 07:21:46 hkenken Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -172,13 +172,37 @@ static int
 ntxec_rtc_gettime(todr_chip_handle_t tch, struct clock_ymdhms *dt)
 {
 	struct ntxec_softc *sc = device_private(tch->todr_dev);
-	uint16_t min_sec, day_hou, yea_mon;
+	uint16_t min_sec, day_hou, yea_mon, tmp;
+	int error;
 
-	iic_acquire_bus(sc->sc_i2c, 0);
-	ntxec_read(sc, NTXEC_RTC_R_MIN_SEC, &min_sec);
-	ntxec_read(sc, NTXEC_RTC_R_DAY_HOU, &day_hou);
-	ntxec_read(sc, NTXEC_RTC_R_YEA_MON, &yea_mon);
-	iic_release_bus(sc->sc_i2c, 0);
+	for (int retry = 0; ; retry++) {
+		if (retry >= 3) {
+			device_printf(sc->sc_dev, "over retry count: %d\n", retry);
+			return EIO;
+		}
+
+		if ((error = iic_acquire_bus(sc->sc_i2c, 0)) != 0) {
+			device_printf(sc->sc_dev, "failed to acquire I2C bus\n");
+			return error;
+		}
+		if ((error = ntxec_read(sc, NTXEC_RTC_R_MIN_SEC, &min_sec)) != 0)
+			goto done;
+		if ((error = ntxec_read(sc, NTXEC_RTC_R_DAY_HOU, &day_hou)) != 0)
+			goto done;
+		if ((error = ntxec_read(sc, NTXEC_RTC_R_YEA_MON, &yea_mon)) != 0)
+			goto done;
+		if ((error = ntxec_read(sc, NTXEC_RTC_R_MIN_SEC, &tmp)) != 0)
+			goto done;
+done:
+		iic_release_bus(sc->sc_i2c, 0);
+
+		if (error != 0) {
+			device_printf(sc->sc_dev, "failed ntxec_read\n");
+			return error;
+		}
+		if (min_sec == tmp)
+			break;
+	}
 
 	dt->dt_year = NTXEC_RTC_BASE_YEAR + ((yea_mon >> 8) & 0xff);
 	dt->dt_mon = yea_mon & 0x1f;
@@ -194,16 +218,34 @@ static int
 ntxec_rtc_settime(todr_chip_handle_t tch, struct clock_ymdhms *dt)
 {
 	struct ntxec_softc *sc = device_private(tch->todr_dev);
+	int error;
 
-	iic_acquire_bus(sc->sc_i2c, 0);
-	ntxec_write(sc, NTXEC_RTC_W_SEC, (dt->dt_sec & 0x7f) << 8);
-	ntxec_write(sc, NTXEC_RTC_W_MIN, (dt->dt_min & 0x7f) << 8);
-	ntxec_write(sc, NTXEC_RTC_W_HOU, (dt->dt_hour & 0x3f) << 8);
-	ntxec_write(sc, NTXEC_RTC_W_DAY, (dt->dt_day & 0x3f) << 8);
-	ntxec_write(sc, NTXEC_RTC_W_MON, (dt->dt_mon & 0x1f) << 8);
-	ntxec_write(sc, NTXEC_RTC_W_YEA,
-	    ((dt->dt_year - NTXEC_RTC_BASE_YEAR) & 0xff) << 8);
+	if ((error = iic_acquire_bus(sc->sc_i2c, 0)) != 0) {
+		device_printf(sc->sc_dev, "failed to acquire I2C bus\n");
+		return error;
+	}
+	if ((error = ntxec_write(sc, NTXEC_RTC_W_SEC, 0)) != 0)
+		goto done;
+	if ((error = ntxec_write(sc, NTXEC_RTC_W_YEA,
+	    ((dt->dt_year - NTXEC_RTC_BASE_YEAR) & 0xff) << 8)) != 0)
+		goto done;
+	if ((error = ntxec_write(sc, NTXEC_RTC_W_MON, (dt->dt_mon & 0x1f) << 8)) != 0)
+		goto done;
+	if ((error = ntxec_write(sc, NTXEC_RTC_W_DAY, (dt->dt_day & 0x3f) << 8)) != 0)
+		goto done;
+	if ((error = ntxec_write(sc, NTXEC_RTC_W_HOU, (dt->dt_hour & 0x3f) << 8)) != 0)
+		goto done;
+	if ((error = ntxec_write(sc, NTXEC_RTC_W_MIN, (dt->dt_min & 0x7f) << 8)) != 0)
+		goto done;
+	if ((error = ntxec_write(sc, NTXEC_RTC_W_SEC, (dt->dt_sec & 0x7f) << 8)) != 0)
+		goto done;
+done:
 	iic_release_bus(sc->sc_i2c, 0);
+
+	if (error != 0) {
+		device_printf(sc->sc_dev, "failed ntxec_write\n");
+		return error;
+	}
 
 	return 0;
 }
