@@ -1,3 +1,34 @@
-# $NetBSD: ad.earmv7hf,v 1.1 2026/12/02 17:40:23 martin Exp $
+# $NetBSD: ad.earmv7hf,v 1.2 2026/12/03 18:24:07 kre Exp $
 #
+./sbin/ldconfig					base-sysutil-root	pic,endian=1234
+./usr/bin/fdformat				base-util-bin
+./usr/lib/libarm.so				base-sys-shlib		pic,compatfile
+./usr/lib/libarm.so.0				base-sys-shlib		pic,compatfile
+./usr/lib/libarm.so.0.0				base-sys-shlib		pic,compatfile
+./usr/libexec/ld.so				base-sys-shlib		pic,endian=1234
+./usr/mdec/boot32				base-sysutil-bin	endian=1234
+./usr/mdec/boot32,ffa				base-sysutil-bin	endian=1234
+./usr/mdec/bootarm.efi				base-sysutil-bin	uefi
+./usr/mdec/bootmini2440				base-sysutil-bin
+./usr/mdec/gzboot_ADI_BRH_0x00140000.bin	base-sysutil-bin
+./usr/mdec/gzboot_GEMINI_0x01600000.bin		base-sysutil-bin	endian=1234
+./usr/mdec/gzboot_IQ80310_0x00080000.bin	base-sysutil-bin	endian=1234
+./usr/mdec/gzboot_IQ80321_0xf0080000.bin	base-sysutil-bin	endian=1234
 ./usr/mdec/gzboot_NETWALKER_0x90008000.bin	base-sysutil-bin
+./usr/mdec/gzboot_SMDK2410_0x00000000.bin	base-sysutil-bin	endian=1234
+./usr/mdec/gzboot_SMDK2800_0x00000000.bin	base-sysutil-bin	endian=1234
+./usr/mdec/gzboot_SMDK2800_0x00100000.bin	base-sysutil-bin	endian=1234
+./usr/mdec/gzboot_TS7200_0x60660000.bin		base-sysutil-bin	endian=1234
+./usr/mdec/nbfs					base-sysutil-bin	endian=1234
+./usr/mdec/nbfs,ffa				base-sysutil-bin	endian=1234
+./usr/mdec/zboot				base-sysutil-bin	endian=1234
+./usr/mdec/zbsdmod.o				base-sysutil-bin	endian=1234
+./usr/sbin/apm					base-sysutil-bin
+./usr/sbin/apmd					base-sysutil-bin
+./usr/sbin/eeprom				base-sysutil-bin
+./usr/sbin/elftosb				base-sysutil-bin	endian=1234,cxx
+./usr/sbin/ofctl				base-sysutil-bin
+./usr/sbin/sbkeygen				base-sysutil-bin	endian=1234
+./usr/sbin/sbtool				base-sysutil-bin	endian=1234
+./usr/sbin/tpctl				base-sysutil-bin
+./usr/sbin/zzz					base-sysutil-bin
