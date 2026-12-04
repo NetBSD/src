@@ -1,4 +1,4 @@
-/*	$NetBSD: if_vioif.c,v 1.116 2026/12/04 06:31:18 ozaki-r Exp $	*/
+/*	$NetBSD: if_vioif.c,v 1.117 2026/12/04 06:32:06 ozaki-r Exp $	*/
 
 /*
  * Copyright (c) 2020 The NetBSD Foundation, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_vioif.c,v 1.116 2026/12/04 06:31:18 ozaki-r Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_vioif.c,v 1.117 2026/12/04 06:32:06 ozaki-r Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_net_mpsafe.h"
@@ -1451,7 +1451,7 @@ vioif_netqueue_init(struct vioif_softc *sc, struct virtio_softc *vsc,
 		[VIOIF_NETQ_TX] = {
 			.dirname	= "tx",
 			.segsize	= ETHER_MAX_LEN - ETHER_HDR_LEN,
-			.nsegs		= 2,
+			.nsegs		= VIRTIO_NET_TX_MAXNSEGS + 1,
 			.intrhand	= vioif_tx_intr,
 			.sihand		= vioif_tx_handle,
 		}
