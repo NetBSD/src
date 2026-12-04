@@ -1,4 +1,4 @@
-/*	$NetBSD: if_loop.c,v 1.119 2025/09/21 15:11:52 christos Exp $	*/
+/*	$NetBSD: if_loop.c,v 1.120 2026/12/04 06:30:22 ozaki-r Exp $	*/
 
 /*
  * Copyright (C) 1995, 1996, 1997, and 1998 WIDE Project.
@@ -65,7 +65,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_loop.c,v 1.119 2025/09/21 15:11:52 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_loop.c,v 1.120 2026/12/04 06:30:22 ozaki-r Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -425,6 +425,7 @@ lostart(struct ifnet *ifp)
 		s = splnet();
 		if (__predict_false(pktq_enqueue(pktq, m, 0))) {
 			m_freem(m);
+			if_statinc(ifp, if_iqdrops);
 			splx(s);
 			return;
 		}
