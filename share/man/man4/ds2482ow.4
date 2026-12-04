@@ -1,4 +1,4 @@
-.\" $NetBSD: ds2482ow.4,v 1.3 2026/12/04 17:23:39 brad Exp $
+.\" $NetBSD: ds2482ow.4,v 1.4 2026/12/04 19:56:19 uwe Exp $
 .\"
 .\" Copyright (c) 2024 Brad Spencer <brad@anduin.eldar.org>
 .\"
@@ -21,14 +21,14 @@
 .Nm ds2482ow
 .Nd Driver for Maxim DS2482-100, DS2482-800, DS2483 and DS2484 IC2 to 1-Wire bridge
 .Sh SYNOPSIS
-.Cd "ds2482ow* at iic? addr 0x18" Only one available to the DS2483 and DS2484
+.Cd "ds2482ow* at iic? addr 0x18 # only one available to DS2483 and DS2484"
 .Cd "ds2482ow* at iic? addr 0x19"
 .Cd "ds2482ow* at iic? addr 0x1a"
 .Cd "ds2482ow* at iic? addr 0x1b"
-.Cd "ds2482ow* at iic? addr 0x1c" DS2482-800 only
-.Cd "ds2482ow* at iic? addr 0x1d" DS2482-800 only
-.Cd "ds2482ow* at iic? addr 0x1e" DS2482-800 only
-.Cd "ds2482ow* at iic? addr 0x1f" DS2482-800 only
+.Cd "ds2482ow* at iic? addr 0x1c # DS2482-800 only"
+.Cd "ds2482ow* at iic? addr 0x1d # DS2482-800 only"
+.Cd "ds2482ow* at iic? addr 0x1e # DS2482-800 only"
+.Cd "ds2482ow* at iic? addr 0x1f # DS2482-800 only"
 .Cd "onewire* at ds2482ow?"
 .Sh DESCRIPTION
 The
@@ -37,8 +37,7 @@ driver provides 1 or 8
 .Xr onewire 4
 busses via an I2C interface.
 The
-.Nm
-.Ar addr
+.Cm addr
 argument selects the address at the
 .Xr iic 4
 bus.
@@ -49,9 +48,10 @@ The method that the chip uses for pullup can be changed through
 nodes.
 .Sh SYSCTL VARIABLES
 The following
-.Xr sysctl 3
+.Xr sysctl 7
 variables are provided:
-.Bl -tag -width indent
+.Bl -tag -width Li -compact
+.Pp
 .It Li hw.ds2482ow0.status_mode
 According to the datasheet the chip should use a I2C READ without STOP
 to check the status of the chip before doing certain operations.
@@ -62,20 +62,23 @@ This will allow the
 .Nm
 driver to work as expected on those controllers at the cost of some
 potential latency.
+.Pp
 .It Li hw.ds2482ow0.pullup.active
 If true, turn on active pullup on all channels supported by the chip.
+.Pp
 .It Li hw.ds2482ow0.pullup.strong
 If true, turn on strong pullup on all channels that the chip supports
 and on the DS2482-100 chip, allow the PCTLZ pin to provide addition
 current to the 1-Wire bus.  This mode conflicts with a 1-Wire reset
 and will be disabled if that command is sent to the 1-Wire bus.
-
-.It Li If neither active pullup or strong pullup are enabled the chip will
+.Pp
+If neither active pullup or strong pullup are enabled the chip will
 use an internal passive resister.
 .It Li hw.ds2482ow0.debug
 If the driver is compiled with
 .Dv DS2482_DEBUG ,
 this node will appear and can be used to set the debugging level.
+.Pp
 .It Li hw.ds2482ow0.port.tREC0
 .It Li hw.ds2482ow0.port.RWPU
 .It Li hw.ds2482ow0.port.standard.tRSTL
@@ -130,8 +133,8 @@ Parameter:tRSTL:tMSP:tW0L:tREC0:RWPU
 The datasheet for the DS2483 or DS2484 should be consulted for more
 details on the meaning of these parameters.
 .Sh SEE ALSO
-.Xr onewire 4 ,
 .Xr iic 4 ,
+.Xr onewire 4 ,
 .Xr sysctl 8
 .Sh HISTORY
 The
