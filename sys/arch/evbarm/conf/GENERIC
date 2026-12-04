@@ -1,5 +1,5 @@
 #
-#	$NetBSD: GENERIC,v 1.132 2026/07/29 08:57:27 yurix Exp $
+#	$NetBSD: GENERIC,v 1.133 2026/12/04 12:05:18 yurix Exp $
 #
 #	GENERIC ARM (aarch32) kernel
 #
@@ -275,7 +275,7 @@ bcmcprman* 	at fdt? pass 1		# Broadcom BCM283x Clock Manager
 bcmaux* 	at fdt? pass 1		# Broadcom BCM283x Aux Periph Clocks
 
 # GPIO controller
-bcmgpio* 	at fdt?			# Broadcom BCM283x GPIO
+bcmgpio* 	at fdt?	pass 2		# Broadcom BCM283x GPIO
 exyopctl* 	at fdt? pass 2		# Samsung Exynos GPIO
 imxgpio* 	at fdt? pass 3		# i.MX GPIO
 mesonpinctrl* 	at fdt? pass 2		# Amlogic Meson GPIO
