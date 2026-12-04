@@ -1,4 +1,4 @@
-/*	$NetBSD: imxepitreg.h,v 1.2 2012/04/17 09:12:08 bsh Exp $ */
+/*	$NetBSD: imxepitreg.h,v 1.3 2026/12/04 10:14:21 hkenken Exp $ */
 /*
  * Copyright (c) 2009, 2010, 2012  Genetec corp.  All rights reserved.
  * Written by Hashimoto Kenichi for Genetec corp.
@@ -48,6 +48,7 @@
 #define	 EPITCR_CLKSRC_HIGH	(2 << EPITCR_CLKSRC_SHIFT)
 
 #define	EPIT_EPITSR	0x0004
+#define	 EPITSR_OCIF	__BIT(0)
 #define	EPIT_EPITLR	0x0008
 #define	EPIT_EPITCMPR	0x000c
 #define	EPIT_EPITCNT	0x0010

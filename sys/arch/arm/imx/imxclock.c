@@ -1,4 +1,4 @@
-/*	$NetBSD: imxclock.c,v 1.9 2020/05/29 12:30:38 rin Exp $ */
+/*	$NetBSD: imxclock.c,v 1.10 2026/12/04 10:14:21 hkenken Exp $ */
 /*
  * Copyright (c) 2009, 2010  Genetec corp.  All rights reserved.
  * Written by Hashimoto Kenichi for Genetec corp.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: imxclock.c,v 1.9 2020/05/29 12:30:38 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: imxclock.c,v 1.10 2026/12/04 10:14:21 hkenken Exp $");
 
 #include "opt_imx.h"
 
@@ -97,7 +97,8 @@ cpu_initclocks(void)
 
 	bus_space_write_4(imxclock->sc_iot, imxclock->sc_ioh, EPIT_EPITLR,
 			  imxclock->sc_reload_value);
-	bus_space_write_4(imxclock->sc_iot, imxclock->sc_ioh, EPIT_EPITCMPR, 0);
+	bus_space_write_4(imxclock->sc_iot, imxclock->sc_ioh, EPIT_EPITCMPR,
+			  imxclock->sc_reload_value);
 
 	reg = EPITCR_ENMOD | EPITCR_IOVW | EPITCR_RLD | imxclock->sc_clksrc;
 	bus_space_write_4(imxclock->sc_iot, imxclock->sc_ioh,
@@ -120,9 +121,12 @@ static int
 imxclock_intr(void *arg)
 {
 	struct imxclock_softc *sc = imxclock;
+	int s;
 
+	s = splhigh();
 	bus_space_write_4(sc->sc_iot, sc->sc_ioh, EPIT_EPITSR, 1);
-	atomic_add_32(&imxclock_base, sc->sc_reload_value);
+	atomic_add_32(&imxclock_base, sc->sc_reload_value + 1);
+	splx(s);
 
 	hardclock((struct clockframe *)arg);
 
@@ -133,12 +137,19 @@ u_int
 imx_epit_get_timecount(struct timecounter *tc)
 {
 	uint32_t counter;
+	uint32_t sr;
 	uint32_t base;
 	u_int oldirqstate;
 
 	oldirqstate = disable_interrupts(I32_bit);
 	counter = bus_space_read_4(imxclock->sc_iot, imxclock->sc_ioh, EPIT_EPITCNT);
+	sr = bus_space_read_4(imxclock->sc_iot, imxclock->sc_ioh, EPIT_EPITSR);
 	base = imxclock_base;
+	if (sr & EPITSR_OCIF) {
+		counter = bus_space_read_4(imxclock->sc_iot, imxclock->sc_ioh,
+		    EPIT_EPITCNT);
+		base += imxclock->sc_reload_value + 1;
+	}
 	restore_interrupts(oldirqstate);
 
 	return base - counter;
