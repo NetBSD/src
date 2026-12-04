@@ -1,4 +1,4 @@
-/*	$NetBSD: ds2482ow.c,v 1.3 2026/11/11 12:30:13 brad Exp $	*/
+/*	$NetBSD: ds2482ow.c,v 1.4 2026/12/04 17:23:39 brad Exp $	*/
 
 /*
  * Copyright (c) 2024 Brad Spencer <brad@anduin.eldar.org>
@@ -17,7 +17,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ds2482ow.c,v 1.3 2026/11/11 12:30:13 brad Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ds2482ow.c,v 1.4 2026/12/04 17:23:39 brad Exp $");
 
 /*
  * Driver for the DS2482-100, DS2482-800, DS2483, and DS2484 I2C to Onewire bridge
@@ -47,6 +47,7 @@ static int 	ds2482_detach(device_t, int);
 static int	ds2482_activate(device_t, enum devact);
 static int 	ds2482_verify_sysctl(SYSCTLFN_ARGS);
 static int	ds2484_verify_port_config(SYSCTLFN_ARGS);
+static int 	ds2482_verify_status_mode(SYSCTLFN_ARGS);
 
 static int	ds2482_ow_reset(void *);
 static int	ds2482_ow_read_bit(void *);
@@ -125,6 +126,27 @@ ds2484_verify_port_config(SYSCTLFN_ARGS)
 	return 0;
 }
 
+int
+ds2482_verify_status_mode(SYSCTLFN_ARGS)
+{
+	int error, t;
+	struct sysctlnode node;
+
+	node = *rnode;
+	t = *(int *)rnode->sysctl_data;
+	node.sysctl_data = &t;
+	error = sysctl_lookup(SYSCTLFN_CALL(&node));
+	if (error || newp == NULL)
+		return error;
+
+	if (t < 1 || t > 2)
+		return EINVAL;
+
+	*(int *)rnode->sysctl_data = t;
+
+	return 0;
+}
+
 static int
 ds2482_set_pullup(i2c_tag_t tag, i2c_addr_t addr, bool activepullup,
     bool strongpullup, int debuglevel)
@@ -158,42 +180,74 @@ ds2482_set_pullup(i2c_tag_t tag, i2c_addr_t addr, bool activepullup,
 
 static int
 ds2482_wait_with_status(i2c_tag_t tag, i2c_addr_t addr, uint8_t *status,
-    unsigned int d, bool set_pointer, int debuglevel)
+    unsigned int d, bool set_pointer, int debuglevel, int status_mode)
 {
 	int error = 0;
 	uint8_t xcmd, xbuf;
 
-	DPRINTF2(debuglevel, 5, ("ds2482_wait_with_status: start\n"));
+	DPRINTF2(debuglevel, 5, ("ds2482_wait_with_status: status_mode: %d\n", status_mode));
 
-	xcmd = DS2482_SET_READ_POINTER;
-	xbuf = DS2482_REGISTER_STATUS;
-	if (set_pointer) {
-		error = iic_exec(tag, I2C_OP_WRITE_WITH_STOP, addr, &xcmd, 1,
-		    &xbuf, 1, 0);
-	}
-	if (!error) {
-		error = iic_exec(tag, I2C_OP_READ, addr, NULL, 0, status, 1,
-		    0);
-		if ((*status & DS2482_STATUS_1WB) && !error) {
-			do {
-				delay(d);
-				error = iic_exec(tag, I2C_OP_READ, addr,
-				    NULL, 0, status, 1, 0);
-			} while ((*status & DS2482_STATUS_1WB) && !error);
+	switch (status_mode) {
+	case 1:
+		DPRINTF2(debuglevel, 5, ("ds2482_wait_with_status: start\n"));
+
+		xcmd = DS2482_SET_READ_POINTER;
+		xbuf = DS2482_REGISTER_STATUS;
+		if (set_pointer) {
+			error = iic_exec(tag, I2C_OP_WRITE_WITH_STOP, addr, &xcmd, 1,
+			    &xbuf, 1, 0);
 		}
+		if (!error) {
+			error = iic_exec(tag, I2C_OP_READ, addr, NULL, 0, status, 1,
+			    0);
+			if ((*status & DS2482_STATUS_1WB) && !error) {
+				do {
+					delay(d);
+					error = iic_exec(tag, I2C_OP_READ, addr,
+					    NULL, 0, status, 1, 0);
+				} while ((*status & DS2482_STATUS_1WB) && !error);
+			}
+		}
+
+		DPRINTF2(debuglevel, 5,
+		    ("ds2482_wait_with_status: end ; status: %02x %d ; error: %x %d\n",
+			*status, *status, error, error));
+		break;
+	case 2:
+		DPRINTF2(debuglevel, 5, ("ds2482_wait_with_status: start\n"));
+
+		do {
+			xcmd = DS2482_SET_READ_POINTER;
+			xbuf = DS2482_REGISTER_STATUS;
+			if (set_pointer) {
+				error = iic_exec(tag, I2C_OP_WRITE_WITH_STOP, addr, &xcmd, 1,
+				    &xbuf, 1, 0);
+			}
+			if (!error) {
+				error = iic_exec(tag, I2C_OP_READ_WITH_STOP, addr, NULL, 0, status, 1,
+				    0);
+				if ((*status & DS2482_STATUS_1WB) && !error) {
+					delay(d);
+				}
+			}
+		} while ((*status & DS2482_STATUS_1WB) && !error);
+
+		DPRINTF2(debuglevel, 5,
+		    ("ds2482_wait_with_status: end ; status: %02x %d ; error: %x %d\n",
+			*status, *status, error, error));
+		break;
+	default:
+		panic("Unknown status_mode: %d\n",status_mode);
+
 	}
-
-	DPRINTF2(debuglevel, 5,
-	    ("ds2482_wait_with_status: end ; status: %02x %d ; error: %x %d\n",
-	    *status, *status, error, error));
-
+	
 	return error;
 }
 
 static int
 ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
     uint8_t *cmdarg, uint8_t *obuf, size_t obuflen, bool activepullup,
-    bool strongpullup, int debuglevel)
+    bool strongpullup, int debuglevel, int status_mode)
 {
 	int error;
 	uint8_t xcmd;
@@ -215,7 +269,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 		if (*cmd == DS2482_WRITE_CONFIG) {
 			error = ds2482_wait_with_status(tag, addr, &xbuf,
 			    DS2482_QUICK_DELAY, /*set_pointer*/true,
-			    debuglevel);
+			    debuglevel, status_mode);
 		}
 		if (!error) {
 			error = iic_exec(tag, I2C_OP_WRITE_WITH_STOP, addr,
@@ -247,7 +301,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 		if (*cmd == DS2482_ONEWIRE_RESET) {
 			error = ds2482_wait_with_status(tag, addr, &xbuf,
 			    DS2482_QUICK_DELAY, /*set_pointer*/true,
-			    debuglevel);
+			    debuglevel, status_mode);
 			if (!error) {
 				error = ds2482_set_pullup(tag, addr,
 				    activepullup, /*strongpullup*/false,
@@ -281,7 +335,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 		if (!error) {
 			error = ds2482_wait_with_status(tag, addr, &xbuf,
 			    DS2482_QUICK_DELAY, /*set_pointer*/false,
-			    debuglevel);
+			    debuglevel, status_mode);
 		}
 		if (!error) {
 			xcmd = DS2482_ONEWIRE_SINGLE_BIT;
@@ -298,7 +352,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 				xbuf = 0xff;
 				error = ds2482_wait_with_status(tag, addr,
 				    &xbuf, DS2482_SLOW_DELAY,
-				    /*set_pointer*/false, debuglevel);
+				    /*set_pointer*/false, debuglevel, status_mode);
 			}
 		}
 		break;
@@ -317,7 +371,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 		if (!error) {
 			error = ds2482_wait_with_status(tag, addr, &xbuf,
 			    DS2482_QUICK_DELAY, /*set_pointer*/false,
-			    debuglevel);
+			    debuglevel, status_mode);
 		}
 		if (!error) {
 			xcmd = DS2482_ONEWIRE_SINGLE_BIT;
@@ -332,7 +386,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 				xbuf = 0xff;
 				error = ds2482_wait_with_status(tag, addr,
 				    &xbuf, DS2482_SLOW_DELAY,
-				    /*set_pointer*/false, debuglevel);
+				    /*set_pointer*/false, debuglevel, status_mode);
 				if (!error) {
 					*obuf = (xbuf & DS2482_STATUS_SBR) >>
 					    DS2482_STATUS_SBR_SHIFT;
@@ -355,7 +409,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 		if (!error) {
 			error = ds2482_wait_with_status(tag, addr, &xbuf,
 			    DS2482_QUICK_DELAY, /*set_pointer*/false,
-			    debuglevel);
+			    debuglevel, status_mode);
 		}
 		if (!error) {
 			error = ds2482_set_pullup(tag, addr,
@@ -368,7 +422,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 				xbuf = 0xff;
 				error = ds2482_wait_with_status(tag, addr,
 				    &xbuf, DS2482_SLOW_DELAY,
-				    /*set_pointer*/false, debuglevel);
+				    /*set_pointer*/false, debuglevel, status_mode);
 			}
 		}
 		break;
@@ -387,7 +441,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 		if (!error) {
 			error = ds2482_wait_with_status(tag, addr, &xbuf,
 			    DS2482_QUICK_DELAY, /*set_pointer*/false,
-			    debuglevel);
+			    debuglevel, status_mode);
 		}
 		if (!error) {
 			error = ds2482_set_pullup(tag, addr,
@@ -400,7 +454,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 				xbuf = 0xff;
 				error = ds2482_wait_with_status(tag, addr,
 				    &xbuf, DS2482_SLOW_DELAY,
-				    /*set_pointer*/false, debuglevel);
+				    /*set_pointer*/false, debuglevel, status_mode);
 				if (!error) {
 					xcmd = DS2482_SET_READ_POINTER;
 					xbuf = DS2482_REGISTER_DATA;
@@ -438,7 +492,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 		if (!error) {
 			error = ds2482_wait_with_status(tag, addr, &xbuf,
 			    DS2482_QUICK_DELAY, /*set_pointer*/false,
-			    debuglevel);
+			    debuglevel, status_mode);
 		}
 		if (!error) {
 			xbuf = DS2482_TRIPLET_DIR_ZERO;
@@ -455,7 +509,7 @@ ds2482_cmd(i2c_tag_t tag, i2c_addr_t addr, uint8_t *cmd,
 				xbuf = 0xff;
 				error = ds2482_wait_with_status(tag, addr,
 				    &xbuf, DS2482_SLOW_DELAY,
-				    /*set_pointer*/false, debuglevel);
+				    /*set_pointer*/false, debuglevel, status_mode);
 				if (!error) {
 					/*
 					 * This is undocumented
@@ -499,7 +553,8 @@ ds2482_cmdr(struct ds2482ow_sc *sc, uint8_t cmd, uint8_t cmdarg,
 	DPRINTF(sc, 3, ("%s: ds2482_cmdr: cmd: %02x\n",
 	    device_xname(sc->sc_dev), cmd));
 	return ds2482_cmd(sc->sc_tag, sc->sc_addr, &cmd, &cmdarg, buf, blen,
-	    sc->sc_activepullup, sc->sc_strongpullup, sc->sc_ds2482debug);
+	    sc->sc_activepullup, sc->sc_strongpullup, sc->sc_ds2482debug,
+	    sc->sc_status_mode);
 }
 
 static const uint8_t ds2482_channels[] = {
@@ -667,6 +722,13 @@ ds248x_sysctl_init(struct ds2482ow_sc *sc)
 #endif
 
 	if ((error = sysctl_createv(&sc->sc_ds2482log, 0, NULL, &cnode,
+		    CTLFLAG_READWRITE, CTLTYPE_INT, "status_mode",
+		    SYSCTL_DESCR("I2C read mode"), ds2482_verify_status_mode, 0,
+		    &sc->sc_status_mode, 0, CTL_HW, sysctlroot_num, CTL_CREATE,
+		    CTL_EOL)) != 0)
+		goto out;
+
+	if ((error = sysctl_createv(&sc->sc_ds2482log, 0, NULL, &cnode,
 		    0, CTLTYPE_NODE, "pullup",
 		    SYSCTL_DESCR("Pullup controls"), NULL, 0, NULL, 0, CTL_HW,
 		    sysctlroot_num, CTL_CREATE, CTL_EOL)) != 0)
@@ -806,7 +868,7 @@ ds2482_poke(i2c_tag_t tag, i2c_addr_t addr, bool matchdebug)
 	int error;
 
 	error = ds2482_cmd(tag, addr, &reg, &rbuf, &obuf, 1,
-	    /*activepullup*/false, /*strongpullup*/false, 0);
+	    /*activepullup*/false, /*strongpullup*/false, 0, 1);
 	if (matchdebug) {
 		printf("poke X 1: %d\n", error);
 	}
@@ -865,6 +927,7 @@ ds2482_attach(device_t parent, device_t self, void *aux)
 	sc->sc_chip_type = DS248X_DS2482_100;
 	strncpy(chip_name, "DS2482-100", sizeof(chip_name));
 	sc->sc_dying = false;
+	sc->sc_status_mode = 1;
 
 	aprint_normal("\n");
 

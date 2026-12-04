@@ -1,4 +1,4 @@
-/*	$NetBSD: ds2482owvar.h,v 1.4 2026/11/11 12:30:13 brad Exp $	*/
+/*	$NetBSD: ds2482owvar.h,v 1.5 2026/12/04 17:23:39 brad Exp $	*/
 
 /*
  * Copyright (c) 2024 Brad Spencer <brad@anduin.eldar.org>
@@ -57,6 +57,7 @@ struct ds2482ow_sc {
 	ds248x_chip_type_t	sc_chip_type;
 	int			sc_port_configs[8];
 	int			sc_last_port_configs[8];
+	int			sc_status_mode;
 	struct		ds2482_instance	sc_instances[DS2482_NUM_INSTANCES];
 };
 

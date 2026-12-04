@@ -1,4 +1,4 @@
-.\" $NetBSD: ds2482ow.4,v 1.2 2026/11/11 12:30:13 brad Exp $
+.\" $NetBSD: ds2482ow.4,v 1.3 2026/12/04 17:23:39 brad Exp $
 .\"
 .\" Copyright (c) 2024 Brad Spencer <brad@anduin.eldar.org>
 .\"
@@ -52,6 +52,16 @@ The following
 .Xr sysctl 3
 variables are provided:
 .Bl -tag -width indent
+.It Li hw.ds2482ow0.status_mode
+According to the datasheet the chip should use a I2C READ without STOP
+to check the status of the chip before doing certain operations.
+Not all I2C controllers support READ without STOP, if this sysctl is
+set to 2 use a method to check the status of the chip that uses a I2C
+READ with STOP.
+This will allow the
+.Nm
+driver to work as expected on those controllers at the cost of some
+potential latency.
 .It Li hw.ds2482ow0.pullup.active
 If true, turn on active pullup on all channels supported by the chip.
 .It Li hw.ds2482ow0.pullup.strong
