@@ -1,4 +1,4 @@
-/*	$NetBSD: if_vioif.c,v 1.115 2025/07/15 05:09:28 ozaki-r Exp $	*/
+/*	$NetBSD: if_vioif.c,v 1.116 2026/12/04 06:31:18 ozaki-r Exp $	*/
 
 /*
  * Copyright (c) 2020 The NetBSD Foundation, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_vioif.c,v 1.115 2025/07/15 05:09:28 ozaki-r Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_vioif.c,v 1.116 2026/12/04 06:31:18 ozaki-r Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_net_mpsafe.h"
@@ -1939,6 +1939,7 @@ vioif_rx_intr(void *arg)
 
 	limit = sc->sc_rx_intr_process_limit;
 	virtio_stop_vq_intr(vsc, vq);
+	netq->netq_workqueue = sc->sc_txrx_workqueue_sysctl;
 	vioif_rx_handle_locked(netq, limit);
 
 done:
