@@ -1,8 +1,15 @@
 #!/bin/sh
-# $NetBSD: prepare-import.sh,v 1.6 2026/04/08 21:00:50 christos Exp $
+# $NetBSD: prepare-import.sh,v 1.7 2026/12/05 20:48:19 christos Exp $
 
 set -e
-V=5.8.3
+V=5.8.5
+
+OIFS=$IFS
+IFS=.
+set -- $V
+IFS=-
+VV="$*"
+IFS=$OIFS
 
 if [ -d import ]; then
 	echo "import present, please cleanup" 1>&2
@@ -33,4 +40,4 @@ for f in tests/files/*.xz; do
 done
 
 sed -i -e '/^ac_config_files=/d' configure
-echo "cd import && cvs -d cvs.netbsd.org:/cvsroot import src/external/public-domain/xz/dist XZ xz-$V"
+echo "cd import && cvs -d cvs.netbsd.org:/cvsroot import src/external/public-domain/xz/dist XZ xz-$VV"
