@@ -1,4 +1,4 @@
-# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3316 $>
+# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3317 $>
 #
 #
 # [Note: This file does not mention every change made to the NetBSD source tree.
@@ -522,3 +522,4 @@ Changes from NetBSD 11.0 to NetBSD 12.0:
 	lua(1): Update Lua to version 5.4.9 [alnsn 20261128]
 	news68k: Allow runtime configuration of colour map in fbbm(4)
 		driver. [tsutsui 20261128]
+	xz(1): Import of XZ 5.8.5. [christos 20261205]
