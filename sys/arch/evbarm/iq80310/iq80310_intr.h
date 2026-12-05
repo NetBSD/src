@@ -1,4 +1,4 @@
-/*	$NetBSD: iq80310_intr.h,v 1.9 2014/01/28 12:01:31 martin Exp $	*/
+/*	$NetBSD: iq80310_intr.h,v 1.10 2026/12/05 15:47:28 skrll Exp $	*/
 
 /*
  * Copyright (c) 2001, 2002 Wasabi Systems, Inc.
@@ -83,7 +83,7 @@ iq80310_splraise(int ipl)
 	/* Don't let the compiler re-order this code with subsequent code */
 	__insn_barrier();
 
-	return (old);
+	return old;
 }
 
 static inline void __attribute__((__unused__))
@@ -123,7 +123,7 @@ iq80310_spllower(int ipl)
 	const int old = curcpl();
 
 	iq80310_splx(iq80310_imask[ipl]);
-	return (old);
+	return old;
 }
 
 #if !defined(EVBARM_SPL_NOINLINE)
