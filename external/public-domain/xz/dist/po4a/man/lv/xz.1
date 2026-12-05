@@ -1,0 +1,1925 @@
+'\" t
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Latvian translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" # Rihards Priedītis <rprieditis@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZ 1 2025\-03\-08 Tukaani "XZ Utils"
+.
+.SH NOSAUKUMS
+xz, unxz, xzcat, lzma, unlzma, lzcat \- Saspiež vai atspiež .xz un .lzma
+failus
+.
+.SH KOPSAVILKUMS
+\fBxz\fP [\fIopcija...\fP] [\fIfails...\fP]
+.
+.SH "KOMANDU AIZSTĀJVĀRDI"
+\fBunxz\fP ir līdzvērtīgs \fBxz \-\-decompress\fP.
+.br
+\fBxzcat\fP ir līdzvērtīgs \fBxz \-\-decompress \-\-stdout\fP.
+.br
+\fBlzma\fP ir līdzvērtīgs \fBxz \-\-format=lzma\fP.
+.br
+\fBunlzma\fP ir līdzvērtīgs \fBxz \-\-format=lzma \-\-decompress\fP.
+.br
+\fBlzcat\fP ir līdzvērtīgs \fBxz \-\-format=lzma \-\-decompress \-\-stdout\fP.
+.PP
+Rakstot skriptus, kuros nepieciešams atspiest failus, ieteicams vienmēr
+izmantot komandas \fBxz\fP ar atbilstošiem argumentiem (\fBxz \-d\fP vai \fBxz \-dc\fP), nevis komandas \fBunxz\fP un \fBxzcat\fP.
+.
+.SH APRAKSTS
+\fBxz\fP ir vispārējas nozīmes datu saspiešanas rīks ar komandrindas sintaksi,
+kas ir līdzīga \fBgzip\fP(1)  un \fBbzip2\fP(1).  Dzimtais faila formāts ir \fB.xz\fP
+formāts, bet tiek atbalstīts arī mantotais \fB.lzma\fP formāts, ko izmanto LZMA
+Utils, kā arī neapstrādātas saspiestas straumes bez konteinera formāta
+galvenēm.  Turklāt tiek atbalstīta \fBlzip\fP izmantotā \fB.lz\fP formāta
+atspiešana.
+.PP
+\fBxz\fP saspiež vai atspiež katru \fIfailu\fP atbilstoši izvēlētajam darbības
+režīmam.  Ja nav norādīti \fIfaili\fP vai \fIfails\fP ir \fB\-\fP, \fBxz\fP lasa no
+standarta ievades un raksta apstrādātos datus standarta izvadē.  \fBxz\fP
+atteiksies (parādīs kļūdu un izlaidīs \fIfailu\fP) rakstīt saspiestus datus
+standarta izvadē, ja tas ir terminālis.  Tāpat \fBxz\fP atteiksies lasīt
+saspiestus datus no standarta ievades, ja tas ir terminālis.
+.PP
+Ja vien nav norādīts \fB\-\-stdout\fP, \fIfaili\fP, kas nav \fB\-\fP, tiek ierakstīti
+jaunā failā, kura nosaukums ir atvasināts no avota \fIfaila\fP nosaukuma:
+.IP \(bu 3
+Saspiežot mērķa faila formāta piedēklis (\fB.xz\fP vai \fB.lzma\fP) tiek
+pievienots avota faila nosaukumam, lai iegūtu mērķa faila nosaukumu.
+.IP \(bu 3
+Atspiežot no faila nosaukuma tiek noņemts \fB.xz\fP, \fB.lzma\fP vai \fB.lz\fP
+piedēklis, lai iegūtu mērķa faila nosaukumu.  \fBxz\fP atpazīst arī piedēkļus
+\&\fB.txz\fP un \fB.tlz\fP un aizstāj tos ar \fB.tar\fP piedēkli.
+.PP
+Ja mērķa fails jau pastāv, tiek parādīta kļūda un \fIfails\fP tiek izlaists.
+.PP
+Ja netiek rakstīts standarta izvadē, \fBxz\fP parādīs brīdinājumu un izlaidīs
+\fIfailu\fP, ja ir spēkā kāds no šiem nosacījumiem:
+.IP \(bu 3
+\fIFails\fP nav parasts fails. Simboliskajām saitēm netiek sekots, un tādējādi
+tās netiek uzskatītas par parastiem failiem.
+.IP \(bu 3
+\fIFailam\fP ir vairāk nekā viena cietā saite.
+.IP \(bu 3
+\fIFailam\fP ir iestatīts setuid, setgid vai lipīgais bits.
+.IP \(bu 3
+Darbības režīms ir iestatīts uz saspiešanu, un \fIfailam\fP jau ir mērķa faila
+formāta piedēklis (\fB.xz\fP vai \fB.txz\fP, saspiežot \fB.xz\fP formātā, un \fB.lzma\fP
+vai \fB.tlz\fP, saspiežot \fB.lzma\fP formātā).
+.IP \(bu 3
+Darbības režīms ir iestatīts uz atspiešanu, un \fIfailam\fP nav neviena no
+atbalstīto failu formātu piedēkļiem (\fB.xz\fP, \fB.txz\fP, \fB.lzma\fP, \fB.tlz\fP vai
+\&\fB.lz\fP).
+.PP
+Pēc veiksmīgas \fIfaila\fP saspiešanas vai atspiešanas \fBxz\fP kopē īpašnieku,
+grupu, piekļuves tiesības, piekļuves laiku un modificēšanas laiku no avota
+\fIfaila\fP uz mērķa failu.  Ja grupas kopēšana neizdodas, tiesības tiek
+modificētas tā, lai mērķa fails nebūtu pieejams lietotājiem, kuriem nebija
+piekļuves tiesību avota \fIfailam\fP.  \fBxz\fP vēl neatbalsta citu metadatu,
+piemēram, piekļuves kontroles sarakstu vai paplašināto atribūtu, kopēšanu.
+.PP
+Kad mērķa fails ir veiksmīgi aizvērts, avota \fIfails\fP tiek dzēsts, ja vien
+nav norādīts \fB\-\-keep\fP.  Avota \fIfails\fP nekad netiek dzēsts, ja izvade tiek
+rakstīta standarta izvadē vai ja rodas kļūda.
+.PP
+Nosūtot \fBSIGINFO\fP vai \fBSIGUSR1\fP procesam \fBxz\fP, tas standarta kļūdu izvadē
+izvadīs progresa informāciju.  Tam ir tikai ierobežots pielietojums, jo
+gadījumos, kad standarta kļūdu izvade ir terminālis, izmantojot
+\fB\-\-verbose\fP, tiks rādīts automātiski atjaunināms progresa indikators.
+.
+.SS "Atmiņas lietojums"
+\fBxz\fP atmiņas lietojums svārstās no dažiem simtiem kilobaitu līdz pat
+vairākiem gigabaitiem atkarībā no saspiešanas iestatījumiem.  Faila
+saspiešanā izmantotie iestatījumi nosaka atspiedēja atmiņas prasības.
+Parasti atspiedējam ir nepieciešami 5\ % līdz 20\ % no atmiņas apjoma, kāds
+bija nepieciešams saspiedējam faila izveides laikā.  Piemēram, atspiežot
+failu, kas izveidots ar \fBxz \-9\fP, pašlaik ir nepieciešami 65\ MiB atmiņas.
+Tomēr ir iespējami arī tādi \fB.xz\fP faili, kuru atspiešanai nepieciešami
+vairāki gigabaiti atmiņas.
+.PP
+Īpaši vecāku sistēmu lietotājiem ļoti liels atmiņas lietojums var šķist
+traucējošs.  Lai novērstu nepatīkamus pārsteigumus, \fBxz\fP ir iebūvēts
+atmiņas lietojuma ierobežotājs, kas pēc noklusējuma ir atspējots.  Lai gan
+dažas operētājsistēmas nodrošina veidus, kā ierobežot procesu atmiņas
+lietojumu, paļaušanās uz tiem netika uzskatīta par pietiekami elastīgu
+(piemēram, \fBulimit\fP(1)  izmantošana virtuālās atmiņas ierobežošanai mēdz
+traucēt \fBmmap\fP(2) darbību).
+.PP
+.\" TRANSLATORS: Don't translate the uppercase XZ_DEFAULTS.
+.\" It's a name of an environment variable.
+Atmiņas lietojuma ierobežotāju var iespējot ar komandrindas opciju
+\fB\-\-memlimit=\fP\fIierobežojums\fP.  Bieži vien ir ērtāk ierobežotāju iespējot
+pēc noklusējuma, iestatot vides mainīgo \fBXZ_DEFAULTS\fP, piemēram,
+\fBXZ_DEFAULTS=\-\-memlimit=150MiB\fP.  Ir iespējams iestatīt ierobežojumus
+atsevišķi saspiešanai un atspiešanai, izmantojot
+\fB\-\-memlimit\-compress=\fP\fIierobežojums\fP un
+\fB\-\-memlimit\-decompress=\fP\fIierobežojums\fP.  Šo divu opciju izmantošana ārpus
+\fBXZ_DEFAULTS\fP reti kad ir noderīga, jo vienā \fBxz\fP izpildes reizē nevar
+veikt gan saspiešanu, gan atspiešanu, un \fB\-\-memlimit=\fP\fIierobežojums\fP (vai
+\fB\-M\fP \fIierobežojums\fP)  komandrindā ir īsāk ierakstīt.
+.PP
+Ja atspiešanas laikā tiek pārsniegts norādītais atmiņas lietojuma
+ierobežojums, \fBxz\fP parādīs kļūdu un faila atspiešana neizdosies.  Ja
+ierobežojums tiek pārsniegts saspiešanas laikā, \fBxz\fP mēģinās pazemināt
+iestatījumus, lai ierobežojums vairs netiktu pārsniegts (izņemot, ja tiek
+izmantots \fB\-\-format=raw\fP vai \fB\-\-no\-adjust\fP).  Šādi darbība neizdosies
+tikai tad, ja ierobežojums būs ļoti mazs.  Iestatījumu pazemināšana tiek
+veikta soļos, kas neatbilst iepriekšnoteiktajiem saspiešanas līmeņiem;
+piemēram, ja ierobežojums ir tikai nedaudz mazāks par to, kas nepieciešams
+\fBxz \-9\fP, iestatījumi tiks pazemināti tikai nedaudz, nevis pilnībā līdz \fBxz \-8\fP.
+.
+.SS "Savienošana un aizpildīšana ar .xz failiem"
+Ir iespējams savienot \fB.xz\fP failus tādus, kādi tie ir.  \fBxz\fP atspiedīs
+šādus failus tā, it kā tie būtu viens \fB.xz\fP fails.
+.PP
+Ir iespējams ievietot aizpildījumu starp savienotajām daļām vai pēc pēdējās
+daļas.  Aizpildījumam jāsastāv no nulles baitiem, un aizpildījuma izmēram
+jābūt četru baitu daudzkārtnim.  Tas var būt noderīgi, piemēram, ja \fB.xz\fP
+fails tiek glabāts datu nesējā, kas failu izmērus mēra 512 baitu blokos.
+.PP
+Savienošana un aizpildīšana nav atļauta ar \fB.lzma\fP failiem vai
+neapstrādātām straumēm.
+.
+.SH OPCIJAS
+.
+.SS "Veselo skaitļu piedēkļi un īpašās vērtības"
+Lielākajā daļā vietu, kur tiek sagaidīts vesela skaitļa arguments, tiek
+atbalstīts neobligāts piedēklis, lai ērti norādītu lielus skaitļus.  Starp
+skaitli un piedēkli nedrīkst būt atstarpes.
+.TP 
+\fBKiB\fP
+Reizināt veselo skaitli ar 1024 (2^10).  \fBKi\fP, \fBk\fP, \fBkB\fP, \fBK\fP un \fBKB\fP
+tiek pieņemti kā \fBKiB\fP sinonīmi.
+.TP 
+\fBMiB\fP
+Reizināt veselo skaitli ar 1 048 576 (2^20).  \fBMi\fP, \fBm\fP, \fBM\fP un \fBMB\fP
+tiek pieņemti kā \fBMiB\fP sinonīmi.
+.TP 
+\fBGiB\fP
+Reizināt veselo skaitli ar 1 073 741 824 (2^30).  \fBGi\fP, \fBg\fP, \fBG\fP un \fBGB\fP
+tiek pieņemti kā \fBGiB\fP sinonīmi.
+.PP
+Īpašo vērtību \fBmax\fP var izmantot, lai norādītu maksimālo veselā skaitļa
+vērtību, ko atbalsta opcija.
+.
+.SS "Darbības režīms"
+Ja ir norādītas vairākas darbības režīma opcijas, stājas spēkā pēdējā.
+.TP 
+\fB\-z\fP, \fB\-\-compress\fP
+Saspiest.  Šis ir noklusētais darbības režīms, ja nav norādīta darbības
+režīma opcija un no komandas nosaukuma neizriet cits darbības režīms
+(piemēram, \fBunxz\fP nozīmē \fB\-\-decompress\fP).
+.IP
+.\" The DESCRIPTION section already says this but it's good to repeat it
+.\" here because the default behavior is a bit dangerous and new users
+.\" in a hurry may skip reading the DESCRIPTION section.
+Pēc veiksmīgas saspiešanas avota fails tiek dzēsts, ja vien netiek rakstīts
+standarta izvadē vai nav norādīta opcija \fB\-\-keep\fP.
+.TP 
+\fB\-d\fP, \fB\-\-decompress\fP, \fB\-\-uncompress\fP
+.\" The DESCRIPTION section already says this but it's good to repeat it
+.\" here because the default behavior is a bit dangerous and new users
+.\" in a hurry may skip reading the DESCRIPTION section.
+Atspiest.  Pēc veiksmīgas atspiešana avota fails tiek dzēsts, ja vien netiek
+rakstīts standarta izvadē vai nav norādīta opcija \fB\-\-keep\fP.
+.TP 
+\fB\-t\fP, \fB\-\-test\fP
+Pārbaudīt saspiesto \fIfailu\fP integritāti. Šī opcija ir līdzvērtīga
+\fB\-\-decompress \-\-stdout\fP, izņemot to, ka atspiestie dati tiek atmesti, nevis
+rakstīti standarta izvadē. Netiek izveidoti vai dzēsti nekādi faili.
+.TP 
+\fB\-l\fP, \fB\-\-list\fP
+Parādīt informāciju par saspiestajiem \fIfailiem\fP. Nesaspiesta izvade netiek
+veidota, un faili netiek ne izveidoti, ne dzēsti. Saraksta režīmā programma
+nevar nolasīt saspiestos datus no standarta ievades vai citiem avotiem,
+kuros nevar pārvietoties.
+.IP
+Noklusējuma sarakstā tiek rādīta pamatinformācija par \fIfailiem\fP, pa vienam
+failam katrā rindā. Lai iegūtu detalizētāku informāciju, izmantojiet arī
+opciju \fB\-\-verbose\fP. Vēl vairāk informācijas var iegūt, norādot \fB\-\-verbose\fP
+divreiz, taču ņemiet vērā, ka tas var notikt lēni, jo papildu informācijas
+iegūšanai nepieciešams veikt daudz pārvietošanās darbību. Detalizētās
+izvades platums pārsniedz 80 rakstzīmes, tāpēc izvades novirzīšana,
+piemēram, uz \fBless\ \-S\fP, var būt ērta, ja terminālis nav pietiekami plats.
+.IP
+Precīzā izvade var atšķirties atkarībā no \fBxz\fP versijas un
+lokāles. Mašīnlasāmai izvadei jāizmanto \fB\-\-robot \-\-list\fP.
+.
+.SS "Darbības modifikatori"
+.TP 
+\fB\-k\fP, \fB\-\-keep\fP
+Nedzēst ievades failus.
+.IP
+Kopš \fBxz\fP 5.2.6 šī opcija liek \fBxz\fP veikt saspiešanu vai atspiešanu pat
+tad, ja ievade ir simboliskā saite uz parastu failu, tai ir vairāk nekā
+viena cietā saite vai arī iestatīts setuid, setgid vai lipīgais
+bits. Setuid, setgid un lipīgais bits netiek kopēti uz mērķa failu. Senākās
+versijās tas tika darīts tikai ar \fB\-\-force\fP.
+.TP 
+\fB\-f\fP, \fB\-\-force\fP
+Šai opcijai ir vairāki efekti:
+.RS
+.IP \(bu 3
+Ja mērķa fails jau pastāv, izdzēst to pirms saspiešanas vai atspiešanas.
+.IP \(bu 3
+Saspiest vai atspiest pat tad, ja ievade ir simboliskā saite uz parastu
+failu, tai ir vairāk nekā viena cietā saite vai tai ir iestatīts setuid,
+setgid vai lipīgais bits. Setuid, setgid un lipīgais bits netiek kopēti uz
+mērķa failu.
+.IP \(bu 3
+Ja lieto kopā ar \fB\-\-decompress\fP \fB\-\-stdout\fP un \fBxz\fP nespēj atpazīt avota
+faila tipu, kopēt avota failu tādu, kāds tas ir, uz standarta izvadi. Tas
+ļauj \fBxzcat\fP \fB\-\-force\fP izmantot kā \fBcat\fP(1) failiem, kas nav saspiesti ar
+\fBxz\fP. Ņemiet vērā, ka nākotnē \fBxz\fP varētu atbalstīt jaunus saspiestu failu
+formātus, kā dēļ \fBxz\fP atspiestu vairāk failu tipu, nevis kopētu tos tādus,
+kādi tie ir, uz standarta izvadi. \fB\-\-format=\fP\fIformāts\fP var izmantot, lai
+ierobežotu \fBxz\fP, lai tas atspiestu tikai vienu failu formātu.
+.RE
+.TP 
+\fB\-c\fP, \fB\-\-stdout\fP, \fB\-\-to\-stdout\fP
+Rakstīt saspiestos vai atspiestos datus standarta izvadē, nevis failā. Tas
+nozīmē arī \fB\-\-keep\fP.
+.TP 
+\fB\-\-single\-stream\fP
+Atspiest tikai pirmo \fB.xz\fP straumi un klusi ignorēt iespējamos atlikušos
+ievades datus pēc straumes. Parasti šādu lieku beigu datu dēļ \fBxz\fP parāda
+kļūdu.
+.IP
+\fBxz\fP nekad neatspiež vairāk nekā vienu straumi no \fB.lzma\fP failiem vai
+neapstrādātām straumēm, taču šī opcija vienalga liek \fBxz\fP ignorēt
+iespējamos atlikušos datus pēc \fB.lzma\fP faila vai neapstrādātas straumes.
+.IP
+Šī opcija neko neietekmē, ja darbības režīms nav \fB\-\-decompress\fP vai
+\fB\-\-test\fP.
+.IP
+Sākot ar \fBxz\fP 5.7.1alpha, \fB\-\-single\-stream\fP nozīmē arī \fB\-\-keep\fP.
+.TP 
+\fB\-\-no\-sparse\fP
+Atspējot retinātu failu izveidi. Pēc noklusējuma, atspiežot parastā failā,
+\fBxz\fP mēģina padarīt failu retinātu, ja atspiestie dati satur garas bināro
+nuļļu sekvences. Tas darbojas arī, rakstot standarta izvadē, kamēr vien
+standarta izvade ir savienota ar parastu failu un ir izpildīti noteikti
+papildu nosacījumi, lai tas būtu droši. Retinātu failu izveide var ietaupīt
+diska vietu un paātrināt atspiešanu, samazinot diska I/O apjomu.
+.TP 
+\fB\-S\fP \fI.suf\fP, \fB\-\-suffix=\fP\fI.suf\fP
+Saspiežot izmantot \fI.suf\fP kā mērķa faila piedēkli \fB.xz\fP vai \fB.lzma\fP
+vietā. Ja netiek rakstīts standarta izvadē un avota failam jau ir piedēklis
+\&\fI.suf\fP, tiek parādīts brīdinājums un fails tiek izlaists.
+.IP
+Atspiežot atpazīt failus ar piedēkli \fI.suf\fP papildus failiem ar piedēkli
+\&\fB.xz\fP, \fB.txz\fP, \fB.lzma\fP, \fB.tlz\fP vai \fB.lz\fP. Ja avota failam ir piedēklis
+\&\fI.suf\fP, piedēklis tiek noņemts, lai iegūtu mērķa faila nosaukumu.
+.IP
+Saspiežot vai atspiežot neapstrādātas straumes (\fB\-\-format=raw\fP), piedēklis
+vienmēr ir jānorāda, ja vien netiek rakstīts standarta izvadē, jo
+neapstrādātām straumēm nav noklusējuma piedēkļa.
+.TP 
+\fB\-\-files\fP[\fB=\fP\fIfails\fP]
+Nolasīt apstrādājamo failu nosaukumus no \fIfaila\fP; ja \fIfails\fP ir izlaists,
+failu nosaukumi tiek nolasīti no standarta ievades. Failu nosaukumiem
+jābeidzas ar jaunas rindas rakstzīmi. Domuzīme (\fB\-\fP) tiek uzskatīta par
+parastu faila nosaukumu; tā nenozīmē standarta ievadi. Ja failu nosaukumi ir
+norādīti arī kā komandrindas argumenti, tie tiek apstrādāti pirms failu
+nosaukumiem, kas nolasīti no \fIfaila\fP.
+.TP 
+\fB\-\-files0\fP[\fB=\fP\fIfails\fP]
+Tas ir identisks \fB\-\-files\fP[\fB=\fP\fIfails\fP], izņemot to, ka katram faila
+nosaukumam jābeidzas ar nulles rakstzīmi.
+.
+.SS "Faila formāta un saspiešanas pamata opcijas"
+.TP 
+\fB\-F\fP \fIformāts\fP, \fB\-\-format=\fP\fIformāts\fP
+Norādīt faila \fIformātu\fP saspiešanai vai atspiešanai:
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate bold string B<auto>.
+\fBauto\fP
+Šī ir noklusējuma vērtība.  Saspiežot, \fBauto\fP ir līdzvērtīgs \fBxz\fP.
+Atspiežot, ievades faila formāts tiek noteikts automātiski.  Ņemiet vērā, ka
+neapstrādātas straumes (izveidotas ar \fB\-\-format=raw\fP) nevar noteikt
+automātiski.
+.TP 
+\fBxz\fP
+Saspiest \fB.xz\fP faila formātā vai, atspiežot, pieņemt tikai \fB.xz\fP failus.
+.TP 
+\fBlzma\fP, \fBalone\fP
+Saspiest mantotajā \fB.lzma\fP faila formātā vai, atspiežot, pieņemt tikai
+\&\fB.lzma\fP failus.  Alternatīvais nosaukums \fBalone\fP ir nodrošināts
+atpakaļsaderībai ar LZMA Utils.
+.TP 
+\fBlzip\fP
+Atspiežot pieņemt tikai \fB.lz\fP failus. Saspiešana netiek atbalstīta.
+.IP
+Tiek atbalstīta \fB.lz\fP formāta 0. un 1. versija. 0. versijas failus veidoja
+\fBlzip\fP 1.3 un vecākas versijas. Šādi faili nav bieži sastopami, taču tos
+var atrast failu arhīvos, jo dažas pirmkoda pakotnes tika izlaistas šajā
+formātā. Cilvēkiem šajā formātā var būt arī veci personīgie faili. Formāta
+0. versijas atspiešanas atbalsts tika noņemts versijā \fBlzip\fP 1.18. \fBlzip\fP
+1.4 un jaunākas versijas veido failus formāta 1. versijā.
+.TP 
+\fBraw\fP
+Saspiest vai atspiest neapstrādātu straumi (bez galvenēm). Tas ir paredzēts
+tikai pieredzējušiem lietotājiem. Lai atkodētu neapstrādātas straumes,
+jāizmanto \fB\-\-format=raw\fP un eksplicīti jānorāda filtru ķēde, kas parasti
+būtu saglabāta konteinera galvenēs.
+.RE
+.TP 
+\fB\-C\fP \fIpārbaude\fP, \fB\-\-check=\fP\fIpārbaude\fP
+Norādīt integritātes pārbaudes veidu.  Pārbaude tiek aprēķināta no
+nesaspiestajiem datiem un saglabāta \fB.xz\fP failā.  Šī opcija darbojas tikai
+tad, kad saspiež \fB.xz\fP formātā; \fB.lzma\fP formāts neatbalsta integritātes
+pārbaudes.  Integritātes pārbaude (ja tāda ir) tiek veikta, kad \fB.xz\fP fails
+tiek atspiests.
+.IP
+Atbalstītie \fIpārbaudes\fP veidi:
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate the bold strings B<none>, B<crc32>,
+.\" B<crc64>, and B<sha256>. The command line option --check accepts
+.\" only the untranslated strings.
+\fBnone\fP
+Vispār neaprēķināt integritātes pārbaudi. Parasti tā ir slikta doma. Tas var
+būt noderīgi, ja datu integritāte tik un tā tiek pārbaudīta citādi.
+.TP 
+\fBcrc32\fP
+Aprēķināt CRC32, izmantojot IEEE\-802.3 (Ethernet) polinomu.
+.TP 
+\fBcrc64\fP
+Aprēķināt CRC64, izmantojot ECMA\-182 polinomu. Šī ir noklusējuma vērtība, jo
+tā nedaudz labāk par CRC32 atklāj bojātus failus un ātruma atšķirība ir
+nebūtiska.
+.TP 
+\fBsha256\fP
+Aprēķināt SHA\-256. Tas ir nedaudz lēnāks par CRC32 un CRC64.
+.RE
+.IP
+\&\fB.xz\fP galveņu integritāte vienmēr tiek pārbaudīta ar CRC32. To nav
+iespējams mainīt vai atspējot.
+.TP 
+\fB\-\-ignore\-check\fP
+Atspiežot neveikt saspiesto datu integritātes pārbaudi. CRC32 vērtības
+\&\fB.xz\fP galvenēs joprojām tiks pārbaudītas kā parasti.
+.IP
+\fBNeizmantojiet šo opciju, ja vien nezināt, ko darāt.\fP Iespējamie iemesli
+šīs opcijas izmantošanai:
+.RS
+.IP \(bu 3
+Mēģinājums atgūt datus no bojāta .xz faila.
+.IP \(bu 3
+Atspiešanas paātrināšana. Tas ir nozīmīgi galvenokārt ar SHA\-256 vai ar
+failiem, kas ir ārkārtīgi labi saspiesti. Šo opciju nav ieteicams izmantot
+šim nolūkam, ja vien faila integritāte netiek pārbaudīta ārēji kādā citā
+veidā.
+.RE
+.TP 
+\fB\-0\fP ... \fB\-9\fP
+Izvēlēties saspiešanas priekšiestatījuma līmeni. Noklusējums ir \fB\-6\fP. Ja ir
+norādīti vairāki priekšiestatījuma līmeņi, spēkā stājas pēdējais. Ja jau
+bija norādīta pielāgota filtru ķēde, saspiešanas priekšiestatījuma līmeņa
+iestatīšana to notīra.
+.IP
+Atšķirības starp priekšiestatījumiem ir būtiskākas nekā ar \fBgzip\fP(1) un
+\fBbzip2\fP(1). Izvēlētie saspiešanas iestatījumi nosaka atspiedēja atmiņas
+prasības, tāpēc pārāk augsta priekšiestatījuma līmeņa izmantošana var
+padarīt faila atspiešanu apgrūtinošu vecā sistēmā ar mazu RAM
+apjomu. Konkrēti, \fBnav ieteicams akli izmantot \-9 visam\fP, kā tas bieži tiek
+darīts ar \fBgzip\fP(1) un \fBbzip2\fP(1).
+.RS
+.TP 
+\fB\-0\fP ... \fB\-3\fP
+Šie ir samērā ātri priekšiestatījumi. \fB\-0\fP dažreiz ir ātrāks nekā \fBgzip \-9\fP, vienlaikus saspiežot daudz labāk. Augstākajiem priekšiestatījumiem
+ātrums bieži vien ir salīdzināms ar \fBbzip2\fP(1), nodrošinot līdzvērtīgu vai
+labāku saspiešanas pakāpi, lai gan rezultāti lielā mērā ir atkarīgi no
+saspiežamo datu veida.
+.TP 
+\fB\-4\fP ... \fB\-6\fP
+Laba līdz ļoti laba saspiešana, vienlaikus saglabājot saprātīgu atspiedēja
+atmiņas patēriņu pat vecām sistēmām.  \fB\-6\fP ir noklusējums, kas parasti ir
+laba izvēle tādu failu izplatīšanai, kuriem jābūt atspiežamiem pat sistēmās
+ar tikai 16\ MiB RAM.  (Var būt vērts apsvērt arī \fB\-5e\fP vai \fB\-6e\fP.
+Skatiet \fB\-\-extreme\fP.)
+.TP 
+\fB\-7 ... \-9\fP
+Šie ir līdzīgi kā \fB\-6\fP, bet ar augstākām saspiešanas un atspiešanas atmiņas
+prasībām. Tie ir noderīgi tikai tad, ja tiek saspiesti faili, kas ir lielāki
+par attiecīgi 8\ MiB, 16\ MiB un 32\ MiB.
+.RE
+.IP
+Uz vienas un tās pašas aparatūras atspiešanas ātrums ir aptuveni nemainīgs
+saspiesto datu baitu skaits sekundē. Citiem vārdiem sakot, jo labāka
+saspiešana, jo ātrāka parasti būs atspiešana. Tas arī nozīmē, ka sekundē
+iegūtās nesaspiestās izvades apjoms var ievērojami atšķirties.
+.IP
+Šajā tabulā ir apkopoti priekšiestatījumu raksturlielumi:
+.RS
+.PP
+.TS
+tab(;);
+c c c c c
+n n n n n.
+Lī\&menis;Vā\&rdnIzm;SaspCPU;SaspAtm;AtspAtm
+\-0;256 KiB;0;3 MiB;1 MiB
+\-1;1 MiB;1;9 MiB;2 MiB
+\-2;2 MiB;2;17 MiB;3 MiB
+\-3;4 MiB;3;32 MiB;5 MiB
+\-4;4 MiB;4;48 MiB;5 MiB
+\-5;8 MiB;5;94 MiB;9 MiB
+\-6;8 MiB;6;94 MiB;9 MiB
+\-7;16 MiB;6;186 MiB;17 MiB
+\-8;32 MiB;6;370 MiB;33 MiB
+\-9;64 MiB;6;674 MiB;65 MiB
+.TE
+.RE
+.IP
+Kolonnu apraksti:
+.RS
+.IP \(bu 3
+VārdnIzm ir LZMA2 vārdnīcas izmērs. Izmantot vārdnīcu, kas ir lielāka par
+nesaspiestā faila izmēru, ir atmiņas izšķērdēšana. Tāpēc ieteicams
+izvairīties no priekšiestatījumu \fB\-7\fP ... \fB\-9\fP izmantošanas, ja pēc tiem
+nav reālas vajadzības. \fB\-6\fP un zemākos līmeņos izšķērdētās atmiņas apjoms
+parasti ir pietiekami neliels, lai tam nebūtu nozīmes.
+.IP \(bu 3
+SaspCPU ir vienkāršots LZMA2 iestatījumu attēlojums, kas ietekmē saspiešanas
+ātrumu. Arī vārdnīcas izmērs ietekmē ātrumu, tāpēc, lai gan SaspCPU ir
+vienāds līmeņiem \fB\-6\fP ... \fB\-9\fP, augstāki līmeņi joprojām mēdz būt nedaudz
+lēnāki. Lai iegūtu vēl lēnāku un tādējādi, iespējams, labāku saspiešanu,
+skatiet \fB\-\-extreme\fP.
+.IP \(bu 3
+SaspAtm satur saspiedēja atmiņas prasības viena pavediena režīmā. Tās var
+nedaudz atšķirties dažādās \fBxz\fP versijās.
+.IP \(bu 3
+AtspAtm satur atspiedēja atmiņas prasības. Proti, saspiešanas iestatījumi
+nosaka atspiedēja atmiņas prasības. Precīzs atspiedēja atmiņas patēriņš ir
+nedaudz lielāks par LZMA2 vārdnīcas izmēru, bet tabulā norādītās vērtības ir
+noapaļotas uz augšu līdz nākamajam pilnajam MiB.
+.RE
+.IP
+Atmiņas prasības vairāku pavedienu režīmā ir ievērojami augstākas nekā viena
+pavediena režīmā. Ar noklusējuma vērtību \fB\-\-block\-size\fP katram pavedienam
+ir nepieciešams 3*3*VārdnIzm plus SaspAtm vai AtspAtm. Piemēram, četriem
+pavedieniem ar priekšiestatījumu \fB\-6\fP ir nepieciešami 660\(en670\ MiB
+atmiņas.
+.TP 
+\fB\-e\fP, \fB\-\-extreme\fP
+Izmantot lēnāku atlasītā saspiešanas priekšiestatījuma līmeņa (\fB\-0\fP
+\&... \fB\-9\fP) variantu, lai, cerams, iegūtu nedaudz labāku saspiešanas pakāpi,
+taču neveiksmes gadījumā tā var kļūt arī sliktāka. Atspiedēja atmiņas
+patēriņš netiek ietekmēts, bet saspiedēja atmiņas patēriņš nedaudz pieaug
+priekšiestatījumu līmeņos \fB\-0\fP ... \fB\-3\fP.
+.IP
+Tā kā ir divi priekšiestatījumi ar vārdnīcas izmēriem 4\ MiB un 8\ MiB,
+priekšiestatījumi \fB\-3e\fP un \fB\-5e\fP izmanto nedaudz ātrākus iestatījumus
+(zemāku SaspCPU) nekā attiecīgi \fB\-4e\fP un \fB\-6e\fP. Tādējādi nav divu
+identisku priekšiestatījumu.
+.RS
+.PP
+.TS
+tab(;);
+c c c c c
+n n n n n.
+Lī\&menis;Vā\&rdnIzm;SaspCPU;SaspAtm;AtspAtm
+\-0e;256 KiB;8;4 MiB;1 MiB
+\-1e;1 MiB;8;13 MiB;2 MiB
+\-2e;2 MiB;8;25 MiB;3 MiB
+\-3e;4 MiB;7;48 MiB;5 MiB
+\-4e;4 MiB;8;48 MiB;5 MiB
+\-5e;8 MiB;7;94 MiB;9 MiB
+\-6e;8 MiB;8;94 MiB;9 MiB
+\-7e;16 MiB;8;186 MiB;17 MiB
+\-8e;32 MiB;8;370 MiB;33 MiB
+\-9e;64 MiB;8;674 MiB;65 MiB
+.TE
+.RE
+.IP
+Piemēram, kopumā ir četri priekšiestatījumi, kas izmanto 8\ MiB vārdnīcu,
+kuru secība no ātrākā uz lēnāko ir \fB\-5\fP, \fB\-6\fP, \fB\-5e\fP un \fB\-6e\fP.
+.TP 
+\fB\-\-fast\fP
+.PD 0
+.TP 
+\fB\-\-best\fP
+.PD
+Šie ir nedaudz maldinoši aizstājvārdi attiecīgi opcijām \fB\-0\fP un \fB\-9\fP. Tie
+ir nodrošināti tikai atpakaļsaderībai ar LZMA Utils. Izvairieties no šo
+opciju lietošanas.
+.TP 
+\fB\-\-block\-size=\fP\fIizmērs\fP
+Saspiežot \fB.xz\fP formātā, sadalīt ievades datus \fIizmērs\fP baitu
+blokos. Bloki tiek saspiesti neatkarīgi viens no otra, kas palīdz
+daudzpavedienu režīmā un padara iespējamu ierobežotu brīvpiekļuves
+atspiešanu. Šo opciju parasti izmanto, lai aizstātu noklusējuma bloka izmēru
+daudzpavedienu režīmā, taču to var izmantot arī vienpavediena režīmā.
+.IP
+Daudzpavedienu režīmā katrā pavedienā ievades un izvades buferēšanai tiks
+piešķirti aptuveni trīs reizes \fIizmērs\fP baiti. Noklusējuma \fIizmērs\fP ir
+trīs reizes lielāks par LZMA2 vārdnīcas izmēru vai 1 MiB (atkarībā no tā,
+kurš ir lielāks). Parasti laba vērtība ir 2\(en4 reizes lielāka par LZMA2
+vārdnīcas izmēru vai vismaz 1 MiB. \fIizmērs\fP izmantošana, kas ir mazāks par
+LZMA2 vārdnīcas izmēru, ir RAM izšķērdēšana, jo tad LZMA2 vārdnīcas buferis
+nekad netiks pilnībā izmantots. Daudzpavedienu režīmā bloku izmēri tiek
+glabāti bloku galvenēs. Šī izmēra informācija ir nepieciešama daudzpavedienu
+atspiešanai.
+.IP
+Vienpavediena režīmā pēc noklusējuma bloku sadalīšana netiek veikta. Šīs
+opcijas iestatīšana neietekmē atmiņas lietojumu. Bloku galvenēs netiek
+glabāta informācija par izmēru, tāpēc faili, kas izveidoti vienpavediena
+režīmā, nebūs identiski tiem, kas izveidoti daudzpavedienu
+režīmā. Informācijas par izmēru trūkums nozīmē arī to, ka \fBxz\fP nespēs
+atspiest failus daudzpavedienu režīmā.
+.TP 
+\fB\-\-block\-list=\fP\fIvienumi\fP
+Saspiežot \fB.xz\fP formātā, pēc norādītajiem nesaspiesto datu intervāliem sākt
+jaunu bloku ar neobligātu pielāgotu filtru ķēdi.
+.IP
+\fIvienumi\fP ir ar komatiem atdalīts saraksts. Katrs elements sastāv no
+neobligāta filtru ķēdes numura no 0 līdz 9, kam seko kols (\fB:\fP), un
+obligāta nesaspiesto datu izmēra. Elementa izlaišana (divi vai vairāki
+secīgi komati) ir saīsinājums, lai izmantotu iepriekšējā elementa izmēru un
+filtrus.
+.IP
+Ja ievades fails ir lielāks par \fIvienumi\fP norādīto izmēru summu, pēdējais
+elements tiek atkārtots līdz faila beigām.  Kā pēdējo izmēru var izmantot
+īpašu vērtību \fB0\fP, norādot, ka pārējā faila daļa jākodē kā viens bloks.
+.IP
+Alternatīvu filtru ķēdi katram blokam var norādīt kopā ar opcijām
+\fB\-\-filters1=\fP\fIfiltri\fP \&...\& \fB\-\-filters9=\fP\fIfiltri\fP. Šīs opcijas definē
+filtru ķēdes ar identifikatoru diapazonā 1\(en9. Filtru ķēdi 0 var izmantot,
+lai atsauktos uz noklusējuma filtru ķēdi, kas ir tas pats, kas filtru ķēdes
+nenorādīšana. Filtru ķēdes identifikatoru var norādīt pirms nesaspiestā
+izmēra, kam seko kols (\fB:\fP). Piemēram, ja norāda
+\fB\-\-block\-list=1:2MiB,3:2MiB,2:4MiB,,2MiB,0:4MiB\fP, tad bloki tiks izveidoti,
+izmantojot:
+.RS
+.IP \(bu 3
+\fB\-\-filters1\fP norādīto filtru ķēdi un 2 MiB ievadi
+.IP \(bu 3
+Filtru ķēde, kas norādīta ar \fB\-\-filters3\fP, un 2 MiB ievade
+.IP \(bu 3
+Filtru ķēde, kas norādīta ar \fB\-\-filters2\fP, un 4 MiB ievade
+.IP \(bu 3
+Filtru ķēde, kas norādīta ar \fB\-\-filters2\fP, un 4 MiB ievade
+.IP \(bu 3
+Noklusējuma filtru ķēde un 2 MiB ievade
+.IP \(bu 3
+Noklusējuma filtru ķēde un 4 MiB ievade katram blokam līdz ievades beigām.
+.RE
+.IP
+Ja norāda izmēru, kas pārsniedz kodētāja bloka izmēru (vai nu noklusējuma
+vērtību pavedienu režīmā, vai vērtību, kas norādīta ar
+\fB\-\-block\-size=\fP\fIizmērs\fP), kodētājs izveidos papildu blokus, saglabājot
+\fIvienumi\fP norādītās robežas. Piemēram, ja norāda \fB\-\-block\-size=10MiB\fP
+\fB\-\-block\-list=5MiB,10MiB,8MiB,12MiB,24MiB\fP un ievades fails ir 80 MiB, tiks
+iegūti 11 bloki: 5, 10, 8, 10, 2, 10, 10, 4, 10, 10 un 1 MiB.
+.IP
+Daudzpavedienu režīmā bloku izmēri tiek saglabāti bloku galvenēs. Tas netiek
+darīts vienpavediena režīmā, tāpēc kodētā izvade nebūs identiska
+daudzpavedienu režīma izvadei.
+.TP 
+\fB\-\-flush\-timeout=\fP\fInoilgums\fP
+Saspiežot, ja kopš iepriekšējās iztukšošanas ir pagājušas vairāk nekā
+\fInoilgums\fP milisekundes (pozitīvs vesels skaitlis) un papildu ievades
+lasīšana bloķētos, visi gaidošie ievades dati tiek iztukšoti no kodētāja un
+padarīti pieejami izvades straumē.  Tas var būt noderīgi, ja \fBxz\fP tiek
+izmantots pa tīklu straumētu datu saspiešanai.  Mazas \fInoilgums\fP vērtības
+padara datus pieejamus saņēmēja pusē ar nelielu aizkavi, bet lielas
+\fInoilgums\fP vērtības nodrošina labāku saspiešanas pakāpi.
+.IP
+Šī funkcija pēc noklusējuma ir atspējota. Ja šī opcija tiek norādīta vairāk
+nekā vienu reizi, stājas spēkā pēdējā. Īpašo \fInoilguma\fP vērtību \fB0\fP var
+izmantot, lai eksplicīti atspējotu šo funkciju.
+.IP
+Šī funkcija nav pieejama ne\-POSIX sistēmās.
+.IP
+.\" FIXME
+\fBŠī iespēja joprojām ir eksperimentāla.\fP Pašlaik \fBxz\fP nav piemērots
+straumes atspiešanai reāllaikā \fBxz\fP buferēšanas veida dēļ.
+.TP 
+\fB\-\-no\-sync\fP
+Nesinhronizēt mērķa failu un tā direktoriju ar krātuves ierīci pirms avota
+faila dzēšanas. Tas var uzlabot veiktspēju, saspiežot vai atspiežot daudz
+mazu failu. Tomēr, ja sistēma avarē neilgi pēc dzēšanas, ir iespējams, ka
+mērķa fails netika ierakstīts krātuves ierīcē, bet dzēšanas darbība tika
+veikta. Šādā gadījumā nav pieejams ne sākotnējais avota fails, ne mērķa
+fails.
+.IP
+Šī opcija darbojas tikai tad, ja \fBxz\fP gatavojas dzēst avota failu. Citos
+gadījumos sinhronizācija nekad netiek veikta.
+.IP
+Sinhronizācija un \fB\-\-no\-sync\fP tika pievienotas \fBxz\fP 5.7.1alpha versijā.
+.TP 
+\fB\-\-memlimit\-compress=\fP\fIierobežojums\fP
+Iestatīt atmiņas lietojuma ierobežojumu saspiešanai. Ja šī opcija ir
+norādīta vairākas reizes, stājas spēkā pēdējā.
+.IP
+Ja saspiešanas iestatījumi pārsniedz \fIierobežojumu\fP, \fBxz\fP mēģinās
+samazināt iestatījumus, lai ierobežojums vairs netiktu pārsniegts, un
+parādīs paziņojumu, ka tika veikta automātiskā pielāgošana. Pielāgošana tiek
+veikta šādā secībā: pavedienu skaita samazināšana, pārslēgšanās uz
+vienpavediena režīmu, ja pat viens pavediens daudzpavedienu režīmā pārsniedz
+\fIierobežojumu\fP, un visbeidzot LZMA2 vārdnīcas izmēra samazināšana.
+.IP
+Saspiežot ar \fB\-\-format=raw\fP vai ja ir norādīts \fB\-\-no\-adjust\fP, var
+samazināt tikai pavedienu skaitu, jo to var izdarīt, neietekmējot saspiesto
+izvadi.
+.IP
+Ja \fIierobežojumu\fP neizdodas ievērot pat ar iepriekš aprakstītajiem
+pielāgojumiem, tiek parādīts kļūdas paziņojums un \fBxz\fP beidz darbu ar
+izpildes statusu 1.
+.IP
+\fIierobežojumu\fP var norādīt vairākos veidos:
+.RS
+.IP \(bu 3
+\fIierobežojums\fP var būt absolūta vērtība baitos. Noderīgi var būt izmantot
+vesela skaitļa piedēkli, piemēram, \fBMiB\fP. Piemērs:
+\fB\-\-memlimit\-compress=80MiB\fP
+.IP \(bu 3
+\fIierobežojumu\fP var norādīt kā procentuālo daļu no kopējās fiziskās atmiņas
+(RAM). Tas var būt īpaši noderīgi, iestatot vides mainīgo \fBXZ_DEFAULTS\fP
+čaulas inicializācijas skriptā, kas tiek koplietots starp dažādiem
+datoriem. Tādējādi sistēmās ar lielāku atmiņas apjomu ierobežojums
+automātiski būs lielāks. Piemērs: \fB\-\-memlimit\-compress=70%\fP
+.IP \(bu 3
+\fIierobežojumu\fP var atiestatīt uz noklusējuma vērtību, iestatot to uz
+\fB0\fP. Pašlaik tas ir līdzvērtīgi \fIierobežojuma\fP iestatīšanai uz \fBmax\fP
+(atmiņas lietojuma ierobežojuma nav).
+.RE
+.IP
+32 bitu \fBxz\fP ir īpašs gadījums: ja \fIierobežojums\fP pārsniedz \fB4020\ MiB\fP,
+\fIierobežojums\fP tiek iestatīts uz \fB4020\ MiB\fP. MIPS32 arhitektūrā tā vietā
+tiek izmantots \fB2000\ MiB\fP. (Šis neietekmē vērtības \fB0\fP un
+\fBmax\fP. Atspiešanai šādas iespējas nav.) Tas var būt noderīgi, ja 32 bitu
+izpildāmajam failam ir piekļuve 4\ GiB adrešu telpai (2 GiB MIPS32
+arhitektūrā), vienlaikus cerot, ka tas neradīs problēmas citās situācijās.
+.IP
+Skatiet arī sadaļu \fBAtmiņas lietojums\fP.
+.TP 
+\fB\-\-memlimit\-decompress=\fP\fIierobežojums\fP
+Iestatīt atmiņas lietojuma ierobežojumu atspiešanai. Tas ietekmē arī
+\fB\-\-list\fP režīmu. Ja darbība nav iespējama, nepārsniedzot \fIierobežojumu\fP,
+\fBxz\fP parādīs kļūdu un faila atspiešana neizdosies. Iespējamos
+\fIierobežojuma\fP norādīšanas veidus skatiet pie
+\fB\-\-memlimit\-compress=\fP\fIierobežojums\fP.
+.TP 
+\fB\-\-memlimit\-mt\-decompress=\fP\fIierobežojums\fP
+Iestatīt atmiņas lietojuma ierobežojumu daudzpavedienu atspiešanai. Tas var
+ietekmēt tikai pavedienu skaitu; tā dēļ \fBxz\fP nekad neatteiksies atspiest
+failu. Ja \fIierobežojums\fP ir pārāk mazs, lai atļautu daudzpavedienu izpildi,
+\fIierobežojums\fP tiek ignorēts un \fBxz\fP turpinās darbu vienpavediena
+režīmā. Ņemiet vērā: ja tiek izmantots arī \fB\-\-memlimit\-decompress\fP, tas
+vienmēr attieksies gan uz vienpavediena, gan daudzpavedienu režīmu, un tāpēc
+faktiskais \fIierobežojums\fP daudzpavedienu izpildei nekad nebūs lielāks par
+ierobežojumu, kas iestatīts ar \fB\-\-memlimit\-decompress\fP.
+.IP
+Atšķirībā no citām atmiņas lietojuma ierobežojumu opcijām
+\fB\-\-memlimit\-mt\-decompress=\fP\fIierobežojums\fP ir sistēmai specifisks
+noklusējuma \fIierobežojums\fP. Lai redzētu pašreizējo vērtību, var izmantot
+\fBxz \-\-info\-memory\fP.
+.IP
+Šī opcija un tās noklusējuma vērtība pastāv tādēļ, ka bez jebkādiem
+ierobežojumiem vairākpavedienu atspiedējs ar noteiktiem ievades failiem
+varētu izdalīt ārkārtīgi daudz atmiņas. Ja noklusējuma \fIierobežojums\fP jūsu
+sistēmā ir pārāk mazs, droši palieliniet \fIierobežojumu\fP, taču nekad
+neiestatiet to lielāku par izmantojamo operatīvo atmiņu (RAM), jo ar
+atbilstošiem ievades failiem \fBxz\fP mēģinās izmantot šo atmiņas daudzumu pat
+ar nelielu pavedienu skaitu. Atmiņas izsīkšana vai maiņatmiņas izmantošana
+neuzlabos atspiešanas veiktspēju.
+.IP
+Skatiet \fB\-\-memlimit\-compress=\fP\fIierobežojums\fP, lai uzzinātu par iespējamiem
+veidiem, kā norādīt \fIierobežojumu\fP. Iestatot \fIierobežojumu\fP uz \fB0\fP,
+\fIierobežojums\fP tiek atiestatīts uz sistēmai specifisko noklusējuma vērtību.
+.TP 
+\fB\-M\fP \fIierobežojums\fP, \fB\-\-memlimit=\fP\fIierobežojums\fP, \fB\-\-memory=\fP\fIierobežojums\fP
+Tas ir līdzvērtīgi norādīšanai \fB\-\-memlimit\-compress=\fP\fIierobežojums\fP
+\fB\-\-memlimit\-decompress=\fP\fIierobežojums\fP
+\fB\-\-memlimit\-mt\-decompress=\fP\fIierobežojums\fP.
+.TP 
+\fB\-\-no\-adjust\fP
+Parādīt kļūdu un iziet, ja atmiņas lietojuma ierobežojumu nevar ievērot,
+nepielāgojot iestatījumus, kas ietekmē saspiesto izvadi. Proti, tas neļauj
+\fBxz\fP pārslēgt kodētāju no vairākpavedienu režīma uz vienpavediena režīmu un
+samazināt LZMA2 vārdnīcas izmēru. Pat ja šī opcija tiek izmantota, pavedienu
+skaits var tikt samazināts, lai iekļautos atmiņas lietojuma ierobežojumā, jo
+tas neietekmēs saspiesto izvadi.
+.IP
+Veidojot neapstrādātas straumes (\fB\-\-format=raw\fP), automātiskā pielāgošana
+vienmēr ir atspējota.
+.TP 
+\fB\-T\fP \fIpavedieni\fP, \fB\-\-threads=\fP\fIpavedieni\fP
+Norādīt izmantojamo darba pavedienu skaitu. Iestatot \fIpavedienus\fP uz īpašo
+vērtību \fB0\fP, \fBxz\fP izmantos tik daudz pavedienu, cik sistēmas procesors(\-i)
+atbalsta. Faktiskais pavedienu skaits var būt mazāks par \fIpavedieniem\fP, ja
+ievades fails nav pietiekami liels sadalīšanai pavedienos ar dotajiem
+iestatījumiem vai ja lielāka pavedienu skaita izmantošana pārsniegtu atmiņas
+lietojuma ierobežojumu.
+.IP
+Vienpavediena un daudzpavedienu saspiedēji rada atšķirīgu
+izvadi. Vienpavediena saspiedējs nodrošinās mazāko faila izmēru, bet tikai
+daudzpavedienu saspiedēja izvadi var atspiest, izmantojot vairākus
+pavedienus. Iestatot \fIpavedienus\fP uz \fB1\fP, tiks izmantots vienpavediena
+režīms. Iestatot \fIpavedienus\fP uz jebkuru citu vērtību, ieskaitot \fB0\fP, tiks
+izmantots daudzpavedienu saspiedējs, pat ja sistēma atbalsta tikai vienu
+aparatūras pavedienu. (\fBxz\fP 5.2.x šajā situācijā izmantoja vienpavediena
+režīmu.)
+.IP
+Lai izmantotu daudzpavedienu režīmu ar tikai vienu pavedienu, iestatiet
+\fIpavedienus\fP uz \fB+1\fP. \fB+\fP priedēklim nav nozīmes ar citām vērtībām,
+izņemot \fB1\fP. Atmiņas lietojuma ierobežojums joprojām var likt \fBxz\fP
+pārslēgties uz vienpavediena režīmu, ja vien netiek lietots
+\fB\-\-no\-adjust\fP. \fB+\fP priedēkļa atbalsts tika pievienots \fBxz\fP 5.4.0.
+.IP
+Ja ir pieprasīts automātisks pavedienu skaits un nav norādīts atmiņas
+lietojuma ierobežojums, tiks izmantots sistēmai specifisks noklusējuma
+mīkstais ierobežojums, lai, iespējams, ierobežotu pavedienu skaitu. Tas ir
+mīkstais ierobežojums tādā nozīmē, ka tas tiek ignorēts, ja pavedienu skaits
+samazinās līdz vienam, tādējādi mīkstais ierobežojums nekad neapturēs \fBxz\fP
+veikto saspiešanu vai atspiešanu. Šis noklusējuma mīkstais ierobežojums
+nepārslēgs \fBxz\fP no daudzpavedienu režīma uz vienpavediena režīmu. Aktīvos
+ierobežojumus var apskatīt ar \fBxz \-\-info\-memory\fP.
+.IP
+Pašlaik vienīgā pavedienu metode ir sadalīt ievadi blokos un saspiest tos
+neatkarīgi vienu no otra. Noklusējuma bloka izmērs ir atkarīgs no
+saspiešanas līmeņa, un to var aizstāt ar opciju \fB\-\-block\-size=\fP\fIizmērs\fP.
+.IP
+Daudzpavedienu atspiešana darbojas tikai ar failiem, kas satur vairākus
+blokus ar izmēra informāciju bloku galvenēs. Visi pietiekami lieli faili,
+kas saspiesti daudzpavedienu režīmā, atbilst šim nosacījumam, bet faili, kas
+saspiesti vienpavediena režīmā, neatbilst pat tad, ja ir lietota opcija
+\fB\-\-block\-size=\fP\fIizmērs\fP.
+.IP
+\fIpavedienu\fP noklusējuma vērtība ir \fB0\fP. \fBxz\fP 5.4.x un vecākās versijās
+noklusējuma vērtība ir \fB1\fP.
+.
+.SS "Pielāgotas saspiedēja filtru ķēdes"
+Pielāgota filtru ķēde ļauj detalizēti norādīt saspiešanas iestatījumus,
+nevis paļauties uz priekšiestatījumu iestatījumiem. Kad ir norādīta
+pielāgota filtru ķēde, komandrindā iepriekš norādītās priekšiestatījumu
+opcijas (\fB\-0\fP \&...\& \fB\-9\fP un \fB\-\-extreme\fP) tiek aizmirstas. Ja pēc vienas
+vai vairākām pielāgotas filtru ķēdes opcijām tiek norādīta priekšiestatījuma
+opcija, spēkā stājas jaunais priekšiestatījums un iepriekš norādītās
+pielāgotās filtru ķēdes opcijas tiek aizmirstas.
+.PP
+Filtru ķēde ir pielīdzināma cauruļvadam komandrindā. Saspiežot nesaspiestā
+ievade nonāk pirmajā filtrā, kura izvade nonāk nākamajā filtrā (ja tāds
+ir). Pēdējā filtra izvade tiek ierakstīta saspiestajā failā. Maksimālais
+filtru skaits ķēdē ir četri, bet parasti filtru ķēdē ir tikai viens vai divi
+filtri.
+.PP
+Daudziem filtriem ir ierobežojumi attiecībā uz to atrašanās vietu filtru
+ķēdē: daži filtri var darboties tikai kā pēdējais filtrs ķēdē, daži — tikai
+kā nepēdējais filtrs, un daži darbojas jebkurā ķēdes pozīcijā. Atkarībā no
+filtra šis ierobežojums ir vai nu raksturīgs filtra uzbūvei, vai pastāv, lai
+novērstu drošības problēmas.
+.PP
+Pielāgotu filtru ķēdi var norādīt divos dažādos veidos. Opcijas
+\fB\-\-filters=\fP\fIfiltri\fP un \fB\-\-filters1=\fP\fIfiltri\fP \&...\&
+\fB\-\-filters9=\fP\fIfiltri\fP ļauj vienā opcijā norādīt visu filtru ķēdi,
+izmantojot liblzma filtru virknes sintaksi. Alternatīvi filtru ķēdi var
+norādīt, izmantojot vienu vai vairākas atsevišķas filtra opcijas secībā,
+kādā tās ir vēlamas filtru ķēdē. Proti, atsevišķo filtra opciju secībai ir
+nozīme! Atkodējot neapstrādātas straumes (\fB\-\-format=raw\fP), filtru ķēde
+jānorāda tādā pašā secībā, kādā tā tika norādīta saspiežot. Jebkuras
+atsevišķas filtra vai priekšiestatījuma opcijas, kas norādītas pirms pilnās
+ķēdes opcijas (\fB\-\-filters=\fP\fIfiltri\fP), tiks aizmirstas. Atsevišķi filtri,
+kas norādīti pēc pilnās ķēdes opcijas, atiestatīs filtru ķēdi.
+.PP
+Gan pilnās ķēdes, gan atsevišķo filtru opcijas pieņem filtram specifiskas
+\fIopcijas\fP kā ar komatiem atdalītu sarakstu. Liekie komati \fIopcijas\fP tiek
+ignorēti. Katrai opcijai ir noklusējuma vērtība, tāpēc norādiet tikai tās,
+kuras vēlaties mainīt.
+.PP
+Lai skatītu visu filtru ķēdi un \fIopcijas\fP, izmantojiet \fBxz \-vv\fP (tas ir,
+izmantojiet \fB\-\-verbose\fP divreiz). Tas darbojas arī, lai skatītu
+priekšiestatījumu izmantotās filtru ķēdes opcijas.
+.TP 
+\fB\-\-filters=\fP\fIfiltri\fP
+Norādīt pilnu filtru ķēdi vai priekšiestatījumu vienā opcijā. Katru filtru
+var atdalīt ar atstarpēm vai divām domuzīmēm (\fB\-\-\fP). \fIfiltrus\fP čaulas
+komandrindā var būt nepieciešams ietvert pēdiņās, lai tos parsētu kā vienu
+opciju. Lai apzīmētu \fIopcijas\fP, izmantojiet \fB:\fP vai
+\fB=\fP. Priekšiestatījuma priekšā var norādīt \fB\-\fP, un aiz tā var sekot nulle
+vai vairāki karogi. Vienīgais atbalstītais karogs ir \fBe\fP, lai piemērotu tās
+pašas opcijas kā \fB\-\-extreme\fP.
+.TP 
+\fB\-\-filters1\fP=\fIfiltri\fP ... \fB\-\-filters9\fP=\fIfiltri\fP
+Norādīt līdz deviņām papildu filtru ķēdēm, kuras var izmantot ar
+\fB\-\-block\-list\fP.
+.IP
+Piemēram, saspiežot arhīvu ar izpildāmiem failiem, kam seko teksta faili,
+izpildāmā daļa varētu izmantot filtru ķēdi ar BCJ filtru, bet teksta daļa —
+tikai LZMA2 filtru.
+.TP 
+\fB\-\-filters\-help\fP
+Parādīt palīdzības ziņojumu, kurā aprakstīts, kā norādīt priekšiestatījumus
+un pielāgotas filtru ķēdes opcijās \fB\-\-filters\fP un \fB\-\-filters1=\fP\fIfiltri\fP
+\&...\& \fB\-\-filters9=\fP\fIfiltri\fP, un sekmīgi beigt darbu.
+.TP 
+\fB\-\-lzma1\fP[\fB=\fP\fIopcijas\fP]
+.PD 0
+.TP 
+\fB\-\-lzma2\fP[\fB=\fP\fIopcijas\fP]
+.PD
+Pievienot LZMA1 vai LZMA2 filtru filtru ķēdei. Šos filtrus var izmantot
+tikai kā pēdējo filtru ķēdē.
+.IP
+LZMA1 ir mantots filtrs, kas tiek atbalstīts gandrīz tikai mantotā \fB.lzma\fP
+faila formāta dēļ, kurš atbalsta tikai LZMA1. LZMA2 ir atjaunināta LZMA1
+versija, kurā novērsti daži praktiski LZMA1 trūkumi. \fB.xz\fP formāts izmanto
+LZMA2 un LZMA1 neatbalsta vispār. LZMA1 un LZMA2 saspiešanas ātrums un
+pakāpe praktiski ir vienādi.
+.IP
+LZMA1 un LZMA2 izmanto vienu un to pašu \fIopcijas\fP kopu:
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate bold strings like B<preset>, B<dict>,
+.\" B<mode>, B<nice>, B<fast>, or B<normal> because those are command line
+.\" options. On the other hand, do translate the italic strings like
+.\" I<preset>, I<size>, and I<mode>, because such italic strings are
+.\" placeholders which a user replaces with an actual value.
+\fBpreset=\fP\fIpriekšiestatījums\fP
+Atiestatīt visas LZMA1 vai LZMA2 \fIopcijas\fP uz
+\fIpriekšiestatījumu\fP. \fIpriekšiestatījums\fP sastāv no vesela skaitļa, kuram
+var sekot vienburta priekšiestatījumu modifikatori. Skaitlis var būt no \fB0\fP
+līdz \fB9\fP, atbilstot komandrindas opcijām \fB\-0\fP \&...\& \fB\-9\fP. Pašlaik
+vienīgais atbalstītais modifikators ir \fBe\fP, kas atbilst \fB\-\-extreme\fP. Ja
+\fBpreset\fP nav norādīts, LZMA1 vai LZMA2 \fIopciju\fP noklusējuma vērtības tiek
+ņemtas no priekšiestatījuma \fB6\fP.
+.TP 
+\fBdict=\fP\fIizmērs\fP
+Vārdnīcas (vēstures bufera)  \fIizmērs\fP norāda, cik baitu no nesen
+apstrādātajiem nesaspiestajiem datiem tiek saglabāti atmiņā.  Algoritms
+mēģina atrast atkārtotas baitu secības (sakritības) nesaspiestajos datos un
+aizstāt tās ar atsaucēm uz datiem, kas pašlaik atrodas vārdnīcā.  Jo lielāka
+ir vārdnīca, jo lielāka ir iespēja atrast sakritību.  Tādējādi, palielinot
+vārdnīcas \fIizmērs\fP, parasti uzlabojas saspiešanas pakāpe, bet vārdnīca, kas
+ir lielāka par nesaspiesto failu, ir atmiņas izšķērdēšana.
+.IP
+Tipisks vārdnīcas \fIizmērs\fP ir no 64\ KiB līdz 64\ MiB.  Minimums ir 4\ KiB.  Saspiešanas maksimums pašlaik ir 1.5\ GiB (1536\ MiB).  Atspiedējs jau
+atbalsta vārdnīcas līdz vienam baitam mazāk par 4\ GiB, kas ir maksimums
+LZMA1 un LZMA2 straumes formātiem.
+.IP
+Vārdnīcas \fIizmērs\fP un sakritību meklētājs (\fImf\fP)  kopā nosaka LZMA1 vai
+LZMA2 kodētāja atmiņas lietojumu.  Atspiešanai ir nepieciešams tāds pats
+(vai lielāks) vārdnīcas \fIizmērs\fP, kāds tika izmantots saspiešanā, tādējādi
+dekodētāja atmiņas lietojumu nosaka saspiešanā izmantotais vārdnīcas
+izmērs.  \fB.xz\fP galvenēs vārdnīcas \fIizmērs\fP tiek saglabāts kā 2^\fIn\fP vai
+2^\fIn\fP + 2^(\fIn\fP\-1), tāpēc saspiešanai šie \fIizmēri\fP ir ieteicamāki.  Citi
+\fIizmēri\fP, tiekot saglabāti \fB.xz\fP galvenēs, tiks noapaļoti uz augšu.
+.TP 
+\fBlc=\fP\fIlc\fP
+Norādīt literāļu konteksta bitu skaitu. Minimālā vērtība ir 0, bet maksimālā
+ir 4; noklusējuma vērtība ir 3. Turklāt \fIlc\fP un \fIlp\fP summa nedrīkst
+pārsniegt 4.
+.IP
+Visi baiti, kurus nevar iekodēt kā sakritības, tiek kodēti kā literāļi. Tas
+ir, literāļi ir vienkārši 8 bitu baiti, kas tiek kodēti pa vienam.
+.IP
+Literāļu kodēšana pieņem, ka iepriekšējā nesaspiestā baita augstākie \fIlc\fP
+biti korelē ar nākamo baitu. Piemēram, parastā angļu valodas tekstā pēc
+lielā burta bieži seko mazais burts, un pēc mazā burta parasti seko cits
+mazais burts. US\-ASCII rakstzīmju kopā augstākie trīs biti ir 010 lielajiem
+burtiem un 011 mazajiem burtiem. Ja \fIlc\fP ir vismaz 3, literāļu kodēšana var
+izmantot šo nesaspiesto datu īpašību.
+.IP
+Noklusējuma vērtība (3) parasti ir laba. Ja vēlaties maksimālu saspiešanu,
+izmēģiniet \fBlc=4\fP. Dažreiz tas nedaudz palīdz, bet dažreiz pasliktina
+saspiešanu. Ja tas to pasliktina, izmēģiniet arī \fBlc=2\fP.
+.TP 
+\fBlp=\fP\fIlp\fP
+Norādīt literāļu pozīcijas bitu skaitu. Minimālā vērtība ir 0, bet maksimālā
+ir 4; noklusējuma vērtība ir 0.
+.IP
+\fILp\fP ietekmē to, kāds nesaspiesto datu līdzinājums tiek pieņemts, kodējot
+literāļus. Plašāku informāciju par līdzināšanu skatiet zemāk pie \fIpb\fP.
+.TP 
+\fBpb=\fP\fIpb\fP
+Norādīt pozīcijas bitu skaitu. Minimālā vērtība ir 0 un maksimālā — 4;
+noklusējuma vērtība ir 2.
+.IP
+\fIPb\fP ietekmē to, kāds nesaspiesto datu līdzinājums kopumā tiek
+pieņemts. Noklusējums nozīmē četru baitu līdzinājumu (2^\fIpb\fP=2^2=4), kas
+bieži vien ir laba izvēle, ja nav labāka pieņēmuma.
+.IP
+Ja līdzinājums ir zināms, atbilstoša \fIpb\fP iestatīšana var nedaudz samazināt
+faila izmēru. Piemēram, teksta failiem ar viena baita līdzinājumu (US\-ASCII,
+ISO\-8859\-*, UTF\-8) \fBpb=0\fP iestatīšana var nedaudz uzlabot
+saspiešanu. UTF\-16 tekstam \fBpb=1\fP ir laba izvēle. Ja līdzinājums ir nepāra
+skaitlis, piemēram, 3 baiti, \fBpb=0\fP varētu būt vislabākā izvēle.
+.IP
+Lai gan pieņemto līdzinājumu var pielāgot ar \fIpb\fP un \fIlp\fP, LZMA1 un LZMA2
+joprojām nedaudz dod priekšroku 16 baitu līdzinājumam.  To varētu būt vērts
+ņemt vērā, veidojot failu formātus, kurus, visticamāk, bieži saspiedīs ar
+LZMA1 vai LZMA2.
+.TP 
+\fBmf=\fP\fImf\fP
+Sakritību meklētājam ir liela ietekme uz kodētāja ātrumu, atmiņas
+izmantošanu un saspiešanas pakāpi.  Parasti heša ķēžu sakritību meklētāji ir
+ātrāki nekā bināro koku sakritību meklētāji. Noklusējums ir atkarīgs no
+\fIpriekšiestatījuma\fP: 0 izmanto \fBhc3\fP, 1\(en3 izmanto \fBhc4\fP, bet pārējie
+izmanto \fBbt4\fP.
+.IP
+Tiek atbalstīti šādi sakritību meklētāji. Tālāk norādītās atmiņas
+izmantojuma formulas ir aptuvenas; tās ir vistuvāk īstenībai, ja \fIvārdnīca\fP
+ir divnieka pakāpe.
+.RS
+.TP 
+\fBhc3\fP
+Heša ķēde ar 2 un 3 baitu hešēšanu
+.br
+Minimālā \fInice\fP vērtība: 3
+.br
+Atmiņas lietojums:
+.br
+\fIvārdnīca\fP * 7.5 (ja \fIvārdnīca\fP <= 16 MiB);
+.br
+\fIvārdnīca\fP * 5.5 + 64 MiB (ja \fIvārdnīca\fP > 16 MiB)
+.TP 
+\fBhc4\fP
+Heša ķēde ar 2, 3 un 4 baitu hešēšanu
+.br
+Minimālā \fInice\fP vērtība: 4
+.br
+Atmiņas lietojums:
+.br
+\fIvārdnīca\fP * 7.5 (ja \fIvārdnīca\fP <= 32 MiB);
+.br
+\fIvārdnīca\fP * 6.5 (ja \fIvārdnīca\fP > 32 MiB)
+.TP 
+\fBbt2\fP
+Binārais koks ar 2 baitu hešēšanu
+.br
+Minimālā \fInice\fP vērtība: 2
+.br
+Atmiņas lietojums: \fIvārdnīca\fP * 9.5
+.TP 
+\fBbt3\fP
+Binārais koks ar 2 un 3 baitu hešēšanu
+.br
+Minimālā \fInice\fP vērtība: 3
+.br
+Atmiņas lietojums:
+.br
+\fIvārdnīca\fP * 11.5 (ja \fIvārdnīca\fP <= 16 MiB);
+.br
+\fIvārdnīca\fP * 9.5 + 64 MiB (ja \fIvārdnīca\fP > 16 MiB)
+.TP 
+\fBbt4\fP
+Binārais koks ar 2, 3 un 4 baitu hešēšanu
+.br
+Minimālā \fInice\fP vērtība: 4
+.br
+Atmiņas lietojums:
+.br
+\fIvārdnīca\fP * 11.5 (ja \fIvārdnīca\fP <= 32 MiB);
+.br
+\fIvārdnīca\fP * 10.5 (ja \fIvārdnīca\fP > 32 MiB)
+.RE
+.TP 
+\fBmode=\fP\fIrežīms\fP
+Saspiešanas \fIrežīms\fP norāda metodi sakritību meklētāja ģenerēto datu
+analizēšanai.  Atbalstītie \fIrežīmi\fP ir \fBfast\fP un \fBnormal\fP. Noklusējums ir
+\fBfast\fP \fIpriekšiestatījumiem\fP 0\(en3 un \fBnormal\fP — \fIpriekšiestatījumiem\fP
+4\(en9.
+.IP
+Parasti \fBfast\fP tiek izmantots ar heša ķēžu sakritību meklētājiem un
+\fBnormal\fP — ar bināro koku sakritību meklētājiem. Tāpat rīkojas arī
+\fIpriekšiestatījumi\fP.
+.TP 
+\fBnice=\fP\fInice\fP
+Norādīt, kas tiek uzskatīts par labu sakritības garumu. Tiklīdz ir atrasta
+sakritība vismaz \fInice\fP baitu garumā, algoritms pārtrauc meklēt iespējami
+labākas sakritības.
+.IP
+\fINice\fP var būt 2\(en273 baiti. Lielākas vērtības parasti nodrošina labāku
+saspiešanas pakāpi uz ātruma rēķina. Noklusējums ir atkarīgs no
+\fIpriekšiestatījuma\fP.
+.TP 
+\fBdepth=\fP\fIdziļums\fP
+Norādīt maksimālo meklēšanas dziļumu sakritību meklētājā. Noklusējums ir
+īpašā vērtība 0, kas liek saspiedējam noteikt saprātīgu \fIdziļumu\fP no \fImf\fP
+un \fInice\fP.
+.IP
+Heša ķēdēm saprātīgs \fIdziļums\fP ir 4\(en100, bet bināriem kokiem —
+16\(en1000. Ļoti lielu \fIdziļuma\fP vērtību izmantošana dažiem failiem var
+padarīt kodētāju ārkārtīgi lēnu. Izvairieties iestatīt \fIdziļumu\fP virs 1000,
+ja vien neesat gatavs pārtraukt saspiešanu, ja tā aizņem pārāk daudz laika.
+.RE
+.IP
+Dekodējot neapstrādātas straumes (\fB\-\-format=raw\fP), LZMA2 ir nepieciešams
+tikai vārdnīcas \fIizmērs\fP. LZMA1 ir nepieciešams arī \fIlc\fP, \fIlp\fP un \fIpb\fP.
+.TP 
+\fB\-\-x86\fP[\fB=\fP\fIopcijas\fP]
+.PD 0
+.TP 
+\fB\-\-arm\fP[\fB=\fP\fIopcijas\fP]
+.TP 
+\fB\-\-armthumb\fP[\fB=\fP\fIopcijas\fP]
+.TP 
+\fB\-\-arm64\fP[\fB=\fP\fIopcijas\fP]
+.TP 
+\fB\-\-powerpc\fP[\fB=\fP\fIopcijas\fP]
+.TP 
+\fB\-\-ia64\fP[\fB=\fP\fIopcijas\fP]
+.TP 
+\fB\-\-sparc\fP[\fB=\fP\fIopcijas\fP]
+.TP 
+\fB\-\-riscv\fP[\fB=\fP\fIopcijas\fP]
+.PD
+Pievienot zarošanās/izsaukuma/pārejas (BCJ) filtru filtru ķēdei. Šos filtrus
+var izmantot tikai kā nepēdējo filtru filtru ķēdē.
+.IP
+BCJ filtrs relatīvās adreses mašīnkodā pārveido par atbilstošajām
+absolūtajām adresēm. Tas nemaina datu izmēru, bet palielina redundanci, kas
+var palīdzēt LZMA2 izveidot par 0\(en15\ % mazāku \fB.xz\fP failu. BCJ filtri
+vienmēr ir atgriezeniski, tāpēc BCJ filtra izmantošana nepareiza tipa datiem
+neizraisa nekādu datu zudumu, lai gan tā var nedaudz pasliktināt saspiešanas
+pakāpi. BCJ filtri ir ļoti ātri un patērē niecīgu atmiņas apjomu.
+.IP
+Šiem BCJ filtriem ir zināmas problēmas, kas saistītas ar saspiešanas pakāpi:
+.RS
+.IP \(bu 3
+Dažu veidu failiem, kas satur izpildāmo kodu (piemēram, objektfailiem,
+statiskajām bibliotēkām un Linux kodola moduļiem), instrukcijās esošās
+adreses ir aizpildītas ar vietaizpildes vērtībām. Šie BCJ filtri tik un tā
+veiks adrešu pārveidošanu, kas šādiem failiem pasliktinās saspiešanu.
+.IP \(bu 3
+Ja arhīvam tiek piemērots BCJ filtrs, iespējams, ka tas saspiešanas pakāpi
+padarīs sliktāku, nekā neizmantojot BCJ filtru. Piemēram, ja arhīvā ir
+līdzīgi vai pat identiski izpildāmie faili, filtrēšana, visticamāk, padarīs
+failus mazāk līdzīgus un tādējādi saspiešana būs sliktāka. Nozīme var būt
+arī neizpildāmo failu saturam tajā pašā arhīvā. Praksē ir jāizmēģina gan ar,
+gan bez BCJ filtra, lai redzētu, kurš variants katrā situācijā ir labāks.
+.RE
+.IP
+Dažādām instrukciju kopām ir atšķirīgs izlīdzinājums: izpildāmajam failam
+ievades datos jābūt izlīdzinātam atbilstoši šīs vērtības daudzkārtnim, lai
+filtrs darbotos.
+.RS
+.PP
+.TS
+tab(;);
+l n l
+l n l.
+Filtrs;Izlī\&dzinā\&jums;Piezī\&mes
+x86;1;32 bitu vai 64 bitu x86
+ARM;4;
+ARM\-Thumb;2;
+ARM64;4;Ieteicama 4096 baitu izlī\&dzinā\&š\&ana
+PowerPC;4;Tikai big\-endian
+IA\-64;16;Itanium
+SPARC;4;
+RISC\-V;2;
+.TE
+.RE
+.IP
+Tā kā BCJ filtrētos datus parasti saspiež ar LZMA2, saspiešanas pakāpi var
+nedaudz uzlabot, ja LZMA2 opcijas ir iestatītas atbilstoši izvēlētā BCJ
+filtra izlīdzinājumam.  Piemēri:
+.RS
+.IP \(bu 3
+IA\-64 filtram ir 16 baitu izlīdzinājums, tāpēc \fBpb=4,lp=4,lc=0\fP ir
+piemērots kopā ar LZMA2 (2^4=16).
+.IP \(bu 3
+RISC\-V kodam ir 2 baitu vai 4 baitu izlīdzinājums atkarībā no tā, vai fails
+satur 16 bitu saspiestās instrukcijas (C paplašinājums). Ja tiek izmantotas
+16 bitu instrukcijas, \fBpb=2,lp=1,lc=3\fP vai \fBpb=1,lp=1,lc=3\fP ir laba
+izvēle. Ja 16 bitu instrukciju nav, \fBpb=2,lp=2,lc=2\fP ir vislabākais. Lai
+pārbaudītu, vai rindā "Flags" parādās "RVC", var izmantot \fBreadelf \-h\fP.
+.IP \(bu 3
+ARM64 vienmēr ir 4 baitu izlīdzinājums, tāpēc \fBpb=2,lp=2,lc=2\fP ir
+vislabākais.
+.IP \(bu 3
+Filtrs x86 ir izņēmums. Saspiežot x86 izpildāmos failus, parasti ir labi
+pieturēties pie LZMA2 noklusējuma vērtībām (\fBpb=2,lp=0,lc=3\fP).
+.RE
+.IP
+Visi BCJ filtri atbalsta vienas un tās pašas \fIopcijas\fP:
+.RS
+.TP 
+\fBstart=\fP\fInobīde\fP
+Norādīt sākuma \fInobīdi\fP, kas tiek izmantota, veicot pārveidošanu starp
+relatīvajām un absolūtajām adresēm.  \fINobīdei\fP jābūt filtra izlīdzinājuma
+daudzkārtnim (skatīt tabulu augstāk).  Noklusējuma vērtība ir nulle.  Praksē
+noklusējuma vērtība ir piemērota; pielāgotas \fInobīdes\fP norādīšana gandrīz
+nekad nav noderīga.
+.RE
+.TP 
+\fB\-\-delta\fP[\fB=\fP\fIopcijas\fP]
+Pievienot Delta filtru filtru ķēdei. Delta filtru var izmantot tikai kā
+nepēdējo filtru filtru ķēdē.
+.IP
+Pašlaik tiek atbalstīts tikai vienkāršs baitu delta aprēķins. Tas var
+noderēt, saspiežot, piemēram, nesaspiestus bitkartes attēlus vai nesaspiestu
+PCM audio. Tomēr specializēti algoritmi var dot ievērojami labākus
+rezultātus nekā Delta + LZMA2. Tas īpaši attiecas uz audio, kas saspiežas
+ātrāk un labāk, piemēram, ar \fBflac\fP(1).
+.IP
+Atbalstītās \fIopcijas\fP:
+.RS
+.TP 
+\fBdist=\fP\fIattālums\fP
+Norādīt delta aprēķina \fIattālumu\fP baitos.  \fIAttālumam\fP jābūt 1\(en256.
+Noklusējuma vērtība ir 1.
+.IP
+Piemēram, ar \fBdist=2\fP un astoņu baitu ievadi A1 B1 A2 B3 A3 B5 A4 B7,
+izvade būs A1 B1 01 02 01 02 01 02.
+.RE
+.
+.SS "Citas opcijas"
+.TP 
+\fB\-q\fP, \fB\-\-quiet\fP
+Apslēpt brīdinājumus un paziņojumus.  Norādiet to divreiz, lai apslēptu arī
+kļūdas.  Šī opcija neietekmē izpildes statusu.  Tas nozīmē, ka pat tad, ja
+brīdinājums tika apslēpts, joprojām tiek izmantots izpildes statuss, kas
+norāda uz brīdinājumu.
+.TP 
+\fB\-v\fP, \fB\-\-verbose\fP
+Rādīt detalizētu informāciju.  Ja standarta kļūdu izvade ir savienota ar
+termināli, \fBxz\fP rādīs progresa indikatoru.  Norādot \fB\-\-verbose\fP divreiz,
+tiks sniegta vēl detalizētāka izvade.
+.IP
+Progresa indikators rāda šādu informāciju:
+.RS
+.IP \(bu 3
+Izpildes procents tiek rādīts, ja ir zināms ievades faila izmērs.  Proti,
+procentus nevar parādīt cauruļvados.
+.IP \(bu 3
+Saspiesto datu apjoms, kas radīts (saspiežot)  vai patērēts (atspiežot).
+.IP \(bu 3
+Nesaspiesto datu apjoms, kas patērēts (saspiežot)  vai radīts (atspiežot).
+.IP \(bu 3
+Saspiešanas pakāpe, ko aprēķina, dalot līdz šim apstrādāto saspiesto datu
+apjomu ar līdz šim apstrādāto nesaspiesto datu apjomu.
+.IP \(bu 3
+Saspiešanas vai atspiešanas ātrums. To mēra kā sekundē patērēto (saspiežot)
+vai radīto (atspiežot) nesaspiesto datu apjomu.  To rāda pēc tam, kad ir
+pagājušas dažas sekundes, kopš \fBxz\fP sāka apstrādāt failu.
+.IP \(bu 3
+Pagājušais laiks formātā M:SS vai H:MM:SS.
+.IP \(bu 3
+Paredzamais atlikušais laiks tiek rādīts tikai tad, kad ir zināms ievades
+faila izmērs un jau ir pagājušas dažas sekundes, kopš \fBxz\fP sāka apstrādāt
+failu.  Laiks tiek rādīts mazāk precīzā formātā, kurā nekad nav kolu,
+piemēram, 2 min 30 s.
+.RE
+.IP
+Ja standarta kļūdu izvade nav terminālis, \fB\-\-verbose\fP liks \fBxz\fP vienā
+rindā standarta kļūdu izvadē pēc faila saspiešanas vai atspiešanas izvadīt
+faila nosaukumu, saspiesto izmēru, nesaspiesto izmēru, saspiešanas pakāpi
+un, iespējams, arī ātrumu un pagājušo laiku.  Ātrums un pagājušais laiks
+tiek iekļauti tikai tad, ja darbība ilga vismaz dažas sekundes.  Ja darbība
+netika pabeigta, piemēram, lietotāja pārtraukuma dēļ, tiek izvadīts arī
+izpildes procents, ja ir zināms ievades faila izmērs.
+.TP 
+\fB\-Q\fP, \fB\-\-no\-warn\fP
+Neiestatīt izpildes statusu uz 2, pat ja tika konstatēts brīdinājuma vērts
+nosacījums.  Šī opcija neietekmē detalizācijas līmeni, tāpēc, lai nerādītu
+brīdinājumus un nemainītu izpildes statusu, jāizmanto gan \fB\-\-quiet\fP, gan
+\fB\-\-no\-warn\fP.
+.TP 
+\fB\-\-robot\fP
+Izvada ziņojumus mašīnlasāmā formātā. Tas ir paredzēts, lai atvieglotu tādu
+priekšgalu izstrādi, kuros liblzma vietā vēlas izmantot \fBxz\fP, kā tas var
+būt dažādu skriptu gadījumā.  Izvade ar ieslēgtu šo opciju ir veidota tā,
+lai būtu stabila starp \fBxz\fP laidieniem.  Sīkāku informāciju skatiet sadaļā
+\fBROBOT MODE\fP.
+.TP 
+\fB\-\-info\-memory\fP
+Cilvēkam lasāmā formātā parādīt, cik daudz fiziskās atmiņas (RAM)  un cik
+procesora pavedienu, pēc \fBxz\fP domām, ir sistēmā, kā arī atmiņas lietojuma
+ierobežojumus saspiešanai un atspiešanai, un sekmīgi beigt darbu.
+.TP 
+\fB\-h\fP, \fB\-\-help\fP
+Parādīt palīdzības ziņojumu, kas apraksta biežāk lietotās opcijas, un
+sekmīgi beigt darbu.
+.TP 
+\fB\-H\fP, \fB\-\-long\-help\fP
+Parādīt palīdzības ziņojumu, kas apraksta visas \fBxz\fP funkcijas, un sekmīgi
+beigt darbu
+.TP 
+\fB\-V\fP, \fB\-\-version\fP
+Parādīt \fBxz\fP un liblzma versijas numuru cilvēkam lasāmā formātā. Lai iegūtu
+mašīniski parsējamu izvadi, pirms \fB\-\-version\fP norādiet \fB\-\-robot\fP.
+.
+.SH "ROBOTA REŽĪMS"
+Robota režīmu aktivizē ar opciju \fB\-\-robot\fP. Tas padara \fBxz\fP izvadi vieglāk
+parsējamu citām programmām. Pašlaik \fB\-\-robot\fP tiek atbalstīts tikai kopā ar
+\fB\-\-list\fP, \fB\-\-filters\-help\fP, \fB\-\-info\-memory\fP un \fB\-\-version\fP. Nākotnē tas
+tiks atbalstīts arī saspiešanai un atspiešanai.
+.
+.SS "Saraksta režīms"
+\fBxz \-\-robot \-\-list\fP izmanto ar tabulāciju atdalītu izvadi. Katras rindas
+pirmajā kolonnā ir virkne, kas norāda šajā rindā esošās informācijas veidu:
+.TP 
+.\" TRANSLATORS: The bold strings B<name>, B<file>, B<stream>, B<block>,
+.\" B<summary>, and B<totals> are produced by the xz tool for scripts to
+.\" parse, thus the untranslated strings must be included in the translated
+.\" man page. It may be useful to provide a translated string in parenthesis
+.\" without bold, for example: "B<name> (nimi)"
+\fBname\fP
+Šī vienmēr ir pirmā rinda, sākot faila uzskaiti. Otrā kolonna šajā rindā ir
+faila nosaukums.
+.TP 
+\fBfile\fP
+Šajā rindā ir vispārīga informācija par \fB.xz\fP failu. Šī rinda vienmēr tiek
+izvadīta pēc \fBname\fP rindas.
+.TP 
+\fBstream\fP
+Šis rindas veids tiek izmantots tikai tad, ja ir norādīts
+\fB\-\-verbose\fP. \fBstream\fP rindu ir tikpat, cik straumju \fB.xz\fP failā.
+.TP 
+\fBblock\fP
+Šis rindas veids tiek izmantots tikai tad, ja ir norādīts
+\fB\-\-verbose\fP. \fBblock\fP rindu ir tikpat, cik bloku \fB.xz\fP failā. \fBblock\fP
+rindas tiek rādītas pēc visām \fBstream\fP rindām; dažādu veidu rindas netiek
+savstarpēji jauktas.
+.TP 
+\fBsummary\fP
+Šis rindas veids tiek izmantots tikai tad, ja \fB\-\-verbose\fP ir norādīts divas
+reizes. Šī rinda tiek izvadīta pēc visām \fBblock\fP rindām. Tāpat kā \fBfile\fP
+rinda, \fBsummary\fP rinda satur vispārīgu informāciju par \fB.xz\fP failu.
+.TP 
+\fBtotals\fP
+Šī vienmēr ir pati pēdējā saraksta izvades rinda. Tā parāda kopējo skaitu un
+izmērus.
+.PP
+\fBfile\fP rindiņu kolonnas:
+.PD 0
+.RS
+.IP 2. 4
+Straumju skaits failā
+.IP 3. 4
+Kopējais bloku skaits straumē(s)
+.IP 4. 4
+Faila saspiestais izmērs
+.IP 5. 4
+Faila nesaspiestais izmērs
+.IP 6. 4
+Saspiešanas pakāpe, piemēram, \fB0.123\fP. Ja pakāpe pārsniedz 9.999, tās vietā
+tiek parādītas trīs domuzīmes (\fB\-\-\-\fP).
+.IP 7. 4
+.\" TRANSLATORS: Don't translate the bold strings B<None>, B<CRC32>,
+.\" B<CRC64>, B<SHA-256>, or B<Unknown-> here. In robot mode, xz produces
+.\" them in untranslated form for scripts to parse.
+Ar komatiem atdalīts integritātes pārbaužu nosaukumu saraksts. Zināmajiem
+pārbaužu veidiem tiek izmantotas šādas virknes: \fBNone\fP, \fBCRC32\fP, \fBCRC64\fP
+un \fBSHA\-256\fP. Nezināmiem pārbaužu veidiem tiek izmantots \fBUnknown\-\fP\fIN\fP,
+kur \fIN\fP ir pārbaudes ID kā decimālskaitlis (viens vai divi cipari).
+.IP 8. 4
+Straumes aizpildījuma kopējais izmērs failā
+.RE
+.PD
+.PP
+\fBstream\fP rindu kolonnas:
+.PD 0
+.RS
+.IP 2. 4
+Straumes numurs (pirmā straume ir 1)
+.IP 3. 4
+Bloku skaits straumē
+.IP 4. 4
+Saspiestā sākuma nobīde
+.IP 5. 4
+Nesaspiestā sākuma nobīde
+.IP 6. 4
+Saspiestais izmērs (neietver straumes aizpildījumu)
+.IP 7. 4
+Nesaspiestais izmērs
+.IP 8. 4
+Saspiešanas pakāpe
+.IP 9. 4
+Integritātes pārbaudes nosaukums
+.IP 10. 4
+Straumes aizpildījuma izmērs
+.RE
+.PD
+.PP
+\fBblock\fP rindu kolonnas:
+.PD 0
+.RS
+.IP 2. 4
+Šo bloku saturošās straumes numurs
+.IP 3. 4
+Bloka numurs attiecībā pret straumes sākumu (pirmais bloks ir 1)
+.IP 4. 4
+Bloka numurs attiecībā pret faila sākumu
+.IP 5. 4
+Saspiestā sākuma nobīde attiecībā pret faila sākumu
+.IP 6. 4
+Nesaspiestā sākuma nobīde attiecībā pret faila sākumu
+.IP 7. 4
+Bloka kopējais saspiestais izmērs (ietver galvenes)
+.IP 8. 4
+Nesaspiestais izmērs
+.IP 9. 4
+Saspiešanas pakāpe
+.IP 10. 4
+Integritātes pārbaudes nosaukums
+.RE
+.PD
+.PP
+Ja \fB\-\-verbose\fP tika norādīts divreiz, \fBblock\fP rindās tiek iekļautas
+papildu kolonnas. Tās netiek parādītas ar vienu \fB\-\-verbose\fP, jo šīs
+informācijas iegūšanai ir nepieciešamas daudz pārvietošanās darbību un
+tādējādi tas var būt lēni:
+.PD 0
+.RS
+.IP 11. 4
+Integritātes pārbaudes vērtība heksadecimālā formātā
+.IP 12. 4
+Bloka galvenes izmērs
+.IP 13. 4
+Bloka karogi: \fBc\fP norāda, ka ir pieejams saspiestais izmērs, un \fBu\fP
+norāda, ka ir pieejams nesaspiestais izmērs. Ja karogs nav iestatīts, tā
+vietā tiek rādīta domuzīme (\fB\-\fP), lai saglabātu fiksētu virknes
+garumu. Nākotnē virknes beigās var tikt pievienoti jauni karogi.
+.IP 14. 4
+Faktisko saspiesto datu izmērs blokā (tas neietver bloka galveni, bloka
+aizpildījumu un pārbaudes laukus)
+.IP 15. 4
+Atmiņas apjoms (baitos), kas nepieciešams šī bloka atspiešanai ar šo \fBxz\fP
+versiju
+.IP 16. 4
+Filtru ķēde. Ņemiet vērā, ka lielāko daļu saspiešanas laikā izmantoto opciju
+nevar uzzināt, jo \fB.xz\fP galvenēs tiek saglabātas tikai tās opcijas, kas
+nepieciešamas atspiešanai.
+.RE
+.PD
+.PP
+\fBsummary\fP rindu kolonnas:
+.PD 0
+.RS
+.IP 2. 4
+Atmiņas apjoms (baitos), kas nepieciešams šī faila atspiešanai ar šo \fBxz\fP
+versiju
+.IP 3. 4
+\fByes\fP vai \fBno\fP, kas norāda, vai visās bloku galvenēs ir saglabāts gan
+saspiestais, gan nesaspiestais izmērs
+.PP
+\fIKopš\fP \fBxz\fP \fI5.1.2alpha:\fP
+.IP 4. 4
+Minimālā \fBxz\fP versija, kas nepieciešama faila atspiešanai
+.RE
+.PD
+.PP
+\fBtotals\fP rindas kolonnas:
+.PD 0
+.RS
+.IP 2. 4
+Straumju skaits
+.IP 3. 4
+Bloku skaits
+.IP 4. 4
+Saspiestais izmērs
+.IP 5. 4
+Nesaspiestais izmērs
+.IP 6. 4
+Vidējā saspiešanas pakāpe
+.IP 7. 4
+Ar komatiem atdalīts failos esošo integritātes pārbaužu nosaukumu saraksts
+.IP 8. 4
+Straumes aizpildījuma izmērs
+.IP 9. 4
+Failu skaits. Tas ir iekļauts, lai saglabātu iepriekšējo kolonnu secību tādu
+pašu kā \fBfile\fP rindās.
+.PD
+.RE
+.PP
+Ja \fB\-\-verbose\fP tika norādīts divreiz, \fBtotals\fP rindā tiek iekļautas
+papildu kolonnas:
+.PD 0
+.RS
+.IP 10. 4
+Maksimālais atmiņas apjoms (baitos), kas nepieciešams, lai atspiestu failus
+ar šo \fBxz\fP versiju
+.IP 11. 4
+\fByes\fP vai \fBno\fP, kas norāda, vai visās bloku galvenēs ir saglabāts gan
+saspiestais, gan nesaspiestais izmērs
+.PP
+\fIKopš\fP \fBxz\fP \fI5.1.2alpha:\fP
+.IP 12. 4
+Minimālā \fBxz\fP versija, kas nepieciešama faila atspiešanai
+.RE
+.PD
+.PP
+Nākamajās versijās var tikt pievienoti jauni rindu tipi un esošajiem rindu
+tipiem var pievienot jaunas kolonnas, taču esošās kolonnas netiks mainītas.
+.
+.SS "Filtru palīdzība"
+\fBxz \-\-robot \-\-filters\-help\fP izvada atbalstītos filtrus šādā formātā:
+.PP
+\fIfiltrs\fP\fB:\fP\fIopcija\fP\fB=<\fP\fIvērtība\fP\fB>,\fP\fIopcija\fP\fB=<\fP\fIvērtība\fP\fB>\fP...
+.TP 
+\fIfiltrs\fP
+Filtra nosaukums
+.TP 
+\fIopcija\fP
+Filtram specifiskās opcijas nosaukums
+.TP 
+\fIvērtība\fP
+Skaitlisko \fIvērtību\fP diapazoni tiek parādīti kā
+\fB<\fP\fImin\fP\fB\-\fP\fImax\fP\fB>\fP. Virknes \fIvērtības\fP izvēles tiek rādītas
+starp \fB< >\fP un atdalītas ar rakstzīmi \fB|\fP.
+.PP
+Katrs filtrs tiek izvadīts savā rindā.
+.
+.SS "Informācija par atmiņas ierobežojumu"
+\fBxz \-\-robot \-\-info\-memory\fP izvada vienu rindu ar vairākām ar tabulāciju
+atdalītām kolonnām:
+.IP 1. 4
+Kopējais fiziskās atmiņas (RAM) apjoms baitos.
+.IP 2. 4
+Atmiņas lietojuma ierobežojums saspiešanai baitos
+(\fB\-\-memlimit\-compress\fP). Īpaša vērtība \fB0\fP apzīmē noklusēto iestatījumu,
+kas vienpavediena režīmā nozīmē, ka ierobežojuma nav.
+.IP 3. 4
+Atmiņas lietojuma ierobežojums atspiešanai baitos
+(\fB\-\-memlimit\-decompress\fP). Īpaša vērtība \fB0\fP apzīmē noklusēto iestatījumu,
+kas vienpavediena režīmā nozīmē, ka ierobežojuma nav.
+.IP 4. 4
+Kopš \fBxz\fP 5.3.4alpha: atmiņas lietojums daudzpavedienu atspiešanai baitos
+(\fB\-\-memlimit\-mt\-decompress\fP). Šī vērtība nekad nav nulle, jo tiek izmantota
+5. kolonnā norādītā sistēmai specifiskā noklusētā vērtība, ja ierobežojums
+nav eksplicīti norādīts. Tā nekad nav arī lielāka par 3. kolonnā esošo
+vērtību, pat ja ar \fB\-\-memlimit\-mt\-decompress\fP ir norādīta lielāka vērtība.
+.IP 5. 4
+Kopš \fBxz\fP 5.3.4alpha: sistēmai specifisks noklusētais atmiņas lietojuma
+ierobežojums, ko izmanto pavedienu skaita ierobežošanai, saspiežot ar
+automātisku pavedienu skaitu (\fB\-\-threads=0\fP), ja nav norādīts atmiņas
+lietojuma ierobežojums (\fB\-\-memlimit\-compress\fP). To izmanto arī kā
+\fB\-\-memlimit\-mt\-decompress\fP noklusēto vērtību.
+.IP 6. 4
+Kopš \fBxz\fP 5.3.4alpha: pieejamo procesora pavedienu skaits.
+.PP
+Nākotnē \fBxz \-\-robot \-\-info\-memory\fP izvadā var būt vairāk kolonnu, bet nekad
+vairāk par vienu rindu.
+.
+.SS Versija
+\fBxz \-\-robot \-\-version\fP izvada \fBxz\fP un liblzma versijas numuru šādā
+formātā:
+.PP
+.\" TRANSLATORS: Don't translate the uppercase XZ_VERSION or LIBLZMA_VERSION.
+\fBXZ_VERSION=\fP\fIXYYYZZZS\fP
+.br
+\fBLIBLZMA_VERSION=\fP\fIXYYYZZZS\fP
+.TP 
+\fIX\fP
+Galvenā versija.
+.TP 
+\fIYYY\fP
+Apakšversija. Pāra skaitļi ir stabilas versijas. Nepāra skaitļi ir alfa vai
+beta versijas.
+.TP 
+\fIZZZ\fP
+Labojumu līmenis stabilajiem laidieniem vai vienkārši skaitītājs izstrādes
+laidieniem.
+.TP 
+\fIS\fP
+Stabilitāte. 0 ir alfa, 1 ir beta un 2 ir stabila versija. \fIS\fP vienmēr
+jābūt 2, ja \fIYYY\fP ir pāra skaitlis.
+.PP
+\fIXYYYZZZS\fP abās rindās ir vienāds, ja \fBxz\fP un liblzma ir no viena un tā
+paša XZ Utils laidiena.
+.PP
+Piemēri: 4.999.9beta ir \fB49990091\fP un 5.0.0 ir \fB50000002\fP.
+.
+.SH "IZPILDES STATUSS"
+.TP 
+\fB0\fP
+Viss ir kārtībā.
+.TP 
+\fB1\fP
+Radās kļūda.
+.TP 
+\fB2\fP
+Notika kaut kas brīdinājuma vērts, bet faktiskas kļūdas neradās.
+.PP
+Paziņojumi (nevis brīdinājumi vai kļūdas), kas izvadīti standarta kļūdu
+izvadē, neietekmē izpildes statusu.
+.
+.SH VIDE
+.\" TRANSLATORS: Don't translate the uppercase XZ_DEFAULTS or XZ_OPT.
+.\" They are names of environment variables.
+\fBxz\fP no vides mainīgajiem \fBXZ_DEFAULTS\fP un \fBXZ_OPT\fP (šādā secībā) analizē
+ar atstarpēm atdalītus opciju sarakstus, pirms analizē opcijas no
+komandrindas.  Ņemiet vērā, ka no vides mainīgajiem tiek analizētas tikai
+opcijas; visas ne\-opcijas tiek klusi ignorētas.  Analīze tiek veikta ar
+\fBgetopt_long\fP(3), ko izmanto arī komandrindas argumentiem.
+.PP
+\fBBrīdinājums:\fP Iestatot šos vides mainīgos, faktiski tiek modificētas
+programmas un skripti, kas palaiž \fBxz\fP.  Lielākoties ir droši ar vides
+mainīgajiem iestatīt atmiņas lietojuma ierobežojumus, pavedienu skaitu un
+saspiešanas opcijas.  Tomēr dažas opcijas var sabojāt skriptu darbību.
+Acīmredzams piemērs ir \fB\-\-help\fP, kas liek \fBxz\fP parādīt palīdzības tekstu,
+nevis saspiest vai atspiest failu.  Mazāk acīmredzami piemēri ir \fB\-\-quiet\fP
+un \fB\-\-verbose\fP.  Daudzos gadījumos labi darbojas progresa indikatora
+ieslēgšana ar \fB\-\-verbose\fP, bet dažās situācijās papildu ziņojumi rada
+problēmas.  Detalizācijas līmenis ietekmē arī \fB\-\-list\fP darbību.
+.TP 
+\fBXZ_DEFAULTS\fP
+Lietotājam specifiskas vai sistēmas mēroga noklusējuma opcijas.  Parasti to
+iestata čaulas inicializācijas skriptā, lai pēc noklusējuma iespējotu \fBxz\fP
+atmiņas lietojuma ierobežotāju vai iestatītu noklusējuma pavedienu skaitu.
+Izņemot čaulas inicializācijas skriptus un līdzīgus īpašus gadījumus,
+skriptos nekad nevajadzētu iestatīt vai atcelt \fBXZ_DEFAULTS\fP.
+.TP 
+\fBXZ_OPT\fP
+Tas ir paredzēts opciju nodošanai \fBxz\fP, kad opcijas nav iespējams iestatīt
+tieši \fBxz\fP komandrindā.  Tas attiecas uz gadījumiem, kad \fBxz\fP darbina
+skripts vai rīks, piemēram, GNU \fBtar\fP(1):
+.RS
+.RS
+.PP
+.nf
+\f(CRXZ_OPT=\-2v tar caf foo.tar.xz foo\fR
+.fi
+.RE
+.RE
+.IP
+Skripti var izmantot \fBXZ_OPT\fP, piemēram, lai iestatītu skriptam specifiskas
+noklusējuma saspiešanas opcijas. Tomēr ir ieteicams ļaut lietotājiem aizstāt
+\fBXZ_OPT\fP, ja tas ir pamatoti. Piemēram, \fBsh\fP(1) skriptos var izmantot kaut
+ko līdzīgu šim:
+.RS
+.RS
+.PP
+.nf
+\f(CRXZ_OPT=${XZ_OPT\-"\-7e"}
+export XZ_OPT\fR
+.fi
+.RE
+.RE
+.
+.SH "LZMA UTILS SADERĪBA"
+\fBxz\fP komandrindas sintakse praktiski ir LZMA Utils 4.32.x atrodamo \fBlzma\fP,
+\fBunlzma\fP un \fBlzcat\fP virskopa. Vairumā gadījumu ir iespējams aizstāt LZMA
+Utils ar XZ Utils, nesalaužot esošos skriptus. Tomēr pastāv dažas
+nesaderības, kas dažkārt var radīt problēmas.
+.
+.SS "Saspiešanas priekšiestatījumu līmeņi"
+Saspiešanas līmeņu priekšiestatījumu numerācija nav identiska \fBxz\fP un LZMA
+Utils. Būtiskākā atšķirība ir vārdnīcas izmēru piesaiste dažādiem
+priekšiestatījumiem. Vārdnīcas izmērs ir aptuveni vienāds ar atspiedēja
+atmiņas patēriņu.
+.RS
+.PP
+.TS
+tab(;);
+c c c
+c n n.
+Lī\&menis;xz;LZMA Utils
+\-0;256 KiB;N/A
+\-1;1 MiB;64 KiB
+\-2;2 MiB;1 MiB
+\-3;4 MiB;512 KiB
+\-4;4 MiB;1 MiB
+\-5;8 MiB;2 MiB
+\-6;8 MiB;4 MiB
+\-7;16 MiB;8 MiB
+\-8;32 MiB;16 MiB
+\-9;64 MiB;32 MiB
+.TE
+.RE
+.PP
+Vārdnīcas izmēra atšķirības ietekmē arī saspiedēja atmiņas lietojumu, taču
+starp LZMA Utils un XZ Utils ir arī citas atšķirības, kas padara šo starpību
+vēl lielāku:
+.RS
+.PP
+.TS
+tab(;);
+c c c
+c n n.
+Lī\&menis;xz;LZMA Utils 4.32.x
+\-0;3 MiB;N/A
+\-1;9 MiB;2 MiB
+\-2;17 MiB;12 MiB
+\-3;32 MiB;12 MiB
+\-4;48 MiB;16 MiB
+\-5;94 MiB;26 MiB
+\-6;94 MiB;45 MiB
+\-7;186 MiB;83 MiB
+\-8;370 MiB;159 MiB
+\-9;674 MiB;311 MiB
+.TE
+.RE
+.PP
+Noklusētais priekšiestatījuma līmenis LZMA Utils ir \fB\-7\fP, savukārt XZ Utils
+tas ir \fB\-6\fP, tāpēc abi pēc noklusējuma izmanto 8 MiB vārdnīcu.
+.
+.SS "Straumēti pretstatā nestraumētiem .lzma failiem"
+Faila nesaspiesto izmēru var saglabāt \fB.lzma\fP galvenē. LZMA Utils to dara,
+saspiežot parastos failus. Alternatīva ir atzīmēt, ka nesaspiestais izmērs
+nav zināms, un izmantot lietderīgās slodzes beigu marķieri, lai norādītu,
+kur atspiedējam jāapstājas. LZMA Utils izmanto šo metodi, ja nesaspiestais
+izmērs nav zināms, piemēram, cauruļvados.
+.PP
+\fBxz\fP atbalsta \fB.lzma\fP failu atspiešanu ar vai bez lietderīgās slodzes
+beigu marķiera, bet visi \fB.lzma\fP faili, ko izveido \fBxz\fP, izmantos
+lietderīgās slodzes beigu marķieri un nesaspiestais izmērs \fB.lzma\fP galvenē
+būs atzīmēts kā nezināms. Tas var radīt problēmas dažos retos
+gadījumos. Piemēram, \fB.lzma\fP atspiedējs iegultā ierīcē var darboties tikai
+ar failiem, kuriem ir zināms nesaspiestais izmērs. Ja saskaraties ar šo
+problēmu, jums jāizmanto LZMA Utils vai LZMA SDK, lai izveidotu \fB.lzma\fP
+failus ar zināmu nesaspiesto izmēru.
+.
+.SS "Neatbalstīti .lzma faili"
+\&\fB.lzma\fP formāts pieļauj \fIlc\fP vērtības līdz 8 un \fIlp\fP vērtības līdz
+4. LZMA Utils var atspiest failus ar jebkurām \fIlc\fP un \fIlp\fP vērtībām, bet
+vienmēr izveido failus ar \fBlc=3\fP un \fBlp=0\fP. Failu izveide ar citām \fIlc\fP
+un \fIlp\fP vērtībām ir iespējama ar \fBxz\fP un LZMA SDK.
+.PP
+LZMA1 filtra realizācija bibliotēkā liblzma pieprasa, lai \fIlc\fP un \fIlp\fP
+summa nepārsniegtu 4. Tādējādi \fB.lzma\fP failus, kas pārsniedz šo
+ierobežojumu, ar \fBxz\fP nevar atspiest.
+.PP
+LZMA Utils izveido tikai tādus \fB.lzma\fP failus, kuru vārdnīcas izmērs ir
+2^\fIn\fP (divnieka pakāpe), bet pieņem failus ar jebkuru vārdnīcas
+izmēru. liblzma pieņem tikai tādus \fB.lzma\fP failus, kuru vārdnīcas izmērs ir
+2^\fIn\fP vai 2^\fIn\fP + 2^(\fIn\fP\-1). Tas ir paredzēts, lai samazinātu viltus
+pozitīvos gadījumus, atpazīstot \fB.lzma\fP failus.
+.PP
+Praksē šiem ierobežojumiem nevajadzētu radīt problēmas, jo gandrīz visi
+\&\fB.lzma\fP faili ir saspiesti ar iestatījumiem, kurus liblzma pieņem.
+.
+.SS "Liekie dati beigās"
+Atspiežot, LZMA Utils klusējot ignorē visu pēc pirmās \fB.lzma\fP
+straumes. Vairumā gadījumu tā ir kļūda. Tas arī nozīmē, ka LZMA Utils
+neatbalsta savienotu \fB.lzma\fP failu atspiešanu.
+.PP
+Ja pēc pirmās \fB.lzma\fP straumes ir atlikuši dati, \fBxz\fP uzskata failu par
+bojātu, ja vien nav izmantots \fB\-\-single\-stream\fP. Tas var izjaukt
+mazpazīstamu skriptu darbību, kuros pieņemts, ka liekie dati beigās tiek
+ignorēti.
+.
+.SH PIEZĪMES
+.
+.SS "Saspiestā izvade var atšķirties"
+Precīzā saspiestā izvade, kas iegūta no viena un tā paša nesaspiestā ievades
+faila, var atšķirties starp dažādām XZ Utils versijām, pat ja saspiešanas
+opcijas ir identiskas. Tas ir tāpēc, ka kodētāju var uzlabot (ātrāka vai
+labāka saspiešana), neietekmējot faila formātu. Izvade var atšķirties pat
+starp dažādiem vienas un tās pašas XZ Utils versijas būvējumiem, ja tiek
+izmantotas atšķirīgas būvēšanas opcijas.
+.PP
+Iepriekš minētais nozīmē, ka, kad tiks ieviests \fB\-\-rsyncable\fP, iegūtie
+faili ne vienmēr būs rsync draudzīgi, ja vien gan vecie, gan jaunie faili
+nav saspiesti ar vienu un to pašu xz versiju. Šo problēmu var novērst, ja
+daļa no kodētāja implementācijas tiks iesaldēta, lai nodrošinātu stabilu
+rsync draudzīgu izvadi starp dažādām xz versijām.
+.
+.SS "Iegultie .xz atspiedēji"
+Iegultās \fB.xz\fP atspiedēju implementācijas, piemēram, XZ Embedded, ne
+vienmēr atbalsta failus, kas izveidoti ar citiem integritātes \fIpārbaudes\fP
+tipiem, izņemot \fBnone\fP un \fBcrc32\fP. Tā kā noklusējums ir \fB\-\-check=crc64\fP,
+veidojot failus iegultajām sistēmām, jāizmanto \fB\-\-check=none\fP vai
+\fB\-\-check=crc32\fP.
+.PP
+Ārpus iegultajām sistēmām visi \fB.xz\fP formāta atspiedēji atbalsta visus
+\fIpārbaudes\fP tipus vai vismaz spēj atspiest failu, neveicot integritātes
+pārbaudi, ja konkrētā \fIpārbaude\fP netiek atbalstīta.
+.PP
+XZ Embedded atbalsta BCJ filtrus, bet tikai ar noklusējuma sākuma nobīdi.
+.
+.SH PIEMĒRI
+.
+.SS Pamati
+Saspiest failu \fIfoo\fP failā \fIfoo.xz\fP, izmantojot noklusējuma saspiešanas
+līmeni (\fB\-6\fP), un izdzēst \fIfoo\fP, ja saspiešana ir veiksmīga:
+.RS
+.PP
+.nf
+\f(CRxz foo\fR
+.fi
+.RE
+.PP
+Atspiest \fIbar.xz\fP failā \fIbar\fP un neizdzēst \fIbar.xz\fP, pat ja atspiešana ir
+veiksmīga:
+.RS
+.PP
+.nf
+\f(CRxz \-dk bar.xz\fR
+.fi
+.RE
+.PP
+Izveidot \fIbaz.tar.xz\fP ar priekšiestatījumu \fB\-4e\fP (\fB\-4 \-\-extreme\fP), kas ir
+lēnāks nekā noklusējuma \fB\-6\fP, bet prasa mazāk atmiņas saspiešanai un
+atspiešanai (attiecīgi 48\ MiB un 5\ MiB):
+.RS
+.PP
+.nf
+\f(CRtar cf \- baz | xz \-4e > baz.tar.xz\fR
+.fi
+.RE
+.PP
+Saspiestu un nesaspiestu failu kopumu var atspiest uz standarta izvadi ar
+vienu komandu:
+.RS
+.PP
+.nf
+\f(CRxz \-dcf a.txt b.txt.xz c.txt d.txt.lzma > abcd.txt\fR
+.fi
+.RE
+.
+.SS "Daudzu failu paralēla saspiešana"
+GNU un *BSD sistēmās \fBfind\fP(1) un \fBxargs\fP(1) var izmantot, lai
+paralelizētu daudzu failu saspiešanu:
+.RS
+.PP
+.nf
+\f(CRfind . \-type f \e! \-name '*.xz' \-print0 \e
+    | xargs \-0r \-P4 \-n16 xz \-T1\fR
+.fi
+.RE
+.PP
+\fBxargs\fP(1) opcija \fB\-P\fP nosaka paralēlo \fBxz\fP procesu skaitu. Labākā
+opcijas \fB\-n\fP vērtība ir atkarīga no saspiežamo failu skaita. Ja ir tikai
+daži faili, vērtībai vajadzētu būt 1; ja ir desmitiem tūkstošu failu, 100
+vai pat vairāk var būt piemēroti, lai samazinātu \fBxz\fP procesu skaitu, ko
+galu galā izveidos \fBxargs\fP(1).
+.PP
+Opcija \fB\-T1\fP programmai \fBxz\fP ir paredzēta, lai piespiestu to darboties
+vienpavediena režīmā, jo \fBxargs\fP(1) tiek izmantots, lai kontrolētu
+paralelizācijas apjomu.
+.
+.SS "Robota režīms"
+Aprēķināt, cik baitu kopumā ir ietaupīts pēc vairāku failu saspiešanas:
+.RS
+.PP
+.nf
+\f(CRxz \-\-robot \-\-list *.xz | awk '/^totals/{print $5\-$4}'\fR
+.fi
+.RE
+.PP
+Skriptam var būt nepieciešams zināt, ka tas izmanto pietiekami jaunu
+\fBxz\fP. Šāds \fBsh\fP(1) skripts pārbauda, vai \fBxz\fP rīka versijas numurs ir
+vismaz 5.0.0. Šī metode ir saderīga ar vecām beta versijām, kuras
+neatbalstīja opciju \fB\-\-robot\fP:
+.RS
+.PP
+.nf
+\f(CRif ! eval "$(xz \-\-robot \-\-version 2> /dev/null)" ||
+        [ "$XZ_VERSION" \-lt 50000002 ]; then
+    echo "Your xz is too old."
+fi
+unset XZ_VERSION LIBLZMA_VERSION\fR
+.fi
+.RE
+.PP
+Iestatīt atmiņas lietojuma ierobežojumu atspiešanai, izmantojot \fBXZ_OPT\fP,
+bet, ja ierobežojums jau ir iestatīts, nepalielināt to:
+.RS
+.PP
+.nf
+\f(CRNEWLIM=$((123 << 20))\ \ # 123 MiB
+OLDLIM=$(xz \-\-robot \-\-info\-memory | cut \-f3)
+if [ $OLDLIM \-eq 0 \-o $OLDLIM \-gt $NEWLIM ]; then
+    XZ_OPT="$XZ_OPT \-\-memlimit\-decompress=$NEWLIM"
+    export XZ_OPT
+fi\fR
+.fi
+.RE
+.
+.SS "Pielāgotas saspiedēja filtru ķēdes"
+Vienkāršākais pielāgotu filtru ķēžu izmantošanas veids ir LZMA2
+priekšiestatījuma pielāgošana. Tas var būt noderīgi, jo priekšiestatījumi
+aptver tikai daļu no potenciāli noderīgajām saspiešanas iestatījumu
+kombinācijām.
+.PP
+Tabulu SaspCPU kolonnas no opciju \fB\-0\fP ... \fB\-9\fP un \fB\-\-extreme\fP aprakstiem
+ir noderīgas, pielāgojot LZMA2 priekšiestatījumus. Šeit ir apkopotas
+attiecīgās daļas no šīm divām tabulām:
+.RS
+.PP
+.TS
+tab(;);
+c c
+n n.
+Lī\&menis;SaspCPU
+\-0;0
+\-1;1
+\-2;2
+\-3;3
+\-4;4
+\-5;5
+\-6;6
+\-5e;7
+\-6e;8
+.TE
+.RE
+.PP
+Ja zināt, ka failam ir nepieciešama samērā liela vārdnīca (piemēram, 32\ MiB), lai to labi saspiestu, bet vēlaties to saspiest ātrāk, nekā to
+paveiktu \fBxz \-8\fP, priekšiestatījumu ar zemu SaspCPU vērtību (piemēram, 1)
+var modificēt, lai izmantotu lielāku vārdnīcu:
+.RS
+.PP
+.nf
+\f(CRxz \-\-lzma2=preset=1,dict=32MiB foo.tar\fR
+.fi
+.RE
+.PP
+Noteiktiem failiem iepriekš minētā komanda var būt ātrāka par \fBxz \-6\fP,
+vienlaikus saspiežot ievērojami labāk. Tomēr jāuzsver, ka tikai daži faili
+gūst labumu no lielas vārdnīcas, saglabājot zemu SaspCPU
+vērtību. Acīmredzamākā situācija, kad liela vārdnīca var ievērojami
+palīdzēt, ir arhīvs, kas satur ļoti līdzīgus failus, no kuriem katrs ir
+vismaz dažu megabaitu liels. Vārdnīcas izmēram jābūt ievērojami lielākam par
+jebkuru atsevišķu failu, lai LZMA2 varētu pilnībā izmantot secīgo failu
+līdzības.
+.PP
+Ja ļoti liels saspiedēja un atspiedēja atmiņas lietojums ir pieņemams un
+saspiežamais fails ir vismaz vairākus simtus megabaitu liels, var būt
+noderīgi izmantot vēl lielāku vārdnīcu nekā 64 MiB, ko izmantotu \fBxz \-9\fP:
+.RS
+.PP
+.nf
+\f(CRxz \-vv \-\-lzma2=dict=192MiB big_foo.tar\fR
+.fi
+.RE
+.PP
+\fB\-vv\fP (\fB\-\-verbose \-\-verbose\fP) izmantošana, kā iepriekš minētajā piemērā,
+var būt noderīga, lai redzētu saspiedēja un atspiedēja atmiņas
+prasības. Atcerieties, ka vārdnīcas izmantošana, kas ir lielāka par
+nesaspiestā faila izmēru, ir atmiņas izšķērdēšana, tāpēc iepriekš minētā
+komanda nav noderīga maziem failiem.
+.PP
+Dažreiz saspiešanas laiks nav svarīgs, bet atspiedēja atmiņas patēriņš ir
+jāsaglabā zems, piemēram, lai būtu iespējams atspiest failu iegultā
+sistēmā. Šī komanda izmanto \fB\-6e\fP (\fB\-6 \-\-extreme\fP) kā bāzi un iestata
+vārdnīcu uz tikai 64\ KiB. Iegūto failu var atspiest ar XZ Embedded (tāpēc
+ir \fB\-\-check=crc32\fP), izmantojot aptuveni 100\ KiB atmiņas.
+.RS
+.PP
+.nf
+\f(CRxz \-\-check=crc32 \-\-lzma2=preset=6e,dict=64KiB foo\fR
+.fi
+.RE
+.PP
+Ja vēlaties izspiest pēc iespējas vairāk baitu, literālo konteksta bitu
+(\fIlc\fP) un pozīcijas bitu (\fIpb\fP) skaita pielāgošana dažreiz var
+palīdzēt. Arī literālo pozīcijas bitu (\fIlp\fP) skaita pielāgošana var
+palīdzēt, bet parasti \fIlc\fP un \fIpb\fP ir svarīgāki. Piemēram, pirmkoda arhīvs
+galvenokārt satur US\-ASCII tekstu, tāpēc kaut kas līdzīgs šim var dot
+nedaudz (ap 0.1\ %) mazāku failu nekā \fBxz \-6e\fP (izmēģiniet arī bez
+\fBlc=4\fP):
+.RS
+.PP
+.nf
+\f(CRxz \-\-lzma2=preset=6e,pb=0,lc=4 source_code.tar\fR
+.fi
+.RE
+.PP
+Cita filtra izmantošana kopā ar LZMA2 var uzlabot saspiešanu noteiktiem
+failu tipiem. Piemēram, lai saspiestu x86\-32 vai x86\-64 koplietojamo
+bibliotēku, izmantojot x86 BCJ filtru:
+.RS
+.PP
+.nf
+\f(CRxz \-\-x86 \-\-lzma2 libfoo.so\fR
+.fi
+.RE
+.PP
+Ņemiet vērā, ka filtru opciju secībai ir nozīme. Ja \fB\-\-x86\fP ir norādīts pēc
+\fB\-\-lzma2\fP, \fBxz\fP ziņos par kļūdu, jo pēc LZMA2 nevar būt neviens filtrs, kā
+arī tāpēc, ka x86 BCJ filtru nevar izmantot kā pēdējo filtru ķēdē.
+.PP
+Delta filtrs kopā ar LZMA2 var dot labus rezultātus ar bitkaršu
+attēliem. Tam parasti vajadzētu pārspēt PNG, kuram ir daži modernāki filtri
+nekā vienkāršais delta, bet faktiskajai saspiešanai tas izmanto Deflate.
+.PP
+Attēls ir jāsaglabā nesaspiestā formātā, piemēram, kā nesaspiests
+TIFF. Delta filtra attāluma parametrs ir jāiestata atbilstoši baitu skaitam
+uz pikseli attēlā. Piemēram, 24 bitu RGB bitkartei ir nepieciešams
+\fBdist=3\fP, kā arī LZMA2 ir ieteicams nodot \fBpb=0\fP, lai pielāgotos trīs
+baitu izlīdzinājumam:
+.RS
+.PP
+.nf
+\f(CRxz \-\-delta=dist=3 \-\-lzma2=pb=0 foo.tiff\fR
+.fi
+.RE
+.PP
+Ja vairāki attēli ir ievietoti vienā arhīvā (piemēram, \fB.tar\fP), Delta
+filtrs darbosies arī ar to, kamēr vien visiem attēliem ir vienāds baitu
+skaits uz pikseli.
+.
+.SH "SKATĪT ARĪ"
+\fBxzdec\fP(1), \fBxzdiff\fP(1), \fBxzgrep\fP(1), \fBxzless\fP(1), \fBxzmore\fP(1),
+\fBgzip\fP(1), \fBbzip2\fP(1), \fB7z\fP(1)
+.PP
+XZ Utils: <https://tukaani.org/xz/>
+.br
+XZ Embedded: <https://tukaani.org/xz/embedded.html>
+.br
+LZMA SDK: <https://7\-zip.org/sdk.html>

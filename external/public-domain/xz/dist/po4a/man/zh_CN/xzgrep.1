@@ -1,0 +1,85 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Chinese (simplified) translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" Mingye Wang (Artoria2e5) <arthur200126@gmail.com>, 2024.
+.\" Xinting Zhou <starccyz@gmail.com>, 2026.
+.\"
+.\" (Note that this file is not based on gzip's zgrep.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZGREP 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH 名称
+xzgrep \- 在可能已压缩的文件中搜索模式
+.
+.SH 概要
+\fBxzgrep\fP [\fI选项...\fP] [\fI模式列表\fP] [\fI文件...\fP]
+.br
+\fBxzegrep\fP \&...
+.br
+\fBxzfgrep\fP \&...
+.br
+\fBlzgrep\fP \&...  （已弃用）
+.br
+\fBlzegrep\fP \&...  （已弃用）
+.br
+\fBlzfgrep\fP \&...  （已弃用）
+.
+.SH 描述
+\fBxzgrep\fP 对文件的未压缩内容调用 \fBgrep\fP(1)。根据文件名后缀确定 \fI文件\fP 的格式。所有带有
+\fBxz\fP(1)、\fBgzip\fP(1)、\fBbzip2\fP(1)、\fBlzop\fP(1)、\fBzstd\fP(1) 或 \fBlz4\fP(1) 所支持后缀的
+\fI文件\fP 都会被解压缩；所有其他文件均被视为未压缩文件。
+.PP
+如果未指定 \fI文件\fP，或 \fI文件\fP 为 \fB\-\fP，则从标准输入读取。从标准输入读取时，仅解压缩 \fBxz\fP(1)
+支持的文件。其他文件均被视为已经是未压缩形式。
+.PP
+支持 \fBgrep\fP(1) 的大多数 \fI选项\fP。不过，不支持以下选项：
+.IP
+\fB\-r\fP, \fB\-\-recursive\fP
+.IP
+\fB\-R\fP, \fB\-\-dereference\-recursive\fP
+.IP
+\fB\-d\fP, \fB\-\-directories=\fP\fI操作\fP
+.IP
+\fB\-Z\fP, \fB\-\-null\fP
+.IP
+\fB\-z\fP, \fB\-\-null\-data\fP
+.IP
+\fB\-\-include=\fP\fI通配模式\fP
+.IP
+\fB\-\-exclude=\fP\fI通配模式\fP
+.IP
+\fB\-\-exclude\-from=\fP\fI文件\fP
+.IP
+\fB\-\-exclude\-dir=\fP\fI通配模式\fP
+.PP
+\fBxzegrep\fP 是 \fBxzgrep \-E\fP 的别名。\fBxzfgrep\fP 是 \fBxzgrep \-F\fP 的别名。
+.PP
+提供 \fBlzgrep\fP、\fBlzegrep\fP 和 \fBlzfgrep\fP 命令是为了向后兼容 LZMA Utils。它们已被弃用，将在未来的版本中移除。
+.
+.SH 退出状态
+.TP 
+0
+在至少一个输入文件中找到了至少一处匹配。未发生错误。
+.TP 
+1
+在所有输入文件中均未找到匹配。未发生错误。
+.TP 
+>1
+发生了一个或多个错误。不确定是否找到了匹配。
+.
+.SH 环境
+.TP 
+\fBGREP\fP
+如果将 \fBGREP\fP 设为非空值，则使用它来代替 \fBgrep\fP、\fBgrep \-E\fP 或 \fBgrep \-F\fP。
+.
+.SH 参见
+\fBgrep\fP(1), \fBxz\fP(1), \fBgzip\fP(1), \fBbzip2\fP(1), \fBlzop\fP(1), \fBzstd\fP(1),
+\fBlz4\fP(1), \fBzgrep\fP(1)

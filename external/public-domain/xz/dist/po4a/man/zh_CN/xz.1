@@ -1,0 +1,1408 @@
+'\" t
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Chinese (simplified) translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" Mingye Wang (Artoria2e5) <arthur200126@gmail.com>, 2024.
+.\" Xinting Zhou <starccyz@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZ 1 2025\-03\-08 Tukaani "XZ Utils"
+.
+.SH 名称
+xz、unxz、xzcat、lzma、unlzma、lzcat \- 压缩或解压缩 .xz 和 .lzma 文件
+.
+.SH 概要
+\fBxz\fP [\fI选项...\fP] [\fI文件...\fP]
+.
+.SH 命令别名
+\fBunxz\fP 等效于 \fBxz \-\-decompress\fP。
+.br
+\fBxzcat\fP 等效于 \fBxz \-\-decompress \-\-stdout\fP。
+.br
+\fBlzma\fP 等效于 \fBxz \-\-format=lzma\fP。
+.br
+\fBunlzma\fP 等效于 \fBxz \-\-format=lzma \-\-decompress\fP。
+.br
+\fBlzcat\fP 等效于 \fBxz \-\-format=lzma \-\-decompress \-\-stdout\fP。
+.PP
+在编写需要解压缩文件的脚本时，建议始终使用名称 \fBxz\fP 和适当的参数（\fBxz \-d\fP 或 \fBxz \-dc\fP），而不是名称 \fBunxz\fP 和
+\fBxzcat\fP。
+.
+.SH 描述
+\fBxz\fP 是一种通用数据压缩工具，其命令行语法与 \fBgzip\fP(1) 和 \fBbzip2\fP(1) 相似。原生文件格式为 \fB.xz\fP，同时也支持
+LZMA Utils 使用的旧式 \fB.lzma\fP 格式，以及不带容器格式头部的原始压缩流。此外，还支持解压缩 \fBlzip\fP 使用的 \fB.lz\fP
+格式。
+.PP
+\fBxz\fP 根据所选的操作模式压缩或解压缩每个 \fI文件\fP。如果未给出 \fI文件\fP，或 \fI文件\fP 为 \fB\-\fP，\fBxz\fP
+会从标准输入读取，并将处理后的数据写入标准输出。如果标准输出是终端，\fBxz\fP 会拒绝向其写入压缩数据（显示错误并跳过该
+\fI文件\fP）。同样，如果标准输入是终端，\fBxz\fP 会拒绝从中读取压缩数据。
+.PP
+除非指定 \fB\-\-stdout\fP，否则对于 \fB\-\fP 以外的 \fI文件\fP，输出将写入新文件，其名称由源 \fI文件\fP 的名称派生：
+.IP \(bu 3
+压缩时，将目标文件格式的后缀（\fB.xz\fP 或 \fB.lzma\fP）附加到源文件名后，得到目标文件名。
+.IP \(bu 3
+解压缩时，从文件名中移除 \fB.xz\fP、\fB.lzma\fP 或 \fB.lz\fP 后缀，得到目标文件名。\fBxz\fP 还识别 \fB.txz\fP 和 \fB.tlz\fP
+后缀，并将其替换为 \fB.tar\fP 后缀。
+.PP
+如果目标文件已存在，则显示错误并跳过该 \fI文件\fP。
+.PP
+除非写入标准输出，否则在下列任一情况下，\fBxz\fP 会显示警告并跳过该 \fI文件\fP：
+.IP \(bu 3
+\fI文件\fP 不是普通文件。程序不会跟随符号链接，因此不将其视为普通文件。
+.IP \(bu 3
+\fI文件\fP 有多个硬链接。
+.IP \(bu 3
+\fI文件\fP 设置了 setuid、setgid 或 sticky 位。
+.IP \(bu 3
+操作模式设为压缩，而 \fI文件\fP 已具有目标文件格式的后缀（压缩为 \fB.xz\fP 格式时为 \fB.xz\fP 或 \fB.txz\fP，压缩为 \fB.lzma\fP
+格式时为 \fB.lzma\fP 或 \fB.tlz\fP）。
+.IP \(bu 3
+操作模式设为解压缩，而 \fI文件\fP 不具有任何受支持文件格式的后缀（\fB.xz\fP、\fB.txz\fP、\fB.lzma\fP、\fB.tlz\fP 或 \fB.lz\fP）。
+.PP
+成功压缩或解压缩 \fI文件\fP 后，\fBxz\fP 会将源 \fI文件\fP
+的所有者、组、权限、访问时间和修改时间复制到目标文件。如果复制组失败，则会修改权限，以确保原本无权访问源 \fI文件\fP
+的用户也无法访问目标文件。\fBxz\fP 尚不支持复制访问控制列表或扩展属性等其他元数据。
+.PP
+目标文件成功关闭后，除非指定了 \fB\-\-keep\fP，否则会删除源 \fI文件\fP。如果输出写入标准输出，或发生错误，则绝不会删除源 \fI文件\fP。
+.PP
+向 \fBxz\fP 进程发送 \fBSIGINFO\fP 或 \fBSIGUSR1\fP
+信号，会使其将进度信息打印到标准错误。这一功能的用途有限，因为当标准错误是终端时，使用 \fB\-\-verbose\fP 会显示自动更新的进度指示器。
+.
+.SS 内存用量
+\fBxz\fP
+的内存用量随压缩设置而变化，从几百千字节到数吉字节不等。压缩文件时使用的设置决定了解压缩器的内存需求。通常，解压缩器所需的内存为创建文件时压缩器所需内存的
+5\ % 到 20\ %。例如，解压缩由 \fBxz \-9\fP 创建的文件目前需要 65\ MiB 内存。不过，某些 \fB.xz\fP
+文件解压缩时可能需要数吉字节的内存。
+.PP
+内存用量可能非常大，这一点尤其可能困扰旧系统的用户。为了避免意外，\fBxz\fP
+内置了内存用量限制器，默认禁用。虽然一些操作系统提供了限制进程内存用量的方法，但仅依赖这些方法被认为不够灵活（例如，使用 \fBulimit\fP(1)
+限制虚拟内存往往会使 \fBmmap\fP(2) 无法正常工作）。
+.PP
+.\" TRANSLATORS: Don't translate the uppercase XZ_DEFAULTS.
+.\" It's a name of an environment variable.
+可以通过命令行选项 \fB\-\-memlimit=\fP\fI限制\fP 启用内存用量限制器。通常，通过设置环境变量 \fBXZ_DEFAULTS\fP
+来默认启用限制器更为方便，例如 \fBXZ_DEFAULTS=\-\-memlimit=150MiB\fP。可以使用
+\fB\-\-memlimit\-compress=\fP\fI限制\fP 和 \fB\-\-memlimit\-decompress=\fP\fI限制\fP
+分别设置压缩和解压缩的限制。在 \fBXZ_DEFAULTS\fP 之外使用这两个选项通常意义不大，因为一次 \fBxz\fP
+运行不能同时执行压缩和解压缩，而且在命令行中输入 \fB\-\-memlimit=\fP\fI限制\fP（或 \fB\-M\fP \fI限制\fP）更简短。
+.PP
+如果解压缩时超出指定的内存用量限制，\fBxz\fP 会显示错误，文件解压缩失败。如果压缩时超出限制，\fBxz\fP 会尝试降低设置，使内存用量不再超出限制（使用
+\fB\-\-format=raw\fP 或 \fB\-\-no\-adjust\fP
+时除外）。这样，除非限制非常小，否则操作不会失败。降低设置的步幅与压缩预设等级并不一致；例如，如果限制仅略低于 \fBxz \-9\fP
+所需的内存量，则只会略微降低设置，而不会直接降到 \fBxz \-8\fP。
+.
+.SS ".xz 文件的拼接与填充"
+可以直接拼接 \fB.xz\fP 文件。\fBxz\fP 会将此类文件视为单个 \fB.xz\fP 文件进行解压缩。
+.PP
+可以在拼接的各部分之间，或在最后一部分之后插入填充。填充必须由空字节组成，且大小必须是四字节的整数倍。例如，当 \fB.xz\fP 文件存储在以 512
+字节块计量文件大小的介质上时，这可能很有用。
+.PP
+\&\fB.lzma\fP 文件和原始流不允许拼接或填充。
+.
+.SH 选项
+.
+.SS 整数后缀与特殊值
+在大多数需要整数参数的位置，都支持使用可选后缀，以便轻松表示较大的整数。整数和后缀之间不得有空格。
+.TP 
+\fBKiB\fP
+将整数乘以 1,024（2^10）。\fBKi\fP、\fBk\fP、\fBkB\fP、\fBK\fP 和 \fBKB\fP 均可作为 \fBKiB\fP 的同义写法。
+.TP 
+\fBMiB\fP
+将整数乘以 1,048,576（2^20）。\fBMi\fP、\fBm\fP、\fBM\fP 和 \fBMB\fP 均可作为 \fBMiB\fP 的同义写法。
+.TP 
+\fBGiB\fP
+将整数乘以 1,073,741,824（2^30）。\fBGi\fP、\fBg\fP、\fBG\fP 和 \fBGB\fP 均可作为 \fBGiB\fP 的同义写法。
+.PP
+特殊值 \fBmax\fP 可用于表示该选项支持的最大整数值。
+.
+.SS 操作模式
+如果给出多个操作模式选项，则最后一个生效。
+.TP 
+\fB\-z\fP, \fB\-\-compress\fP
+压缩。如果未指定操作模式选项，且命令名未隐含其他操作模式，则这是默认操作模式（例如，\fBunxz\fP 隐含 \fB\-\-decompress\fP）。
+.IP
+.\" The DESCRIPTION section already says this but it's good to repeat it
+.\" here because the default behavior is a bit dangerous and new users
+.\" in a hurry may skip reading the DESCRIPTION section.
+压缩成功后会删除源文件，除非写入标准输出或指定了 \fB\-\-keep\fP。
+.TP 
+\fB\-d\fP, \fB\-\-decompress\fP, \fB\-\-uncompress\fP
+.\" The DESCRIPTION section already says this but it's good to repeat it
+.\" here because the default behavior is a bit dangerous and new users
+.\" in a hurry may skip reading the DESCRIPTION section.
+解压缩。解压缩成功后会删除源文件，除非写入标准输出或指定了 \fB\-\-keep\fP。
+.TP 
+\fB\-t\fP, \fB\-\-test\fP
+测试压缩文件 \fI文件\fP 的完整性。此选项等效于 \fB\-\-decompress \-\-stdout\fP，但会丢弃解压缩后的数据，而不将其写入标准输出。不会创建或删除任何文件。
+.TP 
+\fB\-l\fP, \fB\-\-list\fP
+打印压缩文件 \fI文件\fP 的信息。不输出解压缩后的数据，也不创建或删除任何文件。在列表模式下，程序无法从标准输入或其他不支持定位的数据源读取压缩数据。
+.IP
+默认列表显示 \fI文件\fP 的基本信息，每个文件一行。要获取更详细的信息，还需使用 \fB\-\-verbose\fP 选项。要获取更多信息，请使用两次
+\fB\-\-verbose\fP，但请注意，这可能较慢，因为获取所有额外信息需要多次定位操作。详细输出的宽度超过 80
+个字符，因此如果终端不够宽，将输出通过管道传给 \fBless\ \-S\fP 等程序可能更方便。
+.IP
+具体输出可能随 \fBxz\fP 版本和区域设置而变化。如需机器可读的输出，应使用 \fB\-\-robot \-\-list\fP。
+.
+.SS 操作修饰符
+.TP 
+\fB\-k\fP, \fB\-\-keep\fP
+不删除输入文件。
+.IP
+自 \fBxz\fP 5.2.6 起，此选项还会使 \fBxz\fP 在输入是指向普通文件的符号链接、有多个硬链接，或设置了 setuid、setgid 或
+sticky 位时，仍执行压缩或解压缩。setuid、setgid 和 sticky 位不会复制到目标文件。在更早的版本中，只有 \fB\-\-force\fP
+才会产生此效果。
+.TP 
+\fB\-f\fP, \fB\-\-force\fP
+此选项有多种效果：
+.RS
+.IP \(bu 3
+如果目标文件已存在，则在压缩或解压缩之前删除它。
+.IP \(bu 3
+即使输入是指向普通文件的符号链接、有多个硬链接，或设置了 setuid、setgid 或 sticky
+位，也执行压缩或解压缩。setuid、setgid 和 sticky 位不会复制到目标文件。
+.IP \(bu 3
+与 \fB\-\-decompress\fP \fB\-\-stdout\fP 一同使用时，如果 \fBxz\fP
+无法识别源文件的类型，则将源文件原样复制到标准输出。因此，对于未经 \fBxz\fP 压缩的文件，\fBxzcat\fP \fB\-\-force\fP 可以像
+\fBcat\fP(1) 一样使用。请注意，未来 \fBxz\fP 可能支持新的压缩文件格式，这可能使 \fBxz\fP
+对更多类型的文件执行解压缩，而不是将其原样复制到标准输出。可以使用 \fB\-\-format=\fP\fI格式\fP 将 \fBxz\fP 限制为只解压缩一种文件格式。
+.RE
+.TP 
+\fB\-c\fP, \fB\-\-stdout\fP, \fB\-\-to\-stdout\fP
+将压缩或解压缩后的数据写入标准输出，而不是文件。此选项隐含 \fB\-\-keep\fP。
+.TP 
+\fB\-\-single\-stream\fP
+仅解压缩第一个 \fB.xz\fP 流，并静默忽略该流之后可能剩余的输入数据。通常，这类尾随杂余数据会使 \fBxz\fP 显示错误。
+.IP
+对于 \fB.lzma\fP 文件或原始流，\fBxz\fP 从不解压缩多个流，但此选项仍会使 \fBxz\fP 忽略 \fB.lzma\fP
+文件或原始流之后可能存在的尾随数据。
+.IP
+如果操作模式不是 \fB\-\-decompress\fP 或 \fB\-\-test\fP，则此选项无效。
+.IP
+自 \fBxz\fP 5.7.1alpha 起，\fB\-\-single\-stream\fP 隐含 \fB\-\-keep\fP。
+.TP 
+\fB\-\-no\-sparse\fP
+禁用稀疏文件的创建。默认情况下，如果解压缩到普通文件，且解压缩后的数据包含较长的连续二进制零，\fBxz\fP
+会尝试创建稀疏文件。在写入标准输出时，只要标准输出连接到普通文件，并满足某些额外的安全条件，也同样有效。创建稀疏文件可以节省磁盘空间，并通过减少磁盘
+I/O 量来加快解压缩。
+.TP 
+\fB\-S\fP \fI.suf\fP, \fB\-\-suffix=\fP\fI.suf\fP
+压缩时，使用 \fI.suf\fP 作为目标文件的后缀，而不是 \fB.xz\fP 或 \fB.lzma\fP。如果未写入标准输出，且源文件已具有 \fI.suf\fP
+后缀，则显示警告并跳过该文件。
+.IP
+解压缩时，除具有 \fB.xz\fP、\fB.txz\fP、\fB.lzma\fP、\fB.tlz\fP 或 \fB.lz\fP 后缀的文件外，也识别具有 \fI.suf\fP
+后缀的文件。如果源文件具有 \fI.suf\fP 后缀，则移除该后缀以得到目标文件名。
+.IP
+压缩或解压缩原始流（\fB\-\-format=raw\fP）时，除非写入标准输出，否则必须指定后缀，因为原始流没有默认后缀。
+.TP 
+\fB\-\-files\fP[\fB=\fP\fI文件\fP]
+从 \fI文件\fP 读取要处理的文件名；如果省略
+\fI文件\fP，则从标准输入读取文件名。文件名必须以换行符结束。短横线（\fB\-\fP）被视为普通文件名，不代表标准输入。如果命令行参数也给出了文件名，则先处理这些文件，再处理从
+\fI文件\fP 读取的文件名。
+.TP 
+\fB\-\-files0\fP[\fB=\fP\fI文件\fP]
+与 \fB\-\-files\fP[\fB=\fP\fI文件\fP] 相同，但每个文件名必须以空字符结束。
+.
+.SS 基本文件格式和压缩选项
+.TP 
+\fB\-F\fP \fI格式\fP, \fB\-\-format=\fP\fI格式\fP
+指定要压缩或解压缩的文件格式 \fI格式\fP：
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate bold string B<auto>.
+\fBauto\fP
+这是默认值。压缩时，\fBauto\fP 等效于 \fBxz\fP。解压缩时，自动检测输入文件的格式。请注意，无法自动检测原始流（使用
+\fB\-\-format=raw\fP 创建）。
+.TP 
+\fBxz\fP
+压缩为 \fB.xz\fP 文件格式，或在解压缩时仅接受 \fB.xz\fP 文件。
+.TP 
+\fBlzma\fP, \fBalone\fP
+压缩为旧式 \fB.lzma\fP 文件格式，或在解压缩时仅接受 \fB.lzma\fP 文件。别名 \fBalone\fP 用于向后兼容 LZMA Utils。
+.TP 
+\fBlzip\fP
+解压缩时仅接受 \fB.lz\fP 文件。不支持压缩。
+.IP
+支持 \fB.lz\fP 格式的版本 0 和 1。版本 0 的文件由 \fBlzip\fP 1.3
+及更早版本生成。这类文件并不常见，但由于少量源码包曾以此格式发布，因此可能在文件归档中找到。用户也可能有采用此格式的旧个人文件。\fBlzip\fP 1.18
+移除了对格式版本 0 的解压缩支持。\fBlzip\fP 1.4 及更高版本创建格式版本 1 的文件。
+.TP 
+\fBraw\fP
+压缩或解压缩原始流（无头部）。此功能仅供高级用户使用。要解码原始流，必须使用 \fB\-\-format=raw\fP，并明确指定通常存储在容器头部中的过滤器链。
+.RE
+.TP 
+\fB\-C\fP \fI校验类型\fP, \fB\-\-check=\fP\fI校验类型\fP
+指定完整性校验的类型。校验值根据未压缩的数据计算，并存储在 \fB.xz\fP 文件中。此选项仅在压缩为 \fB.xz\fP 格式时有效；\fB.lzma\fP
+格式不支持完整性校验。解压缩 \fB.xz\fP 文件时，会验证完整性校验值（如果存在）。
+.IP
+支持的 \fI校验类型\fP 类型：
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate the bold strings B<none>, B<crc32>,
+.\" B<crc64>, and B<sha256>. The command line option --check accepts
+.\" only the untranslated strings.
+\fBnone\fP
+完全不计算完整性校验值。通常不建议这样做。如果数据完整性已通过其他方式验证，这可能很有用。
+.TP 
+\fBcrc32\fP
+使用 IEEE\-802.3（以太网）中的多项式计算 CRC32。
+.TP 
+\fBcrc64\fP
+使用 ECMA\-182 中的多项式计算 CRC64。这是默认设置，因为它在检测损坏文件方面略优于 CRC32，而且速度差异可以忽略不计。
+.TP 
+\fBsha256\fP
+计算 SHA\-256。这比 CRC32 和 CRC64 慢一些。
+.RE
+.IP
+\&\fB.xz\fP 文件头的完整性始终使用 CRC32 进行验证。无法更改或禁用。
+.TP 
+\fB\-\-ignore\-check\fP
+解压缩时不验证压缩数据的完整性校验值。\fB.xz\fP 文件头中的 CRC32 值仍将正常验证。
+.IP
+\fB除非您知道自己在做什么，否则不要使用此选项。\fP 使用此选项的可能原因：
+.RS
+.IP \(bu 3
+尝试从损坏的 .xz 文件中恢复数据。
+.IP \(bu 3
+加快解压缩速度。这主要与 SHA\-256 或压缩得非常好的文件有关。除非通过其他方式在外部验证文件完整性，否则不建议为此目的使用此选项。
+.RE
+.TP 
+\fB\-0\fP … \fB\-9\fP
+选择压缩预设等级。默认为 \fB\-6\fP。如果指定多个预设等级，则最后一个生效。如果已指定自定义过滤器链，设置压缩预设等级会清除该自定义过滤器链。
+.IP
+各预设之间的差异比 \fBgzip\fP(1) 和 \fBbzip2\fP(1)
+更显著。所选的压缩设置决定了解压缩器的内存需求，因此过高的预设等级可能会使内存较少的旧系统难以解压缩文件。具体而言，\fB不应盲目地对所有文件使用 \-9\fP，尽管使用 \fBgzip\fP(1) 和 \fBbzip2\fP(1) 时经常这样做。
+.RS
+.TP 
+\fB\-0\fP … \fB\-3\fP
+这些预设的速度较快。\fB\-0\fP 有时比 \fBgzip \-9\fP 更快，同时压缩效果也好得多。较高的等级通常具有与 \fBbzip2\fP(1)
+相当的速度，压缩比则相当或更好，不过结果很大程度上取决于所压缩的数据类型。
+.TP 
+\fB\-4\fP … \fB\-6\fP
+提供良好到非常好的压缩效果，同时将解压缩器的内存用量保持在即使对旧系统也合理的范围内。默认值为 \fB\-6\fP，对于需要在仅有 16\ MiB
+内存的系统上也能解压缩的分发文件，这通常是不错的选择。（也可以考虑 \fB\-5e\fP 或 \fB\-6e\fP。参见 \fB\-\-extreme\fP。）
+.TP 
+\fB\-7 … \-9\fP
+这些预设类似于 \fB\-6\fP，但压缩器和解压缩器的内存需求更高。它们分别仅适合压缩大于 8\ MiB、16\ MiB 和 32\ MiB 的文件。
+.RE
+.IP
+在相同硬件上，解压缩速度以每秒处理的压缩数据字节数计时，大致恒定。换言之，压缩效果越好，解压缩通常就越快。这也意味着每秒生成的未压缩输出量可能差异很大。
+.IP
+下表总结了各预设的特性：
+.RS
+.PP
+.TS
+tab(;);
+c c c c c
+n n n n n.
+预\&设\&;字\&典\&大\&小\&;压\&缩\&CPU;压\&缩\&内\&存\&;解\&压\&内\&存\&
+\-0;256 KiB;0;3 MiB;1 MiB
+\-1;1 MiB;1;9 MiB;2 MiB
+\-2;2 MiB;2;17 MiB;3 MiB
+\-3;4 MiB;3;32 MiB;5 MiB
+\-4;4 MiB;4;48 MiB;5 MiB
+\-5;8 MiB;5;94 MiB;9 MiB
+\-6;8 MiB;6;94 MiB;9 MiB
+\-7;16 MiB;6;186 MiB;17 MiB
+\-8;32 MiB;6;370 MiB;33 MiB
+\-9;64 MiB;6;674 MiB;65 MiB
+.TE
+.RE
+.IP
+列描述：
+.RS
+.IP \(bu 3
+字典大小是 LZMA2 字典大小。使用大于未压缩文件大小的字典是浪费内存。所以说没有真正需要它们时，最好避免使用预设 \fB\-7\fP … \fB\-9\fP。在
+\fB\-6\fP 及更低级别时，浪费的内存量通常足够低，因此无关紧要。
+.IP \(bu 3
+压缩CPU 是影响压缩速度的 LZMA2 设置的简化表示。 字典大小也会影响速度，因此虽然 CompCPU 对于级别 \fB\-6\fP … \fB\-9\fP
+相同，较高的级别仍然往往要慢一些。 要获得更慢的压缩速度，从而可能获得更好的压缩，请参阅 \fB\-\-extreme\fP。
+.IP \(bu 3
+压缩内存包含单线程模式下的压缩器内存要求。\fBxz\fP 版本之间可能略有不同。
+.IP \(bu 3
+DecMem 表示解压缩器的内存需求。也就是说，压缩设置决定了解压缩器的内存需求。解压缩器的实际内存用量略大于 LZMA2
+字典大小，但表中的值已向上取整到下一个整数 MiB。
+.RE
+.IP
+多线程模式的内存需求显著高于单线程模式。使用 \fB\-\-block\-size\fP 的默认值时，每个线程需要 3*3*DictSize 加上 CompMem
+或 DecMem 的内存。例如，使用预设 \fB\-6\fP 的四个线程需要 660\(en670\ MiB 内存。
+.TP 
+\fB\-e\fP, \fB\-\-extreme\fP
+使用所选压缩预设等级（\fB\-0\fP ... \fB\-9\fP）的较慢变体，以期获得稍好的压缩比，但运气不好时也可能变差。解压缩器的内存用量不受影响，但在预设等级
+\fB\-0\fP ... \fB\-3\fP 下，压缩器的内存用量会略有增加。
+.IP
+由于字典大小为 4\ MiB 和 8\ MiB 的预设各有两个，因此 \fB\-3e\fP 和 \fB\-5e\fP 分别采用比 \fB\-4e\fP 和 \fB\-6e\fP
+略快的设置（CompCPU 较低）。这样就不会有两个完全相同的预设。
+.RS
+.PP
+.TS
+tab(;);
+c c c c c
+n n n n n.
+预\&设\&;字\&典\&大\&小\&;压\&缩\&CPU;压\&缩\&内\&存\&;解\&压\&内\&存\&
+\-0e;256 KiB;8;4 MiB;1 MiB
+\-1e;1 MiB;8;13 MiB;2 MiB
+\-2e;2 MiB;8;25 MiB;3 MiB
+\-3e;4 MiB;7;48 MiB;5 MiB
+\-4e;4 MiB;8;48 MiB;5 MiB
+\-5e;8 MiB;7;94 MiB;9 MiB
+\-6e;8 MiB;8;94 MiB;9 MiB
+\-7e;16 MiB;8;186 MiB;17 MiB
+\-8e;32 MiB;8;370 MiB;33 MiB
+\-9e;64 MiB;8;674 MiB;65 MiB
+.TE
+.RE
+.IP
+例如，共有四个预设使用 8\ MiB 字典，按速度从快到慢依次为 \fB\-5\fP、\fB\-6\fP、\fB\-5e\fP 和 \fB\-6e\fP。
+.TP 
+\fB\-\-fast\fP
+.PD 0
+.TP 
+\fB\-\-best\fP
+.PD
+这两个选项分别是 \fB\-0\fP 和 \fB\-9\fP 的别名，名称有些误导。提供它们仅为向后兼容 LZMA Utils。请避免使用这些选项。
+.TP 
+\fB\-\-block\-size=\fP\fI大小\fP
+压缩为 \fB.xz\fP 格式时，将输入数据拆分为大小为 \fI大小\fP
+字节的块。各块独立压缩，有利于多线程处理，并可实现有限的随机访问解压缩。此选项通常用于覆盖多线程模式的默认块大小，但也可用于单线程模式。
+.IP
+在多线程模式下，每个线程将分配约三倍 \fI大小\fP 字节的空间，用于缓冲输入和输出。默认 \fI大小\fP 为 LZMA2 字典大小的三倍或 1
+MiB，取较大者。通常，合适的值为 LZMA2 字典大小的 2\(en4 倍，且至少为 1 MiB。将 \fI大小\fP 设为小于 LZMA2
+字典大小的值会浪费内存，因为这样 LZMA2 字典缓冲区永远无法得到充分利用。在多线程模式下，块大小存储在块头部中。多线程解压缩需要此大小信息。
+.IP
+在单线程模式下，默认不拆分块。设置此选项不会影响内存用量。块头部中不存储大小信息，因此单线程模式创建的文件与多线程模式创建的文件不同。缺少大小信息也意味着
+\fBxz\fP 无法以多线程模式解压缩这些文件。
+.TP 
+\fB\-\-block\-list=\fP\fI条目\fP
+压缩为 \fB.xz\fP 格式时，按给定的未压缩数据间隔开始新块，并可选择使用自定义过滤器链。
+.IP
+\fI条目\fP 是以逗号分隔的列表。每项由可选的 0 到 9
+之间的过滤器链编号及其后的冒号（\fB:\fP），以及必需的未压缩数据大小组成。省略某一项（两个或更多连续逗号）是沿用上一项大小和过滤器的简写。
+.IP
+如果输入文件大于 \fI条目\fP 中各大小之和，则重复最后一项，直到文件末尾。可以将最后一个大小设为特殊值 \fB0\fP，表示将文件的剩余部分编码为单个块。
+.IP
+可以结合 \fB\-\-filters1=\fP\fI过滤器链\fP \&...\& \fB\-\-filters9=\fP\fI过滤器链\fP
+选项，为每个块指定替代过滤器链。这些选项定义标识符为 1\(en9 的过滤器链。过滤器链 0
+可用于引用默认过滤器链，与不指定过滤器链相同。过滤器链标识符可放在未压缩大小之前，后接冒号（\fB:\fP）。例如，指定
+\fB\-\-block\-list=1:2MiB,3:2MiB,2:4MiB,,2MiB,0:4MiB\fP 后，会按以下方式创建块：
+.RS
+.IP \(bu 3
+\fB\-\-filters1\fP 指定的过滤器链和 2 MiB 输入
+.IP \(bu 3
+\fB\-\-filters3\fP 指定的过滤器链和 2 MiB 输入
+.IP \(bu 3
+\fB\-\-filters2\fP 指定的过滤器链和 4 MiB 输入
+.IP \(bu 3
+\fB\-\-filters2\fP 指定的过滤器链和 4 MiB 输入
+.IP \(bu 3
+默认过滤器链和 2 MiB 输入
+.IP \(bu 3
+后续每个块均使用默认过滤器链和 4 MiB 输入，直到输入结束。
+.RE
+.IP
+如果指定的大小超过编码器的块大小（多线程模式的默认值或 \fB\-\-block\-size=\fP\fI大小\fP 指定的值），编码器会在保留 \fI条目\fP
+所指定边界的同时创建额外的块。例如，如果指定 \fB\-\-block\-size=10MiB\fP
+\fB\-\-block\-list=5MiB,10MiB,8MiB,12MiB,24MiB\fP，且输入文件为 80 MiB，则会得到 11
+个块：5、10、8、10、2、10、10、4、10、10 和 1 MiB。
+.IP
+在多线程模式下，块大小存储在块头部中。单线程模式不这样做，因此编码输出与多线程模式不同。
+.TP 
+\fB\-\-flush\-timeout=\fP\fI超时时间\fP
+压缩时，如果距上次刷新已超过 \fI超时时间\fP 毫秒（正整数），且继续读取输入会阻塞，则将所有待处理的输入数据从编码器刷新到输出流中。如果 \fBxz\fP
+用于压缩通过网络传输的数据，这可能很有用。较小的 \fI超时时间\fP 值可使接收端以较低延迟获得数据，而较大的 \fI超时时间\fP 值可获得更好的压缩比。
+.IP
+此功能默认禁用。如果多次指定此选项，则最后一个生效。特殊的 \fI超时时间\fP 值 \fB0\fP 可用于明确禁用此功能。
+.IP
+此功能在非 POSIX 系统上不可用。
+.IP
+.\" FIXME
+\fB此功能仍处于实验阶段。\fP由于 \fBxz\fP 的缓冲方式，目前 \fBxz\fP 不适合实时解压缩数据流。
+.TP 
+\fB\-\-no\-sync\fP
+在删除源文件之前，不将目标文件及其目录同步到存储设备。压缩或解压缩大量小文件时，这可以提高性能。但是，如果系统在删除操作后不久崩溃，可能出现目标文件尚未写入存储设备，而删除操作已经写入的情况。此时，原始源文件和目标文件都将无法获取。
+.IP
+此选项仅在 \fBxz\fP 将要删除源文件时有效。其他情况下均不会执行同步。
+.IP
+同步功能和 \fB\-\-no\-sync\fP 是在 \fBxz\fP 5.7.1alpha 中添加的。
+.TP 
+\fB\-\-memlimit\-compress=\fP\fI限制\fP
+设置压缩时的内存用量限制。如果多次指定此选项，则以最后一次为准。
+.IP
+如果压缩设置超过 \fI限制\fP，\fBxz\fP
+将尝试降低设置，使其不再超过限制，并显示已进行自动调整的提示。调整按以下顺序进行：减少线程数；如果在多线程模式下即使只有一个线程也会超过
+\fI限制\fP，则切换到单线程模式；最后减小 LZMA2 字典大小。
+.IP
+使用 \fB\-\-format=raw\fP 压缩或指定了 \fB\-\-no\-adjust\fP 时，只能减少线程数，因为这不会影响压缩输出。
+.IP
+如果在进行上述调整后仍无法满足 \fI限制\fP，则会显示错误，\fBxz\fP 将以退出状态 1 退出。
+.IP
+可以通过多种方式指定 \fI限制\fP：
+.RS
+.IP \(bu 3
+\fI限制\fP 可以是以字节为单位的绝对值。使用 \fBMiB\fP 等整数后缀可能很有用。例如：\fB\-\-memlimit\-compress=80MiB\fP
+.IP \(bu 3
+\fI限制\fP 可以指定为物理内存 (RAM) 总量的百分比。这在为不同计算机共用的 shell 初始化脚本设置 \fBXZ_DEFAULTS\fP
+环境变量时尤其有用。这样，在内存更多的系统上，限制会自动增大。例如：\fB\-\-memlimit\-compress=70%\fP
+.IP \(bu 3
+将 \fI限制\fP 设置为 \fB0\fP 可将其重置为默认值。目前这等同于将 \fI限制\fP 设置为 \fBmax\fP（不限制内存用量）。
+.RE
+.IP
+对于 32 位 \fBxz\fP，有一种特殊情况：如果 \fI限制\fP 超过 \fB4020\ MiB\fP，则将 \fI限制\fP 设为 \fB4020\ MiB\fP。在
+MIPS32 上则使用 \fB2000\ MiB\fP。（\fB0\fP 和 \fBmax\fP 不受此规则影响。解压缩没有类似功能。）当 32 位可执行文件能访问 4\ GiB 地址空间（MIPS32 上为 2 GiB）时，这可能有所帮助，同时也希望不会对其他情况产生不利影响。
+.IP
+另请参阅 \fB内存用量\fP 一节。
+.TP 
+\fB\-\-memlimit\-decompress=\fP\fI限制\fP
+设置解压缩时的内存用量限制。这也会影响 \fB\-\-list\fP 模式。如果无法在不超过 \fI限制\fP 的情况下完成操作，\fBxz\fP
+将显示错误，文件解压缩将失败。有关指定 \fI限制\fP 的各种方式，请参阅 \fB\-\-memlimit\-compress=\fP\fI限制\fP。
+.TP 
+\fB\-\-memlimit\-mt\-decompress=\fP\fI限制\fP
+设置多线程解压缩的内存用量限制。这只能影响线程数，绝不会导致 \fBxz\fP 拒绝解压缩文件。如果 \fI限制\fP 太低，无法使用多线程，则会忽略
+\fI限制\fP，\fBxz\fP 将继续以单线程模式运行。请注意，如果还使用了
+\fB\-\-memlimit\-decompress\fP，它始终同时适用于单线程和多线程模式，因此多线程实际采用的 \fI限制\fP 绝不会高于
+\fB\-\-memlimit\-decompress\fP 设置的限制。
+.IP
+与其他内存用量限制选项不同，\fB\-\-memlimit\-mt\-decompress=\fP\fI限制\fP 的默认 \fI限制\fP 取决于系统。可以使用 \fBxz \-\-info\-memory\fP 查看当前值。
+.IP
+此选项及其默认值的存在，是因为在没有任何限制的情况下，多线程解压缩器处理某些输入文件时可能会分配极大量的内存。如果默认 \fI限制\fP
+对您的系统而言太低，可以提高 \fI限制\fP，但绝不要将其设为大于可用 RAM 的值，因为对于某些输入文件，即使线程数很少，\fBxz\fP
+也会尝试使用这么多内存。耗尽内存或使用交换空间并不会提高解压缩性能。
+.IP
+有关指定 \fI限制\fP 的各种方式，请参阅 \fB\-\-memlimit\-compress=\fP\fI限制\fP。将 \fI限制\fP 设为 \fB0\fP 会将 \fI限制\fP
+重置为取决于系统的默认值。
+.TP 
+\fB\-M\fP \fI限制\fP, \fB\-\-memlimit=\fP\fI限制\fP, \fB\-\-memory=\fP\fI限制\fP
+这等同于指定 \fB\-\-memlimit\-compress=\fP\fI限制\fP \fB\-\-memlimit\-decompress=\fP\fI限制\fP
+\fB\-\-memlimit\-mt\-decompress=\fP\fI限制\fP。
+.TP 
+\fB\-\-no\-adjust\fP
+如果必须调整会影响压缩输出的设置才能满足内存用量限制，则显示错误并退出。也就是说，此选项阻止 \fBxz\fP 将编码器从多线程模式切换到单线程模式，以及减小
+LZMA2 字典大小。即使使用此选项，仍可能通过减少线程数来满足内存用量限制，因为这不会影响压缩输出。
+.IP
+创建原始流 (\fB\-\-format=raw\fP) 时始终禁用自动调整。
+.TP 
+\fB\-T\fP \fI线程数\fP, \fB\-\-threads=\fP\fI线程数\fP
+指定要使用的工作线程数。将 \fI线程数\fP 设为特殊值 \fB0\fP，会使 \fBxz\fP
+最多使用系统处理器所支持的线程数。如果输入文件不够大，无法按给定设置使用多线程，或者使用更多线程会超过内存用量限制，则实际线程数可能少于 \fI线程数\fP。
+.IP
+单线程和多线程压缩器产生的输出不同。单线程压缩器产生的文件最小，但只有多线程压缩器的输出才能使用多线程解压缩。将 \fI线程数\fP 设为 \fB1\fP
+将使用单线程模式。将 \fI线程数\fP 设为包括 \fB0\fP 在内的任何其他值，都将使用多线程压缩器，即使系统仅支持一个硬件线程。（\fBxz\fP 5.2.x
+在这种情况下使用单线程模式。）
+.IP
+要在仅使用一个线程的情况下使用多线程模式，请将 \fI线程数\fP 设为 \fB+1\fP。\fB+\fP 前缀对 \fB1\fP 以外的值没有影响。除非使用
+\fB\-\-no\-adjust\fP，否则内存用量限制仍可能使 \fBxz\fP 切换到单线程模式。\fB+\fP 前缀支持是在 \fBxz\fP 5.4.0 中添加的。
+.IP
+如果请求了自动确定线程数，并且未指定内存用量限制，则会使用取决于系统的默认软限制，可能会限制线程数。称其为软限制，是因为当线程数变为一时会忽略它，因此软限制绝不会阻止
+\fBxz\fP 进行压缩或解压缩。此默认软限制不会使 \fBxz\fP 从多线程模式切换到单线程模式。可以使用 \fBxz \-\-info\-memory\fP
+查看当前生效的限制。
+.IP
+目前唯一的多线程处理方式是将输入拆分成多个块，并独立压缩各个块。默认块大小取决于压缩等级，可以使用 \fB\-\-block\-size=\fP\fI大小\fP
+选项覆盖。
+.IP
+多线程解压缩仅适用于包含多个块、且块头中有大小信息的文件。所有以多线程模式压缩且足够大的文件都满足此条件，但以单线程模式压缩的文件不满足，即使使用了
+\fB\-\-block\-size=\fP\fI大小\fP 也是如此。
+.IP
+\fI线程数\fP 的默认值为 \fB0\fP。在 \fBxz\fP 5.4.x 及更早版本中，默认值为 \fB1\fP。
+.
+.SS 自定义压缩器过滤器链
+自定义过滤器链允许详细指定压缩设置，而不依赖预设等级对应的设置。指定自定义过滤器链时，命令行中此前的预设选项（\fB\-0\fP \&...\& \fB\-9\fP 和
+\fB\-\-extreme\fP）将被忽略。如果在一个或多个自定义过滤器链选项之后指定预设选项，则新的预设等级生效，此前指定的自定义过滤器链选项将被忽略。
+.PP
+过滤器链类似于命令行中的管道。压缩时，未压缩的输入进入第一个过滤器，其输出进入下一个过滤器（如果有）。最后一个过滤器的输出写入压缩文件。链中最多可有四个过滤器，但通常过滤器链只有一个或两个过滤器。
+.PP
+许多过滤器对其在过滤器链中的位置有限制：有些只能作为链中的最后一个过滤器，有些只能用于非末尾位置，还有些可以用于链中的任何位置。视过滤器而定，此限制可能源于过滤器本身的设计，也可能是为了防止安全问题。
+.PP
+可以通过两种方式指定自定义过滤器链。选项 \fB\-\-filters=\fP\fI过滤器链\fP 和 \fB\-\-filters1=\fP\fI过滤器链\fP \&...\&
+\fB\-\-filters9=\fP\fI过滤器链\fP 允许使用 liblzma
+过滤器字符串语法，在一个选项中指定整个过滤器链。另一种方式是使用一个或多个单独的过滤器选项，其顺序即为所需的过滤器链顺序。也就是说，单独过滤器选项的顺序很重要！解码原始流
+(\fB\-\-format=raw\fP) 时，必须以压缩时的相同顺序指定过滤器链。在完整过滤器链选项 (\fB\-\-filters=\fP\fI过滤器链\fP)
+之前指定的任何单独过滤器选项或预设选项都将被忽略。在完整过滤器链选项之后指定单独过滤器将重置过滤器链。
+.PP
+完整过滤器链选项和单独过滤器选项都以逗号分隔的列表接受过滤器专用的 \fI选项\fP。\fI选项\fP
+中多余的逗号会被忽略。每个选项都有默认值，因此只需指定要更改的选项。
+.PP
+要查看整个过滤器链及其 \fI选项\fP，请使用 \fBxz \-vv\fP（即使用两次 \fB\-\-verbose\fP）。这也可用于查看预设等级所使用的过滤器链选项。
+.TP 
+\fB\-\-filters=\fP\fI过滤器链\fP
+在单个选项中指定完整过滤器链或预设等级。各过滤器可用空格或两个连字符 (\fB\-\-\fP) 分隔。在 shell 命令行中可能需要给 \fI过滤器链\fP
+加引号，以使其解析为单个选项。使用 \fB:\fP 或 \fB=\fP 表示 \fI选项\fP。预设等级前可以加 \fB\-\fP，后面可以跟零个或多个标志。目前唯一支持的标志为
+\fBe\fP，用于应用与 \fB\-\-extreme\fP 相同的选项。
+.TP 
+\fB\-\-filters1\fP=\fI过滤器链\fP ... \fB\-\-filters9\fP=\fI过滤器链\fP
+指定最多九个额外的过滤器链，供 \fB\-\-block\-list\fP 使用。
+.IP
+例如，压缩一个先包含可执行文件、再包含文本文件的归档时，可执行文件部分可使用带有 BCJ 过滤器的过滤器链，而文本部分仅使用 LZMA2 过滤器。
+.TP 
+\fB\-\-filters\-help\fP
+显示帮助信息，说明如何在 \fB\-\-filters\fP 和 \fB\-\-filters1=\fP\fI过滤器链\fP \&...\&
+\fB\-\-filters9=\fP\fI过滤器链\fP 选项中指定预设等级和自定义过滤器链，然后成功退出。
+.TP 
+\fB\-\-lzma1\fP[\fB=\fP\fI选项\fP]
+.PD 0
+.TP 
+\fB\-\-lzma2\fP[\fB=\fP\fI选项\fP]
+.PD
+将 LZMA1 或 LZMA2 过滤器添加到过滤器链。这些过滤器只能作为链中的最后一个过滤器。
+.IP
+LZMA1 是旧式过滤器，保留对它的支持几乎完全是为了仅支持 LZMA1 的旧式 \fB.lzma\fP 文件格式。LZMA2 是 LZMA1
+的更新版本，修复了 LZMA1 的一些实际问题。\fB.xz\fP 格式使用 LZMA2，完全不支持 LZMA1。LZMA1 和 LZMA2
+的压缩速度和压缩比实际上相同。
+.IP
+LZMA1 和 LZMA2 共用同一组 \fI选项\fP：
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate bold strings like B<preset>, B<dict>,
+.\" B<mode>, B<nice>, B<fast>, or B<normal> because those are command line
+.\" options. On the other hand, do translate the italic strings like
+.\" I<preset>, I<size>, and I<mode>, because such italic strings are
+.\" placeholders which a user replaces with an actual value.
+\fBpreset=\fP\fI预设等级\fP
+将所有 LZMA1 或 LZMA2 \fI选项\fP 重置为 \fI预设等级\fP。\fI预设等级\fP 由一个整数构成，其后可跟单字母预设修饰符。该整数可为 \fB0\fP
+到 \fB9\fP，对应命令行选项 \fB\-0\fP \&...\& \fB\-9\fP。目前唯一支持的修饰符为 \fBe\fP，对应 \fB\-\-extreme\fP。如果未指定
+\fBpreset\fP，则 LZMA1 或 LZMA2 \fI选项\fP 的默认值取自预设等级 \fB6\fP。
+.TP 
+\fBdict=\fP\fI大小\fP
+字典（历史缓冲区）\fI大小\fP
+表示内存中保留多少字节的近期处理过的未压缩数据。算法尝试在未压缩数据中找到重复的字节序列（匹配），并将它们替换为对当前字典中数据的引用。字典越大，找到匹配的可能性就越高。因此，增大字典
+\fI大小\fP 通常会提高压缩比，但字典比未压缩文件还大会浪费内存。
+.IP
+典型的字典 \fI大小\fP 为 64\ KiB 到 64\ MiB。最小值为 4\ KiB。目前压缩时的最大值为 1.5\ GiB (1536\ MiB)。解压缩器已经支持最大为 4\ GiB 减一字节的字典，这是 LZMA1 和 LZMA2 流格式的最大值。
+.IP
+字典 \fI大小\fP 和匹配搜索器 (\fImf\fP) 共同决定 LZMA1 或 LZMA2 编码器的内存用量。解压缩所需的字典 \fI大小\fP
+必须与压缩时使用的相同（或更大），因此解码器的内存用量由压缩时使用的字典大小决定。\fB.xz\fP 文件头将字典 \fI大小\fP 存储为 2^\fIn\fP 或
+2^\fIn\fP + 2^(\fIn\fP\-1)，因此压缩时稍倾向于使用这些 \fI大小列表\fP。其他 \fI大小列表\fP 在存入 \fB.xz\fP 文件头时会向上取整。
+.TP 
+\fBlc=\fP\fIlc\fP
+指定字面量上下文位数。最小值为 0，最大值为 4；默认值为 3。此外，\fIlc\fP 与 \fIlp\fP 之和不得超过 4。
+.IP
+所有无法编码为匹配的字节都会编码为字面量。也就是说，字面量就是逐个编码的 8 位字节。
+.IP
+字面量编码假定前一个未压缩字节的最高 \fIlc\fP
+位与下一个字节相关。例如，在典型的英文文本中，大写字母后通常跟着小写字母，而小写字母后通常跟着另一个小写字母。在 US\-ASCII
+字符集中，大写字母的最高三位为 010，小写字母为 011。当 \fIlc\fP 至少为 3 时，字面量编码就可以利用未压缩数据的这一特性。
+.IP
+默认值 (3) 通常很好。如果想获得最高压缩比，请尝试 \fBlc=4\fP。有时它会略有帮助，有时反而会使压缩效果变差。如果效果变差，也可以尝试
+\fBlc=2\fP。
+.TP 
+\fBlp=\fP\fIlp\fP
+指定字面量位置位数。最小值为 0，最大值为 4；默认值为 0。
+.IP
+\fILp\fP 影响编码字面量时对未压缩数据的对齐方式的假定。有关对齐的更多信息，请参阅下面的 \fIpb\fP。
+.TP 
+\fBpb=\fP\fIpb\fP
+指定位置位数。最小值为 0，最大值为 4；默认值为 2。
+.IP
+\fIPb\fP 影响对未压缩数据整体对齐方式的假定。默认值表示四字节对齐 (2^\fIpb\fP=2^2=4)，在无法做出更好判断时，这通常是很好的选择。
+.IP
+如果已知对齐方式，相应地设置 \fIpb\fP
+可能会略微减小文件大小。例如，对于采用单字节对齐的文本文件（US\-ASCII、ISO\-8859\-*、UTF\-8），设置 \fBpb=0\fP
+可以略微改善压缩效果。对于 UTF\-16 文本，\fBpb=1\fP 是很好的选择。如果对齐量是 3 字节等奇数，\fBpb=0\fP 可能是最佳选择。
+.IP
+尽管可以使用 \fIpb\fP 和 \fIlp\fP 调整假定的对齐方式，LZMA1 和 LZMA2 仍稍倾向于 16 字节对齐。在设计可能经常使用 LZMA1 或
+LZMA2 压缩的文件格式时，或许值得考虑这一点。
+.TP 
+\fBmf=\fP\fImf\fP
+匹配搜索器对编码速度、内存用量和压缩比有重大影响。哈希链匹配搜索器通常比二叉树匹配搜索器更快。默认值取决于 \fI预设等级\fP：0 使用
+\fBhc3\fP，1\(en3 使用 \fBhc4\fP，其余使用 \fBbt4\fP。
+.IP
+支持以下匹配搜索器。下面的内存用量公式为粗略近似值，在 \fIdict\fP 为二的幂时最接近实际情况。
+.RS
+.TP 
+\fBhc3\fP
+使用 2 字节和 3 字节哈希的哈希链
+.br
+\fInice\fP 的最小值：3
+.br
+内存用量：
+.br
+\fIdict\fP * 7.5（如果 \fIdict\fP <= 16 MiB）；
+.br
+\fIdict\fP * 5.5 + 64 MiB（如果 \fIdict\fP > 16 MiB）
+.TP 
+\fBhc4\fP
+使用 2 字节、3 字节和 4 字节哈希的哈希链
+.br
+\fInice\fP 的最小值：4
+.br
+内存用量：
+.br
+\fIdict\fP * 7.5（如果 \fIdict\fP <= 32 MiB）；
+.br
+\fIdict\fP * 6.5（如果 \fIdict\fP > 32 MiB）
+.TP 
+\fBbt2\fP
+使用 2 字节哈希的二叉树
+.br
+\fInice\fP 的最小值：2
+.br
+内存用量：\fIdict\fP * 9.5
+.TP 
+\fBbt3\fP
+使用 2 字节和 3 字节哈希的二叉树
+.br
+\fInice\fP 的最小值：3
+.br
+内存用量：
+.br
+\fIdict\fP * 11.5（如果 \fIdict\fP <= 16 MiB）；
+.br
+\fIdict\fP * 9.5 + 64 MiB（如果 \fIdict\fP > 16 MiB）
+.TP 
+\fBbt4\fP
+使用 2 字节、3 字节和 4 字节哈希的二叉树
+.br
+\fInice\fP 的最小值：4
+.br
+内存用量：
+.br
+\fIdict\fP * 11.5（如果 \fIdict\fP <= 32 MiB）；
+.br
+\fIdict\fP * 10.5（如果 \fIdict\fP > 32 MiB）
+.RE
+.TP 
+\fBmode=\fP\fI模式\fP
+压缩 \fI模式\fP 指定分析匹配搜索器所产生数据的方法。支持的 \fI模式\fP 为 \fBfast\fP 和 \fBnormal\fP。\fI预设等级\fP 0\(en3
+的默认值为 \fBfast\fP，\fI预设等级\fP 4\(en9 的默认值为 \fBnormal\fP。
+.IP
+通常 \fBfast\fP 与哈希链匹配搜索器配合使用，\fBnormal\fP 与二叉树匹配搜索器配合使用。\fI预设等级\fP 也采用这种搭配。
+.TP 
+\fBnice=\fP\fInice\fP
+指定认为足够好的匹配长度。一旦找到至少 \fInice\fP 字节的匹配，算法就会停止搜索可能更好的匹配。
+.IP
+\fINice\fP 可为 2\(en273 字节。较高的值通常能以速度为代价获得更高的压缩比。默认值取决于 \fI预设等级\fP。
+.TP 
+\fBdepth=\fP\fIdepth\fP
+指定匹配搜索器中的最大搜索深度。默认值为特殊值 0，使压缩器根据 \fImf\fP 和 \fInice\fP 确定合理的 \fIdepth\fP。
+.IP
+哈希链合理的 \fIdepth\fP 为 4\(en100，二叉树为 16\(en1000。将 \fIdepth\fP
+设得很高可能会使编码器处理某些文件时极慢。除非您准备好在压缩耗时过长时中断它，否则请避免将 \fIdepth\fP 设为超过 1000 的值。
+.RE
+.IP
+解码原始流 (\fB\-\-format=raw\fP) 时，LZMA2 仅需要字典 \fI大小\fP。LZMA1 还需要 \fIlc\fP、\fIlp\fP 和 \fIpb\fP。
+.TP 
+\fB\-\-x86\fP[\fB=\fP\fI选项\fP]
+.PD 0
+.TP 
+\fB\-\-arm\fP[\fB=\fP\fI选项\fP]
+.TP 
+\fB\-\-armthumb\fP[\fB=\fP\fI选项\fP]
+.TP 
+\fB\-\-arm64\fP[\fB=\fP\fI选项\fP]
+.TP 
+\fB\-\-powerpc\fP[\fB=\fP\fI选项\fP]
+.TP 
+\fB\-\-ia64\fP[\fB=\fP\fI选项\fP]
+.TP 
+\fB\-\-sparc\fP[\fB=\fP\fI选项\fP]
+.TP 
+\fB\-\-riscv\fP[\fB=\fP\fI选项\fP]
+.PD
+将分支/调用/跳转 (BCJ) 过滤器添加到过滤器链。这些过滤器只能用于过滤器链的非末尾位置。
+.IP
+BCJ 过滤器将机器代码中的相对地址转换为相应的绝对地址。这不会改变数据大小，但会增加冗余，有助于 LZMA2 产生小 0\(en15\ % 的
+\&\fB.xz\fP 文件。BCJ 过滤器始终可逆，因此即使对错误类型的数据使用 BCJ 过滤器，也不会造成任何数据丢失，但可能使压缩比略微变差。BCJ
+过滤器非常快，内存用量微乎其微。
+.IP
+这些 BCJ 过滤器存在以下与压缩比有关的已知问题：
+.RS
+.IP \(bu 3
+某些包含可执行代码的文件（例如目标文件、静态库和 Linux 内核模块），其指令中的地址填充的是占位值。这些 BCJ
+过滤器仍会执行地址转换，从而使这些文件的压缩效果变差。
+.IP \(bu 3
+对归档应用 BCJ 过滤器时，压缩比可能比不使用 BCJ
+过滤器更差。例如，如果有相似甚至相同的可执行文件，过滤很可能使这些文件变得不那么相似，从而降低压缩效果。同一归档中非可执行文件的内容也可能影响结果。实际使用时，必须分别尝试使用和不使用
+BCJ 过滤器，才能判断各个情况下哪种效果更好。
+.RE
+.IP
+不同指令集有不同的对齐要求：可执行文件在输入数据中的位置必须对齐到此值的倍数，过滤器才能正常工作。
+.RS
+.PP
+.TS
+tab(;);
+l n l
+l n l.
+过\&滤\&器\&;对\&齐\&;备\&注\&
+x86;1;32 位\&或\& 64 位\& x86
+ARM;4;
+ARM\-Thumb;2;
+ARM64;4;4096 字\&节\&对\&齐\&最\&佳\&
+PowerPC;4;仅\&限\&大\&端\&序\&
+IA\-64;16;Itanium（\&安\&腾\&）\&
+SPARC;4;
+RISC\-V;2;
+.TE
+.RE
+.IP
+由于经过 BCJ 过滤的数据通常使用 LZMA2 压缩，将 LZMA2 选项设置为与所选 BCJ 过滤器的对齐要求一致，可能会略微提高压缩比。例如：
+.RS
+.IP \(bu 3
+IA\-64 过滤器采用 16 字节对齐，因此 LZMA2 使用 \fBpb=4,lp=4,lc=0\fP 效果很好 (2^4=16)。
+.IP \(bu 3
+RISC\-V 代码采用 2 字节或 4 字节对齐，取决于文件是否包含 16 位压缩指令（C 扩展）。使用 16
+位指令时，\fBpb=2,lp=1,lc=3\fP 或 \fBpb=1,lp=1,lc=3\fP 效果很好。不存在 16
+位指令时，\fBpb=2,lp=2,lc=2\fP 最佳。可以使用 \fBreadelf \-h\fP 检查“Flags”行上是否出现“RVC”。
+.IP \(bu 3
+ARM64 始终按 4 字节对齐，因此 \fBpb=2,lp=2,lc=2\fP 最佳。
+.IP \(bu 3
+x86 过滤器是个例外。压缩 x86 可执行文件时，通常最好使用 LZMA2 的默认设置（\fBpb=2,lp=0,lc=3\fP）。
+.RE
+.IP
+所有 BCJ 过滤器均支持相同的 \fI选项\fP：
+.RS
+.TP 
+\fBstart=\fP\fI偏移量\fP
+指定在相对地址和绝对地址之间转换时使用的起始偏移量 \fI偏移量\fP。\fI偏移量\fP
+必须是过滤器对齐要求的整数倍（参见上表）。默认值为零。实际使用中，默认值就很好；指定自定义 \fI偏移量\fP 几乎从来没有用处。
+.RE
+.TP 
+\fB\-\-delta\fP[\fB=\fP\fI选项\fP]
+将 Delta 过滤器添加到过滤器链。Delta 过滤器只能用于过滤器链中非末尾的位置。
+.IP
+目前仅支持简单的逐字节差分计算。这对于压缩未压缩的位图图像或未压缩的 PCM 音频等数据可能有用。不过，专用算法的效果可能明显优于 Delta +
+LZMA2。对于音频尤其如此，例如使用 \fBflac\fP(1) 就能压缩得更快、效果更好。
+.IP
+支持的 \fI选项\fP：
+.RS
+.TP 
+\fBdist=\fP\fI距离\fP
+指定差分计算的距离 \fI距离\fP，单位为字节。\fI距离\fP 必须为 1\(en256。默认值为 1。
+.IP
+例如，使用 \fBdist=2\fP 时，若输入为八个字节 A1 B1 A2 B3 A3 B5 A4 B7，则输出为 A1 B1 01 02 01 02 01
+02。
+.RE
+.
+.SS 其他选项
+.TP 
+\fB\-q\fP, \fB\-\-quiet\fP
+不显示警告和提示。指定两次还会禁止显示错误。此选项不影响退出状态。也就是说，即使某条警告没有显示，仍会使用表示警告的退出状态。
+.TP 
+\fB\-v\fP, \fB\-\-verbose\fP
+显示详细信息。如果标准错误连接到终端，\fBxz\fP 将显示进度指示器。指定两次 \fB\-\-verbose\fP 会输出更详细的信息。
+.IP
+进度指示器显示以下信息：
+.RS
+.IP \(bu 3
+如果输入文件的大小已知，则显示完成百分比。也就是说，使用管道时无法显示百分比。
+.IP \(bu 3
+已产生（压缩时）或已读取（解压缩时）的压缩数据量。
+.IP \(bu 3
+已读取（压缩时）或已产生（解压缩时）的未压缩数据量。
+.IP \(bu 3
+压缩比，其计算方法是将目前已处理的压缩数据量除以目前已处理的未压缩数据量。
+.IP \(bu 3
+压缩或解压缩速度。以每秒读取（压缩时）或产生（解压缩时）的未压缩数据量来衡量。在 \fBxz\fP 开始处理文件数秒后显示。
+.IP \(bu 3
+已用时间，格式为 M:SS 或 H:MM:SS。
+.IP \(bu 3
+仅当输入文件的大小已知，且 \fBxz\fP 已开始处理文件数秒后，才会显示估计剩余时间。时间以较粗略的格式显示，不包含任何冒号，例如 2 min 30 s。
+.RE
+.IP
+当标准错误不是终端时，\fB\-\-verbose\fP 会使 \fBxz\fP
+在压缩或解压缩文件后，将文件名、压缩后大小、未压缩大小、压缩比，以及可能的速度和已用时间以单行形式输出到标准错误。仅当操作耗时至少数秒时，才包含速度和已用时间。如果操作未完成，例如被用户中断，且输入文件的大小已知，则还会输出完成百分比。
+.TP 
+\fB\-Q\fP, \fB\-\-no\-warn\fP
+即使检测到应发出警告的情况，也不将退出状态设置为 2。此选项不影响详细程度，因此若要既不显示警告，也不改变退出状态，必须同时使用 \fB\-\-quiet\fP
+和 \fB\-\-no\-warn\fP。
+.TP 
+\fB\-\-robot\fP
+以机器可解析的格式输出消息。这样做是为了方便编写使用 \fBxz\fP 而非 liblzma 的前端，各种脚本可能就有这种需求。启用此选项后的输出旨在于各个
+\fBxz\fP 版本之间保持稳定。详情参见 \fB机器可读模式\fP 一节。
+.TP 
+\fB\-\-info\-memory\fP
+以便于人类阅读的格式显示 \fBxz\fP 认为系统拥有的物理内存（RAM）容量和处理器线程数，以及压缩和解压缩的内存用量限制，然后成功退出。
+.TP 
+\fB\-h\fP, \fB\-\-help\fP
+显示介绍最常用选项的帮助消息，然后成功退出。
+.TP 
+\fB\-H\fP, \fB\-\-long\-help\fP
+显示介绍 \fBxz\fP 所有功能的帮助消息，然后成功退出。
+.TP 
+\fB\-V\fP, \fB\-\-version\fP
+以便于人类阅读的格式显示 \fBxz\fP 和 liblzma 的版本号。如需机器可解析的输出，请在 \fB\-\-version\fP 之前指定
+\fB\-\-robot\fP。
+.
+.SH 机器可读模式
+使用 \fB\-\-robot\fP 选项可启用机器可读模式。它使 \fBxz\fP 的输出更易于由其他程序解析。目前 \fB\-\-robot\fP 仅支持与
+\fB\-\-list\fP、\fB\-\-filters\-help\fP、\fB\-\-info\-memory\fP 和 \fB\-\-version\fP
+一起使用。将来会支持压缩和解压缩操作。
+.
+.SS 列表模式
+\fBxz \-\-robot \-\-list\fP 使用制表符分隔输出。每行第一列的字符串表示该行信息的类型：
+.TP 
+.\" TRANSLATORS: The bold strings B<name>, B<file>, B<stream>, B<block>,
+.\" B<summary>, and B<totals> are produced by the xz tool for scripts to
+.\" parse, thus the untranslated strings must be included in the translated
+.\" man page. It may be useful to provide a translated string in parenthesis
+.\" without bold, for example: "B<name> (nimi)"
+\fBname\fP（名称）
+开始列出某个文件的信息时，这一行始终是第一行。该行第二列是文件名。
+.TP 
+\fBfile\fP（文件）
+此行包含 \fB.xz\fP 文件的总体信息。此行始终在 \fBname\fP 行之后输出。
+.TP 
+\fBstream\fP（流）
+仅当指定 \fB\-\-verbose\fP 时才使用此行类型。\fB.xz\fP 文件中有多少个流，就有多少个 \fBstream\fP 行。
+.TP 
+\fBblock\fP（块）
+仅当指定 \fB\-\-verbose\fP 时才使用此行类型。\fB.xz\fP 文件中有多少个块，就有多少个 \fBblock\fP 行。\fBblock\fP 行显示在所有
+\fBstream\fP 行之后；不同类型的行不会交错显示。
+.TP 
+\fBsummary\fP（摘要）
+仅当指定两次 \fB\-\-verbose\fP 时才使用此行类型。此行在所有 \fBblock\fP 行之后输出。与 \fBfile\fP 行一样，\fBsummary\fP
+行包含 \fB.xz\fP 文件的总体信息。
+.TP 
+\fBtotals\fP（总计）
+此行始终是列表输出的最后一行。它显示总数量和总大小。
+.PP
+\fBfile\fP 行的各列：
+.PD 0
+.RS
+.IP 2. 4
+文件中的流数
+.IP 3. 4
+所有流中的块总数
+.IP 4. 4
+文件的压缩后大小
+.IP 5. 4
+文件的未压缩大小
+.IP 6. 4
+压缩比，例如 \fB0.123\fP。如果压缩比大于 9.999，则显示三个连字符（\fB\-\-\-\fP）以代替压缩比。
+.IP 7. 4
+.\" TRANSLATORS: Don't translate the bold strings B<None>, B<CRC32>,
+.\" B<CRC64>, B<SHA-256>, or B<Unknown-> here. In robot mode, xz produces
+.\" them in untranslated form for scripts to parse.
+以逗号分隔的完整性校验名称列表。已知校验类型使用以下字符串：\fBNone\fP、\fBCRC32\fP、\fBCRC64\fP 和
+\fBSHA\-256\fP。未知校验类型使用 \fBUnknown\-\fP\fIN\fP，其中 \fIN\fP 是以十进制数（一位或两位数字）表示的校验 ID。
+.IP 8. 4
+文件中流填充的总大小
+.RE
+.PD
+.PP
+\fBstream\fP 行的各列：
+.PD 0
+.RS
+.IP 2. 4
+流编号（第一个流为 1）
+.IP 3. 4
+流中的块数
+.IP 4. 4
+压缩数据的起始偏移量
+.IP 5. 4
+未压缩数据的起始偏移量
+.IP 6. 4
+压缩后大小（不包括流填充）
+.IP 7. 4
+未压缩大小
+.IP 8. 4
+压缩比
+.IP 9. 4
+完整性校验的名称
+.IP 10. 4
+流填充的大小
+.RE
+.PD
+.PP
+\fBblock\fP 行的各列：
+.PD 0
+.RS
+.IP 2. 4
+包含此块的流的编号
+.IP 3. 4
+相对于流起始位置的块编号（第一个块为 1）
+.IP 4. 4
+相对于文件起始位置的块编号
+.IP 5. 4
+压缩数据相对于文件起始位置的起始偏移量
+.IP 6. 4
+未压缩数据相对于文件起始位置的起始偏移量
+.IP 7. 4
+块的压缩后总大小（包括头部）
+.IP 8. 4
+未压缩大小
+.IP 9. 4
+压缩比
+.IP 10. 4
+完整性校验的名称
+.RE
+.PD
+.PP
+如果指定两次 \fB\-\-verbose\fP，\fBblock\fP 行会包含额外的列。仅指定一次 \fB\-\-verbose\fP
+时不显示这些列，因为获取这些信息需要多次定位操作，因此可能较慢：
+.PD 0
+.RS
+.IP 11. 4
+十六进制的完整性校验值
+.IP 12. 4
+块头部大小
+.IP 13. 4
+块标志：\fBc\fP 表示包含压缩后大小，\fBu\fP
+表示包含未压缩大小。如果未设置某个标志，则显示一个连字符（\fB\-\fP）代替，以保持字符串长度固定。未来可能会在字符串末尾添加新标志。
+.IP 14. 4
+块中实际压缩数据的大小（不包括块头部、块填充和校验字段）
+.IP 15. 4
+使用此版本的 \fBxz\fP 解压缩此块所需的内存量（以字节为单位）
+.IP 16. 4
+过滤器链。注意，压缩时使用的大多数选项无法得知，因为 \fB.xz\fP 头部只存储解压缩所需的选项。
+.RE
+.PD
+.PP
+\fBsummary\fP 行的各列：
+.PD 0
+.RS
+.IP 2. 4
+使用此版本的 \fBxz\fP 解压缩此文件所需的内存量（以字节为单位）
+.IP 3. 4
+\fByes\fP 或 \fBno\fP，表示是否所有块头部都同时存储了压缩后大小和未压缩大小
+.PP
+\fI自\fP \fBxz\fP \fI5.1.2alpha 起：\fP
+.IP 4. 4
+解压缩此文件所需的最低 \fBxz\fP 版本
+.RE
+.PD
+.PP
+\fBtotals\fP 行的各列：
+.PD 0
+.RS
+.IP 2. 4
+流数
+.IP 3. 4
+块数
+.IP 4. 4
+压缩后大小
+.IP 5. 4
+未压缩大小
+.IP 6. 4
+平均压缩比
+.IP 7. 4
+以逗号分隔的文件中出现的完整性校验名称列表
+.IP 8. 4
+流填充大小
+.IP 9. 4
+文件数。将其放在这里是为了使前面各列的顺序与 \fBfile\fP 行相同。
+.PD
+.RE
+.PP
+如果指定两次 \fB\-\-verbose\fP，\fBtotals\fP 行会包含额外的列：
+.PD 0
+.RS
+.IP 10. 4
+使用此版本的 \fBxz\fP 解压缩这些文件所需的最大内存量（以字节为单位）
+.IP 11. 4
+\fByes\fP 或 \fBno\fP，表示是否所有块头部都同时存储了压缩后大小和未压缩大小
+.PP
+\fI自\fP \fBxz\fP \fI5.1.2alpha 起：\fP
+.IP 12. 4
+解压缩此文件所需的最低 \fBxz\fP 版本
+.RE
+.PD
+.PP
+未来版本可能会添加新的行类型，也可能会向现有行类型添加新的列，但不会更改现有列。
+.
+.SS 过滤器帮助
+\fBxz \-\-robot \-\-filters\-help\fP 以下列格式输出支持的过滤器：
+.PP
+\fI过滤器\fP\fB:\fP\fI选项\fP\fB=<\fP\fI值\fP\fB>,\fP\fI选项\fP\fB=<\fP\fI值\fP\fB>\fP...
+.TP 
+\fI过滤器\fP
+过滤器名称
+.TP 
+\fI选项\fP
+过滤器专用选项的名称
+.TP 
+\fI值\fP
+数值 \fI值\fP 的范围以 \fB<\fP\fI最小值\fP\fB\-\fP\fI最大值\fP\fB>\fP 的形式显示。字符串 \fI值\fP 的可选值显示在 \fB< >\fP 内，以 \fB|\fP 字符分隔。
+.PP
+每个过滤器单独输出一行。
+.
+.SS 内存限制信息
+\fBxz \-\-robot \-\-info\-memory\fP 输出一行，包含多个以制表符分隔的列：
+.IP 1. 4
+物理内存（RAM）总量，以字节为单位。
+.IP 2. 4
+压缩的内存用量限制，以字节为单位（\fB\-\-memlimit\-compress\fP）。特殊值 \fB0\fP 表示默认设置，在单线程模式下等同于不限制。
+.IP 3. 4
+解压缩的内存用量限制，以字节为单位（\fB\-\-memlimit\-decompress\fP）。特殊值 \fB0\fP 表示默认设置，在单线程模式下等同于不限制。
+.IP 4. 4
+自 \fBxz\fP 5.3.4alpha
+起：多线程解压缩的内存用量，以字节为单位（\fB\-\-memlimit\-mt\-decompress\fP）。此值绝不为零，因为如果没有明确指定限制，就会使用第
+5 列显示的系统专用默认值。即使通过 \fB\-\-memlimit\-mt\-decompress\fP 指定了更大的值，此值也绝不会大于第 3 列的值。
+.IP 5. 4
+自 \fBxz\fP 5.3.4alpha
+起：系统专用的默认内存用量限制。在压缩时，如果自动确定线程数（\fB\-\-threads=0\fP）且未指定内存用量限制（\fB\-\-memlimit\-compress\fP），则使用此限制来约束线程数。此值也用作
+\fB\-\-memlimit\-mt\-decompress\fP 的默认值。
+.IP 6. 4
+自 \fBxz\fP 5.3.4alpha 起：可用的处理器线程数。
+.PP
+未来 \fBxz \-\-robot \-\-info\-memory\fP 的输出可能会有更多列，但绝不会超过一行。
+.
+.SS 版本
+\fBxz \-\-robot \-\-version\fP 以下列格式输出 \fBxz\fP 和 liblzma 的版本号：
+.PP
+.\" TRANSLATORS: Don't translate the uppercase XZ_VERSION or LIBLZMA_VERSION.
+\fBXZ_VERSION=\fP\fIXYYYZZZS\fP
+.br
+\fBLIBLZMA_VERSION=\fP\fIXYYYZZZS\fP
+.TP 
+\fIX\fP
+主版本号。
+.TP 
+\fIYYY\fP
+次版本号。偶数表示稳定版本，奇数表示 alpha 或 beta 版本。
+.TP 
+\fIZZZ\fP
+稳定版本的补丁级别，或开发版本的计数器。
+.TP 
+\fIS\fP
+稳定程度。0 表示 alpha，1 表示 beta，2 表示稳定版。当 \fIYYY\fP 为偶数时，\fIS\fP 应始终为 2。
+.PP
+如果 \fBxz\fP 和 liblzma 来自同一 XZ Utils 发行版本，则两行中的 \fIXYYYZZZS\fP 相同。
+.PP
+例如：4.999.9beta 为 \fB49990091\fP，5.0.0 为 \fB50000002\fP。
+.
+.SH 退出状态
+.TP 
+\fB0\fP
+一切正常。
+.TP 
+\fB1\fP
+发生错误。
+.TP 
+\fB2\fP
+发生了应发出警告的情况，但没有实际错误。
+.PP
+输出到标准错误的提示（非警告或错误）不影响退出状态。
+.
+.SH 环境
+.\" TRANSLATORS: Don't translate the uppercase XZ_DEFAULTS or XZ_OPT.
+.\" They are names of environment variables.
+在解析命令行选项之前，\fBxz\fP 会依次从环境变量 \fBXZ_DEFAULTS\fP 和 \fBXZ_OPT\fP
+解析以空格分隔的选项列表。注意，只会从环境变量中解析选项；所有非选项内容都会被静默忽略。解析使用
+\fBgetopt_long\fP(3)，命令行参数也使用它解析。
+.PP
+\fB警告：\fP 设置这些环境变量，实际上会改变运行 \fBxz\fP
+的程序和脚本的行为。多数情况下，通过环境变量设置内存用量限制、线程数和压缩选项是安全的。不过，某些选项可能导致脚本无法正常工作。一个明显的例子是
+\fB\-\-help\fP，它会使 \fBxz\fP 显示帮助文本，而不压缩或解压缩文件。更隐蔽的例子是 \fB\-\-quiet\fP 和
+\fB\-\-verbose\fP。在许多情况下，使用 \fB\-\-verbose\fP 启用进度指示器可以正常工作，但某些情况下，额外的消息会造成问题。详细程度也会影响
+\fB\-\-list\fP 的行为。
+.TP 
+\fBXZ_DEFAULTS\fP
+用户专用或系统范围的默认选项。通常在 shell 初始化脚本中设置，以默认启用 \fBxz\fP 的内存用量限制器或设置默认线程数。除 shell
+初始化脚本及类似的特殊情况外，脚本绝不应设置或取消设置 \fBXZ_DEFAULTS\fP。
+.TP 
+\fBXZ_OPT\fP
+当无法直接在 \fBxz\fP 命令行中设置选项时，可使用此变量向 \fBxz\fP 传递选项。由脚本或工具运行 \fBxz\fP 时就会出现这种情况，例如 GNU
+\fBtar\fP(1)：
+.RS
+.RS
+.PP
+.nf
+\f(CRXZ_OPT=\-2v tar caf foo.tar.xz foo\fR
+.fi
+.RE
+.RE
+.IP
+脚本可以使用 \fBXZ_OPT\fP，例如设置脚本专用的默认压缩选项。在合理的情况下，仍建议允许用户覆盖 \fBXZ_OPT\fP。例如，在 \fBsh\fP(1)
+脚本中可采用类似写法：
+.RS
+.RS
+.PP
+.nf
+\f(CRXZ_OPT=${XZ_OPT\-"\-7e"}
+export XZ_OPT\fR
+.fi
+.RE
+.RE
+.
+.SH "与 LZMA UTILS 的兼容性"
+\fBxz\fP 的命令行语法实际上是 LZMA Utils 4.32.x 中 \fBlzma\fP、\fBunlzma\fP 和 \fBlzcat\fP
+语法的超集。在多数情况下，可以用 XZ Utils 替换 LZMA Utils，而不影响现有脚本。不过，仍存在一些不兼容之处，有时可能造成问题。
+.
+.SS 压缩预设等级
+\fBxz\fP 和 LZMA Utils 的压缩预设等级编号并不相同。最重要的区别在于不同预设等级所对应的字典大小。字典大小大致等于解压缩器的内存用量。
+.RS
+.PP
+.TS
+tab(;);
+c c c
+c n n.
+级\&别\&;xz;LZMA Utils
+\-0;256 KiB;不\&适\&用\&
+\-1;1 MiB;64 KiB
+\-2;2 MiB;1 MiB
+\-3;4 MiB;512 KiB
+\-4;4 MiB;1 MiB
+\-5;8 MiB;2 MiB
+\-6;8 MiB;4 MiB
+\-7;16 MiB;8 MiB
+\-8;32 MiB;16 MiB
+\-9;64 MiB;32 MiB
+.TE
+.RE
+.PP
+字典大小的差异也会影响压缩器的内存用量，但 LZMA Utils 和 XZ Utils 之间还有其他差别，使内存用量的差距更大：
+.RS
+.PP
+.TS
+tab(;);
+c c c
+c n n.
+级\&别\&;xz;LZMA Utils 4.32.x
+\-0;3 MiB;不\&适\&用\&
+\-1;9 MiB;2 MiB
+\-2;17 MiB;12 MiB
+\-3;32 MiB;12 MiB
+\-4;48 MiB;16 MiB
+\-5;94 MiB;26 MiB
+\-6;94 MiB;45 MiB
+\-7;186 MiB;83 MiB
+\-8;370 MiB;159 MiB
+\-9;674 MiB;311 MiB
+.TE
+.RE
+.PP
+LZMA Utils 的默认预设等级为 \fB\-7\fP，XZ Utils 则为 \fB\-6\fP，因此两者默认都使用 8 MiB 的字典。
+.
+.SS "流式与非流式 .lzma 文件"
+文件的未压缩大小可以存储在 \fB.lzma\fP 头部中。LZMA Utils
+在压缩普通文件时会这样做。另一种方法是将未压缩大小标记为未知，并使用有效载荷结束标记指示解压缩器应在何处停止。当未压缩大小未知时，例如使用管道时，LZMA
+Utils 会采用这种方法。
+.PP
+\fBxz\fP 支持解压缩带有或不带有效载荷结束标记的 \fB.lzma\fP 文件，但 \fBxz\fP 创建的所有 \fB.lzma\fP
+文件都会使用有效载荷结束标记，并在 \fB.lzma\fP 头部中将未压缩大小标记为未知。这可能在某些不常见的情况下造成问题。例如，嵌入式设备中的
+\&\fB.lzma\fP 解压缩器可能只能处理已知未压缩大小的文件。如果遇到此问题，需要使用 LZMA Utils 或 LZMA SDK 创建未压缩大小已知的
+\&\fB.lzma\fP 文件。
+.
+.SS "不支持的 .lzma 文件"
+\&\fB.lzma\fP 格式允许 \fIlc\fP 值最大为 8，\fIlp\fP 值最大为 4。LZMA Utils 可以解压缩具有任意 \fIlc\fP 和 \fIlp\fP
+值的文件，但创建文件时始终使用 \fBlc=3\fP 和 \fBlp=0\fP。使用 \fBxz\fP 和 LZMA SDK 可以创建具有其他 \fIlc\fP 和 \fIlp\fP
+值的文件。
+.PP
+liblzma 中 LZMA1 过滤器的实现要求 \fIlc\fP 和 \fIlp\fP 的和不得超过 4。因此，超出此限制的 \fB.lzma\fP 文件无法使用
+\fBxz\fP 解压缩。
+.PP
+LZMA Utils 仅创建字典大小为 2^\fIn\fP（2 的幂）的 \fB.lzma\fP 文件，但接受任意字典大小的文件。liblzma 仅接受字典大小为
+2^\fIn\fP 或 2^\fIn\fP + 2^(\fIn\fP\-1) 的 \fB.lzma\fP 文件。这样可以减少检测 \fB.lzma\fP 文件时的误判。
+.PP
+这些限制在实际使用中应当不会造成问题，因为几乎所有 \fB.lzma\fP 文件都是使用 liblzma 可接受的设置压缩的。
+.
+.SS 尾随的无关数据
+解压缩时，LZMA Utils 会静默忽略第一个 \fB.lzma\fP 流之后的所有内容。在大多数情况下，这是一个缺陷。这也意味着 LZMA Utils
+不支持解压缩拼接的 \fB.lzma\fP 文件。
+.PP
+如果第一个 \fB.lzma\fP 流之后还有数据，\fBxz\fP 会认为文件已损坏，除非使用了
+\fB\-\-single\-stream\fP。这可能导致某些假定尾随无关数据会被忽略的少见脚本无法正常工作。
+.
+.SH 注释
+.
+.SS 压缩输出可能不同
+即使压缩选项相同，不同版本的 XZ Utils
+对同一个未压缩输入文件产生的确切压缩输出也可能不同。这是因为可以在不影响文件格式的前提下改进编码器（提高速度或压缩效果）。即使 XZ Utils
+的版本相同，如果使用了不同的构建选项，不同构建产生的输出也可能不同。
+.PP
+这意味着，即使将来实现了 \fB\-\-rsyncable\fP，除非新旧文件是由同一版本的 xz 压缩的，否则生成的文件也不一定便于使用 rsync
+同步。如果固定编码器的部分实现，使便于 rsync 同步的输出在不同 xz 版本之间保持稳定，就可以解决这个问题。
+.
+.SS "嵌入式 .xz 解压缩器"
+XZ Embedded 等嵌入式 \fB.xz\fP 解压缩实现不一定支持使用 \fBnone\fP 和 \fBcrc32\fP 以外的完整性 \fI校验类型\fP
+类型创建的文件。由于默认值是 \fB\-\-check=crc64\fP，为嵌入式系统创建文件时，必须使用 \fB\-\-check=none\fP 或
+\fB\-\-check=crc32\fP。
+.PP
+除嵌入式系统外，所有 \fB.xz\fP 格式解压缩器都支持全部 \fI校验类型\fP 类型；即使不支持某种
+\fI校验类型\fP，也至少能在不验证完整性校验值的情况下解压缩文件。
+.PP
+XZ Embedded 支持 BCJ 过滤器，但仅支持默认的起始偏移量。
+.
+.SH 示例
+.
+.SS 基础
+使用默认压缩等级（\fB\-6\fP）将文件 \fIfoo\fP 压缩为 \fIfoo.xz\fP，并在压缩成功后删除 \fIfoo\fP：
+.RS
+.PP
+.nf
+\f(CRxz foo\fR
+.fi
+.RE
+.PP
+将 \fIbar.xz\fP 解压缩为 \fIbar\fP，即使解压缩成功也不删除 \fIbar.xz\fP：
+.RS
+.PP
+.nf
+\f(CRxz \-dk bar.xz\fR
+.fi
+.RE
+.PP
+使用预设等级 \fB\-4e\fP（\fB\-4 \-\-extreme\fP）创建 \fIbaz.tar.xz\fP。这比默认的 \fB\-6\fP
+慢，但压缩和解压缩所需的内存更少（分别为 48\ MiB 和 5\ MiB）：
+.RS
+.PP
+.nf
+\f(CRtar cf \- baz | xz \-4e > baz.tar.xz\fR
+.fi
+.RE
+.PP
+使用一条命令，将压缩文件和未压缩文件混合解压缩到标准输出：
+.RS
+.PP
+.nf
+\f(CRxz \-dcf a.txt b.txt.xz c.txt d.txt.lzma > abcd.txt\fR
+.fi
+.RE
+.
+.SS 并行压缩多个文件
+在 GNU 和 *BSD 系统上，可以使用 \fBfind\fP(1) 和 \fBxargs\fP(1) 并行压缩多个文件：
+.RS
+.PP
+.nf
+\f(CRfind . \-type f \e! \-name '*.xz' \-print0 \e
+    | xargs \-0r \-P4 \-n16 xz \-T1\fR
+.fi
+.RE
+.PP
+\fBxargs\fP(1) 的 \fB\-P\fP 选项用于设置并行运行的 \fBxz\fP 进程数。\fB\-n\fP
+选项的最佳值取决于需要压缩的文件数量。如果只有几个文件，这个值通常应为 1；如果有数万个文件，则设为 100 或更大的值可能较为合适，以减少
+\fBxargs\fP(1) 最终创建的 \fBxz\fP 进程数量。
+.PP
+这里为 \fBxz\fP 指定 \fB\-T1\fP 选项是为了强制使用单线程模式，因为并行程度由 \fBxargs\fP(1) 控制。
+.
+.SS 机器可读模式
+计算压缩多个文件后总共节省了多少字节：
+.RS
+.PP
+.nf
+\f(CRxz \-\-robot \-\-list *.xz | awk '/^totals/{print $5\-$4}'\fR
+.fi
+.RE
+.PP
+脚本可能需要确认所使用的 \fBxz\fP 足够新。以下 \fBsh\fP(1) 脚本检查 \fBxz\fP 工具的版本号是否至少为 5.0.0。此方法兼容不支持
+\fB\-\-robot\fP 选项的旧测试版本：
+.RS
+.PP
+.nf
+\f(CRif ! eval "$(xz \-\-robot \-\-version 2> /dev/null)" ||
+        [ "$XZ_VERSION" \-lt 50000002 ]; then
+    echo "Your xz is too old."
+fi
+unset XZ_VERSION LIBLZMA_VERSION\fR
+.fi
+.RE
+.PP
+使用 \fBXZ_OPT\fP 设置解压缩的内存用量限制，但如果已经设置了限制，则不提高它：
+.RS
+.PP
+.nf
+\f(CRNEWLIM=$((123 << 20))\ \ # 123 MiB
+OLDLIM=$(xz \-\-robot \-\-info\-memory | cut \-f3)
+if [ $OLDLIM \-eq 0 \-o $OLDLIM \-gt $NEWLIM ]; then
+    XZ_OPT="$XZ_OPT \-\-memlimit\-decompress=$NEWLIM"
+    export XZ_OPT
+fi\fR
+.fi
+.RE
+.
+.SS 自定义压缩器过滤器链
+自定义过滤器链最简单的用途是调整 LZMA2 预设等级。这可能很有用，因为预设等级只涵盖了可能有效的压缩设置组合中的一部分。
+.PP
+自定义 LZMA2 预设等级时，\fB\-0\fP ... \fB\-9\fP 和 \fB\-\-extreme\fP 选项说明中表格的 CompCPU
+列很有用。下面汇总了这两个表格中的相关部分：
+.RS
+.PP
+.TS
+tab(;);
+c c
+n n.
+预\&设\&;压\&缩\&CPU
+\-0;0
+\-1;1
+\-2;2
+\-3;3
+\-4;4
+\-5;5
+\-6;6
+\-5e;7
+\-6e;8
+.TE
+.RE
+.PP
+如果已知某个文件需要较大的字典（例如 32\ MiB）才能获得良好的压缩效果，但又希望压缩速度快于 \fBxz \-8\fP，则可以修改 CompCPU
+值较低（例如 1）的预设等级，使其使用更大的字典：
+.RS
+.PP
+.nf
+\f(CRxz \-\-lzma2=preset=1,dict=32MiB foo.tar\fR
+.fi
+.RE
+.PP
+对于某些文件，上述命令可能比 \fBxz \-6\fP 更快，同时压缩效果明显更好。不过，必须强调的是，只有部分文件能在保持较低 CompCPU
+值的同时从较大的字典中受益。较大字典能显著改善效果的最明显情况，是归档中包含内容非常相似且每个至少有几兆字节的文件。字典大小必须明显大于任何单个文件，LZMA2
+才能充分利用相邻文件之间的相似性。
+.PP
+如果可以接受很高的压缩和解压缩内存用量，并且待压缩的文件至少有几百兆字节，那么使用比 \fBxz \-9\fP 所用的 64 MiB 更大的字典可能会有帮助：
+.RS
+.PP
+.nf
+\f(CRxz \-vv \-\-lzma2=dict=192MiB big_foo.tar\fR
+.fi
+.RE
+.PP
+像上例那样使用 \fB\-vv\fP（\fB\-\-verbose \-\-verbose\fP），可以查看压缩和解压缩的内存需求。请记住，使用比未压缩文件大小更大的字典会浪费内存，因此上述命令对小文件没有帮助。
+.PP
+有时压缩时间无关紧要，但必须保持较低的解压缩内存用量，例如为了能在嵌入式系统上解压缩文件。以下命令以 \fB\-6e\fP（\fB\-6 \-\-extreme\fP）为基础，将字典设为仅 64\ KiB。生成的文件可以使用 XZ Embedded 解压缩（这就是使用
+\fB\-\-check=crc32\fP 的原因），内存用量约为 100\ KiB。
+.RS
+.PP
+.nf
+\f(CRxz \-\-check=crc32 \-\-lzma2=preset=6e,dict=64KiB foo\fR
+.fi
+.RE
+.PP
+如果希望尽可能缩小文件，调整字面量上下文位数（\fIlc\fP）和位置位数（\fIpb\fP）有时会有帮助。调整字面量位置位数（\fIlp\fP）也可能有帮助，但通常
+\fIlc\fP 和 \fIpb\fP 更重要。例如，源代码归档主要包含 US\-ASCII 文本，因此如下命令可能生成比 \fBxz \-6e\fP 略小（例如小 0.1\ %）的文件（也可尝试不加 \fBlc=4\fP）：
+.RS
+.PP
+.nf
+\f(CRxz \-\-lzma2=preset=6e,pb=0,lc=4 source_code.tar\fR
+.fi
+.RE
+.PP
+将其他过滤器与 LZMA2 一起使用，可以改善某些类型文件的压缩效果。例如，使用 x86 BCJ 过滤器压缩 x86\-32 或 x86\-64 共享库：
+.RS
+.PP
+.nf
+\f(CRxz \-\-x86 \-\-lzma2 libfoo.so\fR
+.fi
+.RE
+.PP
+请注意，过滤器选项的顺序很重要。如果在 \fB\-\-lzma2\fP 之后指定 \fB\-\-x86\fP，\fBxz\fP 会报错，因为 LZMA2
+之后不能有任何过滤器，而且 x86 BCJ 过滤器不能作为链中的最后一个过滤器。
+.PP
+Delta 过滤器与 LZMA2 配合使用，对位图图像可以取得良好的效果。通常应当优于 PNG；PNG
+的过滤器比简单的差分过滤器更先进，但实际压缩使用的是 Deflate。
+.PP
+图像必须保存为未压缩格式，例如未压缩的 TIFF。Delta 过滤器的距离参数应设为图像每个像素的字节数。例如，24 位 RGB 位图需要
+\fBdist=3\fP；还宜为 LZMA2 指定 \fBpb=0\fP，以适应三字节对齐：
+.RS
+.PP
+.nf
+\f(CRxz \-\-delta=dist=3 \-\-lzma2=pb=0 foo.tiff\fR
+.fi
+.RE
+.PP
+如果将多个图像放在同一个归档（例如 \fB.tar\fP）中，只要所有图像的每像素字节数相同，Delta 过滤器也能发挥作用。
+.
+.SH 参见
+\fBxzdec\fP(1), \fBxzdiff\fP(1), \fBxzgrep\fP(1), \fBxzless\fP(1), \fBxzmore\fP(1),
+\fBgzip\fP(1), \fBbzip2\fP(1), \fB7z\fP(1)
+.PP
+XZ Utils: <https://tukaani.org/xz/>
+.br
+XZ Embedded: <https://tukaani.org/xz/embedded.html>
+.br
+LZMA SDK: <https://7\-zip.org/sdk.html>

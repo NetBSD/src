@@ -1,0 +1,37 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Author: Lasse Collin
+.\"
+.\" Traditional Chinese Messages for xz-man
+.\" Copyright (C) 2026 the last and past translators
+.\" Alang Hsu <alang.hsu@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH LZMAINFO 1 2013\-06\-30 Tukaani "XZ Utils"
+.SH 名稱
+lzmainfo \- 顯示儲存在 .lzma 檔案標頭中的資訊
+.SH 概要
+\fBlzmainfo\fP [\fB\-\-help\fP] [\fB\-\-version\fP] [\fIfile...\fP]
+.SH 說明
+\fBlzmainfo\fP 顯示儲存在 \fB.lzma\fP 檔案標頭中的資訊。它會從指定的 \fIfile\fP 讀取前 13
+個位元組，解碼標頭，並以人類可讀的格式列印到標準輸出。若未指定 \fIfiles\fP，或 \fIfile\fP 為 \fB\-\fP，便會讀取標準輸入。
+.PP
+通常最有趣的資訊是未壓縮大小與字典大小。只有當檔案採用非串流的 \fB.lzma\fP 格式變體時，才能顯示未壓縮大小。解壓縮該檔案所需的記憶體量為數十 KB
+加上字典大小。
+.PP
+XZ Utils 收錄 \fBlzmainfo\fP，主要是為了與 LZMA Utils 保持相容。
+.SH 結束狀態
+.TP 
+\fB0\fP
+一切正常。
+.TP 
+\fB1\fP
+發生錯誤。
+.SH 相關問題
+\fBlzmainfo\fP 使用 \fBMB\fP，而正確的後綴應是 \fBMiB\fP（2^20 個位元組）。這是為了讓輸出與 LZMA Utils 相容。
+.SH 參考資料
+\fBxz\fP(1)
