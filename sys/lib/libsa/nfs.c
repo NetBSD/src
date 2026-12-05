@@ -1,4 +1,4 @@
-/*	$NetBSD: nfs.c,v 1.54 2026/06/04 10:05:02 mlelstv Exp $	*/
+/*	$NetBSD: nfs.c,v 1.55 2026/12/05 15:38:42 mlelstv Exp $	*/
 
 /*-
  *  Copyright (c) 1993 John Brezak
@@ -339,7 +339,7 @@ nfs_lookupfh(struct nfs_iodesc *d, const char *name, int len,
 		alen = fhstore(d->version, replv3->fh);
 		cc -= offsetof(struct replv3, fattrflag);
 		if (cc > 0)
-			memmove(&replv3->fattrflag, &replv3->fh + alen, cc);
+			memmove(&replv3->fattrflag, replv3->fh + alen, cc);
 
 		if (replv3->fattrflag) {
 			(void)memcpy(&newfd->u_fa.v3, &replv3->fa,
