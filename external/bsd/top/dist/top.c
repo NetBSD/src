@@ -612,7 +612,7 @@ do_wait(globalstate *gstate)
 }
 
 static int
-do_command(globalstate *gstate)
+do_command(globalstate *gstate, float delay_override)
 
 {
     int status;
@@ -620,17 +620,20 @@ do_command(globalstate *gstate)
     struct timeval now;
     fd_set readfds;
     unsigned char ch;
+    double delay;
+
+    delay = delay_override > 0 ? delay_override : gstate->delay;
 
     /* calculate new refresh time */
     gstate->refresh = gstate->now;
-    double2tv(&now, gstate->delay);
+    double2tv(&now, delay);
     timeradd(&now, &gstate->refresh, &gstate->refresh);
     time_get(&now);
 
     /* loop waiting for time to expire */
     do {
 	/* calculate time to wait */
-	if (gstate->delay > 0)
+	if (delay > 0)
 	{
 	    wait = gstate->refresh;
 	    wait.tv_usec -= now.tv_usec;
@@ -693,24 +696,16 @@ static int
 do_minidisplay(globalstate *gstate)
 
 {
-    double real_delay;
     struct system_info si;
     int need_refresh;
 
-    /* save the real delay and substitute 1 second */
-    real_delay = gstate->delay;
-    gstate->delay = 1;
-
     /* wait 1 second for a command */
     time_mark(&(gstate->now));
-    need_refresh = do_command(gstate);
+    need_refresh = do_command(gstate, 1);
 
     /* do a mini update that only updates the cpustates */
     get_system_info(&si);
     u_cpustates(si.cpustates);
-
-    /* restore the delay time */
-    gstate->delay = real_delay;
 
     /* done */
     i_endscreen();
@@ -987,7 +982,7 @@ main(int argc, char *argv[])
 		}
 		need_mini = 0;
 	    }
-	    do_command(gstate);
+	    do_command(gstate, 0);
 	}
 	else
 	{
