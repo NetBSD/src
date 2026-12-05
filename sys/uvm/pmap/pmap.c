@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.c,v 1.108 2026/08/03 15:52:35 skrll Exp $	*/
+/*	$NetBSD: pmap.c,v 1.109 2026/12/05 14:29:03 skrll Exp $	*/
 
 /*-
  * Copyright (c) 1998, 2001 The NetBSD Foundation, Inc.
@@ -67,7 +67,7 @@
 
 #include <sys/cdefs.h>
 
-__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.108 2026/08/03 15:52:35 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.109 2026/12/05 14:29:03 skrll Exp $");
 
 /*
  *	Manages physical address maps.
@@ -1671,7 +1671,7 @@ pmap_kenter_pa(vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 	 * No need to track non-managed pages or PMAP_KMPAGEs pages for aliases
 	 */
 #ifdef PMAP_VIRTUAL_CACHE_ALIASES
-	if (pg != NULL && (flags & PMAP_KMPAGE) == 0
+	if (pg != NULL && !pmap_is_kmpage_p(flags)
 	    && pmap_md_virtual_cache_aliasing_p()) {
 		pmap_enter_pv(pmap, va, pa, mdpg, &npte, PV_KENTER);
 	}

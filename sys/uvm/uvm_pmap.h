@@ -1,4 +1,4 @@
-/*	$NetBSD: uvm_pmap.h,v 1.49 2026/11/13 15:27:32 thorpej Exp $	*/
+/*	$NetBSD: uvm_pmap.h,v 1.50 2026/12/05 14:29:03 skrll Exp $	*/
 
 /*
  * Copyright (c) 1991, 1993
@@ -122,11 +122,6 @@ extern struct pmap	*const kernel_pmap_ptr;
  * no burst writes are made to backing store.  */
 #define	PMAP_WRITE_THROUGH	0x00000500	/* [BOTH] */
 
-
-#ifdef _KERNEL
-#include <machine/pmap.h>
-#endif
-
 /*
  * Flags passed to pmap_enter().  Note the bottom 3 bits are VM_PROT_*
  * bits, used to indicate the access type that was made (to seed modified
@@ -138,17 +133,30 @@ extern struct pmap	*const kernel_pmap_ptr;
  */
 #define	PMAP_WIRED	0x00000010	/* wired mapping */
 #define	PMAP_CANFAIL	0x00000020	/* can fail if resource shortage */
-#if defined(PMAP_ENABLE_PMAP_KMPAGE)
 #define	PMAP_KMPAGE	0x00000040	/* [PA] page used for kernel memory */
-#else
-#define	PMAP_KMPAGE	0x00000000
-#endif /* PMAP_ENABLE_PMAP_KMPAGE */
-
 #define	PMAP_MD_MASK	0xff000000	/* [BOTH] Machine-dependent bits */
 #define PMAP_PROT_MASK	0x0000000f	/* [BOTH] VM_PROT_* bit mask */
 
+#ifdef _KERNEL
+#include <machine/pmap.h>
+#endif
+
 #ifndef PMAP_EXCLUDE_DECLS	/* Used in Sparc port to virtualize pmap mod */
 #if defined(_KERNEL)
+
+#if defined(PMAP_ENABLE_PMAP_KMPAGE)
+static inline bool
+pmap_is_kmpage_p(u_int flags)
+{
+	return (flags & PMAP_KMPAGE) != 0;
+}
+#else
+static inline bool
+pmap_is_kmpage_p(u_int flags)
+{
+	return false;
+}
+#endif /* PMAP_ENABLE_PMAP_KMPAGE */
 
 #if !defined(_MODULE) || defined(_RUMPKERNEL)
 /*

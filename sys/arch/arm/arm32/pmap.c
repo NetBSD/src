@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.c,v 1.450 2026/06/10 21:30:05 andvar Exp $	*/
+/*	$NetBSD: pmap.c,v 1.451 2026/12/05 14:29:03 skrll Exp $	*/
 
 /*
  * Copyright 2003 Wasabi Systems, Inc.
@@ -193,7 +193,7 @@
 #endif
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.450 2026/06/10 21:30:05 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.451 2026/12/05 14:29:03 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -2187,8 +2187,7 @@ pmap_vac_me_harder(struct vm_page_md *md, paddr_t pa, pmap_t pm, vaddr_t va)
 		/* If no conflicting colors, set everything back to cached */
 		if (!bad_alias) {
 #ifdef DEBUG
-			if (rw_mappings > 0
-			    || (md->pvh_attrs & PMAP_KMPAGE)) {
+			if (rw_mappings > 0 || pmap_is_kmpage_p(md->pvh_attrs)) {
 				tst_mask = md->pvh_attrs & arm_cache_prefer_mask;
 				SLIST_FOREACH(pv, &md->pvh_list, pv_link)
 					KDASSERT(((tst_mask ^ pv->pv_va) & arm_cache_prefer_mask) == 0);
@@ -3730,7 +3729,7 @@ void
 pmap_kenter_pa(vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 {
 #ifdef PMAP_CACHE_VIVT
-	struct vm_page *pg = (flags & PMAP_KMPAGE) ? PHYS_TO_VM_PAGE(pa) : NULL;
+	struct vm_page *pg = pmap_is_kmpage_p(flags) ? PHYS_TO_VM_PAGE(pa) : NULL;
 #endif
 #ifdef PMAP_CACHE_VIPT
 	struct vm_page *pg = PHYS_TO_VM_PAGE(pa);
@@ -3778,8 +3777,8 @@ pmap_kenter_pa(vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 		struct vm_page_md *omd = VM_PAGE_TO_MD(opg);
 		if (opg && arm_cache_prefer_mask != 0) {
 			KASSERT(opg != pg);
-			KASSERT((omd->pvh_attrs & PVF_KMPAGE) == 0);
-			KASSERT((flags & PMAP_KMPAGE) == 0);
+			KASSERT(!pmap_is_kmpage_p(omd->pvh_attrs));
+			KASSERT(!pmap_is_kmpage_p(flags));
 #ifndef ARM_MMU_EXTENDED
 			pmap_acquire_page_lock(omd);
 			pv = pmap_kremove_pg(opg, va);
@@ -3827,7 +3826,7 @@ pmap_kenter_pa(vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 	PTE_SYNC(ptep);
 
 	if (pg) {
-		if (flags & PMAP_KMPAGE) {
+		if (pmap_is_kmpage_p(flags)) {
 			KASSERT(md->urw_mappings == 0);
 			KASSERT(md->uro_mappings == 0);
 			KASSERT(md->krw_mappings == 0);
