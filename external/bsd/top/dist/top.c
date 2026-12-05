@@ -611,7 +611,7 @@ do_wait(globalstate *gstate)
     select(0, NULL, NULL, NULL, &wait);
 }
 
-static void
+static int
 do_command(globalstate *gstate)
 
 {
@@ -668,9 +668,10 @@ do_command(globalstate *gstate)
 	    case CMD_ERROR:
 		quit(EX_SOFTWARE);
 		/*NOTREACHED*/
-		
+		return 0;
+
 	    case CMD_REFRESH:
-		return;
+		return 1;
 
 	    case CMD_UNKNOWN:
 		message_error(" Unknown command");
@@ -684,14 +685,17 @@ do_command(globalstate *gstate)
 	/* get new time */
 	time_get(&now);
     } while (timercmp(&now, &(gstate->refresh), < ));
+
+    return 0;
 }
 
-static void
+static int
 do_minidisplay(globalstate *gstate)
 
 {
     double real_delay;
     struct system_info si;
+    int need_refresh;
 
     /* save the real delay and substitute 1 second */
     real_delay = gstate->delay;
@@ -699,7 +703,7 @@ do_minidisplay(globalstate *gstate)
 
     /* wait 1 second for a command */
     time_mark(&(gstate->now));
-    do_command(gstate);
+    need_refresh = do_command(gstate);
 
     /* do a mini update that only updates the cpustates */
     get_system_info(&si);
@@ -710,6 +714,7 @@ do_minidisplay(globalstate *gstate)
 
     /* done */
     i_endscreen();
+    return need_refresh;
 }
 
 int
@@ -977,7 +982,9 @@ main(int argc, char *argv[])
 	{
 	    if (need_mini)
 	    {
-		do_minidisplay(gstate);
+		if (do_minidisplay(gstate)) {
+		    do_display(gstate);
+		}
 		need_mini = 0;
 	    }
 	    do_command(gstate);
