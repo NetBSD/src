@@ -1,3 +1,2801 @@
+commit 4ff438ec456af147cd881dc2e168c7d555ef5b51
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-03 17:56:24 +0200
+
+    Bump version and soname for 5.8.5
+
+ src/liblzma/Makefile.am        | 2 +-
+ src/liblzma/api/lzma/version.h | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+commit aafc1783c22eee08941eb1b81920ab6491266c2d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-03 17:56:24 +0200
+
+    Add NEWS for 5.8.5
+
+ NEWS | 187 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 187 insertions(+)
+
+commit f8f6bd813e77d1de608244e26e458e4a2e0dbefb
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-03 17:54:54 +0200
+
+    Build: Add tuklib_cgroup.c and tuklib_cgroup.h to EXTRA_DIST
+    
+    Fixes: a38dc905e20b ("tuklib_physmem/cpucores: Support Linux cgroup v2 memory.max and cpu.max")
+
+ src/Makefile.am | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit 7f20dea02e81c7d1825b8dfbbfc0defbcd50db24
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-03 17:48:32 +0200
+
+    Build: Update m4/ax_pthread.m4 from Autoconf Archive
+
+ m4/ax_pthread.m4 | 36 ++++++++++++++++++++++++++++++------
+ 1 file changed, 30 insertions(+), 6 deletions(-)
+
+commit 4186f19151d227675daa243ee5f1ede9c943ae9c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-03 12:52:49 +0200
+
+    Update THANKS
+
+ THANKS | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit bacd4676214c80d79fa4e53bc0057c82350ae811
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-02 15:52:11 +0200
+
+    liblzma: Fix a data corruption issue in the LZMA2 encoder
+    
+    There is an off-by-a-few-bytes mistake. If triggered in a debug build,
+    an assertion will fail. Non-debug builds will produce invalid LZMA2 data,
+    but recovery might be possible[*]. If the dictionary size is smaller than
+    64 KiB and some extra conditions are met, triggering the bug can result
+    in memory reads a few bytes before the beginning of an array. If it
+    doesn't crash, those bytes are leaked to the output stream and the file
+    won't be recoverable.
+    
+    The bug was discovered by analysing the code. There are no reports
+    of observed data corruption. As of writing, I haven't managed to
+    trigger the bug without modifying the buggy condition to be even more
+    incorrect, so I don't have a test for this bug.
+    
+    The bug is specific to liblzma; it wasn't inherited from LZMA SDK.
+    
+    Make LZMA2 encoder produce two uncompressed chunks when needed. This
+    might be needed later anyway if the encoder is revised some day.
+    The LZMA2 encoder in XZ for Java has done it similarly since the
+    beginning (2011).
+    
+    Don't fix the incorrect condition because it would change the encoder
+    output with most non-small files. While there's nothing wrong that
+    different encoder versions produce different output, there unfortunately
+    are use cases where people want to reproduce the exact compressed output,
+    and it would be bad if only a known-to-be-buggy encoder could do that.
+    It's best to not change the output solely to fix this particular issue
+    except for the rare cases where the old code produced broken output.
+    
+    [*] If one knows that one has hit this specific bug, data recovery might
+        be possible by modifying LZMA2 decoder to add 64 KiB to the sizes of
+        very tiny uncompressed chunks. This can be done by adding the
+        following at the end of "case SEQ_COMPRESSED_1:" in lzma2_decoder.c
+        (this might even need 11 instead of 2):
+    
+            if (coder->sequence == SEQ_COPY && coder->compressed_size <= 2)
+                coder->compressed_size += 65536;
+    
+        Note that this will create a new error if LZMA2 stream correctly ends
+        in a tiny uncompressed chunk; it's only a hack for data recovery.
+    
+    Reported-by: Vladimir Kukharenko (GenProof)
+
+ src/liblzma/lz/lz_encoder.h      |  6 ++---
+ src/liblzma/lzma/lzma2_encoder.c | 49 ++++++++++++++++++++++++++++++++++------
+ 2 files changed, 45 insertions(+), 10 deletions(-)
+
+commit 08c80fba1abd89a463e01a444683cfc1011ec054
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-26 15:17:33 +0200
+
+    liblzma: Add comments to the x86 BCJ filter
+
+ src/liblzma/simple/x86.c | 179 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 179 insertions(+)
+
+commit 3c3166e6abcc1b2d9a53ef53ea655759fbd2995f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-26 15:17:33 +0200
+
+    liblzma: Add a speed optimization to the x86 filter
+    
+    Since at least five bytes of input are available, one can compare
+    five bytes until checking for i < size again.
+    
+    If unaligned access is fast, one could use 32-bit reads and check each
+    byte in the uint32_t. On some systems with specific inputs it was
+    slightly faster, but the benefit wasn't big enough and consistent enough
+    compared to this endianness-neutral byte-by-byte version.
+
+ src/liblzma/simple/x86.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+commit e6a3126546064b6dc45568a24385d08fd36f4ed9
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-26 15:17:33 +0200
+
+    liblzma: Fix and revise the x86 BCJ filter
+    
+    If the x86 filter was called with a buffer size exceeding about 4 GiB,
+    with certain inputs it could corrupt data or hang (infinite loop). It
+    was a size_t vs. uint32_t issue that had been introduced when the code
+    was adapted from LZMA SDK; the bug didn't exist in the LZMA SDK code.
+    
+    Most apps (including xz) use small buffers to pass data to and from
+    liblzma. In such apps the bug cannot be triggered.
+    
+    The old code was based on a very old LZMA SDK. Revise the code entirely.
+    The new code is simpler, faster, and more readable than the old version.
+    
+    Reported-by: Vladimir Kukharenko (GenProof)
+    Also-reported-by: GitHub user katie-andtruth
+
+ src/liblzma/simple/x86.c | 122 ++++++++++++++++-------------------------------
+ 1 file changed, 42 insertions(+), 80 deletions(-)
+
+commit 61bc5a621ca7db2616970b9d999ddc789d4aa2d9
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-17 18:37:39 +0300
+
+    liblzma: mt enc: Clarify worker thread error reporting
+    
+    It worked correctly, but it was a bit confusing that on errors
+    a worker thread returned itself to the stack of free threads,
+    and the main thread still accessed that worker_thread struct.
+    Since the access was always to the most recently started thread,
+    there was no risk that the worker could have been reused, but
+    with this commit it's more obvious.
+    
+    Thanks-to: Mar <mardgez13@gmail.com>
+
+ src/liblzma/common/stream_encoder_mt.c | 23 ++++++++++++++++++++++-
+ 1 file changed, 22 insertions(+), 1 deletion(-)
+
+commit 279694f381f9f4d81d55d82ada73ed553196f078
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-25 16:39:54 +0200
+
+    liblzma: mt enc: Tweak a comment
+
+ src/liblzma/common/stream_encoder_mt.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+commit 556cc1f70f096877e2b61991a482744054c2f8a7
+Author: Mar <mardgez13@gmail.com>
+Date:   2026-10-25 14:34:48 +0100
+
+    liblzma: mt enc: Initialize the coder only after the old threads stop
+    
+    stream_encoder_mt_init() set coder->block_size and coder->thread_error
+    before it stopped or ended the worker threads of the previous use of
+    the coder. A worker that had just been started could still read
+    coder->block_size in worker_encode(), and a worker that failed in that
+    window could still set coder->thread_error, which the new stream would
+    then return as its own error.
+    
+    ThreadSanitizer reports the former as a data race in
+    test_stream_encoder_mt (test_bug2).
+    
+    Do the basic initializations after threads_stop() or threads_end().
+    The old block size is then still in coder->block_size when it is
+    compared to the new one.
+
+ src/liblzma/common/stream_encoder_mt.c | 21 ++++++++++-----------
+ 1 file changed, 10 insertions(+), 11 deletions(-)
+
+commit 45a4a72e46f140ab5fd032107992b25bb64004eb
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-17 18:37:39 +0300
+
+    liblzma: mt enc: Add assertions
+
+ src/liblzma/common/stream_encoder_mt.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+commit ddd26d6b0474b77ee2e0a131b03186b7eb96f42f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-17 18:37:39 +0300
+
+    Tests: Add tests for the threaded encoder bugs
+    
+    test_bug1 results in invalid memory writes if the bug fix is reverted.
+    It should consistently crash even without sanitizers.
+    
+    test_bug2 and test_bug3 depend on timing luck. They aren't guaranteed to
+    fail every time or on every system if the bug fixes are reverted.
+    Especially test_bug3 can be difficult to trigger, but I didn't want
+    to increase the iteration count a lot because then the single test
+    would consume most of the execution time of the entire test suite.
+    
+    Thanks-to: Mar <mardgez13@gmail.com>
+
+ tests/Makefile.am              |   2 +
+ tests/test_stream_encoder_mt.c | 195 +++++++++++++++++++++++++++++++++++++++++
+ tests/tests.cmake              |   1 +
+ 3 files changed, 198 insertions(+)
+
+commit e760de811aaf0ddac117a8ef0faa82051b01fd03
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-17 18:37:39 +0300
+
+    liblzma: mt enc: Fix threads_stop(coder, true)
+    
+    threads_stop(coder, true) waited for all workers to be in the THR_IDLE
+    state. However, worker threads self-reset to THR_IDLE before they had
+    done their final cleanup steps. This could result in data corruption
+    or wrong progress indicator information if threaded encoder was
+    reinitialized when lzma_code() hadn't returned LZMA_STREAM_END.
+    
+    Change threads_stop(coder, true) to wait until all initialized threads
+    are in the stack of free threads. (An alternative would have been to
+    set THR_IDLE when both thr->coder->mutex and thr->mutex are locked.)
+    Note that after LZMA_STREAM_END, the threads are already on the stack
+    of free threads.
+    
+    Fixes: de678e0c924a ("liblzma: Add lzma_stream_encoder_mt() for threaded compression.")
+
+ src/liblzma/common/stream_encoder_mt.c | 25 +++++++++++++------------
+ 1 file changed, 13 insertions(+), 12 deletions(-)
+
+commit 2895f1cdbe50020e6ba1ae87b7d2185d5c508430
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-17 18:37:39 +0300
+
+    liblzma: mt enc: Always return workers to coder->threads_free on THR_STOP
+    
+    If the main thread started a worker thread by changing the state from
+    THR_IDLE to THR_RUN, and very soon the main thread told the same worker
+    to stop by setting the state to THR_STOP, and the worker hadn't yet
+    woken up and reacted to THR_RUN, the worker would simply set the state
+    back to THR_IDLE. This was wrong because on THR_STOP the worker needs
+    to return itself to the stack of free threads (thr->coder->threads_free).
+    
+    This bug could result in a deadlock if threaded encoder was reinitialized
+    when lzma_code() hadn't returned LZMA_STREAM_END.
+    
+    Reported-by: Mar <mardgez13@gmail.com>
+    Fixes: de678e0c924a ("liblzma: Add lzma_stream_encoder_mt() for threaded compression.")
+
+ src/liblzma/common/stream_encoder_mt.c | 32 +++++++++++++-------------------
+ 1 file changed, 13 insertions(+), 19 deletions(-)
+
+commit aeaeb79deda7262c82afc88640af992be05414ef
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-17 18:37:39 +0300
+
+    liblzma: mt enc: Don't reuse threads on reinit if block size differs
+    
+    When a worker thread is created, a per-thread input buffer is allocated.
+    Its size is equal to the block size in all threads.
+    
+    On reinitialization, the code didn't check if the new block size is
+    different than the old block size, and reused the threads even if
+    it wasn't. If the new block size was larger than the old one,
+    a buffer overflow would occur.
+    
+    Typically (including in xz), if the encoder state is reused, it is
+    reinitialized with the same options, and then the bug won't be triggered.
+    
+    Reported-by: Mar <mardgez13@gmail.com>
+    Fixes: de678e0c924a ("liblzma: Add lzma_stream_encoder_mt() for threaded compression.")
+
+ src/liblzma/common/stream_encoder_mt.c | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+commit 9dfe57f32f27292064438b50e525da568a28205f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-03 11:52:31 +0200
+
+    xz: Fix comments
+
+ src/xz/signals.c | 6 +++---
+ src/xz/signals.h | 5 ++---
+ 2 files changed, 5 insertions(+), 6 deletions(-)
+
+commit c5257f9d7e8af4282f6455aadaff34a95e92b159
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-01 14:37:39 +0200
+
+    liblzma: Catch invalid internal state in lzma_index_cat()
+    
+    The internal state should be such that LZMA_VLI_UNKNOWN is impossible
+    here, but check for it anyway.
+    
+    Fixes: Coverity CID 464639
+
+ src/liblzma/common/index.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+commit 54682752e1667938da0fd755ffc8fab391d77534
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-12-01 11:59:07 +0200
+
+    CI: Upgrade coverity-scan-action to v1.11.0
+
+ .github/workflows/coverity.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 63335e4ad9f27a013e1c90b488875988d9bd1306
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-30 18:27:38 +0200
+
+    Tests: test_raw: Really fix the build when features are disabled
+
+ tests/test_raw.c | 15 +++++++--------
+ 1 file changed, 7 insertions(+), 8 deletions(-)
+
+commit 7d38ad9fa7f5264f639d5ed98ec2845d8cf319da
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-30 18:17:12 +0200
+
+    Tests: test_raw: Fix the build when features are disabled
+    
+    Fixes: 8d19cef966fc ("Tests: Add a test for the preset dictionary sanitizer issue")
+
+ tests/test_raw.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+commit f24b0ad02d4a60979a567cd5b11edc75c6bd1bdd
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-30 17:07:40 +0200
+
+    xz: Fix EINTR handling in --files and --files0
+    
+    Progress indicator signals (SIGALRM, SIGUSR1, and SIGINFO) and SIGTSTP
+    don't set user_abort. If such a signal was received when waiting for
+    more input from the file specified with --files or --files0, the
+    remaining filenames were ignored and xz went into an infinite loop.
+    xz still reacted to SIGINT and such signals normally.
+    
+    It can be reproduced at least on Linux/glibc:
+    
+        ( echo /dev/null; sleep 2; echo /dev/null ) | xz -vc --files > /dev/null
+
+ src/xz/main.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit 0155305fde65979e0d365b1dfe6f34953fd44acd
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-30 16:29:36 +0200
+
+    Tests: Add a test for lzma_easy_decoder_memusage()
+
+ tests/test_stream_buffer_decode.c | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+commit 661d2c4455a71507db2b23c5fd017fadd0d659c6
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-30 16:22:58 +0200
+
+    liblzma: Make lzma_easy_decoder_memusage() return UINT64_MAX on error
+    
+    See: 777494777069 ("liblzma: Make lzma_easy_encoder_memusage() return UINT64_MAX on error")
+
+ src/liblzma/api/lzma/container.h           | 3 ++-
+ src/liblzma/common/easy_decoder_memusage.c | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+commit 25dcc02ae730b7959ad81a367963222f79c7b5b2
+Author: hyc-alt <250169095+hyc-alt@users.noreply.github.com>
+Date:   2026-11-27 18:48:45 +0800
+
+    Tests: Test lzma_stream_decoder_mt(&strm, NULL)
+    
+    Link: https://github.com/tukaani-project/xz/pull/268
+
+ tests/test_memlimit.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit 3ff4b18811920559d1e51ef9f75b2601d6df2e34
+Author: hyc-alt <250169095+hyc-alt@users.noreply.github.com>
+Date:   2026-11-27 18:48:45 +0800
+
+    liblzma: mt dec: Check for options == NULL
+    
+    Link: https://github.com/tukaani-project/xz/pull/268
+
+ src/liblzma/common/stream_decoder_mt.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+commit 46b84e9bf5a8181573166bfc5048ff211e0d5b8f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-28 17:39:46 +0200
+
+    liblzma: Document lzma_memusage() bugs
+
+ src/liblzma/api/lzma/base.h | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+commit 111f5cb6de0c0afbef5d46a51eeb01eafaa4b8ff
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-28 15:35:56 +0200
+
+    liblzma: mt dec: Set mem_direct_mode before Block decoder init
+    
+    If Block decoder initialization fails due to allocation failure, it's
+    nice if lzma_memusage() will then return the amount of memory that the
+    decoder tried to allocate. Before this commit, the return value was from
+    the previous Block if it used direct mode, or LZMA_MEMUSAGE_BASE (32 KiB).
+
+ src/liblzma/common/stream_decoder_mt.c | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+commit a70538890b3a7102240e3653d65398aa7b3d4ca5
+Author: hyc-alt <250169095+hyc-alt@users.noreply.github.com>
+Date:   2026-11-27 18:48:45 +0800
+
+    Tests: Test the lzma_memusage() bug in lzma_stream_decoder_mt()
+    
+    This fails before the previous commit.
+    
+    Co-authored-by: Lasse Collin <lasse.collin@tukaani.org>
+    Link: https://github.com/tukaani-project/xz/pull/268
+
+ tests/test_memlimit.c | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+
+commit 5b4fff9eb11a57fae5363a40cb77972d04178250
+Author: hyc-alt <250169095+hyc-alt@users.noreply.github.com>
+Date:   2026-11-27 18:48:45 +0800
+
+    liblzma: mt dec: Fix lzma_memusage() after LZMA_MEMLIMIT_ERROR
+    
+    If lzma_code() returned LZMA_MEMLIMIT_ERROR, a call to lzma_memusage()
+    didn't return the required amount of memory (it could return a small
+    value like LZMA_MEMLIMIT_BASE i.e. 32 KiB). Using lzma_memlimit_set()
+    with the bogus value succeeded, but attempting to continue decoding
+    kept failing with LZMA_MEMLIMIT_ERROR.
+    
+    In xz, the nonsense from lzma_memusage() was seen in an error message:
+    
+        $ echo foo | xz > foo.xz
+        $ xz --test --memlimit=5MiB foo.xz
+        xz: foo.xz: Memory usage limit reached
+        xz: 1 MiB of memory is required. The limit is 5 MiB.
+    
+    LZMA_MEMLIMIT_ERROR may be returned at the beginning of SEQ_BLOCK_INIT.
+    There the amount of memory required for the filter chain (and thus the
+    single-threaded direct mode) is available in coder->mem_next_filters.
+    Treat SEQ_BLOCK_INIT specially in _memconfig() and ensure that the
+    reported memusage is at least mem_next_filters.
+    
+    Co-authored-by: Lasse Collin <lasse.collin@tukaani.org>
+    Link: https://github.com/tukaani-project/xz/pull/268
+
+ src/liblzma/common/stream_decoder_mt.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+commit 1be9f848a2bf9f88928b1188ab06a41abb566ce2
+Author: hyc-alt <250169095+hyc-alt@users.noreply.github.com>
+Date:   2026-11-27 18:48:45 +0800
+
+    liblzma: mt dec: Fix a mutex and cond leak
+    
+    Link: https://github.com/tukaani-project/xz/pull/268
+
+ src/liblzma/common/stream_decoder_mt.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+commit 47754726e9303bdd466d084a99dbb7d18297985b
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-28 12:20:28 +0200
+
+    liblzma: mt enc: Refactor when coder->next is assigned
+    
+    It was done this way in mt decoder in the previous commit. simple_coder.c
+    has always done it like this.
+
+ src/liblzma/common/stream_encoder_mt.c | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+commit 01ae8d0f3ed89b485427659132fa34a2c410951d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-28 12:13:46 +0200
+
+    liblzma: mt dec: Fix a double free after mutex or cond init error
+    
+    Reported-by: GitHub user hyc-alt
+    Link: https://github.com/tukaani-project/xz/pull/268
+
+ src/liblzma/common/stream_decoder_mt.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+commit c61d83b20fa2903be438752e827f67232e514f96
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-25 18:36:32 +0200
+
+    liblzma: Free cached memory if new memlimit is low
+    
+    If a decoder was reinitialized with a memory limit that was lower than
+    the size of the cached allocations, the memory usage of the freshly-
+    reinitialized decoder would be above the new limit. Fix by freeing the
+    cached memory if its memory usage is higher than the new limit.
+    
+    Side note: If lzma_memlimit_set() is called with a memlimit that is
+    lower than the size of the cached allocations, the call will fail.
+    It isn't worth it to make lzma_memlimit_set() free the cached allocations
+    to meet the new memlimit.
+
+ src/liblzma/common/alone_decoder.c     |  7 +++++++
+ src/liblzma/common/auto_decoder.c      | 16 ++++++++++++++++
+ src/liblzma/common/lzip_decoder.c      |  7 +++++++
+ src/liblzma/common/stream_decoder.c    |  7 +++++++
+ src/liblzma/common/stream_decoder_mt.c | 11 ++++++++---
+ 5 files changed, 45 insertions(+), 3 deletions(-)
+
+commit d5d2aeee83fc14182b694a80d467e81cdb614f1d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-25 18:36:32 +0200
+
+    liblzma: Make lzma_memusage() account cached memory
+    
+    lzma_stream_decoder(), lzma_alone_decoder(), and lzma_lzip_decoder():
+    If lzma_memusage() was called immediately after a decoder was
+    reinitialized, the memory used by the still-allocated old decoder
+    was ignored and thus the return value was misleading. Once a few
+    bytes of input had been consumed and the memory usage of the new
+    input was known, then the cached allocation was either reused or
+    freed, and lzma_memusage() returned correct information.
+    
+    lzma_stream_decoder_mt() and lzma_auto_decoder() already counted
+    the cached memory this way. To fix the inconsistency, the other
+    three were modified to have this behavior too.
+    
+    This also affects the behavior of lzma_memlimit_set() if it is called
+    immediately after decoder reinitialization. With the decoders that
+    didn't account for the cached memory, lzma_memlimit_set() could be
+    used to set the memlimit to a much smaller value than the amount
+    of cached allocations. Now it will fail with LZMA_MEMLIMIT_ERROR.
+    In practice this shouldn't matter. The main use case is to increase
+    the limit after lzma_code() has returned LZMA_MEMLIMIT_ERROR.
+    Decreasing the limit with lzma_memlimit_set() is possible but it's
+    a bit weird thing to do.
+
+ src/liblzma/common/alone_decoder.c  | 2 +-
+ src/liblzma/common/lzip_decoder.c   | 2 +-
+ src/liblzma/common/stream_decoder.c | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+commit dc424a6cf9a5eaafb6903d5c3c9b003dcb1f1d75
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-25 18:36:32 +0200
+
+    liblzma: Fix lzma_memlimit_get() after reinit of lzma_auto_decoder()
+    
+    If lzma_memlimit_get() was called right after reinitialization with
+    lzma_auto_decoder(), lzma_memlimit_get() returned the old memlimit
+    instead of the current one.
+    
+    In debug builds, this resulted in an assertion failure if the new and
+    old limits weren't equal. The failure occurred with lzma_memusage(),
+    lzma_memlimit_set(), and lzma_memlimit_get() because they all call
+    the same internal function.
+    
+    Reported-by: Pu Cheng
+    Fixes: https://github.com/tukaani-project/xz/pull/266
+
+ src/liblzma/common/auto_decoder.c | 19 ++++++++++++++++---
+ 1 file changed, 16 insertions(+), 3 deletions(-)
+
+commit b60ede03d1c0c5a232583515408da8d2bcfd906c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    Update THANKS
+
+ THANKS | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 3334c36726911f4df5d91c1319036fd9fd282786
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    liblzma: Prefetch the next position's hash buckets
+    
+    This is for HC3, HC4, BT3, and BT4. This can reduce encoding time by
+    a couple of percent.
+    
+    Co-authored-by: Yousef Mahmoud <yosefkhalil610@gmail.com>
+    Closes: https://github.com/tukaani-project/xz/pull/247
+
+ src/liblzma/lz/lz_encoder_mf.c | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+commit 4083cbd8b3ec717e90a26ee614d3affcba016c9c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    liblzma: Reserve memory for match finder prefetching
+    
+    Extra bytes were already reserved for lzma_memcmplen(). Define a new
+    constant LZ_EXTRA_SIZE that is large enough for both lzma_memcmplen()
+    and for prefetching.
+
+ src/liblzma/lz/lz_encoder.c | 23 ++++++++++++-----------
+ 1 file changed, 12 insertions(+), 11 deletions(-)
+
+commit 89afa6290893a461d61c5118c8de90bd91436095
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    liblzma: Add hash table prefetching macros
+    
+    Co-authored-by: Yousef Mahmoud <yosefkhalil610@gmail.com>
+    Link: https://github.com/tukaani-project/xz/pull/247
+
+ src/liblzma/lz/lz_encoder_hash.h | 45 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+commit 7e1474946dad57781f4eb8b4005faf51782664b1
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    liblzma: Some cleanups to the unused hash calculation macros
+    
+    hash_5_calc() didn't even compile.
+
+ src/liblzma/lz/lz_encoder_hash.h | 25 ++++++++++++-------------
+ 1 file changed, 12 insertions(+), 13 deletions(-)
+
+commit 6c0dd306250922b0abe26d78fb479ff9e2c42407
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    liblzma: Use a temporary variable in hash calculation
+
+ src/liblzma/lz/lz_encoder_hash.h | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+commit 8d19cef966fc47ad721985d1f6e679cfeae60b9a
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    Tests: Add a test for the preset dictionary sanitizer issue
+    
+    Before the previous commit, this could fail with -fsanitize=memory or
+    with Valgrind. The only harm of the bug was sanitizer and Valgrind noise.
+
+ tests/Makefile.am |  2 ++
+ tests/test_raw.c  | 78 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/tests.cmake |  1 +
+ 3 files changed, 81 insertions(+)
+
+commit b02fdc66b4f9fcdf2f7316a087ee5e94ae377986
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    liblzma: Silence Valgrind and -fsanitize=memory with a preset dictionary
+    
+    lzma_memcmplen() reads a few extra bytes, but eventually it ignores them.
+    Valgrind and -fsanitize=memory don't see it and still complained about
+    use of uninitialized values. The initialization was in fill_window(), but
+    it had been forgotten from the preset dictionary handling.
+    
+    Fixes: 5db75054e900 ("liblzma: Use lzma_memcmplen() in the match finders.")
+    Reported-by: Yousef Mahmoud <yosefkhalil610@gmail.com>
+    Link: https://github.com/tukaani-project/xz/pull/247#issuecomment-6879866832
+
+ src/liblzma/lz/lz_encoder.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+commit d611e8de3b75fb59c079dd2fc24238a8a696de1d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 18:02:48 +0200
+
+    liblzma: Remove an unneeded memzero()
+    
+    This was in the original version (first commit below) but it didn't have
+    the intended effect. It wasn't removed when the proper fix (second commit
+    below) was added.
+    
+    Fixes: 5db75054e900 ("liblzma: Use lzma_memcmplen() in the match finders.")
+    Fixes: fec88d41e672 ("liblzma: Silence harmless Valgrind errors.")
+
+ src/liblzma/lz/lz_encoder.c | 5 -----
+ 1 file changed, 5 deletions(-)
+
+commit c308e9f27201300fd042d3e7324a21e55c25852f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-23 12:27:47 +0200
+
+    liblzma: Tweak rc_direct() x86-64 assembly
+    
+    This seems slightly faster on modern processors when microbenchmarking.
+    It also needs one fewer temporary variable.
+    
+    rc_direct() is the least hottest thing that has inline assembly, so in
+    practice this change shouldn't make a noticeable difference in speed.
+
+ src/liblzma/rangecoder/range_decoder.h | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+commit 288448f9aa132bbfe0fd74b2081668939dbcffdd
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-17 20:06:27 +0200
+
+    Tests: Add tests for concatenated lzma_index growing too large
+    
+    This fails before the previous commit.
+
+ tests/test_index.c | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+commit e44c4108b83ea0b9387192348f52dd6504327bc9
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-22 19:22:05 +0200
+
+    liblzma: Fix an integer overflow detection in lzma_index_append()
+    
+    If lzma_indexes had been concatenated using lzma_index_cat(),
+    lzma_index_append() didn't detect if the total uncompressed size
+    of the concatenated lzma_index would grow past LZMA_VLI_MAX; it
+    only checked against the last Stream in lzma_index.
+    
+    Typically one doesn't use lzma_index_append() after lzma_index_cat(),
+    so it's likely that few, if any, apps can trigger this bug.
+    
+    Also add a few related assertions.
+    
+    Reported-by: GitHub user katie-andtruth
+
+ src/liblzma/common/index.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+commit 1a544ed520b0059f5e18e2c57be10b53e212917b
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-22 13:36:41 +0200
+
+    Update THANKS
+
+ THANKS | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit b387ea5a87b70fffbb359c63b10f2cbb67733e22
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-17 19:01:18 +0200
+
+    liblzma: Add a null pointer check to lzma_get_progress()
+    
+    If lzma_get_progress() was called when no coder was initialized in
+    the lzma_stream, it would crash due to strm->internal being NULL.
+    Apps shouldn't have any need to call lzma_get_progress() on such
+    lzma_streams, but it must still work.
+    
+    Reported-by: GitHub user katie-andtruth
+    Reported-by: Pu Cheng
+    Closes: https://github.com/tukaani-project/xz/pull/267
+
+ src/liblzma/common/common.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+commit 52b65f131648806254a3566a1dda23df61237c7e
+Author: Pu Cheng <217626997+GeekQAQ@users.noreply.github.com>
+Date:   2026-11-20 03:17:13 +0800
+
+    liblzma: Free memory and reset counters if lzma_easy_encoder() fails
+    
+    If the preset was unsupported, lzma_easy_encoder() returned
+    LZMA_OPTIONS_ERROR without calling lzma_stream_encoder(). If strm was
+    being reused without calling lzma_end() first, the old encoder was
+    left allocated and strm->total_in and strm->total_out weren't reset.
+    
+    lzma/base.h and lzma/container.h say that no memory is left allocated
+    after a failed initialization. Thus an application that follows the docs
+    leaked the old coder.
+    
+    Closes: https://github.com/tukaani-project/xz/pull/265
+
+ src/liblzma/common/easy_encoder.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+commit 5d8a735db7614599a7cd527af739c6e59370e3aa
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-17 19:13:15 +0200
+
+    liblzma: Initialize total_in and total_out even if an error occurs
+    
+    Reported-by: GitHub user katie-andtruth
+    Reported-by: Pu Cheng
+    Link: https://github.com/tukaani-project/xz/pull/265
+
+ src/liblzma/common/common.c | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+commit 8c1f4f33a25fb2f13c31b29fc40e84dcac12045f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-17 18:58:29 +0200
+
+    Tests: Add a test for lzma_easy_encoder_memusage()
+
+ tests/test_stream_buffer_encode.c | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+commit 777494777069958a3fa6189d3a4267d762f0fa65
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-17 18:43:05 +0200
+
+    liblzma: Make lzma_easy_encoder_memusage() return UINT64_MAX on error
+    
+    Very early version of the code used uint32_t and UINT32_MAX. The function
+    name and return type were changed but the error code wasn't.
+    
+    Reported-by: GitHub user katie-andtruth
+
+ src/liblzma/api/lzma/container.h           | 2 ++
+ src/liblzma/common/easy_encoder_memusage.c | 2 +-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+commit 4193f95253d04af7e43b2c3774a521cf1cba49aa
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-17 19:23:30 +0200
+
+    liblzma: Fix lzma_filter_flags_decode() docs about in_pos
+    
+    In this case it's better to change the docs than change the code. While
+    the function is exported, it's primarily used internally in liblzma
+    in lzma_block_header_decode(). There it doesn't matter if *in_pos is
+    updated on error.
+    
+    Reported-by: GitHub user katie-andtruth
+
+ src/liblzma/api/lzma/filter.h | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit d32f00d601f6ccc48bd5b7ba33b4e96f22f49cf6
+Author: Daniel Robbins <drobbins@kernel-seeds.org>
+Date:   2026-08-09 20:17:52 +0300
+
+    Tests: Add a test for Linux cgroup v2 memory.max and cpu.max
+    
+    Co-authored-by: Lasse Collin <lasse.collin@tukaani.org>
+    Link: https://github.com/tukaani-project/xz/pull/235
+
+ tests/Makefile.am          |  2 ++
+ tests/test_linux_cgroup.sh | 68 ++++++++++++++++++++++++++++++++++++++++++++++
+ tests/tests.cmake          | 12 ++++++++
+ 3 files changed, 82 insertions(+)
+
+commit 6f6b25e30401082ae19cd24b73e120ac385eaa1f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-19 19:10:58 +0300
+
+    xz: Cache the result from lzma_cputhreads()
+    
+    Reading Linux cgroup v2 cpu.max is several syscalls. This slightly
+    simplifies hardware.c too.
+
+ src/xz/hardware.c | 30 +++++++++++-------------------
+ 1 file changed, 11 insertions(+), 19 deletions(-)
+
+commit 3d0804faac7a9aaf55f87ef3d43713f4d1b724a1
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-11 12:34:43 +0200
+
+    liblzma: Update API docs to mention cgroup v2 memory.max and cpu.max
+
+ src/liblzma/api/lzma/hardware.h | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+commit 85590511c0081dd834e1c902864b0d7cac2185fc
+Author: Daniel Robbins <drobbins@kernel-seeds.org>
+Date:   2026-08-05 00:25:34 -0400
+
+    tuklib_cgroup: Keep looking for limits in parent cgroups
+    
+    Controller files are exposed to a child only when the controller is
+    enabled in its parent. Thus memory.max or cpu.max may be missing in the
+    process's cgroup even while an ancestor still imposes a limit.
+    
+    Continue walking toward the root after open() fails so such limits
+    aren't missed.
+    
+    Link: https://github.com/tukaani-project/xz/pull/235
+
+ src/common/tuklib_cgroup.c | 32 ++++++++++++++++----------------
+ 1 file changed, 16 insertions(+), 16 deletions(-)
+
+commit a38dc905e20b29d2f59cadf4c67557d8807ec070
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-19 19:10:58 +0300
+
+    tuklib_physmem/cpucores: Support Linux cgroup v2 memory.max and cpu.max
+    
+    If cgroup v2 memory.max is lower than the amount of physical memory,
+    tuklib_physmem() now returns the effective memory.max value. This
+    feels reasonable because memory.max triggers OOM killer just like
+    running out of real RAM does, and memory.max is shared by all processes
+    in the same cgroup.
+    
+    This fixes a similar issue that occurred with resource limits. See
+    the commit e8838b2f5922 ("xz: Look at resource limits when determining
+    the default memlimit"). That change was done in src/xz/hardware.c, not
+    tuklib_physmem.c, because RLIMIT_DATA and RLIMIT_AS are per-process
+    limits and thus xz's memory usage can safely grow fairly close to those
+    limits.
+    
+    Similarly, check for cpu.max in tuklib_cpucores(). There's no point
+    in creating more threads by default than what can effectively be used.
+    
+    Thanks-to: Daniel Robbins <drobbins@kernel-seeds.org>
+    Fixes: https://github.com/tukaani-project/xz/issues/234
+
+ CMakeLists.txt               |   2 +
+ src/common/tuklib_cgroup.c   | 193 +++++++++++++++++++++++++++++++++++++++++++
+ src/common/tuklib_cgroup.h   |  41 +++++++++
+ src/common/tuklib_cpucores.c |  11 +++
+ src/common/tuklib_cpucores.h |   2 +
+ src/common/tuklib_physmem.c  |  10 +++
+ src/common/tuklib_physmem.h  |   5 ++
+ src/liblzma/Makefile.am      |   4 +-
+ 8 files changed, 267 insertions(+), 1 deletion(-)
+
+commit f54febc540607b3bdee0a0e6793355df2a7e9f61
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-08 20:13:57 +0200
+
+    NEWS of 5.8.4: A CVE was never assigned for GHSA-5qpq-xqfv-j9pg
+
+ NEWS | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+commit 9504094f089b3572e6c233a76c6f618f864ca317
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-08 20:13:10 +0200
+
+    Translation: Update Latvian man page translations
+
+ po4a/lv.po | 257 ++++++++++++++++++++++++++++++-------------------------------
+ 1 file changed, 128 insertions(+), 129 deletions(-)
+
+commit f8a2ef0fba09c015c50825349b32acd35e1ccac8
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-08 20:09:15 +0200
+
+    Translations: Update the Latvian translation
+
+ po/lv.po | 137 ++++++++++++++++++++++++++++++++-------------------------------
+ 1 file changed, 69 insertions(+), 68 deletions(-)
+
+commit 941bde613e214522fcba68b1a2baf4068e5d25d7
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-05 19:52:21 +0200
+
+    Tests/CMake: Put decode_byte_by_byte to the same dir as shared liblzma
+    
+    For the reasoning, see the commit 18769dd6927f ("CMake: Don't put test
+    binaries in a subdirectory").
+    
+    Fixes: 13fc756371c5 ("Tests: Add decode_byte_by_byte and use it from test_files.sh")
+
+ tests/test_files.sh | 8 +++++---
+ tests/tests.cmake   | 4 ----
+ 2 files changed, 5 insertions(+), 7 deletions(-)
+
+commit 8926bc6800b01ac4a482dd634499c64fef895037
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-05 19:49:53 +0200
+
+    Tests: Fix test_files.sh to test xzdec with CMake builds too
+    
+    tests/tests.cmake only pass one argument to test_files.sh, but
+    test_files.sh expected a second argument for the xzdec directory.
+    In CMake builds, all executables that depend on liblzma must be
+    in the same directory (due to how Windows searches for DLLs), so
+    one argument is enough.
+
+ tests/test_files.sh | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit cd3e514e5e8f67e5be2b213dfaeaca53f8d80082
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-05 19:15:20 +0200
+
+    CI: Fix MSYS2 MINGW32 build
+    
+    Installing "make" failed:
+    
+        error: target not found: mingw-w64-i686-make
+    
+    It works without explicitly installing "make".
+
+ .github/workflows/msys2.yml | 1 -
+ 1 file changed, 1 deletion(-)
+
+commit 6d5031fdf81b6bb5b718d1d155f252fac18c8a4d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-05 18:45:17 +0200
+
+    Tests: Fix the build when decoders are disabled
+    
+    Fixes: 13fc756371c5 ("Tests: Add decode_byte_by_byte and use it from test_files.sh")
+
+ tests/Makefile.am | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+commit 13fc756371c5e84f11a3ad9d0472dff8dc0cb2ed
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-04 19:30:21 +0200
+
+    Tests: Add decode_byte_by_byte and use it from test_files.sh
+    
+    It exercises some corner cases. Without the previous commit, this fails
+    on good-known_size-with_eopm.lzma.
+
+ tests/Makefile.am           |  1 +
+ tests/decode_byte_by_byte.c | 96 +++++++++++++++++++++++++++++++++++++++++++++
+ tests/test_files.sh         |  9 +++++
+ tests/tests.cmake           | 12 ++++++
+ 4 files changed, 118 insertions(+)
+
+commit 9b4841c671e63d49d210f9753cb118515a381f0a
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-04 18:37:22 +0200
+
+    liblzma: Fix optional LZMA end marker detection
+    
+    When uncompressed size was known and EOPM was allowed, the EOPM could
+    still be rejected with LZMA_DATA_ERROR. It happened when the decoding
+    of the EOPM symbol had been started (eopm_is_valid was set to true),
+    but there wasn't enough input to fully decode the EOPM symbol yet.
+    On the next lzma_code() call with more input, the local variable
+    eopm_is_valid was initialized to false and the EOPM symbol was rejected.
+    
+    Fix by storing eopm_is_valid in *coder. Once it has been set to true, it
+    can never become false again. (NOTE: One needs to be careful. For example,
+    might_finish_without_eopm cannot be put to *coder because a later
+    lzma_code() call might provide less output space than an earlier call,
+    and so might_finish_without_eopm can flip between true and false.)
+    
+    This bug affected (1) decoding of unusual .lzma files and
+    (2) raw decoding with LZMA_FILTER_LZMA1EXT when the flag
+    LZMA_LZMA1EXT_ALLOW_EOPM is set. Support for (1) was added in
+    5.2.6 (2022-08-12) but due to this bug it didn't always work.
+    Support for (2) was added in 5.3.5beta (2022-12-01).
+    
+    Fixes: 9595a3119b9f ("liblzma: Add optional autodetection of LZMA end marker.")
+    Fixes: https://github.com/tukaani-project/xz/issues/260
+    Reported-by: GitHub user tiendc
+
+ src/liblzma/lzma/lzma_decoder.c | 23 ++++++++++++-----------
+ 1 file changed, 12 insertions(+), 11 deletions(-)
+
+commit 60cf42d12337d03497d45b7b609a66b92eccf36d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-04 12:44:56 +0200
+
+    xz: Update comments about timestamps in struct stat
+
+ src/xz/file_io.c | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+commit ae7659c43c7941dc846302504f92a63806227848
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-04 12:18:04 +0200
+
+    xzdiff: Fix generation of the temporary filename
+    
+    It didn't regonize .gz, .zst, or .lz4 suffixes. For example,
+    
+        xzdiff -u foo.gz bar.gz
+    
+    displayed "/tmp/xzdiff.xxxxxxxxxx/xzdiff" as the second filename
+    instead of "/tmp/xzdiff.xxxxxxxxxx/bar". The first filename displayed
+    is still "-" because only one temporary file is used.
+    
+    The use of a temporary file is a fallback method that isn't used on most
+    systems. When /dev/fd is available, the filenames are "/dev/fd/5" and "-".
+
+ src/scripts/xzdiff.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 9ad104e1a90fef33aafeae73f50764ea6f43e9c7
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-04 12:03:03 +0200
+
+    Translations: Add Latvian man page translations
+
+ po4a/lv.po     | 3907 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ po4a/po4a.conf |    2 +-
+ 2 files changed, 3908 insertions(+), 1 deletion(-)
+
+commit 794fdb3011a8a79c02135fe52fb9a852a695cc8d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-03 19:01:21 +0200
+
+    Translations: Update Chinese (simplified) translation
+
+ po/zh_CN.po | 631 ++++++++++++------------------------------------------------
+ 1 file changed, 125 insertions(+), 506 deletions(-)
+
+commit 7e99e8d3e2921588c4be706c213a1fbfa34bd9a4
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-11-03 18:47:32 +0200
+
+    Translations: Add Chinese (simplified) man page translations
+
+ po4a/po4a.conf |    2 +-
+ po4a/zh_CN.po  | 3911 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 3912 insertions(+), 1 deletion(-)
+
+commit 9af25400834aede88f1bc77b8524fcba10f15651
+Author: Collin Funk <collin.funk1@gmail.com>
+Date:   2026-10-17 21:36:10 -0700
+
+    Landlock: Support ABI version 10
+    
+    Like TCP sockets, we do not need UDP sockets.
+    
+    Co-authored-by: Lasse Collin <lasse.collin@tukaani.org>
+    Closes: https://github.com/tukaani-project/xz/pull/257
+
+ src/common/my_landlock.h | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
+
+commit 212937db489d57b812260e34b4933135c98c60f3
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-28 12:52:28 +0200
+
+    Update THANKS
+
+ THANKS | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 9e3a31f2fe7263d8c5397774af11b15bfbf7d2b7
+Author: Ali Ahmet Memiş <aliamemis@disroot.org>
+Date:   2026-10-24 21:57:35 +0300
+
+    Tests: test_scripts.sh: Test xzdiff with one operand
+    
+    The _z test is skipped if gzip isn't available.
+    
+    Closes: https://github.com/tukaani-project/xz/pull/258
+
+ .gitignore            |  3 +++
+ tests/Makefile.am     |  3 ++-
+ tests/test_scripts.sh | 19 +++++++++++++++++++
+ 3 files changed, 24 insertions(+), 1 deletion(-)
+
+commit 1b1a508859da7cd53a0567158b0fe9143d1408c1
+Author: Ali Ahmet Memiş <aliamemis@disroot.org>
+Date:   2026-10-24 21:57:29 +0300
+
+    xzdiff: Fix the one-operand case with the _z suffix
+    
+    The _z suffix was accepted when only one file was given, but the expr
+    that removes the suffix requires a - or . before it. FILE became empty:
+    
+    $ xzdiff foo_z
+    diff: '': No such file or directory
+    
+    Link: https://github.com/tukaani-project/xz/pull/258
+
+ src/scripts/xzdiff.in | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit 5a0dbb19c6d0d1913233f7d3ecce96e8f0168584
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-28 10:11:50 +0200
+
+    xz: Silence a warning from Clang 23 when threading is disabled
+    
+    src/xz/hardware.c:29:13: warning: variable 'use_mt_mode_with_one_thread' set but not used [-Wunused-but-set-global]
+       29 | static bool use_mt_mode_with_one_thread = false;
+          |             ^
+
+ src/xz/hardware.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+commit 299eb5c3f597f107fd6019bf156885ac8bfaa5ea
+Author: LinkTheOperatorMatrix <linktheoperatormatrix@gmail.com>
+Date:   2026-10-16 00:25:12 +0300
+
+    CMake: Fix wrong variable name in the MicroLZMA test condition
+    
+    tests.cmake checked DECODERS instead of XZ_DECODERS. With
+    XZ_MICROLZMA_DECODER=OFF, test_microlzma was incorrectly added
+    to the list of tests, which resulted in a build failure.
+    
+    Closes: https://github.com/tukaani-project/xz/pull/255
+
+ tests/tests.cmake | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 49b372b938df92fbcd12e2389f75808de1457c9d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-13 19:04:47 +0300
+
+    xz: Silence a Clang warning on Windows
+    
+    From Clang 23.1.3:
+    
+    src/xz/file_io.c:108:13: error: variable 'try_sparse' set but not used [-Werror,-Wunused-but-set-global]
+      108 | static bool try_sparse = true;
+          |             ^
+
+ src/xz/file_io.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit b355a311406e8889af00365e903243e96909c1ca
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-10 16:59:30 +0300
+
+    Tests: Add test file bad-1-powerpc-1.xz
+
+ tests/files/README             |   3 +++
+ tests/files/bad-1-powerpc-1.xz | Bin 0 -> 60 bytes
+ 2 files changed, 3 insertions(+)
+
+commit 65e97f4826a57bb8fad05e1725e58de4acc88e89
+Author: fhgffy <102001626+fhgffy@users.noreply.github.com>
+Date:   2026-10-05 00:24:36 +0800
+
+    lzmainfo: Open named files in binary mode
+    
+    On native Windows, lzmainfo opened named .lzma files in text mode while
+    stdin was already binary. The C runtime treats 0x1A as EOF and translates
+    CRLF in the 13-byte header. A valid file with a known uncompressed size
+    of 26 bytes failed with "File is too small to be a .lzma file"; a known
+    size of 2573 bytes was incorrectly reported as 10 bytes. Reading the same
+    files through stdin or - reported the correct sizes.
+    
+    Closes: https://github.com/tukaani-project/xz/pull/253
+
+ src/lzmainfo/lzmainfo.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 4ea5cd06c5d5c7e18f466c801ac40fcecafd6d97
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-06 22:24:55 +0300
+
+    Translations: Add Chinese (traditional) man page translations
+
+ po4a/po4a.conf |    2 +-
+ po4a/zh_TW.po  | 3904 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 3905 insertions(+), 1 deletion(-)
+
+commit 6d4309bd5fd8973109954a74e0eb87e14060e6b7
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-03 14:58:03 +0300
+
+    Translations: Add Latvian translation
+
+ po/LINGUAS |    1 +
+ po/lv.po   | 1271 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 1272 insertions(+)
+
+commit 364ccb0f208b87a34b0be23b21d28f1098ad28a8
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-10-03 14:25:27 +0300
+
+    Translations: Update the Spanish translation
+
+ po/es.po | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+commit 3b1efb04d17c3a9ef7f473d73af13f1531428ffe
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 22:37:17 +0300
+
+    Tests: Fix test_files.sh failure with --disable-xz
+    
+    Reported-by: Otto Kekäläinen
+    Fixes: 7f539d14484e ("Tests: Test that integer overflow in xz --list totals is caught")
+    Fixes: https://github.com/tukaani-project/xz/issues/244
+
+ tests/test_files.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 318fbc79be1209dcff88519f2e8b5a37b9cefc77
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 17:57:34 +0300
+
+    doc/SHA256SUMS: Add 5.8.4
+
+ doc/SHA256SUMS | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+commit d3e650e63c110e830fd5391e7f8b45df0b91d3da
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 17:30:48 +0300
+
+    Bump version and soname for 5.8.4
+
+ src/liblzma/Makefile.am        | 2 +-
+ src/liblzma/api/lzma/version.h | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+commit 44a7fbdbe4b6b75854df2f073cd0815abf6a6beb
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 20:31:20 +0300
+
+    Add NEWS for 5.8.4
+
+ NEWS | 139 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 139 insertions(+)
+
+commit 0d30919e735a59ce0a029c00566c2f1463c7ac80
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 15:19:46 +0300
+
+    Translations: Run po4a/update-po
+    
+    This is to keep the files in release tarballs similar to the files
+    in the Git repository.
+
+ po4a/fr.po    |  9 ++-------
+ po4a/pt_BR.po | 14 +++++++-------
+ 2 files changed, 9 insertions(+), 14 deletions(-)
+
+commit b33ffadd16553bdc423b24f2529d290a8103ece4
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 15:08:00 +0300
+
+    Translations: Run "make -C po update-po"
+    
+    16 translations weren't updated after 102ea0ed1290 ("xz: Make it an error
+    if the totals in xz --list exceed UINT64_MAX").
+
+ po/ca.po    | 6 +++++-
+ po/cs.po    | 6 +++++-
+ po/da.po    | 6 +++++-
+ po/eo.po    | 6 +++++-
+ po/es.po    | 6 +++++-
+ po/fi.po    | 6 +++++-
+ po/fr.po    | 6 +++++-
+ po/hu.po    | 6 +++++-
+ po/ka.po    | 6 +++++-
+ po/pt_BR.po | 6 +++++-
+ po/sr.po    | 6 +++++-
+ po/sv.po    | 6 +++++-
+ po/tr.po    | 6 +++++-
+ po/vi.po    | 6 +++++-
+ po/zh_CN.po | 6 +++++-
+ po/zh_TW.po | 6 +++++-
+ 16 files changed, 80 insertions(+), 16 deletions(-)
+
+commit df5bfb4547ec6f3e3ad28ba2ece5f89ebf8d38c6
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    Tests: Add a fuzzer for .xz Index decoding
+    
+    Normal .xz decoding uses lzma_index_hash, so this new fuzzer doesn't
+    overlap with the existing fuzzers.
+
+ tests/ossfuzz/fuzz_decode_index.c | 66 +++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 66 insertions(+)
+
+commit 65198524f0e2a4a5670ca86b316e50dbd185fbd4
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    Tests: Make some memory allocations fail in fuzzers
+
+ tests/ossfuzz/fuzz_common.h           | 37 +++++++++++++++++++++++++++++++++++
+ tests/ossfuzz/fuzz_decode_alone.c     |  6 ++++--
+ tests/ossfuzz/fuzz_decode_stream.c    |  6 ++++--
+ tests/ossfuzz/fuzz_decode_stream_mt.c |  6 ++++--
+ tests/ossfuzz/fuzz_encode_stream.c    |  4 ++++
+ 5 files changed, 53 insertions(+), 6 deletions(-)
+
+commit d4217668a79e6ca440e673115155559c81e89b84
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    Tests: Reinitialize decoders twice in fuzzers
+
+ tests/ossfuzz/fuzz_decode_alone.c     | 27 +++++++++-------
+ tests/ossfuzz/fuzz_decode_stream.c    | 58 +++++++++++++++++++++--------------
+ tests/ossfuzz/fuzz_decode_stream_mt.c | 30 ++++++++++++------
+ 3 files changed, 71 insertions(+), 44 deletions(-)
+
+commit 9c3661926e8b7e9ee38b687cb197a0e98ecd3fb4
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    Tests: fuzz_common.h: Reset next_out and avail_out
+    
+    It matters if the same lzma_stream is reused.
+
+ tests/ossfuzz/fuzz_common.h | 3 +++
+ 1 file changed, 3 insertions(+)
+
+commit 16f309314488c601daad2689924117a43a8ccbde
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    Tests: Adjust coding style in fuzzers
+
+ tests/ossfuzz/fuzz_common.h        | 3 ++-
+ tests/ossfuzz/fuzz_decode_alone.c  | 1 +
+ tests/ossfuzz/fuzz_decode_stream.c | 1 +
+ 3 files changed, 4 insertions(+), 1 deletion(-)
+
+commit c3b290c3dc536d16884a6c695618eb08fdbc700a
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    liblzma: Make lzma_simple_coder_init() reinit-safe after alloc failure
+    
+    lzma_raw_coder_init() always calls lzma_next_end() if an error occurs
+    in filter initialization, and no other code path can call
+    lzma_simple_coder_init(), so this change doesn't fix any bug.
+    This is just to reduce likelyhood of future bugs.
+
+ src/liblzma/simple/simple_coder.c | 20 +++++++++++---------
+ 1 file changed, 11 insertions(+), 9 deletions(-)
+
+commit ff834f25ae4f9b3e6270d41b4c843b8b1183346c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    Tests: Test lzma_alone_decoder() reuse after dictionary allocation failure
+    
+    This test crashes if both of the two previous commits are reverted.
+
+ tests/Makefile.am          |  2 +
+ tests/test_alone_decoder.c | 96 ++++++++++++++++++++++++++++++++++++++++++++++
+ tests/tests.cmake          |  1 +
+ 3 files changed, 99 insertions(+)
+
+commit e5e63d50eac1b4357a5a7a0abd3c5f99a5c47881
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    liblzma: Clean up after a filter chain initialization error
+    
+    Filter coders are initialized using lzma_next_filter_init(). If filter
+    chain initialization fails, the entire filter chain should be cleaned up
+    with lzma_next_end(). lzma_raw_encoder_init() and lzma_raw_decoder_init()
+    have always done this via lzma_raw_coder_init() in filter_common.c.
+    (Separate cleanup is weird, but it must have made sense to the young me.)
+    
+    The following decoders initialize LZMA1 filter directly without using the
+    raw filter chain API. This avoids needlessly pulling in all other filters
+    when a program is linked against static liblzma. These functions didn't
+    call lzma_next_end() after an initialization error, which left the state
+    available for later reinitialization.
+    
+      - lzma_alone_decoder()
+      - lzma_lzip_decoder()
+      - lzma_auto_decoder() [*]
+      - lzma_microlzma_decoder()
+    
+    [*] lzma_auto_decoder() is only indirectly affected due to the first two
+        functions. lzma_auto_decoder() itself doesn't need a fix.
+    
+    There are also encoder functions that initialize the LZMA1 encoder
+    directly. They don't have this issue because the whole lzma_stream
+    is cleaned up when encoder initialization fails.
+    
+    Reported-by: GitHub user christos-cantina-security (christos-spearbit)
+
+ src/liblzma/common/alone_decoder.c     | 8 ++++++--
+ src/liblzma/common/lzip_decoder.c      | 8 ++++++--
+ src/liblzma/common/microlzma_decoder.c | 8 ++++++--
+ 3 files changed, 18 insertions(+), 6 deletions(-)
+
+commit fe4d763d566a38ad61d4c5022520c25578a3a464
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-09 14:14:40 +0300
+
+    liblzma: Make lzma_lz_decoder_init() safe to reinit after alloc failure
+    
+    If memory allocation fails and the resulting coder state is reused,
+    ensure that memory allocation is attempted again. However, coders that
+    are initialized via lzma_next_filter_init() shouldn't be reinitialized
+    after failure; they should be cleaned up with lzma_next_end().
+    
+    Reported-by: GitHub user christos-cantina-security (christos-spearbit)
+
+ src/liblzma/lz/lz_decoder.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 9fc6f5cd8774ebef8d4e030f7081fb6984c0dc3f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-09-04 12:13:43 +0300
+
+    liblzma: mt dec: Clarify comments about mutex usage
+
+ src/liblzma/common/stream_decoder_mt.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit c6e3aadbb510e44cecfe870408ecfea1d1ca792c
+Author: Trithem90 <149891156+Trithem90@users.noreply.github.com>
+Date:   2026-09-03 19:52:23 +0200
+
+    liblzma: mt dec: Protect progress_in update with mutex
+    
+    Worker threads update coder->progress_in while holding coder->mutex, but
+    the main thread updated the same field without the mutex while decoding
+    the next Block Header. ThreadSanitizer reported the concurrent writes and
+    lzma_get_progress() under-reported input progress by one Block.
+    
+    All other coder->progress_in/progress_out accesses in stream_decode_mt()
+    are done when the worker threads aren't active, so only the access in
+    SEQ_BLOCK_HEADER needs to lock coder->mutex.
+    
+    Co-authored-by: Lasse Collin <lasse.collin@tukaani.org>
+    Fixes: 4cce3e27f529 ("liblzma: Add threaded .xz decompressor.")
+    Closes: https://github.com/tukaani-project/xz/pull/243
+
+ src/liblzma/common/stream_decoder_mt.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+commit 5121d1aed8107a113d7665b6d4f26b6187949f3d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-31 20:35:04 +0300
+
+    Tests: Add tests for single-call .xz encoding
+    
+    Thanks-to: GitHub user androvonx95
+    Closes: https://github.com/tukaani-project/xz/pull/231
+
+ tests/Makefile.am                 |   2 +
+ tests/test_stream_buffer_encode.c | 264 ++++++++++++++++++++++++++++++++++++++
+ tests/tests.cmake                 |   1 +
+ 3 files changed, 267 insertions(+)
+
+commit 28a66a3d1b6af89ed6ee841384c339629fda8264
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-20 16:40:01 +0300
+
+    Translations: Update the Italian translation
+
+ po/it.po | 17 ++++++++++-------
+ 1 file changed, 10 insertions(+), 7 deletions(-)
+
+commit c6c425829c8635a243211cbc14dd34a042a7f796
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-20 16:38:42 +0300
+
+    liblzma: LZMA2 decoder: Be more strict about compressed chunk size
+    
+    It wasn't really a bug, but it's good to be more strict.
+    
+    Side effects ("downsides" would be a too strong word):
+    
+      - Now the LZMA decoder has to use the slow path at the end of every
+        LZMA2 chunk even when the read position isn't close to &in[in_size].
+        This doesn't matter in practice.
+    
+      - If a chunk header was corrupt exactly so that the compressed size is
+        too small, now fewer bytes of uncompressed data can be recovered.
+    
+    Reported-by: GitHub user christos-spearbit
+
+ src/liblzma/lzma/lzma2_decoder.c | 25 +++++++++++++++++++++++--
+ 1 file changed, 23 insertions(+), 2 deletions(-)
+
+commit c077edfd1867b473a38fb2283c6cac545a9ea857
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-19 22:58:43 +0300
+
+    Translations: Update the Polish translation
+
+ po/pl.po | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+commit 936e72e20e18cf0a637f2aa9d87f278d7a82df9d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-19 20:26:37 +0300
+
+    Translations: Update the German translation
+
+ po/de.po | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+commit 11334a5d4d5ea3e8b2a3cbce74c1062d25cef772
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-19 19:07:34 +0300
+
+    Translations: Update the Korean translation
+
+ po/ko.po | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+commit 7b9955d0aaa10edbe9a71e54d16c28fdc8b60725
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-19 19:05:42 +0300
+
+    Translations: Update the Portuguese translation
+
+ po/pt.po | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+commit 9ed91f3afe50fd21051af3b31139466ebfa6b20a
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-19 14:03:55 +0300
+
+    Translations: Update the Dutch translation
+
+ po/nl.po | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+commit e38f738e5cc5b72afc160285e65f5973f44db2fb
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-18 20:20:57 +0300
+
+    Translations: Update the Romanian translation
+
+ po/ro.po | 16 +++++++++++-----
+ 1 file changed, 11 insertions(+), 5 deletions(-)
+
+commit f9a0f80e35aff05871bedea040b8b82fba386829
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-18 18:20:17 +0300
+
+    Translations: Update the Croatian translation
+
+ po/hr.po | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+commit b1b54af595926744e5bf999c2a8c7a6a23ad238a
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-18 13:05:22 +0300
+
+    Translations: Update the Ukrainian translation
+
+ po/uk.po | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+commit 0072f6c9bcb69e11638f036fb7d6b54ff3c494e8
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-17 20:31:41 +0300
+
+    Translations: Restore SPDX license identifier to pt_BR.po
+    
+    Fixes: 8d13dd61ecb7 ("Translations: Update the Brazilian Portuguese translation")
+
+ po/pt_BR.po | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit 7f539d14484ee0fde7c1290ae22eebe739bc92cf
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 19:50:05 +0300
+
+    Tests: Test that integer overflow in xz --list totals is caught
+
+ tests/test_files.sh | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+commit 490ca91153c24812bcef1f657220af1a4525eeb1
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 19:50:05 +0300
+
+    Tests: Add test file bad-1-index-huge-uncomp.xz
+
+ tests/files/README                     |   5 +++++
+ tests/files/bad-1-index-huge-uncomp.xz | Bin 0 -> 72 bytes
+ 2 files changed, 5 insertions(+)
+
+commit 102ea0ed1290869f3af53009f98def030c6b6cd0
+Author: xordanblu <jordygarciamorales@gmail.com>
+Date:   2026-08-15 19:50:05 +0300
+
+    xz: Make it an error if the totals in xz --list exceed UINT64_MAX
+    
+    If at least three files are passed to xz --list, the totals might exceed
+    the range of uint64_t. Previously wrong totals were displayed in this
+    case. Now an error is shown as soon as an overflow would occur, and the
+    remaining files aren't processed. In most other cases an error doesn't
+    prevent xz from processing the remaining files, but in this case it
+    feels OK because (1) the error should be very rare, (2) it keeps the
+    code slightly simpler, and (3) with xz --robot --list the caller will
+    likely ignore the output anyway when xz exits with a non-zero status.
+    
+    Co-authored-by: Lasse Collin <lasse.collin@tukaani.org>
+    Fixes: https://github.com/tukaani-project/xz/pull/240
+
+ src/xz/list.c | 34 +++++++++++++++++++++++++++++-----
+ 1 file changed, 29 insertions(+), 5 deletions(-)
+
+commit 29f9ca3dbcebffd88fb55030db4fc0fcb1f66234
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 19:42:55 +0300
+
+    liblzma: index.c 4/4: Reverse the tree building for index_streams
+    
+    lzma_index_cat() is used by lzma_file_info_decoder() and by a few apps
+    that were written before lzma_file_info_decoder() existed (it was added
+    in 5.3.1alpha). The most common use case for these functions is xz --list.
+    The other use case is random access decoding.
+    
+    When decoding Index fields from multi-Stream .xz files, lzma_index_cat()
+    is used to concatenate the decoded lzma_index structures. Such decoding
+    starts from the last Stream in the file and stops at the first Stream in
+    the file, so lzma_index_cat() is called with the most recently decoded
+    Stream as the destination argument while the source argument contains all
+    other Streams that have been decoded so far. That is, the typical use case
+    is lzma_index_cat(one_stream, many_streams, NULL).
+    
+    With the old code, lzma_index_cat() appended Streams from src into dest
+    one at a time and updated their absolute offsets at the same time.
+    When a .xz file contained many Streams, the number of Streams in
+    the source argument grew for each call, which created a performance
+    problem if the file contained an unusually large number of Streams
+    (over 10,000). (A large number of Blocks isn't a problem.)
+    
+    Make lzma_index_cat() prepend the index_streams from dest to src
+    instead of appending from src to dest. Use the _bias members to adjust
+    the offsets of the existing index_streams in src.
+    
+    Change the numbering in index_stream.number from 1, 2, 3, ... to
+    ...., 2, 1, 0. That is, internally the last index_stream is now 0.
+    
+    Now lzma_index_cat() needs to update all Streams from dest instead from
+    src, which keeps the normal use case fast. Obviously the performance
+    problem still exists, but now it's in the opposite situation (repeated
+    calls of lzma_index_cat(many_streams, one_stream, NULL)). This should
+    be acceptable because there should be no use cases where doing it would
+    be useful. A full fix would require a more complex patch.
+    
+    As an alternative, I tried a rewrite of index.c that replaces the trees
+    with plain arrays and realloc(). It's smaller and simpler, but it's
+    still somewhat complex because the API is too flexible compared to what
+    functionality is actually needed. I didn't merge that version because
+    a rewrite has a higher risk of regressions, and in some corner cases
+    the peak memory usage was considerably higher than with the old code
+    (if a custom lzma_allocator is used, realloc() has to be emulated with
+    alloc + memcpy + free, and native realloc() might need to do that too),
+    and large preallocations make it unclear what lzma_index_memusage() and
+    lzma_index_memused() should return.
+    
+    Below is an example where xz --list became too slow before this commit.
+    Pass 18 or 20 instead of 16 to seq, and xz effectively hangs.
+    
+        true | xz > big.xz
+        for I in $(seq 16)
+        do
+            cat big.xz big.xz > tmp.xz
+            mv tmp.xz big.xz
+            echo ====
+            echo $I
+            time xz -l big.xz
+        done
+    
+    Reported-by: Omkhar Arasaratnam
+
+ src/liblzma/common/index.c | 105 +++++++++++++++++++++++----------------------
+ 1 file changed, 54 insertions(+), 51 deletions(-)
+
+commit 869f0e85a8aa5ec30cc5f30c14e2a27cfa0485cf
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 19:42:55 +0300
+
+    liblzma: index.c 3/4: Add index_tree_prev()
+
+ src/liblzma/common/index.c | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+commit 0543606d156c3bd3bb5b1c08b848b4cbb794c094
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 19:42:55 +0300
+
+    liblzma: index.c 2/4: Make index_tree_append support prepending too
+
+ src/liblzma/common/index.c | 72 +++++++++++++++++++++++++++++-----------------
+ 1 file changed, 46 insertions(+), 26 deletions(-)
+
+commit 59cac26b8002377fb0d931e9951607d0b84bc67d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 19:42:55 +0300
+
+    liblzma: index.c 1/4: Add bias members
+    
+    In this commit the biases are still constant.
+
+ src/liblzma/common/index.c | 54 ++++++++++++++++++++++++++++++++++------------
+ 1 file changed, 40 insertions(+), 14 deletions(-)
+
+commit f8f53ca1fbe41e7a17844c762590c01eb701824c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 18:55:25 +0300
+
+    CI: MSVC: Build shared liblzma
+
+ .github/workflows/msvc.yml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+commit 8697fcc82389255eb2f6de69105f05a2a7262155
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 18:55:25 +0300
+
+    Update .gitignore
+
+ .gitignore | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 18769dd6927f16562008aee01ab1466c3035110e
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-15 18:55:25 +0300
+
+    CMake: Don't put test binaries in a subdirectory
+    
+    This can matter on Windows:
+    
+     - MSVC puts the binaries into subdirectories based on build type
+       (like "Debug" or "Release"), and then the test executables won't
+       find liblzma.dll because it's not in the working directory from
+       which the tests are run.
+    
+     - With mingw-w64, liblzma.dll was in the working directory so the test
+       executables worked. However, the if the system happened to have
+       liblzma.dll in, for example, the Windows directory, then the DLL
+       search order might pick that instead.
+    
+    Putting the shared library and test executables in the same directory
+    avoids these problems.
+    
+    Reported-by: Frank <mail@franku.nl>
+    Fixes: https://github.com/tukaani-project/xz/pull/239
+
+ tests/tests.cmake | 12 +++++-------
+ 1 file changed, 5 insertions(+), 7 deletions(-)
+
+commit c8b8ab2ef1eb0a0217ad2027d7f5d242ceb944d3
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-09 16:11:13 +0300
+
+    liblzma: Fix a theoretical integer overflow in lzma_index_cat()
+    
+    To trigger it, one would need to successfully allocate hundreds of
+    gigabytes of memory.
+
+ src/liblzma/common/index.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+commit 1a4a4df3669453e9c80235baffa13e4dd1358bc8
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-09 16:11:13 +0300
+
+    Tests: test_index: Test lzma_index_memusage(STREAMS_MAX, 1)
+
+ tests/test_index.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit d31b473917a4270f5bb00fbf52598d4f3c143f7c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-09 16:11:03 +0300
+
+    liblzma: index.c: Define STREAMS_MAX
+
+ src/liblzma/common/index.c | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+commit 93372479ec052e6cd1ef7b3d9ed8a96781fec155
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-24 21:23:31 +0300
+
+    Tests: test_index: Extend _dup + _cat testing
+
+ tests/test_index.c | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+commit a967036afbf56208cbe30fc27ec732ced7ebe4c8
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-24 21:23:31 +0300
+
+    liblzma: Index decoder: Detect a too large allocation earlier
+    
+    Previously, if an Index had more than PREALLOC_MAX Records, then
+    allocations were done in PREALLOC_DEFAULT chunks (512 Records).
+    That makes little sense in practice because it's likely that one
+    would run out of address space later. Return LZMA_MEM_ERROR error
+    pre-emptively if PREALLOC_MAX would be exceeded.
+
+ src/liblzma/common/index.c         | 6 +++---
+ src/liblzma/common/index.h         | 4 +++-
+ src/liblzma/common/index_decoder.c | 5 ++++-
+ 3 files changed, 10 insertions(+), 5 deletions(-)
+
+commit 9be8d5c91fc33c755823c9f7aac7560dbfea7f91
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-08-04 17:59:43 +0300
+
+    Update THANKS
+
+ THANKS | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit d16c31196e4c1fd4a76c960a5c7db261075e4db1
+Author: Darren Carreras <283775510+carrerasdarren-cell@users.noreply.github.com>
+Date:   2026-07-27 22:13:09 -0400
+
+    Tests: Add a test for the lzma_index_dup() + lzma_index_checks bug()
+    
+    Link: https://github.com/tukaani-project/xz/pull/238
+
+ tests/test_index.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+commit c57500bda55f61936c9d3afb701d42e92fc8508b
+Author: Darren Carreras <283775510+carrerasdarren-cell@users.noreply.github.com>
+Date:   2026-07-27 22:13:09 -0400
+
+    liblzma: Preserve check statistics in lzma_index_dup()
+    
+    lzma_index_dup() copied the per-Stream flags but not the cached bitmask
+    for all Streams except the last one. As a result, lzma_index_checks() on
+    a duplicated multi-Stream Index reported only the Check type of its
+    final Stream.
+    
+    Fixes: https://github.com/tukaani-project/xz/pull/238
+
+ src/liblzma/common/index.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 6097929ae8f8c2a1714aacd844a8e9747b071cdc
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-21 13:56:42 +0300
+
+    Update THANKS
+
+ THANKS | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit 4b9b827117cecd7571c0952b501fa84c4bd7e5fb
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-21 13:50:13 +0300
+
+    xz: Free the filename read from the file specified with --files/--files0
+    
+    Like the previous commit, this cleans up leak detection slightly.
+    Otherwise it doesn't matter because xz is going to exit soon anyway.
+
+ src/xz/main.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+commit 7bd6d63b0c0cf2a0c4b609014c49e66d5199e385
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-21 13:32:05 +0300
+
+    xz: Free the filename allocated for --files or --files0
+    
+    This cleans up leak detection slightly. Otherwise it doesn't matter
+    because xz is going to exit soon anyway.
+    
+    Reported-by: Phuc An
+    Fixes: https://github.com/tukaani-project/xz/pull/232
+
+ src/xz/args.c | 2 +-
+ src/xz/args.h | 2 +-
+ src/xz/main.c | 4 +++-
+ 3 files changed, 5 insertions(+), 3 deletions(-)
+
+commit 0877609467a81fb831a3bcbcea732d20582a58b9
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-21 12:58:45 +0300
+
+    liblzma: Fix input_size_max in lzma_index_buffer_decode()
+    
+    If *in_pos > 0, the condition became more relaxed than it needed to be.
+    
+    Fixes: 5005914f1acf ("liblzma: Index decoder: Reject an obviously-bad Number of>
+    Fixes: 0352dc7929b1 ("liblzma: Silence a compiler warning")
+
+ src/liblzma/common/index_decoder.c | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+commit d4edae32b6f1d34d68f3ac8917c20d0191e0cfcd
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 22:29:58 +0300
+
+    Tests: Fix test_index.c when encoding support is disabled
+    
+    Fixes: 10dfae83fd3b ("Tests: test_index: Add a test for the Index decoder memusage bug")
+
+ tests/test_index.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit 0352dc7929b19f17afcdafae49ec86156cc31462
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 22:14:05 +0300
+
+    liblzma: Silence a compiler warning
+    
+    Fixes: 5005914f1acf ("liblzma: Index decoder: Reject an obviously-bad Number of Records better")
+
+ src/liblzma/common/index_decoder.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit 47c44e90089de546619d927dba190f0100df4eda
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 20:00:06 +0300
+
+    Tests: test_index: Test the stricter Number of Records condition
+
+ tests/test_index.c | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+commit a9c92328bdee9b9afc2d8a0a300ad66d8edcf801
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 20:00:06 +0300
+
+    Tests: Add test file bad-0-index-1.xz
+
+ tests/files/README           |   3 +++
+ tests/files/bad-0-index-1.xz | Bin 0 -> 32 bytes
+ 2 files changed, 3 insertions(+)
+
+commit 006126aca97b5f5b6bacd549787b18c1e9ce1908
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 20:00:06 +0300
+
+    Revert "liblzma: Add internal constant INDEX_RECORDS_MAX"
+    
+    This reverts commit 9ff4dadca96a5ac3cb478759a4fdb8663be114eb.
+    The INDEX_RECORDS_MAX constant isn't needed after the previous commit.
+
+ src/liblzma/common/index.h | 6 ------
+ 1 file changed, 6 deletions(-)
+
+commit 5005914f1acfdb9884bedc8100bce6185d0861b6
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 20:00:06 +0300
+
+    liblzma: Index decoder: Reject an obviously-bad Number of Records better
+    
+    File info decoder knows Backward Size, so pass it to the Index decoder.
+    Now the Index decoder, when called from the file info decoder, won't
+    allocate a large amount of memory when Backward Size is tiny and the
+    Number of Records field contains a huge invalid value.
+    
+    If a reasonable memory usage limit was set, the old code returned
+    LZMA_MEMLIMIT_ERROR if the value in Number of Records was too huge.
+    Now it results in LZMA_DATA_ERROR which is better.
+
+ src/liblzma/common/file_info.c     |  7 ++++---
+ src/liblzma/common/index_decoder.c | 35 +++++++++++++++++++++++++----------
+ src/liblzma/common/index_decoder.h |  2 +-
+ 3 files changed, 30 insertions(+), 14 deletions(-)
+
+commit 10dfae83fd3b63c32c0e170540e98c4b25bf02c6
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 20:00:06 +0300
+
+    Tests: test_index: Add a test for the Index decoder memusage bug
+
+ tests/test_index.c | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 48 insertions(+)
+
+commit bd3bfe834620b664d73b15952894864660a9bef1
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 20:00:06 +0300
+
+    liblzma: Index decoder: Fix lzma_memusage()
+    
+    If lzma_stream was initialized using lzma_index_decoder() or
+    lzma_file_info_decoder(), and lzma_memusage() was called after a few
+    Records had already been decoded, the return value was too low because
+    it was calculated based on the number of Records that haven't been
+    decoded yet. So near the end of a big Index, the return value would be
+    tiny compared to the actual memory usage.
+    
+    It worked correctly in the primary use case, that is, after
+    LZMA_MEMLIMIT_ERROR. Thus, in practice this bug didn't matter much.
+
+ src/liblzma/common/index_decoder.c | 21 +++++++++++++++++----
+ 1 file changed, 17 insertions(+), 4 deletions(-)
+
+commit 2187b27c64ef23d6ffa2917c8d835e100969e3e6
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-20 20:00:06 +0300
+
+    Tests: test_index: Fix testing of _locate() with concatenated lzma_index
+
+ tests/test_index.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+commit 8d13dd61ecb703cfabdf826ca0a282c2b5f60cd4
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-19 10:44:49 +0300
+
+    Translations: Update the Brazilian Portuguese translation
+
+ po/pt_BR.po | 453 +++++++++++++++++-------------------------------------------
+ 1 file changed, 125 insertions(+), 328 deletions(-)
+
+commit 791ce1bb6dcae5f424a5a40b877ec4abd9476399
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-15 22:12:07 +0300
+
+    liblzma: Remove an outdated API doc in hardware.h
+
+ src/liblzma/api/lzma/hardware.h | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+commit f3b5688159c60495f48db3942a36509671dfce89
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-03 16:55:03 +0300
+
+    Tests: Comment that a sanitizer may be needed for lzma_index_append() bug
+    
+    Fixes: a3ea8832bec1 ("Tests: Add a test for the lzma_index_prealloc() + lzma_index_append() bug")
+    Link: https://github.com/tukaani-project/xz/issues/233
+
+ tests/test_index.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit 6a07932a8787eab0b2e1d1a6856d4393e50bba67
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-02 21:56:33 +0300
+
+    Translations: Update the Croatian translation
+
+ po/hr.po | 387 +++++++++++++++++++++++++++++++--------------------------------
+ 1 file changed, 191 insertions(+), 196 deletions(-)
+
+commit b8d0707ae788b401161babf0fe771c859e3f996c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-07-02 21:09:36 +0300
+
+    NEWS: Clarify which bug is CVE-2026-34743
+    
+    Fixes: https://salsa.debian.org/debian/xz-utils/-/merge_requests/5#note_775071
+
+ NEWS | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit e95cd90da9c620cf9ceca1f9e94025bcb437fca9
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-21 19:29:59 +0300
+
+    Translations: Fix LTR/RTL issue in Arabic xz man page tables
+    
+    The headings are RTL but in some tables the rows were LTR because the
+    first strong char was LTR, like the "e" in "-0e". Add {RLM}{LRM}...{RLM}
+    to those columns ("-0" to "-9", and "-0e" to "-9e"):
+    
+        sed -ri $'/^msgstr /{s/"(-[0-9]e?)"/"\u200f\u200e\\1\u200f"/}' ar.po
+    
+    It's not perfect because groff doesn't treat RLM and LRM as zero-width
+    chars, and thus the columns are slightly misaligned. It's good enough
+    in practice still.
+    
+    Thanks-to: Zayed Al-Saidi <zayed.alsaidi@gmail.com>
+
+ po4a/ar.po | 40 ++++++++++++++++++++--------------------
+ 1 file changed, 20 insertions(+), 20 deletions(-)
+
+commit b46944d73495b99148eebb1d9661574c2041f4db
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-21 20:02:49 +0300
+
+    CI: Add 'timeout: 10' to coverity.yml
+
+ .github/workflows/coverity.yml | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 0def41200695c830c6da95a21ef7158f60a6af01
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-19 22:07:15 +0300
+
+    CI: Don't pin vmactions or MSYS2 actions to commit ID
+    
+    These workflows don't use any secrets other than GITHUB_TOKEN, which
+    only has the 'contents: read' permission. That is, if an action was
+    compromised, it shouldn't be able to modify the repository or steal any
+    secrets. I recognize that a compromised action isn't completely harmless
+    still. For example, the runners on GitHub have Internet access which the
+    action could abuse until the workflow timeout (currently 10 or 20 minutes)
+    expires.
+    
+    Now we always use the most recent actions instead of ones that are
+    sometimes several months old. The hassle of updating the pinned
+    commit IDs goes away. The benefits feel bigger than the risks.
+    
+    Link: https://github.com/tukaani-project/xz/pull/227
+
+ .github/workflows/dragonflybsd.yml | 2 +-
+ .github/workflows/freebsd.yml      | 2 +-
+ .github/workflows/haiku.yml        | 2 +-
+ .github/workflows/msys2.yml        | 4 ++--
+ .github/workflows/netbsd.yml       | 2 +-
+ .github/workflows/openbsd.yml      | 2 +-
+ .github/workflows/solaris.yml      | 2 +-
+ 7 files changed, 8 insertions(+), 8 deletions(-)
+
+commit 3c0dbed89069f7a57f7ce5e0a9259081fcc4ba4d
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-19 22:07:15 +0300
+
+    CI: Upgrade actions/checkout from v6 to v7
+
+ .github/workflows/ci.yml           | 2 +-
+ .github/workflows/coverity.yml     | 2 +-
+ .github/workflows/dragonflybsd.yml | 2 +-
+ .github/workflows/freebsd.yml      | 2 +-
+ .github/workflows/haiku.yml        | 2 +-
+ .github/workflows/msvc.yml         | 2 +-
+ .github/workflows/msys2.yml        | 2 +-
+ .github/workflows/netbsd.yml       | 2 +-
+ .github/workflows/openbsd.yml      | 2 +-
+ .github/workflows/solaris.yml      | 2 +-
+ 10 files changed, 10 insertions(+), 10 deletions(-)
+
+commit 0fab61de63f458a6f72ee1745790c17ac368787e
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-19 22:07:15 +0300
+
+    CI: Run CI workflows on push to 'ci_run' in addition to 'master'
+    
+    Make it convenient to run the CI workflows by pushing to a branch with
+    a specific name.
+
+ .github/workflows/ci.yml           | 2 +-
+ .github/workflows/cifuzz.yml       | 2 +-
+ .github/workflows/dragonflybsd.yml | 2 +-
+ .github/workflows/freebsd.yml      | 2 +-
+ .github/workflows/haiku.yml        | 2 +-
+ .github/workflows/msvc.yml         | 2 +-
+ .github/workflows/msys2.yml        | 2 +-
+ .github/workflows/netbsd.yml       | 2 +-
+ .github/workflows/openbsd.yml      | 2 +-
+ .github/workflows/solaris.yml      | 2 +-
+ 10 files changed, 10 insertions(+), 10 deletions(-)
+
+commit 8e8c6598a56d5d07daa9554cfac2456631afc1a9
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-19 22:07:15 +0300
+
+    CI: Remove the on 'pull_request:' entries
+    
+    I don't run CI from PRs, so these just add noise to the "Actions" tab
+    in the GH UI.
+
+ .github/workflows/ci.yml           | 2 --
+ .github/workflows/dragonflybsd.yml | 2 --
+ .github/workflows/freebsd.yml      | 2 --
+ .github/workflows/haiku.yml        | 2 --
+ .github/workflows/msvc.yml         | 2 --
+ .github/workflows/msys2.yml        | 2 --
+ .github/workflows/netbsd.yml       | 2 --
+ .github/workflows/openbsd.yml      | 2 --
+ .github/workflows/solaris.yml      | 2 --
+ 9 files changed, 18 deletions(-)
+
+commit 88ae12f7873c7d8731cbd1d05313dc4a016171f7
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-19 22:07:15 +0300
+
+    CI: Use 'contents: read' after all
+    
+    If someone makes a private fork, then it will work there too.
+    
+    Thanks-to: Eli Schwartz
+
+ .github/workflows/ci.yml           | 3 ++-
+ .github/workflows/cifuzz.yml       | 3 ++-
+ .github/workflows/coverity.yml     | 3 ++-
+ .github/workflows/dragonflybsd.yml | 3 ++-
+ .github/workflows/freebsd.yml      | 3 ++-
+ .github/workflows/haiku.yml        | 3 ++-
+ .github/workflows/msvc.yml         | 3 ++-
+ .github/workflows/msys2.yml        | 3 ++-
+ .github/workflows/netbsd.yml       | 3 ++-
+ .github/workflows/openbsd.yml      | 3 ++-
+ .github/workflows/solaris.yml      | 3 ++-
+ 11 files changed, 22 insertions(+), 11 deletions(-)
+
+commit b70af4d5320750acda7cffbd75a3390eede600bd
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-17 16:02:45 +0300
+
+    CI: Add 'permissions' to coverity.yml
+    
+    GitHub's actions/checkout@v6 is documented to need 'contents: read' but
+    it works without it too, probably because the repository is public.
+    
+    Reported-by: GitHub user Alb3e3
+    Fixes: https://github.com/tukaani-project/xz/pull/230
+
+ .github/workflows/coverity.yml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit 56c18ccfb7a707d4eba4b619e60324f84032b4fa
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-16 21:48:57 +0300
+
+    liblzma: file info decoder: Add an integer overflow check
+    
+    After the previous commit, the overflow should be impossible, but it's
+    better to add the check anyway.
+    
+    Fixes: https://github.com/tukaani-project/xz/pull/226
+
+ src/liblzma/common/file_info.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+commit a73f4c67154fe6111076ee673fd8991f5853d8d4
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-03 00:20:28 +0300
+
+    liblzma: Index decoder: Reject an obviously-bad Number of Records early
+    
+    There no point to try decoding further when the Index is clearly not
+    from a valid .xz file.
+    
+    This also limits what index_decoder_memconfig() can return as the
+    memory usage. Very huge values aren't possible anymore. This affects
+    file_info_decoder_memconfig() in file_info.c where very huge values
+    aren't expected and could result in an integer overflow when not much
+    memory has actually been allocated. Now the overflow can only happen if
+    one manages to successfully allocate and fill a few exabytes of memory.
+    
+    Reported-by: GitHub user jmestwa-coder
+    Fixes: https://github.com/tukaani-project/xz/pull/226
+
+ src/liblzma/common/index_decoder.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+commit 9ff4dadca96a5ac3cb478759a4fdb8663be114eb
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-03 00:05:48 +0300
+
+    liblzma: Add internal constant INDEX_RECORDS_MAX
+    
+    It's the theoretical maximum number of Records that fit in a .xz file.
+    This can be used to reject obviously wrong values.
+
+ src/liblzma/common/index.h | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+commit 25a53ed6d1c91372fde1fe8631dcf93ac6625e5c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-17 22:04:17 +0300
+
+    Translation: Update Arabic man page translations
+    
+    In two tables, the column headings are now narrower and
+    
+        MANWIDTH=80 man --warnings po4a/man/ar/xz.1 > /dev/null
+    
+    no longer warns.
+    
+    Thanks-to: Zayed Al-Saidi <zayed.alsaidi@gmail.com>
+    Fixes: https://github.com/tukaani-project/xz/pull/220
+
+ po4a/ar.po | 32 ++++++++++++++++----------------
+ 1 file changed, 16 insertions(+), 16 deletions(-)
+
+commit 225c46e99c3a3e6e0996649ee8d858b6e07111b3
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-06-04 23:33:37 +0300
+
+    xzdiff: Use LC_ALL=C with sed and expr
+    
+    This is required to handle strings that may contain invalid multibyte
+    sequences. For example, on GNU/Linux and FreeBSD 14 with UTF-8 locale:
+    
+        $ printf "\201'A\n" | sed s/./x/ | hexdump -C
+        00000000  81 78 41 0a                                       |.xA.|
+    
+    That is, the first byte remains untouched and the ' is replaced with x.
+    This kind of string would result in inbalanced quotes in xzdiff. In the
+    C locale it works safely:
+    
+        $ printf "\201'A\n" | LC_ALL=C sed s/./x/ | hexdump -C
+        00000000  78 27 41 0a                                       |x'A.|
+    
+    Similar changes were made in xzgrep in 2022 (see the commits 69d1b3fc2967
+    and 6a4a4a7d2667). Somehow xzdiff was forgotten even though this issue
+    was fixed in zdiff in gzip in 2022.
+    
+    Co-authored-by: rootvector2 <dxbnaveed.k@gmail.com>
+    Fixes: https://github.com/tukaani-project/xz/pull/228
+
+ src/scripts/xzdiff.in | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+commit 1aab7e9cab1293c2b8a481ed1beac94da21ef04f
+Author: rootvector2 <dxbnaveed.k@gmail.com>
+Date:   2026-05-28 12:29:23 +0530
+
+    xz: Fix --files/--files0 usage via XZ_OPT and XZ_DEFAULTS env vars
+    
+    If --files=FILELIST or --files0=FILELIST was specified via an enrivonment
+    variable, it worked if there were no errors when reading from the file
+    FILELIST. However, if an error occurred when reading from FILELIST,
+    there was a use-after-free bug when printing the error message because
+    the memory containing the string "FILELIST" had been freed.
+    
+        printf foo.xz > filelist.txt
+        XZ_OPT=--files=filelist.txt xz -l
+    
+    Because filelist.txt doesn't end in a newline, the file list is seen as
+    invalid/truncated, resulting in an error message like this:
+    
+        xz: ????????.txt: Unexpected end of input when reading filenames
+    
+    The question marks are because the garbage string is masked using
+    tuklib_mask_nonprint(). After this commit, it works:
+    
+        xz: filelist.txt: Unexpected end of input when reading filenames
+    
+    Co-authored-by: Lasse Collin <lasse.collin@tukaani.org>
+    Fixes: https://github.com/tukaani-project/xz/pull/223
+
+ src/xz/args.c | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+commit d0d380797e9f1c25c0a88ce5d4cfd092590a209d
+Author: rootvector2 <dxbnaveed.k@gmail.com>
+Date:   2026-05-27 23:51:52 +0530
+
+    xz: Mask the multiplier suffix in str_to_uint64() error message
+    
+    A similar error message in the same function was masked in the
+    previous commit 7e7bb6c21cf9.
+    
+    Fixes: https://github.com/tukaani-project/xz/pull/222
+
+ src/xz/util.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 7e7bb6c21cf9c78f95a5049242fa35aebce38ea4
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-26 19:30:29 +0300
+
+    xz: Use tuklib_mbstr_nonprint in a few more places
+    
+    Reported-by: GitHub user curious-rabbit
+
+ src/xz/args.c  | 22 +++++++++++++---------
+ src/xz/coder.c |  2 +-
+ src/xz/util.c  |  2 +-
+ 3 files changed, 15 insertions(+), 11 deletions(-)
+
+commit 1df00237ae36da1debd5f30ca76a78e28a10d6e2
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-25 18:32:15 +0300
+
+    xzgrep: Fix handling of the ' char at the end of an option
+    
+    For example, the following would run the "id" command:
+    
+        xzgrep "--a='" "--b=;id;'" "pattern" foo.xz
+    
+    The bug was inherited from gzip's zgrep. It was reported to bug-gzip by
+    Leenear. It was fixed in gzip in the commit cd74dc30f8cc by Paul Eggert.
+    
+    Link: https://lists.gnu.org/archive/html/bug-gzip/2026-04/msg00032.html
+
+ src/scripts/xzgrep.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 2928248922a200eb3fbcc5e7dea9216d7f81a788
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-21 19:04:34 +0300
+
+    Update THANKS
+
+ THANKS | 3 +++
+ 1 file changed, 3 insertions(+)
+
+commit 8654b72980c774d4cb142e11a6012fe9a6a83122
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-21 18:57:36 +0300
+
+    Landlock: Support ABI version 9
+    
+    Features added in versions 7 and 8 shouldn't be relevant here.
+
+ src/common/my_landlock.h | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+commit f5665a445f08b031cd9807068654620b5a15e5eb
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-21 18:38:16 +0300
+
+    Landlock: Provide fallbacks for ABI 2, 3, and 5 macros
+    
+    This way the newer features are available on new enough kernels
+    even if the package is built against old <linux/landlock.h>.
+    
+    Landlock ABI versions 4 and 6 would require an extended
+    struct landlock_ruleset_attr. No fallback is provided (or planned)
+    for those features.
+    
+    Suggested-by: Omkhar Arasaratnam
+
+ src/common/my_landlock.h | 32 ++++++++++++++++++++------------
+ 1 file changed, 20 insertions(+), 12 deletions(-)
+
+commit 6237e4319fabe740d6f56ebf5960ce348bafdbcf
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-20 21:21:51 +0300
+
+    xz: Reduce indentation of three tables on the man page
+    
+    The extra indentation makes the tables stand out from the text, and
+    in the English man page it works well. However, some translations
+    have strings that require more space, and the table might become
+    too wide. In some translations this has been solved by splitting
+    the translated string on two lines, for example, Romanian translation
+    of "4096-byte alignment is best".
+    
+    On Debian 13 with groff 1.23.0, the "man" command shows a few warnings:
+    
+        $ LANGUAGE=it MANWIDTH=80 man --warnings xz > /dev/null
+        <standard input>:477: warning: table wider than line length minus indentation
+        <standard input>:545: warning: table wider than line length minus indentation
+        <standard input>:1182: warning: table wider than line length minus indentation
+    
+    German man page shows those warnings too. On Arch with groff 1.24.1,
+    there are fewer warnings because the newer groff indents less, and
+    fewer tables reach or exceed the right margin. Thus, some safety margin
+    is good to keep the output neat with different man page formatters.
+    
+    It feels silly to reduce the indentation on the English man page which
+    has plenty of safety margin, but it's simpler than trying to do it
+    only for the translated man pages. This doesn't affect readability;
+    it's just cosmetic.
+    
+    I tried using .IP instead of .RS + .PP for the tables, but on Solaris 10
+    it results in an extra empty line before the table. It makes some
+    difference on AIX 7.3 too. With groff, both are fine. Stick to
+    .RS + .PP + .TS ... .TE + .RE for slightly better portability.
+    
+    Co-authored-by: Otto Kekäläinen <otto@debian.org>
+    Partially-fixes: https://github.com/tukaani-project/xz/pull/220
+
+ src/xz/xz.1 | 6 ------
+ 1 file changed, 6 deletions(-)
+
+commit f9b243e2034a2d71af92fb4785e02d68d9f2216c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-20 13:42:45 +0300
+
+    Translations: Fix a syntax typo in the Serbian xz man page translation
+    
+    Testing with this:
+    
+        cd po4a
+        ./update-po
+        groff -K utf8 -man -t -ww -rCHECKSTYLE=3 -z man/sr/*.1
+    
+    The output included this:
+    
+        an.tmac:man/sr/xz.1:751: style: 1 leading space(s) on input line
+    
+    The actual reason seemed to be an unwanted newline (likely a typo).
+
+ po4a/sr.po | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+commit 625387f089655a8e4a2f4317e66b20a42e276d06
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-20 13:37:18 +0300
+
+    Translations: Fix a groff warning in the German xz man page translation
+    
+    Testing with this:
+    
+        cd po4a
+        ./update-po
+        groff -K utf8 -man -t -ww -rCHECKSTYLE=3 -z man/de/*.1
+    
+    The output included this:
+    
+        an.tmac:man/de/xz.1:524: style: 1 leading space(s) on input line
+
+ po4a/de.po | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 6365d4dadd86ceb6c02734cf1aac4c483043b733
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-20 13:32:43 +0300
+
+    Translations: Fix syntax in the Korean man page translations
+    
+    Testing with this:
+    
+        cd po4a
+        ./update-po
+        groff -K utf8 -man -t -ww -z man/ko/*.1
+    
+    It produced warnings:
+    
+        troff:man/ko/xz.1:1405: warning: color 'i' not defined
+        troff:man/ko/xzdec.1:17: warning: cannot select font '\'
+        troff:man/ko/xzdec.1:19: warning: cannot select font '\'
+
+ po4a/ko.po | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+commit 8e99c3934b31eb84e9a08329be41623deaf2de54
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-20 13:24:03 +0300
+
+    Translations: Fix a syntax typo in the French xz man page translation
+    
+    Testing with this:
+    
+        cd po4a
+        ./update-po
+        groff -K utf8 -man -t -ww -z man/fr/xz.1
+    
+    It produced a warning:
+    
+        troff:man/fr/xz.1:516: warning: color 'i' not defined
+    
+    The backslash for non-breaking space was misplaced:
+    
+        Old:  8 \\Mio,
+        New:  8\\ Mio,
+
+ po4a/fr.po | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 784adc9263a9e5dee684fd5dd45a93fcaed98981
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-20 13:09:59 +0300
+
+    Man pages: Improve rendering in mandoc
+    
+    Don't use "" as an argument to .IP because it makes mandoc insert
+    an unwanted extra empty line. With the xz man page, this change makes
+    no difference in plain text output with GNU groff or on AIX or
+    Solaris 10. The list in the xzgrep man page has a different indentation
+    now because previously it had two arguments (.IP "" 4), but that's OK.
+    
+    I don't remember why '.IP' was changed to '.IP ""' in cec0ddc8ec4c.
+    Maybe it made a difference on some proprietary UNIX over 15 years ago
+    or maybe it was just a misunderstanding.
+
+ src/scripts/xzgrep.1 |  18 +++---
+ src/xz/xz.1          | 152 +++++++++++++++++++++++++--------------------------
+ 2 files changed, 85 insertions(+), 85 deletions(-)
+
+commit 814e8828b57af30b529aee15132f4066ddb8fcf0
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-20 01:25:41 +0300
+
+    po4a/update-po: Workaround an issue with non-ASCII chars in tables
+    
+    Non-ASCII chars in tables (.TS ... .TE) result in warnings:
+    
+        man --warnings po4a/man/uk/xz.1 > /dev/null
+        troff:<standard input>:464: warning: special character 'u0411\[tbl' not defined
+        troff:<standard input>:1157: warning: special character 'u044\[tbl' not defined
+        troff:<standard input>:1682: warning: special character 'u0434\[tbl' not defined
+    
+    po4a generates groff Unicode escapes like '\u0435' followed immediately
+    by '[' in table contexts, causing groff to interpret the full string
+    'u0435[tbl' as a single special character name. Fix this by inserting
+    a dummy character (\&) after every Unicode escape so that the bracket
+    is treated as literal text instead of part of the character name.
+    
+    Co-authored-by: Otto Kekäläinen <otto@debian.org>
+    Partially-fixes: https://github.com/tukaani-project/xz/pull/220
+
+ po4a/update-po | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+commit bc96573a65008641783f25a2cbd877b9cccff1e9
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-19 18:12:07 +0300
+
+    Translations: Update the German man page translations
+
+ po4a/de.po | 20 +++++++-------------
+ 1 file changed, 7 insertions(+), 13 deletions(-)
+
+commit 81faa2e653e81c305cc386c0a5280fef5924c9b7
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-19 17:36:15 +0300
+
+    liblzma: ARM64 & LoongArch: Avoid aligned_readXXle on unaligned pointers
+    
+    While most ARM64 and LoongArch processors support unaligned access,
+    the code wouldn't have worked on strict-align processors.
+    
+    Use byte-by-byte method if the input buffer is at most 7 bytes. This
+    way the code works on strict-align processors too. It might not be
+    the very best method for tiny buffers, but it shouldn't matter in
+    practice (the simple implementation for big buffers isn't amazing
+    either because it cannot execute more than one CRC32 instruction
+    at a time on superscalar processors).
+    
+    Reported-by: Guanni Qu
+    Fixes: 0ed893668554 ("liblzma: ARM64 CRC32: Align the buffer faster")
+    Fixes: 7baf6835cfbf ("liblzma: Speed up CRC32 calculation on 64-bit LoongArch")
+
+ src/liblzma/check/crc32_arm64.h     | 36 ++++++++++++++++++++----------------
+ src/liblzma/check/crc32_loongarch.h | 32 +++++++++++++++++++-------------
+ 2 files changed, 39 insertions(+), 29 deletions(-)
+
+commit c2fe308792d97ba41b898a009e4d9d98d1e75720
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-19 18:07:47 +0300
+
+    liblzma: Document the lzma_stream_buffer_decode() bug
+
+ src/liblzma/api/lzma/container.h | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+commit 6566e6251ac46e2a6caeb1dee504da1c241e2b7f
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-19 14:10:03 +0300
+
+    Tests: tuktest.h: Fix a comment
+
+ tests/tuktest.h | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+commit 29584cdaf360e0528859cc962b380a93a6398590
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-19 14:04:43 +0300
+
+    Tests: Add a test for the lzma_stream_buffer_decode() bug
+
+ tests/Makefile.am                 |   2 +
+ tests/test_stream_buffer_decode.c | 109 ++++++++++++++++++++++++++++++++++++++
+ tests/tests.cmake                 |   1 +
+ 3 files changed, 112 insertions(+)
+
+commit b53838ae0caf9f09b976a8577cf4392910d6f02c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-19 13:52:41 +0300
+
+    liblzma: lzma_stream_buffer_decode: Fix wrong error code
+    
+    lzma_stream_buffer_decode() would often fail with LZMA_BUF_ERROR
+    when it should have failed with LZMA_DATA_ERROR.
+    In debug builds this also resulted in an assertion failure.
+    
+    In the _buffer_decode() functions, LZMA_BUF_ERROR is only used when
+    the output buffer is too small. Truncated input is LZMA_DATA_ERROR.
+    
+    Reported-by: Guanni Qu
+    Reported-by: Omkhar Arasaratnam
+    Fixes: c81f13ff2927 ("Added lzma_stream_buffer_decode() and made minor cleanups.")
+
+ src/liblzma/common/stream_buffer_decoder.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+commit 327c906dcd6a9e40a39bf922f69560bd62f0b1a2
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-05-19 12:34:53 +0300
+
+    xz: Fix use-after-free in verbose error message to a non-tty
+    
+    If --verbose was used when stderr isn't a terminal, the filename
+    contained a non-printable character, and an error occurred,
+    a use-after-free occurred when printing the error message.
+    
+    The bug exists in versions 5.7.1alpha to 5.8.3.
+    
+    Reported-by: Omkhar Arasaratnam
+    Fixes: d22f96921fd2 ("xz: Use tuklib_mbstr_nonprint")
+
+ src/xz/message.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+commit ebb0e6789cefe3be71756881aa8f2009fda9938c
+Author: Lasse Collin <lasse.collin@tukaani.org>
+Date:   2026-03-31 18:41:04 +0300
+
+    doc/SHA256SUMS: Add 5.8.3
+
+ doc/SHA256SUMS | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
 commit 4b73f2ec19a99ef465282fbce633e8deb33691b3
 Author: Lasse Collin <lasse.collin@tukaani.org>
 Date:   2026-03-31 17:26:16 +0300

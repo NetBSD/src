@@ -1,0 +1,40 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Andrew Dudman
+.\"          Lasse Collin
+.\"
+.\" Traditional Chinese Messages for xz-man
+.\" Copyright (C) 2026 the last and past translators
+.\" Alang Hsu <alang.hsu@gmail.com>, 2026.
+.\"
+.\" (Note that this file is not based on gzip's zless.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZLESS 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH 名稱
+xzless、lzless \- 檢視以 xz 或 lzma 壓縮的（文字）檔案
+.SH 概要
+\fBxzless\fP [\fIfile\fP...]
+.br
+\fBlzless\fP [\fIfile\fP...]（已棄用）
+.SH 說明
+\fBxzless\fP 是一個過濾器，會把壓縮檔案中的文字顯示到終端機。\fBxz\fP(1) 支援的檔案會被解壓縮；其他檔案則視為已是未壓縮格式。若未指定
+\fIfiles\fP，\fBxzless\fP 便會從標準輸入讀取。
+.PP
+\fBxzless\fP 使用 \fBless\fP(1) 呈現輸出。與 \fBxzmore\fP 不同，其分頁程式的選擇無法透過設定環境變數來改變。其命令以
+\fBmore\fP(1) 與 \fBvi\fP(1) 為基礎，可用於前後移動與搜尋。更多資訊請參閱 \fBless\fP(1) 手冊。
+.PP
+名為 \fBlzless\fP 的命令是為了與 LZMA Utils 保持相容而提供。它已棄用，未來版本將會移除。
+.SH 環境變數
+.TP 
+\fBLESSMETACHARS\fP
+對 shell 而言具有特殊意義的字元清單。若環境中尚未設定，便會由 \fBxzless\fP 設定。
+.TP 
+\fBLESSOPEN\fP
+設定為一個命令列，用以呼叫 \fBxz\fP(1) 解壓縮器來預處理傳給 \fBless\fP(1) 的輸入檔案。
+.SH 參考資料
+\fBless\fP(1)、\fBxz\fP(1)、\fBxzmore\fP(1)、\fBzless\fP(1)

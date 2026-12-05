@@ -1,0 +1,43 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Author: Lasse Collin
+.\"
+.\" Latvian translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" # Rihards Priedītis <rprieditis@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH LZMAINFO 1 2013\-06\-30 Tukaani "XZ Utils"
+.SH NOSAUKUMS
+lzmainfo \- parādīt informāciju, kas saglabāta .lzma faila galvenē
+.SH KOPSAVILKUMS
+\fBlzmainfo\fP [\fB\-\-help\fP] [\fB\-\-version\fP] [\fIfails...\fP]
+.SH APRAKSTS
+\fBlzmainfo\fP parāda informāciju, kas saglabāta \fB.lzma\fP faila galvenē. Tas
+nolasa pirmos 13 baitus no norādītā \fIfaila\fP, dekodē galveni un izvada to
+standarta izvadē cilvēkam lasāmā formātā. Ja nav norādīti \fIfaili\fP vai
+\fIfails\fP ir \fB\-\fP, tiek lasīta standarta ievade.
+.PP
+Parasti interesantākā informācija ir nesaspiestais izmērs un vārdnīcas
+izmērs. Nesaspiesto izmēru var parādīt tikai tad, ja fails ir nestraumētā
+\&\fB.lzma\fP formāta variantā. Atmiņas apjoms, kas nepieciešams faila
+atspiešanai, ir daži desmiti kilobaitu plus vārdnīcas izmērs.
+.PP
+\fBlzmainfo\fP ir iekļauts XZ Utils galvenokārt, lai nodrošinātu
+atpakaļsaderību ar LZMA Utils.
+.SH "IZPILDES STATUSS"
+.TP 
+\fB0\fP
+Viss ir kārtībā.
+.TP 
+\fB1\fP
+Radās kļūda.
+.SH KĻŪDAS
+\fBlzmainfo\fP izmanto \fBMB\fP, lai gan pareizais piedēklis būtu \fBMiB\fP (2^20
+baiti). Tas ir darīts, lai saglabātu izvadi saderīgu ar LZMA Utils.
+.SH "SKATĪT ARĪ"
+\fBxz\fP(1)
