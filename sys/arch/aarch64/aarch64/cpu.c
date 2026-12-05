@@ -1,4 +1,4 @@
-/* $NetBSD: cpu.c,v 1.84 2026/03/29 11:15:03 skrll Exp $ */
+/* $NetBSD: cpu.c,v 1.85 2026/12/05 13:17:12 skrll Exp $ */
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.84 2026/03/29 11:15:03 skrll Exp $");
+__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.85 2026/12/05 13:17:12 skrll Exp $");
 
 #include "locators.h"
 #include "opt_arm_debug.h"
@@ -432,7 +432,10 @@ cpu_identify2(device_t self, struct cpu_info *ci)
 	}
 	switch (__SHIFTOUT(id->ac_aa64pfr0, ID_AA64PFR0_EL1_GIC)) {
 	case ID_AA64PFR0_EL1_GIC_CPUIF_EN:
-		aprint_verbose(", GICv3");
+		aprint_verbose(", GICv3.0/v4.0");
+		break;
+	case ID_AA64PFR0_EL1_GIC_CPUIF_V41:
+		aprint_verbose(", GICv4.1");
 		break;
 	}
 	switch (__SHIFTOUT(id->ac_aa64pfr0, ID_AA64PFR0_EL1_FP)) {

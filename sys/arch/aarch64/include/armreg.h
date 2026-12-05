@@ -1,4 +1,4 @@
-/* $NetBSD: armreg.h,v 1.91 2026/12/02 15:59:37 skrll Exp $ */
+/* $NetBSD: armreg.h,v 1.92 2026/12/05 13:17:12 skrll Exp $ */
 
 /*-
  * Copyright (c) 2014 The NetBSD Foundation, Inc.
@@ -1678,8 +1678,9 @@ AARCH64REG_READWRITE_INLINE(cntvct_el0)
 #define	 ID_AA64PFR0_EL1_RAS_ERX	 2
 #define	ID_AA64PFR0_EL1_GIC		__BITS(27,24) // GIC CPU IF
 #define	ID_AA64PFR0_EL1_GIC_SHIFT	24
-#define	 ID_AA64PFR0_EL1_GIC_CPUIF_EN	 1
 #define	 ID_AA64PFR0_EL1_GIC_CPUIF_NONE	 0
+#define	 ID_AA64PFR0_EL1_GIC_CPUIF_EN	 1
+#define	 ID_AA64PFR0_EL1_GIC_CPUIF_V41	 3
 #define	ID_AA64PFR0_EL1_ADVSIMD		__BITS(23,20) // SIMD
 #define	 ID_AA64PFR0_EL1_ADV_SIMD_IMPL	 0x0
 #define	 ID_AA64PFR0_EL1_ADV_SIMD_HP	 0x1
