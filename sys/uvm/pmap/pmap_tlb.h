@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_tlb.h,v 1.18 2026/03/31 21:10:51 skrll Exp $	*/
+/*	$NetBSD: pmap_tlb.h,v 1.19 2026/12/05 12:27:35 skrll Exp $	*/
 
 /*
  * Copyright (c) 1992, 1993
@@ -183,8 +183,8 @@ void	pmap_tlb_asid_acquire(pmap_t, struct lwp *l);
 void	pmap_tlb_asid_deactivate(pmap_t);
 void	pmap_tlb_asid_release_all(pmap_t);
 int	pmap_tlb_update_addr(pmap_t, vaddr_t, pt_entry_t, u_int);
-#define	PMAP_TLB_NEED_IPI	0x01
-#define	PMAP_TLB_INSERT		0x02
+#define	PMAP_TLB_NEED_IPI	__BIT(0)
+#define	PMAP_TLB_INSERT		__BIT(1)
 void	pmap_tlb_invalidate_addr(pmap_t, vaddr_t);
 void	pmap_tlb_check(pmap_t, bool (*)(void *, vaddr_t, tlb_asid_t, pt_entry_t));
 void	pmap_tlb_asid_check(void);
