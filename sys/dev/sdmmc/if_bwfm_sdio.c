@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.35 2026/12/06 00:20:40 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.36 2026/12/06 14:27:36 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -189,7 +189,7 @@ static int	bwfm_sdio_tx_ok(struct bwfm_sdio_softc *);
 static void	bwfm_sdio_tx_frames(struct bwfm_sdio_softc *);
 static void	bwfm_sdio_tx_ctrlframe(struct bwfm_sdio_softc *,
 		    struct mbuf *);
-static void	bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *,
+static int	bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *,
 		    struct mbuf *);
 
 static void	bwfm_sdio_rx_frames(struct bwfm_sdio_softc *);
@@ -1624,14 +1624,17 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 		if (m == NULL)
 			break;
 
-		if (m->m_type == MT_CONTROL)
+		if (m->m_type == MT_CONTROL) {
 			bwfm_sdio_tx_ctrlframe(sc, m);
-		else {
-			bwfm_sdio_tx_dataframe(sc, m);
-			sc->sc_tx_count--;
+		} else {
+			if (bwfm_sdio_tx_dataframe(sc, m) == 0) {
+				sc->sc_tx_count--;
 
-			if_statinc(ifp, if_opackets);
-			ifstart = true;
+				if_statinc(ifp, if_opackets);
+				ifstart = true;
+			} else {
+				if_statinc(ifp, if_oerrors);
+			}
 		}
 
 		m_freem(m);
@@ -1708,14 +1711,27 @@ bwfm_sdio_tx_ctrlframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 		printf("%s: error %d\n",__func__,err);
 }
 
-static void
+static int
 bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 {
 	struct bwfm_sdio_hwhdr *hwhdr;
 	struct bwfm_sdio_swhdr *swhdr;
 	struct bwfm_proto_bcdc_hdr *bcdc;
 	size_t len, roundto, nlen;
+	struct ieee80211com *ic = &sc->sc_sc.sc_ic;
+	struct ether_header *eh;
+	struct ieee80211_node *ni;
 	int err;
+
+	if (ic->ic_state != IEEE80211_S_RUN) {
+		return ENETDOWN;
+	}
+
+	eh = mtod(m, struct ether_header *);
+	ni = ieee80211_find_txnode(ic, eh->ether_dhost);
+	if (ni == NULL) {
+		return ENXIO;
+	}
 
 	len = sizeof(*hwhdr) + sizeof(*swhdr) + sizeof(*bcdc)
 	    + m->m_pkthdr.len;
@@ -1743,7 +1759,7 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 
 	bcdc = (void *)&swhdr[1];
 	bcdc->data_offset = 0;
-	bcdc->priority = WME_AC_BE;
+	bcdc->priority = ieee80211_classify(ic, m, ni);
 	bcdc->flags = BWFM_BCDC_FLAG_VER(BWFM_BCDC_FLAG_PROTO_VER);
 	bcdc->flags2 = 0;
 
@@ -1761,6 +1777,8 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 
 	if (err)
 		printf("%s: error %d\n",__func__,err);
+
+	return err;
 }
 
 static int
