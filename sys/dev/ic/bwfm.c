@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.38 2026/12/06 00:20:40 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.39 2026/12/06 13:44:38 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -323,6 +323,37 @@ bwfm_firmware_description(unsigned int const which)
 	return bwfm_firmware_filetypes[which].description;
 }
 
+static void
+bwfm_sysctl_attach(struct bwfm_softc *sc)
+{
+	const struct sysctlnode *rnode;
+	int error;
+
+	/* hw.bwfm# */
+	error = sysctl_createv(&sc->sc_sysctllog, 0, NULL, &rnode,
+	    0, CTLTYPE_NODE, DEVNAME(sc),
+	    SYSCTL_DESCR("bwfm device info"),
+	    NULL, 0, NULL, 0, CTL_HW, CTL_CREATE, CTL_EOL);
+	if (error) {
+		goto fail;
+	}
+
+	/* hw.bwfm#.cap */
+	error = sysctl_createv(&sc->sc_sysctllog, 0, &rnode, NULL,
+	    CTLFLAG_READONLY, CTLTYPE_STRING, "cap",
+	    SYSCTL_DESCR("firmware capabilities"),
+	    NULL, 0, sc->sc_fwcaps, BWFM_DCMD_MEDLEN,
+	    CTL_CREATE, CTL_EOL);
+	if (error) {
+		goto fail;
+	}
+
+	return;
+
+fail:
+	printf("%s: sysctl setup failed (%d)\n", DEVNAME(sc), error);
+}
+
 void
 bwfm_attach(struct bwfm_softc *sc)
 {
@@ -368,6 +399,12 @@ bwfm_attach(struct bwfm_softc *sc)
 	memset(fw_version, 0, sizeof(fw_version));
 	if (bwfm_fwvar_var_get_data(sc, "ver", fw_version, sizeof(fw_version)) == 0)
 		printf("%s: %s", DEVNAME(sc), fw_version);
+
+	sc->sc_fwcaps = kmem_zalloc(BWFM_DCMD_MEDLEN, KM_SLEEP);
+	if (bwfm_fwvar_var_get_data(sc, "cap", sc->sc_fwcaps, BWFM_DCMD_MEDLEN)) {
+		printf("%s: couldn't get firmware capabilities\n", DEVNAME(sc));
+	}
+	bwfm_sysctl_attach(sc);
 
 	ic->ic_ifp = ifp;
 	ic->ic_phytype = IEEE80211_T_OFDM;
@@ -492,6 +529,13 @@ bwfm_detach(struct bwfm_softc *sc, int flags)
 		workqueue_destroy(sc->sc_taskq);
 	if (sc->sc_freetask)
 		pool_cache_destroy(sc->sc_freetask);
+
+	if (sc->sc_sysctllog != NULL) {
+		sysctl_teardown(&sc->sc_sysctllog);
+	}
+	if (sc->sc_fwcaps != NULL) {
+		kmem_free(sc->sc_fwcaps, BWFM_DCMD_MEDLEN);
+	}
 
 	return 0;
 }

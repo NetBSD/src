@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.15 2026/12/06 00:20:40 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.16 2026/12/06 13:44:38 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -26,6 +26,7 @@
 #include <sys/device_if.h>
 #include <sys/queue.h>
 #include <sys/workqueue.h>
+#include <sys/sysctl.h>
 
 #include <net/if_ether.h>
 
@@ -249,6 +250,9 @@ struct bwfm_softc {
 
 	int			sc_pm;
 	bool			sc_setpm;
+
+	struct sysctllog	*sc_sysctllog;
+	char			*sc_fwcaps;
 };
 
 void bwfm_attach(struct bwfm_softc *);
