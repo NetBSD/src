@@ -1,4 +1,4 @@
-/* $NetBSD: cpu.c,v 1.86 2026/12/06 07:54:22 skrll Exp $ */
+/* $NetBSD: cpu.c,v 1.87 2026/12/06 16:01:24 skrll Exp $ */
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.86 2026/12/06 07:54:22 skrll Exp $");
+__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.87 2026/12/06 16:01:24 skrll Exp $");
 
 #include "locators.h"
 #include "opt_arm_debug.h"
@@ -594,10 +594,29 @@ cpu_setup_id(struct cpu_info *ci)
 	id->ac_ctr       = reg_ctr_el0_read();
 
 	/* Only in ARMv8.2. */
-	id->ac_aa64zfr0  = 0 /* reg_id_aa64zfr0_el1_read() */;
+	id->ac_aa64isar2 = reg_id_aa64isar2_el1_read();
+	id->ac_aa64isar3 = reg_id_aa64isar3_el1_read();
 
-	id->ac_aa64pfr0  = reg_id_aa64pfr0_el1_read();
-	id->ac_aa64pfr1  = reg_id_aa64pfr1_el1_read();
+	id->ac_aa64afr0  = reg_id_aa64afr0_el1_read();
+	id->ac_aa64afr1  = reg_id_aa64afr1_el1_read();
+
+	id->ac_aa64dfr2  = reg_id_aa64dfr2_el1_read();
+
+	id->ac_aa64fpfr0  = reg_id_aa64fpfr0_el1_read();
+
+	id->ac_aa64mmfr3 = reg_id_aa64mmfr3_el1_read();
+	id->ac_aa64mmfr4 = reg_id_aa64mmfr4_el1_read();
+
+	id->ac_aa64pfr2  = reg_id_aa64pfr2_el1_read();
+
+	id->ac_aa64zfr0  = reg_id_aa64zfr0_el1_read();
+
+	id->ac_aa64smfr0 = reg_id_aa64smfr0_el1_read();
+
+	id->ac_pmcr      = reg_pmcr_el0_read();
+
+	id->ac_pmceid0   = reg_pmceid0_el0_read();
+	id->ac_pmceid1   = reg_pmceid1_el0_read();
 }
 
 /*

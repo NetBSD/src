@@ -1,4 +1,4 @@
-/* $NetBSD: armreg.h,v 1.92 2026/12/05 13:17:12 skrll Exp $ */
+/* $NetBSD: armreg.h,v 1.93 2026/12/06 16:01:24 skrll Exp $ */
 
 /*-
  * Copyright (c) 2014 The NetBSD Foundation, Inc.
@@ -2018,6 +2018,27 @@ struct aarch64_sysctl_cpu_id {
 
 	uint64_t ac_clidr;	/* Cache Level ID Register */
 	uint64_t ac_ctr;	/* Cache Type Register */
+
+	uint64_t ac_aa64isar2;	/* A64 Instruction Set Attribute Register 2 */
+	uint64_t ac_aa64isar3;	/* A64 Instruction Set Attribute Register 3 */
+
+	uint64_t ac_aa64afr0;	/* A64 Auxiliary Feature Register 0 */
+	uint64_t ac_aa64afr1;	/* A64 Auxiliary Feature Register 1 */
+
+	uint64_t ac_aa64dfr2;	/* A64 Debug Feature Register 2 */
+
+	uint64_t ac_aa64fpfr0;	/* A64 Floating-point Feature Register 0 */
+
+	uint64_t ac_aa64mmfr3;	/* A64 Memory Model Feature Register 3 */
+	uint64_t ac_aa64mmfr4;	/* A64 Memory Model Feature Register 4 */
+
+	uint64_t ac_aa64pfr2;	/* A64 Processor Feature Register 2 */
+
+	uint64_t ac_aa64smfr0;	/* A64 SME Feature ID Register 0 */
+
+	uint64_t ac_pmcr;       /* Performance Monitors Control Register */
+	uint64_t ac_pmceid0;    /* Performance Monitors Common Event Identification register 0 */
+	uint64_t ac_pmceid1;    /* Performance Monitors Common Event Identification register 1 */
 };
 
 #endif /* _AARCH64_ARMREG_H_ */
