@@ -1,4 +1,4 @@
-/*	$NetBSD: aarch64.c,v 1.42 2026/11/27 21:14:25 skrll Exp $	*/
+/*	$NetBSD: aarch64.c,v 1.43 2026/12/06 07:57:11 skrll Exp $	*/
 
 /*
  * Copyright (c) 2018 Ryo Shimizu
@@ -29,7 +29,7 @@
 #include <sys/cdefs.h>
 
 #ifndef lint
-__RCSID("$NetBSD: aarch64.c,v 1.42 2026/11/27 21:14:25 skrll Exp $");
+__RCSID("$NetBSD: aarch64.c,v 1.43 2026/12/06 07:57:11 skrll Exp $");
 #endif /* no lint */
 
 #include <sys/types.h>
@@ -86,6 +86,8 @@ const struct cpuidtab cpuids[] = {
 	{ CPU_ID_CORTEXA520R0 & CPU_PARTMASK, "Cortex-A520", "Arm", "v9.2-A" },
 	{ CPU_ID_CORTEXA710R2 & CPU_PARTMASK, "Cortex-A710", "Arm", "v9.0-A" },
 	{ CPU_ID_CORTEXA720R0 & CPU_PARTMASK, "Cortex-A720", "Arm", "v9.2-A" },
+	{ CPU_ID_CORTEXX925R0 & CPU_PARTMASK, "Cortex-X925", "Arm", "v9.2-A" },
+	{ CPU_ID_CORTEXA725R0 & CPU_PARTMASK, "Cortex-A725", "Arm", "v9.2-A" },
 	{ CPU_ID_NVIDIADENVER2 & CPU_PARTMASK, "Denver2", "NVIDIA", "v8-A" },
 	{ CPU_ID_EMAG8180 & CPU_PARTMASK, "eMAG", "Ampere", "v8-A" },
 	{ CPU_ID_NEOVERSEE1R1 & CPU_PARTMASK, "Neoverse E1", "Arm", "v8.2-A+" },
