@@ -1,4 +1,4 @@
-/*	$NetBSD: exec_script.c,v 1.86 2026/08/28 06:33:50 riastradh Exp $	*/
+/*	$NetBSD: exec_script.c,v 1.87 2026/12/06 22:27:35 kre Exp $	*/
 
 /*
  * Copyright (c) 1993, 1994, 1996 Christopher G. Demetriou
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: exec_script.c,v 1.86 2026/08/28 06:33:50 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: exec_script.c,v 1.87 2026/12/06 22:27:35 kre Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_script.h"
@@ -247,31 +247,46 @@ check_shell:
 	tmpsap = shellargp;
 	tmpsap->fa_len = shellnamelen + 1;
 	tmpsap->fa_arg = kmem_alloc(tmpsap->fa_len, KM_SLEEP);
-	strlcpy(tmpsap->fa_arg, shellname, tmpsap->fa_len);
+	strlcpy(tmpsap->fa_arg, shellname, tmpsap->fa_len);	/* argv[0] */
 	tmpsap++;
 	if (shellarg != NULL) {
 		tmpsap->fa_len = shellarglen + 1;
 		tmpsap->fa_arg = kmem_alloc(tmpsap->fa_len, KM_SLEEP);
-		strlcpy(tmpsap->fa_arg, shellarg, tmpsap->fa_len);
+		strlcpy(tmpsap->fa_arg, shellarg, tmpsap->fa_len); /* argv[1] */
 		tmpsap++;
 	}
 	tmpsap->fa_len = MAXPATHLEN;
-	tmpsap->fa_arg = kmem_alloc(tmpsap->fa_len, KM_SLEEP);
+	tmpsap->fa_arg = kmem_alloc(tmpsap->fa_len, KM_SLEEP);	/* argv[1|2] */
+	tmpsap[1].fa_arg = NULL;				/* argv[2|3] */
+	if (epp->ep_xfd == -1
 #ifdef FDSCRIPTS
-	if ((epp->ep_flags & EXEC_HASFD) == 0) {
+	     && (epp->ep_flags & EXEC_HASFD) == 0
 #endif
+	) {
 		/* normally can't fail, but check for it if diagnostic */
 		error = copystr(epp->ep_kname, tmpsap->fa_arg, MAXPATHLEN,
 		    NULL);
 		KASSERT(error == 0);
 		tmpsap++;
-#ifdef FDSCRIPTS
 	} else {
-		snprintf(tmpsap->fa_arg, MAXPATHLEN, "/dev/fd/%d", epp->ep_fd);
+		if (epp->ep_xfd != -1) {
+			fdtab_t *dt;
+
+			dt = atomic_load_consume(&l->l_fd->fd_dt);
+			if (dt->dt_ff[epp->ep_xfd]->ff_exclose) {
+				error = SET_ERROR(ENOTSUP);
+				scriptvp = NULL;
+				goto fail;
+			}
+		}
+		if (snprintf(tmpsap->fa_arg, MAXPATHLEN, "/dev/fd/%d",
+		    epp->ep_xfd==-1 ? epp->ep_fd : epp->ep_xfd) >= MAXPATHLEN) {
+			error = SET_ERROR(ENAMETOOLONG);
+			scriptvp = NULL;
+			goto fail;
+		}
 		tmpsap++;
 	}
-#endif
-	tmpsap->fa_arg = NULL;
 
 	/* Save the old vnode so we can clean it up later. */
 	scriptvp = epp->ep_vp;
@@ -328,9 +343,7 @@ check_shell:
 		return (0);
 	}
 
-#ifdef FDSCRIPTS
-fail:
-#endif
+ fail:;
 
 	/*
 	 * We should only reach this point if we have failed to load an
@@ -352,10 +365,12 @@ fail:
 	}
 
 	/* free the fake arg list, because we're not returning it */
-	if ((tmpsap = shellargp) != NULL) {
-		while (tmpsap->fa_arg != NULL) {
-			kmem_free(tmpsap->fa_arg, tmpsap->fa_len);
-			tmpsap++;
+	if (shellargp != NULL) {
+		struct exec_fakearg *fap;
+
+		for (fap = shellargp; fap < tmpsap; fap++) {
+			if (fap->fa_arg != NULL)
+				kmem_free(fap->fa_arg, fap->fa_len);
 		}
 		kmem_free(shellargp, shellargp_len);
 	}
