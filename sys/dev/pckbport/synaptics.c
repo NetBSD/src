@@ -1,4 +1,4 @@
-/*	$NetBSD: synaptics.c,v 1.85 2026/04/28 17:00:22 christos Exp $	*/
+/*	$NetBSD: synaptics.c,v 1.86 2026/12/06 13:31:31 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 2005, Steve C. Woodford
@@ -48,7 +48,7 @@
 #include "opt_pms.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: synaptics.c,v 1.85 2026/04/28 17:00:22 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: synaptics.c,v 1.86 2026/12/06 13:31:31 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -2255,7 +2255,7 @@ synaptics_movement(struct synaptics_softc *sc, struct synaptics_packet *sp,
 	if (sp->sp_finger_count > 1) {
 		if (abs(sdx) > synaptics_max_speed_x)
 			sdx = ((sdx >= 0)? 1 : -1) * synaptics_max_speed_x;
-		if (abs(dy) > synaptics_max_speed_y)
+		if (abs(sdy) > synaptics_max_speed_y)
 			sdy = ((sdy >= 0)? 1 : -1) * synaptics_max_speed_y;
 		if (abs(sdz) > synaptics_max_speed_z)
 			sdz = ((sdz >= 0)? 1 : -1) * synaptics_max_speed_z;
