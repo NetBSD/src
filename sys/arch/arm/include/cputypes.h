@@ -1,4 +1,4 @@
-/*	$NetBSD: cputypes.h,v 1.20 2025/01/31 11:47:34 jmcneill Exp $	*/
+/*	$NetBSD: cputypes.h,v 1.21 2026/12/06 07:54:22 skrll Exp $	*/
 
 /*
  * Copyright (c) 1998, 2001 Ben Harris
@@ -183,6 +183,8 @@
 #define CPU_ID_NEOVERSEN2R0	0x410fd490
 #define CPU_ID_CORTEXA520R0	0x410fd800
 #define CPU_ID_CORTEXA720R0	0x410fd810
+#define CPU_ID_CORTEXA725R0	0x410fd870
+#define CPU_ID_CORTEXX925R0	0x410fd850
 
 #define CPU_ID_CORTEX_P(n)	((n & 0xff0fe000) == 0x410fc000)
 #define CPU_ID_CORTEX_A5_P(n)	((n & 0xff0ff0f0) == 0x410fc050)
