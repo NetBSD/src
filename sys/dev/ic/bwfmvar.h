@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.14 2022/12/03 16:06:20 mlelstv Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.15 2026/12/06 00:20:40 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -159,6 +159,7 @@ struct bwfm_bus_ops {
 	int (*bs_txdata)(struct bwfm_softc *, struct mbuf **);
 	int (*bs_txctl)(struct bwfm_softc *, char *, size_t);
 	int (*bs_rxctl)(struct bwfm_softc *, char *, size_t *);
+	void (*bs_watchdog)(struct bwfm_softc *);
 };
 
 struct bwfm_buscore_ops {

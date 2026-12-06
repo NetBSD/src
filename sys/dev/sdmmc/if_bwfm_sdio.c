@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.34 2026/06/15 06:28:55 skrll Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.35 2026/12/06 00:20:40 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -94,11 +94,11 @@ struct bwfm_sdio_softc {
 
 	uint8_t			sc_tx_seq;
 	uint8_t			sc_tx_max_seq;
+#define TXCTL_CREDITS		2
 	int			sc_tx_count;
 #define TXCOUNT_MAX		64
 #define TXCOUNT_BURST		32
 	MBUFQ_HEAD()		sc_tx_queue;
-	bool			sc_tx_stalled;
 
 	uint8_t			sc_rx_seq;
 	struct mbuf		*sc_rxctl_queue;
@@ -183,6 +183,7 @@ static int	bwfm_sdio_txcheck(struct bwfm_softc *);
 static int	bwfm_sdio_txdata(struct bwfm_softc *, struct mbuf **);
 static int	bwfm_sdio_txctl(struct bwfm_softc *, char *, size_t);
 static int	bwfm_sdio_rxctl(struct bwfm_softc *, char *, size_t *);
+static void	bwfm_sdio_watchdog(struct bwfm_softc *);
 
 static int	bwfm_sdio_tx_ok(struct bwfm_sdio_softc *);
 static void	bwfm_sdio_tx_frames(struct bwfm_sdio_softc *);
@@ -268,6 +269,7 @@ static const struct bwfm_bus_ops bwfm_sdio_bus_ops = {
 	.bs_txdata = bwfm_sdio_txdata,
 	.bs_txctl = bwfm_sdio_txctl,
 	.bs_rxctl = bwfm_sdio_rxctl,
+	.bs_watchdog = bwfm_sdio_watchdog,
 };
 
 static const struct bwfm_buscore_ops bwfm_sdio_buscore_ops = {
@@ -1055,8 +1057,7 @@ bwfm_sdio_stop(struct bwfm_softc *bwfm)
 		MBUFQ_DEQUEUE(&sc->sc_tx_queue, m);
 		m_freem(m);
 	}
-	sc->sc_tx_seq = 0;
-	sc->sc_tx_max_seq = 1;
+	sc->sc_tx_count = 0;
 	mutex_exit(&sc->sc_lock);
 }
 
@@ -1079,6 +1080,7 @@ static int
 bwfm_sdio_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 {
 	struct bwfm_sdio_softc *sc = (void *)bwfm;
+	struct ifnet *ifp = sc->sc_sc.sc_ic.ic_ifp;
 
 	mutex_enter(&sc->sc_lock);
 	if (sc->sc_tx_count >= TXCOUNT_MAX) {
@@ -1087,6 +1089,9 @@ bwfm_sdio_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 	}
 
 	sc->sc_tx_count++;
+	sc->sc_sc.sc_tx_timer = 5;
+	ifp->if_timer = 1;
+	
 	MBUFQ_ENQUEUE(&sc->sc_tx_queue, *mp);
 	mutex_exit(&sc->sc_lock);
 
@@ -1501,7 +1506,8 @@ bwfm_sdio_intr(void *v)
 {
 	struct bwfm_sdio_softc *sc = v;
 
-	return bwfm_sdio_intr1(sc, "sdio_intr");
+	bwfm_sdio_task(sc);
+	return 1;
 }
 
 static void
@@ -1594,7 +1600,7 @@ bwfm_sdio_tx_ok(struct bwfm_sdio_softc *sc)
 {
 	uint8_t space;
                     
-	space = sc->sc_tx_max_seq - sc->sc_tx_seq;
+	space = sc->sc_tx_max_seq - sc->sc_tx_seq - TXCTL_CREDITS;
 	return space != 0 && (space & 0x80) == 0;
 }
 
@@ -1604,16 +1610,14 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 	struct mbuf *m;
 	struct ifnet *ifp = sc->sc_sc.sc_ic.ic_ifp;
 	bool ifstart = false;
+	bool rxpending = false;
 	uint8_t space;
 
 	if (!bwfm_sdio_tx_ok(sc)) {
-		sc->sc_tx_stalled = true;
-		space = 1;
-	} else {
-		sc->sc_tx_stalled = false;
-		space = sc->sc_tx_max_seq - sc->sc_tx_seq;
+		return;
 	}
 
+	space = sc->sc_tx_max_seq - sc->sc_tx_seq - TXCTL_CREDITS;
 	space = uimin(space, TXCOUNT_BURST);
 	while (space-- > 0) {
 		MBUFQ_DEQUEUE(&sc->sc_tx_queue, m);
@@ -1631,6 +1635,12 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 		}
 
 		m_freem(m);
+
+		if (bwfm_sdio_dev_read(sc, BWFM_SDPCMD_INTSTATUS) &
+		    SDPCMD_INTSTATUS_HMB_FRAME_IND) {
+			rxpending = true;
+			break;
+		}
 	}
 
 	/*
@@ -1641,8 +1651,10 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 		if_schedule_deferred_start(ifp);
 	}
 
-	if (MBUFQ_FIRST(&sc->sc_tx_queue) != NULL)
+	if (rxpending ||
+	    MBUFQ_FIRST(&sc->sc_tx_queue) != NULL) {
 		bwfm_sdio_intr1(sc, "sdio_tx_frames");
+	}
 }
 
 static void
@@ -1653,7 +1665,10 @@ bwfm_sdio_tx_ctrlframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 	size_t len, roundto, nlen;
 	int err;
 	
-	len = sizeof(*hwhdr) + sizeof(*swhdr) + m->m_len;
+	len = sizeof(*hwhdr) + sizeof(*swhdr);
+	if (m != NULL) {
+		len += m->m_len;
+	}
 
 	/* Zero-pad to either block-size or 4-byte alignment. */
 	if (len > 512 && (len % 512) != 0)
@@ -1672,9 +1687,13 @@ bwfm_sdio_tx_ctrlframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 	swhdr->chanflag = BWFM_SDIO_SWHDR_CHANNEL_CONTROL;
 	swhdr->nextlen = 0;
 	swhdr->dataoff = sizeof(*hwhdr) + sizeof(*swhdr);
+	swhdr->flowctl = 0;
 	swhdr->maxseqnr = 0;
+	swhdr->res0 = 0;
 
-	m_copydata(m, 0, m->m_len, &swhdr[1]);
+	if (m != NULL) {
+		m_copydata(m, 0, m->m_len, &swhdr[1]);
+	}
 
 	nlen = roundup(len, roundto);
 	if (nlen != len)
@@ -1718,7 +1737,9 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 	swhdr->chanflag = BWFM_SDIO_SWHDR_CHANNEL_DATA;
 	swhdr->nextlen = 0;
 	swhdr->dataoff = sizeof(*hwhdr) + sizeof(*swhdr);
+	swhdr->flowctl = 0;
 	swhdr->maxseqnr = 0;
+	swhdr->res0 = 0;
 
 	bcdc = (void *)&swhdr[1];
 	bcdc->data_offset = 0;
@@ -1770,6 +1791,40 @@ bwfm_sdio_rxctl(struct bwfm_softc *bwfm, char *buf, size_t *lenp)
 	m_copydata(m, 0, m->m_len, buf);
 	m_freem(m);
 	return 0;
+}
+
+static void
+bwfm_sdio_watchdog(struct bwfm_softc *bwfm)
+{
+	struct bwfm_sdio_softc *sc = (void *)bwfm;
+
+	mutex_enter(&sc->sc_lock);
+	if (!bwfm_sdio_tx_ok(sc)) {
+		/*
+		 * Sometimes, I don't know why, firmware gets stuck and
+		 * doesn't return TX credits until it sees a control
+		 * frame. Periodically send an empty one to keep TX flowing.
+		 * It's an ugly workaround but better than having everything
+		 * stop working.
+		 */
+		bwfm_sdio_tx_ctrlframe(sc, NULL);
+	}
+	mutex_exit(&sc->sc_lock);
+}
+
+static void
+bwfm_sdio_update_tx_max_seq(struct bwfm_sdio_softc *sc,
+    const struct bwfm_sdio_swhdr *swhdr)
+{
+	sc->sc_tx_max_seq = swhdr->maxseqnr;
+	if ((uint8_t)(sc->sc_tx_max_seq - sc->sc_tx_seq) > TXCOUNT_MAX) {
+		printf("%s: max tx seq number error %d..%d\n",
+		    DEVNAME(sc), sc->sc_tx_seq, sc->sc_tx_max_seq);
+		sc->sc_tx_max_seq = (uint8_t)(sc->sc_tx_seq + 2);
+	}
+	if (bwfm_sdio_tx_ok(sc)) {
+		sc->sc_sc.sc_tx_timer = 0;
+	}
 }
 
 static void
@@ -1837,12 +1892,7 @@ bwfm_sdio_rx_frames(struct bwfm_sdio_softc *sc)
 		}
 		sc->sc_rx_seq++;
 
-		sc->sc_tx_max_seq = swhdr->maxseqnr;
-		if ((uint8_t)(sc->sc_tx_max_seq - sc->sc_tx_seq) > TXCOUNT_MAX) {
-			printf("%s: max tx seq number error %d..%d\n",
-			    DEVNAME(sc), sc->sc_tx_seq, sc->sc_tx_max_seq);
-			sc->sc_tx_max_seq = (uint8_t)(sc->sc_tx_seq + 2);
-		}
+		bwfm_sdio_update_tx_max_seq(sc, swhdr);
 
 		flen = hwhdr->frmlen - hdrlen;
 		if (flen == 0) {
@@ -2007,6 +2057,9 @@ bwfm_sdio_rx_glom(struct bwfm_sdio_softc *sc, uint16_t *sublen, int nsub,
 		m_copydata(m0, sizeof(hwhdr), sizeof(swhdr), &swhdr);
 
 		/* TODO: Verify actual superframe header */
+		if ((hwhdr.frmlen ^ hwhdr.cksum) == 0xffff) {
+			bwfm_sdio_update_tx_max_seq(sc, &swhdr);
+		}
 
 		/* remove superframe header */
 		if (m0->m_len >= swhdr.dataoff)
