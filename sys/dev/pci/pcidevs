@@ -1,4 +1,4 @@
-$NetBSD: pcidevs,v 1.1548 2026/10/18 18:49:20 palle Exp $
+$NetBSD: pcidevs,v 1.1549 2026/12/06 19:30:02 nia Exp $
 
 /*
  * Copyright (c) 1995, 1996 Christopher G. Demetriou
@@ -9437,6 +9437,7 @@ product RDC	R6060_OHCI	0x6060	R6060 USB OHCI
 product RDC	R6061_EHCI	0x6061	R6061 USB EHCI
 
 /* Realtek products */
+product REALTEK E2500V2		0x2502	Killer E2500V2
 product REALTEK E2600		0x2600	Killer E2600
 product REALTEK E3000		0x3000	Killer E3000
 product REALTEK E5000		0x5000	Killer E5000
