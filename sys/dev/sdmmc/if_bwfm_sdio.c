@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.37 2026/12/06 15:46:50 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.38 2026/12/06 16:21:22 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -98,7 +98,8 @@ struct bwfm_sdio_softc {
 	int			sc_tx_count;
 #define TXCOUNT_MAX		64
 #define TXCOUNT_BURST		32
-	MBUFQ_HEAD()		sc_tx_queue;
+	MBUFQ_HEAD()		sc_txctrl_queue;
+	MBUFQ_HEAD()		sc_txdata_queue;
 
 	uint8_t			sc_rx_seq;
 	struct mbuf		*sc_rxctl_queue;
@@ -186,6 +187,7 @@ static int	bwfm_sdio_rxctl(struct bwfm_softc *, char *, size_t *);
 static void	bwfm_sdio_watchdog(struct bwfm_softc *);
 
 static int	bwfm_sdio_tx_ok(struct bwfm_sdio_softc *);
+static int	bwfm_sdio_tx_dataok(struct bwfm_sdio_softc *);
 static void	bwfm_sdio_tx_frames(struct bwfm_sdio_softc *);
 static void	bwfm_sdio_tx_ctrlframe(struct bwfm_sdio_softc *,
 		    struct mbuf *);
@@ -391,7 +393,8 @@ bwfm_sdio_attach(device_t parent, device_t self, void *aux)
 	sc->sc_bounce_size = 64 * 1024;
 	sc->sc_bounce_buf = kmem_alloc(sc->sc_bounce_size, KM_SLEEP);
 	sc->sc_tx_seq = 0xff;
-	MBUFQ_INIT(&sc->sc_tx_queue);
+	MBUFQ_INIT(&sc->sc_txctrl_queue);
+	MBUFQ_INIT(&sc->sc_txdata_queue);
 	sc->sc_rxctl_queue = NULL;
 
 	sc->sc_sf_size = (sf->sc->sc_function_count + 1)
@@ -1053,8 +1056,12 @@ bwfm_sdio_stop(struct bwfm_softc *bwfm)
 	struct mbuf *m;
 
 	mutex_enter(&sc->sc_lock);
-	while (MBUFQ_FIRST(&sc->sc_tx_queue)) {
-		MBUFQ_DEQUEUE(&sc->sc_tx_queue, m);
+	while (MBUFQ_FIRST(&sc->sc_txctrl_queue)) {
+		MBUFQ_DEQUEUE(&sc->sc_txctrl_queue, m);
+		m_freem(m);
+	}
+	while (MBUFQ_FIRST(&sc->sc_txdata_queue)) {
+		MBUFQ_DEQUEUE(&sc->sc_txdata_queue, m);
 		m_freem(m);
 	}
 	sc->sc_tx_count = 0;
@@ -1092,7 +1099,7 @@ bwfm_sdio_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 	sc->sc_sc.sc_tx_timer = 5;
 	ifp->if_timer = 1;
 	
-	MBUFQ_ENQUEUE(&sc->sc_tx_queue, *mp);
+	MBUFQ_ENQUEUE(&sc->sc_txdata_queue, *mp);
 	mutex_exit(&sc->sc_lock);
 
 	bwfm_sdio_intr1(sc, "sdio_txdata");
@@ -1124,7 +1131,7 @@ bwfm_sdio_txctl(struct bwfm_softc *bwfm, char *buf, size_t len)
 	m->m_len = len;
 
 	mutex_enter(&sc->sc_lock);
-	MBUFQ_ENQUEUE(&sc->sc_tx_queue, m);
+	MBUFQ_ENQUEUE(&sc->sc_txctrl_queue, m);
 	mutex_exit(&sc->sc_lock);
 
 	bwfm_sdio_intr1(sc, "sdio_txctl");
@@ -1586,17 +1593,29 @@ bwfm_sdio_task1(struct bwfm_sdio_softc *sc)
 		}
 	}
 
-	if (!dosend && MBUFQ_FIRST(&sc->sc_tx_queue))
+	if (!dosend && (MBUFQ_FIRST(&sc->sc_txctrl_queue) ||
+			MBUFQ_FIRST(&sc->sc_txdata_queue))) {
 		printf("%s: pause\n", DEVNAME(sc));
+	}
 
-	if (dosend && MBUFQ_FIRST(&sc->sc_tx_queue)) {
+	if (dosend && (MBUFQ_FIRST(&sc->sc_txctrl_queue) ||
+		       MBUFQ_FIRST(&sc->sc_txdata_queue))) {
 		DPRINTF(("%s: xmit\n", DEVNAME(sc)));
 		bwfm_sdio_tx_frames(sc);
 	}
 }
 
-int     
+int
 bwfm_sdio_tx_ok(struct bwfm_sdio_softc *sc)
+{
+	uint8_t space;
+                    
+	space = sc->sc_tx_max_seq - sc->sc_tx_seq;
+	return space != 0 && (space & 0x80) == 0;
+}
+
+int
+bwfm_sdio_tx_dataok(struct bwfm_sdio_softc *sc)
 {
 	uint8_t space;
                     
@@ -1610,51 +1629,45 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 	struct mbuf *m;
 	struct ifnet *ifp = sc->sc_sc.sc_ic.ic_ifp;
 	bool ifstart = false;
-	bool rxpending = false;
-	uint8_t space;
+	unsigned n;
 
-	if (!bwfm_sdio_tx_ok(sc)) {
-		return;
+	/* Send control frames first. */
+	while (bwfm_sdio_tx_ok(sc)) {
+		MBUFQ_DEQUEUE(&sc->sc_txctrl_queue, m);
+		if (m == NULL) {
+			break;
+		}
+		KASSERT(m->m_type == MT_CONTROL);
+		bwfm_sdio_tx_ctrlframe(sc, m);
+		m_freem(m);
 	}
 
-	space = sc->sc_tx_max_seq - sc->sc_tx_seq - TXCTL_CREDITS;
-	space = uimin(space, TXCOUNT_BURST);
-	while (space-- > 0) {
-		MBUFQ_DEQUEUE(&sc->sc_tx_queue, m);
-		if (m == NULL)
+	for (n = 0; n < TXCOUNT_BURST && bwfm_sdio_tx_dataok(sc); n++) {
+		MBUFQ_DEQUEUE(&sc->sc_txdata_queue, m);
+		if (m == NULL) {
 			break;
-
-		if (m->m_type == MT_CONTROL) {
-			bwfm_sdio_tx_ctrlframe(sc, m);
+		}
+		KASSERT(m->m_type != MT_CONTROL);
+		if (bwfm_sdio_tx_dataframe(sc, m) == 0) {
+			if_statinc(ifp, if_opackets);
 		} else {
-			if (bwfm_sdio_tx_dataframe(sc, m) == 0) {
-				if_statinc(ifp, if_opackets);
-				ifstart = true;
-			} else {
-				if_statinc(ifp, if_oerrors);
-			}
-			sc->sc_tx_count--;
+			if_statinc(ifp, if_oerrors);
 		}
-
+		sc->sc_tx_count--;
+		ifstart = true;
 		m_freem(m);
-
-		if (bwfm_sdio_dev_read(sc, BWFM_SDPCMD_INTSTATUS) &
-		    SDPCMD_INTSTATUS_HMB_FRAME_IND) {
-			rxpending = true;
-			break;
-		}
 	}
 
 	/*
-	 + tell upper layer to produce more data
+	 * tell upper layer to produce more data
 	 */
 	if (ifstart) {
 		ifp->if_flags &= ~IFF_OACTIVE;
 		if_schedule_deferred_start(ifp);
 	}
 
-	if (rxpending ||
-	    MBUFQ_FIRST(&sc->sc_tx_queue) != NULL) {
+	if ((MBUFQ_FIRST(&sc->sc_txctrl_queue) != NULL && bwfm_sdio_tx_ok(sc)) ||
+	    (MBUFQ_FIRST(&sc->sc_txdata_queue) != NULL && bwfm_sdio_tx_dataok(sc))) {
 		bwfm_sdio_intr1(sc, "sdio_tx_frames");
 	}
 }
@@ -1818,7 +1831,7 @@ bwfm_sdio_watchdog(struct bwfm_softc *bwfm)
 	struct bwfm_sdio_softc *sc = (void *)bwfm;
 
 	mutex_enter(&sc->sc_lock);
-	if (!bwfm_sdio_tx_ok(sc)) {
+	if (bwfm_sdio_tx_ok(sc) && !bwfm_sdio_tx_dataok(sc)) {
 		/*
 		 * Sometimes, I don't know why, firmware gets stuck and
 		 * doesn't return TX credits until it sees a control
@@ -1841,7 +1854,7 @@ bwfm_sdio_update_tx_max_seq(struct bwfm_sdio_softc *sc,
 		    DEVNAME(sc), sc->sc_tx_seq, sc->sc_tx_max_seq);
 		sc->sc_tx_max_seq = (uint8_t)(sc->sc_tx_seq + 2);
 	}
-	if (bwfm_sdio_tx_ok(sc)) {
+	if (bwfm_sdio_tx_dataok(sc)) {
 		sc->sc_sc.sc_tx_timer = 0;
 	}
 }
