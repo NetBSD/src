@@ -1,4 +1,4 @@
-/*	$NetBSD: if_re_pci.c,v 1.55 2025/12/20 06:50:45 mlelstv Exp $	*/
+/*	$NetBSD: if_re_pci.c,v 1.56 2026/12/06 19:41:11 nia Exp $	*/
 
 /*
  * Copyright (c) 1997, 1998-2003
@@ -46,7 +46,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_re_pci.c,v 1.55 2025/12/20 06:50:45 mlelstv Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_re_pci.c,v 1.56 2026/12/06 19:41:11 nia Exp $");
 
 #include <sys/types.h>
 
@@ -114,6 +114,9 @@ static const struct rtk_type re_devs[] = {
 	{ PCI_VENDOR_REALTEK, PCI_PRODUCT_REALTEK_E2600,
 	    RTK_8169,
 	    "Killer E2600 Gigabit Ethernet" },
+	{ PCI_VENDOR_REALTEK, PCI_PRODUCT_REALTEK_E2500V2,
+	    RTK_8169,
+	    "Killer E2500B Gigabit Ethernet" },
 	{ PCI_VENDOR_COREGA, PCI_PRODUCT_COREGA_LAPCIGT,
 	    RTK_8169,
 	    "Corega CG-LAPCIGT Gigabit Ethernet" },
