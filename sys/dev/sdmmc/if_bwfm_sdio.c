@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.36 2026/12/06 14:27:36 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.37 2026/12/06 15:46:50 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1628,13 +1628,12 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 			bwfm_sdio_tx_ctrlframe(sc, m);
 		} else {
 			if (bwfm_sdio_tx_dataframe(sc, m) == 0) {
-				sc->sc_tx_count--;
-
 				if_statinc(ifp, if_opackets);
 				ifstart = true;
 			} else {
 				if_statinc(ifp, if_oerrors);
 			}
+			sc->sc_tx_count--;
 		}
 
 		m_freem(m);
@@ -1762,6 +1761,8 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 	bcdc->priority = ieee80211_classify(ic, m, ni);
 	bcdc->flags = BWFM_BCDC_FLAG_VER(BWFM_BCDC_FLAG_PROTO_VER);
 	bcdc->flags2 = 0;
+
+	ieee80211_free_node(ni);
 
 	m_copydata(m, 0, m->m_pkthdr.len, &bcdc[1]);
 
