@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.39 2026/12/06 19:21:32 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.40 2026/12/06 19:36:43 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -184,7 +184,6 @@ static int	bwfm_sdio_txcheck(struct bwfm_softc *);
 static int	bwfm_sdio_txdata(struct bwfm_softc *, struct mbuf **);
 static int	bwfm_sdio_txctl(struct bwfm_softc *, char *, size_t);
 static int	bwfm_sdio_rxctl(struct bwfm_softc *, char *, size_t *);
-static void	bwfm_sdio_watchdog(struct bwfm_softc *);
 
 static int	bwfm_sdio_tx_ok(struct bwfm_sdio_softc *);
 static int	bwfm_sdio_tx_dataok(struct bwfm_sdio_softc *);
@@ -271,7 +270,6 @@ static const struct bwfm_bus_ops bwfm_sdio_bus_ops = {
 	.bs_txdata = bwfm_sdio_txdata,
 	.bs_txctl = bwfm_sdio_txctl,
 	.bs_rxctl = bwfm_sdio_rxctl,
-	.bs_watchdog = bwfm_sdio_watchdog,
 };
 
 static const struct bwfm_buscore_ops bwfm_sdio_buscore_ops = {
@@ -1087,7 +1085,6 @@ static int
 bwfm_sdio_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 {
 	struct bwfm_sdio_softc *sc = (void *)bwfm;
-	struct ifnet *ifp = sc->sc_sc.sc_ic.ic_ifp;
 
 	mutex_enter(&sc->sc_lock);
 	if (sc->sc_tx_count >= TXCOUNT_MAX) {
@@ -1095,10 +1092,6 @@ bwfm_sdio_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 		return ENOBUFS;
 	}
 
-	sc->sc_tx_count++;
-	sc->sc_sc.sc_tx_timer = 5;
-	ifp->if_timer = 1;
-	
 	MBUFQ_ENQUEUE(&sc->sc_txdata_queue, *mp);
 	mutex_exit(&sc->sc_lock);
 
@@ -1550,8 +1543,16 @@ bwfm_sdio_task1(struct bwfm_sdio_softc *sc)
 
 	intstat = bwfm_sdio_dev_read(sc, BWFM_SDPCMD_INTSTATUS);
 	DPRINTF(("%s: intstat 0x%" PRIx32 "\n", DEVNAME(sc), intstat));
-	if (intstat)
+
+	/*
+	 * The INTSTATUS register is shared between the host and the dongle,
+	 * so be sure to only look at host bits.
+	 */
+	intstat &= SDPCMD_INTSTATUS_HMB_SW_MASK | SDPCMD_INTSTATUS_CHIPACTIVE;
+
+	if (intstat) {
 		bwfm_sdio_dev_write(sc, BWFM_SDPCMD_INTSTATUS, intstat);
+	}
 
 	if (intstat & SDPCMD_INTSTATUS_CHIPACTIVE)
 		printf("%s: CHIPACTIVE\n", DEVNAME(sc));
@@ -1831,25 +1832,6 @@ bwfm_sdio_rxctl(struct bwfm_softc *bwfm, char *buf, size_t *lenp)
 }
 
 static void
-bwfm_sdio_watchdog(struct bwfm_softc *bwfm)
-{
-	struct bwfm_sdio_softc *sc = (void *)bwfm;
-
-	mutex_enter(&sc->sc_lock);
-	if (bwfm_sdio_tx_ok(sc) && !bwfm_sdio_tx_dataok(sc)) {
-		/*
-		 * Sometimes, I don't know why, firmware gets stuck and
-		 * doesn't return TX credits until it sees a control
-		 * frame. Periodically send an empty one to keep TX flowing.
-		 * It's an ugly workaround but better than having everything
-		 * stop working.
-		 */
-		bwfm_sdio_tx_ctrlframe(sc, NULL);
-	}
-	mutex_exit(&sc->sc_lock);
-}
-
-static void
 bwfm_sdio_update_tx_max_seq(struct bwfm_sdio_softc *sc,
     const struct bwfm_sdio_swhdr *swhdr)
 {
@@ -1858,9 +1840,6 @@ bwfm_sdio_update_tx_max_seq(struct bwfm_sdio_softc *sc,
 		printf("%s: max tx seq number error %d..%d\n",
 		    DEVNAME(sc), sc->sc_tx_seq, sc->sc_tx_max_seq);
 		sc->sc_tx_max_seq = (uint8_t)(sc->sc_tx_seq + 2);
-	}
-	if (bwfm_sdio_tx_dataok(sc)) {
-		sc->sc_sc.sc_tx_timer = 0;
 	}
 }
 

@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.40 2026/12/06 14:26:15 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.41 2026/12/06 19:36:43 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -766,9 +766,6 @@ bwfm_watchdog(struct ifnet *ifp)
 	ifp->if_timer = 0;
 
 	if (sc->sc_tx_timer > 0) {
-		if (sc->sc_bus_ops->bs_watchdog) {
-			sc->sc_bus_ops->bs_watchdog(sc);
-		}
 		if (--sc->sc_tx_timer == 0) {
 			printf("%s: device timeout\n", DEVNAME(sc));
 			if_statinc(ifp, if_oerrors);

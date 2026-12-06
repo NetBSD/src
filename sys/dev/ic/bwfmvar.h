@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.16 2026/12/06 13:44:38 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.17 2026/12/06 19:36:43 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -160,7 +160,6 @@ struct bwfm_bus_ops {
 	int (*bs_txdata)(struct bwfm_softc *, struct mbuf **);
 	int (*bs_txctl)(struct bwfm_softc *, char *, size_t);
 	int (*bs_rxctl)(struct bwfm_softc *, char *, size_t *);
-	void (*bs_watchdog)(struct bwfm_softc *);
 };
 
 struct bwfm_buscore_ops {
@@ -269,6 +268,7 @@ int bwfm_chip_sr_capable(struct bwfm_softc *);
 struct bwfm_core *bwfm_chip_get_core(struct bwfm_softc *, int);
 struct bwfm_core *bwfm_chip_get_pmu(struct bwfm_softc *);
 void bwfm_rx(struct bwfm_softc *, struct mbuf *m);
+uint32_t bwfm_get_txrate(struct bwfm_softc *);
 
 void	bwfm_firmware_context_init(struct bwfm_firmware_context *,
 	    uint32_t, uint32_t, const char *, uint32_t);
