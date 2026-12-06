@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.39 2026/12/06 13:44:38 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.40 2026/12/06 14:26:15 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2319,6 +2319,85 @@ bwfm_rx_event_cb(struct bwfm_softc *sc, struct mbuf *m)
 	m_freem(m);
 }
 
+static uint32_t
+bwfm_spec2chan_d11n(struct bwfm_softc *sc, uint32_t chanspec)
+{
+	uint32_t chanidx;
+
+	chanidx = chanspec & BWFM_CHANSPEC_CHAN_MASK;
+
+	switch (chanspec & BWFM_CHANSPEC_D11N_BW_MASK) {
+	case BWFM_CHANSPEC_D11N_BW_40:
+		switch (chanspec & BWFM_CHANSPEC_D11N_SB_MASK) {
+		case BWFM_CHANSPEC_D11N_SB_L:
+			chanidx -= 2;
+			break;
+		case BWFM_CHANSPEC_D11N_SB_U:
+			chanidx += 2;
+			break;
+		}
+		break;
+	}
+
+	return chanidx;
+}
+
+static uint32_t
+bwfm_spec2chan_d11ac(struct bwfm_softc *sc, uint32_t chanspec)
+{
+	uint32_t chanidx;
+
+	chanidx = chanspec & BWFM_CHANSPEC_CHAN_MASK;
+
+	switch (chanspec & BWFM_CHANSPEC_D11AC_BW_MASK) {
+	case BWFM_CHANSPEC_D11AC_BW_40:
+		switch (chanspec & BWFM_CHANSPEC_D11AC_SB_MASK) {
+		case BWFM_CHANSPEC_D11AC_SB_LLL:
+			chanidx -= 2;
+			break;
+		case BWFM_CHANSPEC_D11AC_SB_LLU:
+			chanidx += 2;
+			break;
+		default:
+			break;
+		}
+		break;
+	case BWFM_CHANSPEC_D11AC_BW_80:
+		switch (chanspec & BWFM_CHANSPEC_D11AC_SB_MASK) {
+		case BWFM_CHANSPEC_D11AC_SB_LLL:
+			chanidx -= 6;
+			break;
+		case BWFM_CHANSPEC_D11AC_SB_LLU:
+			chanidx -= 2;
+			break;
+		case BWFM_CHANSPEC_D11AC_SB_LUL:
+			chanidx += 2;
+			break;
+		case BWFM_CHANSPEC_D11AC_SB_LUU:
+			chanidx += 6;
+			break;
+		default:
+			break;
+		}
+		break;
+	default:
+		break;
+	}
+
+	return chanidx;
+}
+
+static uint32_t
+bwfm_spec2chan(struct bwfm_softc *sc, uint32_t chanspec)
+{
+	if (sc->sc_io_type == BWFM_IO_TYPE_D11N) {
+		return bwfm_spec2chan_d11n(sc, chanspec);
+	} else {
+		return bwfm_spec2chan_d11ac(sc, chanspec);
+	}
+}
+
+
 void
 bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 {
@@ -2357,7 +2436,7 @@ bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 	scan.sp_tstamp  = (uint8_t *)&tsf;
 	scan.sp_bintval = le16toh(bss->beacon_period);
 	scan.sp_capinfo = le16toh(bss->capability);
-	scan.sp_bchan   = ieee80211_chan2ieee(ic, ic->ic_curchan);
+	scan.sp_bchan   = bwfm_spec2chan(sc, le16toh(bss->chanspec));
 	scan.sp_chan    = scan.sp_bchan;
 	scan.sp_rates   = rates;
 	scan.sp_ssid    = ssid;
@@ -2417,5 +2496,5 @@ bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 
 	if (ic->ic_flags & IEEE80211_F_SCAN)
 		ieee80211_add_scan(ic, &scan, &wh, IEEE80211_FC0_SUBTYPE_BEACON,
-		    le32toh(bss->rssi), 0);
+		    le16toh(bss->rssi), 0);
 }
