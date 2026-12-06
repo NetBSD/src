@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.38 2026/12/06 16:21:22 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.39 2026/12/06 19:21:32 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1733,6 +1733,7 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 	struct ieee80211com *ic = &sc->sc_sc.sc_ic;
 	struct ether_header *eh;
 	struct ieee80211_node *ni;
+	int ac;
 	int err;
 
 	if (ic->ic_state != IEEE80211_S_RUN) {
@@ -1744,6 +1745,12 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 	if (ni == NULL) {
 		return ENXIO;
 	}
+	if (ieee80211_classify(ic, m, ni)) {
+		ac = M_WME_GETAC(m);
+	} else {
+		ac = WME_AC_BE;
+	}
+	ieee80211_free_node(ni);
 
 	len = sizeof(*hwhdr) + sizeof(*swhdr) + sizeof(*bcdc)
 	    + m->m_pkthdr.len;
@@ -1771,11 +1778,9 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 
 	bcdc = (void *)&swhdr[1];
 	bcdc->data_offset = 0;
-	bcdc->priority = ieee80211_classify(ic, m, ni);
+	bcdc->priority = ac;
 	bcdc->flags = BWFM_BCDC_FLAG_VER(BWFM_BCDC_FLAG_PROTO_VER);
 	bcdc->flags2 = 0;
-
-	ieee80211_free_node(ni);
 
 	m_copydata(m, 0, m->m_pkthdr.len, &bcdc[1]);
 
