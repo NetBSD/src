@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-10.3,v 1.1.2.34 2026/11/27 10:07:04 martin Exp $
+# $NetBSD: CHANGES-10.3,v 1.1.2.35 2026/12/07 16:33:50 martin Exp $
 
 A complete list of changes from the NetBSD 10.2 release on 2026-09-15
 until the 10.3 release:
@@ -1469,4 +1469,31 @@ sys/kern/vfs_wapbl.c				1.118 (patch)
 	ffs: PR 47146, PR 60621: mitigate "transaction too big"
 	WAPBL failures.
 	[hannken, ticket #1425]
+
+sys/arch/x86/x86/genfb_machdep.c		1.24
+
+	Enable shadowfb for pre-UEFI maschines.
+	[is, ticket #1426]
+
+sys/net/bpfjit.c				1.51
+tests/lib/libbpfjit/t_cop.c			1.5
+tests/net/bpfjit/t_cop.c			1.5
+
+	bpfjit: preserve the X register accross "coprocessor" instructions.
+	[alnsn, ticket #1427]
+
+sys/dev/wscons/wsdisplay.c			1.168
+
+	wsdisplay(4): PR 60948: fix wrong WSDISPLAYIO_GMODE value.
+	[tsutsui, ticket #1428]
+
+sys/external/bsd/drm2/linux/linux_sync_file.c	1.4
+
+	drm: PR 61098: fix missing fd type check.
+	[riastradh, ticket #1429]
+
+sys/external/bsd/drm2/linux/linux_dma_fence.c	1.43
+
+	drm: PR 61131: fix indexing typo in dma_fence_wait_any_timeout.
+	[riastradh, ticket #1430]
 
