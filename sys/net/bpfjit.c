@@ -1,4 +1,4 @@
-/*	$NetBSD: bpfjit.c,v 1.48 2020/02/01 02:54:02 riastradh Exp $	*/
+/*	$NetBSD: bpfjit.c,v 1.48.24.1 2026/12/07 15:12:43 martin Exp $	*/
 
 /*-
  * Copyright (c) 2011-2015 Alexander Nasonov.
@@ -31,9 +31,9 @@
 
 #include <sys/cdefs.h>
 #ifdef _KERNEL
-__KERNEL_RCSID(0, "$NetBSD: bpfjit.c,v 1.48 2020/02/01 02:54:02 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: bpfjit.c,v 1.48.24.1 2026/12/07 15:12:43 martin Exp $");
 #else
-__RCSID("$NetBSD: bpfjit.c,v 1.48 2020/02/01 02:54:02 riastradh Exp $");
+__RCSID("$NetBSD: bpfjit.c,v 1.48.24.1 2026/12/07 15:12:43 martin Exp $");
 #endif
 
 #include <sys/types.h>
@@ -671,7 +671,7 @@ emit_cop(struct sljit_compiler *compiler, bpfjit_hint_t hints,
 
 	BJ_ASSERT(bc != NULL && bc->copfuncs != NULL);
 
-	if (hints & BJ_HINT_LDX) {
+	if (hints & BJ_HINT_XREG) {
 		/* save X */
 		status = sljit_emit_op1(compiler,
 		    SLJIT_MOV_U32,
@@ -775,7 +775,7 @@ emit_cop(struct sljit_compiler *compiler, bpfjit_hint_t hints,
 		return status;
 #endif
 
-	if (hints & BJ_HINT_LDX) {
+	if (hints & BJ_HINT_XREG) {
 		/* restore X */
 		status = sljit_emit_op1(compiler,
 		    SLJIT_MOV_U32,

@@ -1,4 +1,4 @@
-/*	$NetBSD: t_cop.c,v 1.4 2014/07/13 21:35:33 alnsn Exp $ */
+/*	$NetBSD: t_cop.c,v 1.4.38.1 2026/12/07 15:12:44 martin Exp $ */
 
 /*-
  * Copyright (c) 2013-2014 Alexander Nasonov.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_cop.c,v 1.4 2014/07/13 21:35:33 alnsn Exp $");
+__RCSID("$NetBSD: t_cop.c,v 1.4.38.1 2026/12/07 15:12:44 martin Exp $");
 
 #include <atf-c.h>
 #include <stdint.h>
@@ -40,18 +40,47 @@ __RCSID("$NetBSD: t_cop.c,v 1.4 2014/07/13 21:35:33 alnsn Exp $");
 #include <net/bpf.h>
 #include <net/bpfjit.h>
 
+/*
+ * Jenkins mix from common/lib/libc/stdlib/mi_vector_hash.c.
+ */
+#define mix(a, b, c) do {		\
+	a -= b; a -= c; a ^= (c >> 13);	\
+	b -= c; b -= a; b ^= (a << 8);	\
+	c -= a; c -= b; c ^= (b >> 13);	\
+	a -= b; a -= c; a ^= (c >> 12);	\
+	b -= c; b -= a; b ^= (a << 16);	\
+	c -= a; c -= b; c ^= (b >> 5);	\
+	a -= b; a -= c; a ^= (c >> 3);	\
+	b -= c; b -= a; b ^= (a << 10);	\
+	c -= a; c -= b; c ^= (b >> 15);	\
+} while (/* CONSTCOND */0)
+
+/*
+ * COP functions.
+ */
 static uint32_t retA(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A);
 static uint32_t retBL(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A);
 static uint32_t retWL(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A);
 static uint32_t retNF(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A);
 static uint32_t setARG(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A);
+static uint32_t clobber(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A);
+
+/*
+ * Clobber registers.
+ */
+static uint32_t clobber_registers(uint32_t, uint32_t, uint32_t, uint32_t,
+    uint32_t, uint32_t, uint32_t, uint32_t);
+
+static uint32_t (*volatile clobber_reg)(uint32_t, uint32_t, uint32_t,
+    uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) = &clobber_registers;
 
 static const bpf_copfunc_t copfuncs[] = {
 	&retA,
 	&retBL,
 	&retWL,
 	&retNF,
-	&setARG
+	&setARG,
+	&clobber
 };
 
 static const bpf_ctx_t ctx = {
@@ -99,6 +128,31 @@ setARG(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A)
 
 	*arg = true;
 	return old;
+}
+
+static uint32_t
+clobber_registers(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
+    uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8)
+{
+
+	mix(a1, a2, a3);
+	mix(a3, a4, a5);
+	mix(a5, a6, a7);
+	mix(a7, a1, a2);
+	return a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8;
+}
+
+/*
+ * COP function that clobbers registers.
+ */
+static uint32_t
+clobber(const bpf_ctx_t *bc, bpf_args_t *args, uint32_t A)
+{
+	uint32_t c = 0xf00d4dad;
+	uint32_t l = args->buflen;
+	uint32_t w = args->wirelen;
+
+	return clobber_reg(c, A, l, A, w, A, c, A);
 }
 
 ATF_TC(libbpfjit_cop_no_ctx);
@@ -355,6 +409,356 @@ ATF_TC_BODY(libbpfjit_cop_invalid_index, tc)
 	ATF_CHECK(bpfjit_generate_code(&ctx, insns, insn_count) == NULL);
 }
 
+ATF_TC(libbpfjit_cop_clobber_ldx_txa);
+ATF_TC_HEAD(libbpfjit_cop_clobber_ldx_txa, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COP and copied to A by BPF_TXA");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_ldx_txa, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LDX+BPF_IMM, 13), /* X <- 13 */
+		BPF_STMT(BPF_MISC+BPF_COP, 5), /* clobber */
+		BPF_STMT(BPF_MISC+BPF_TXA, 0), /* A <- X  */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 13);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_tax_txa);
+ATF_TC_HEAD(libbpfjit_cop_clobber_tax_txa, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COP and copied to A by BPF_TXA");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_tax_txa, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 13),  /* A <- 13 */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0), /* X <- A  */
+		BPF_STMT(BPF_MISC+BPF_COP, 5), /* clobber */
+		BPF_STMT(BPF_MISC+BPF_TXA, 0), /* A <- X  */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 13);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_ldx_ind);
+ATF_TC_HEAD(libbpfjit_cop_clobber_ldx_ind, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COP and used by BPF_LD+BPF_IND");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_ldx_ind, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LDX+BPF_IMM, 3),      /* X <- 3      */
+		BPF_STMT(BPF_MISC+BPF_COP, 5),     /* clobber     */
+		BPF_STMT(BPF_LD+BPF_B+BPF_IND, 1), /* A <- P[X+1] */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[5] = { 11, 22, 33, 44, 55 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 55);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_tax_ind);
+ATF_TC_HEAD(libbpfjit_cop_clobber_tax_ind, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COP and used by BPF_LD+BPF_IND");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_tax_ind, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 3),       /* A <- 3      */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),     /* X <- A      */
+		BPF_STMT(BPF_MISC+BPF_COP, 5),     /* clobber     */
+		BPF_STMT(BPF_LD+BPF_B+BPF_IND, 1), /* A <- P[X+1] */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[5] = { 11, 22, 33, 44, 55 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 55);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_ldx_jmp);
+ATF_TC_HEAD(libbpfjit_cop_clobber_ldx_jmp, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COP and used by BPF_JMP+BPF_JEQ");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_ldx_jmp, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LDX+BPF_IMM, 3),  /* X <- 3  */
+		BPF_STMT(BPF_MISC+BPF_COP, 5), /* clobber */
+		BPF_STMT(BPF_LD+BPF_IMM, 3),   /* A <- 3  */
+		BPF_JUMP(BPF_JMP+BPF_JEQ+BPF_X, 0, 0, 1),
+		BPF_STMT(BPF_RET+BPF_A, 0),
+		BPF_STMT(BPF_RET+BPF_K, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 3);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_tax_jmp);
+ATF_TC_HEAD(libbpfjit_cop_clobber_tax_jmp, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COP and used by BPF_JMP+BPF_JEQ");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_tax_jmp, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 3),   /* A <- 3  */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0), /* X <- A  */
+		BPF_STMT(BPF_MISC+BPF_COP, 5), /* clobber */
+		BPF_STMT(BPF_LD+BPF_IMM, 3),   /* A <- 3  */
+		BPF_JUMP(BPF_JMP+BPF_JEQ+BPF_X, 0, 0, 1),
+		BPF_STMT(BPF_RET+BPF_A, 0),
+		BPF_STMT(BPF_RET+BPF_K, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 3);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_ldx_add);
+ATF_TC_HEAD(libbpfjit_cop_clobber_ldx_add, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COP and used by BPF_ADD+BPF_X");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_ldx_add, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 17),       /* A <- 17    */
+		BPF_STMT(BPF_LDX+BPF_IMM, 13),      /* X <- 13    */
+		BPF_STMT(BPF_MISC+BPF_COP, 5),      /* clobber    */
+		BPF_STMT(BPF_ALU+BPF_ADD+BPF_X, 0), /* A <- A + X */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == clobber(&ctx, &args, 17) + 13);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_tax_add);
+ATF_TC_HEAD(libbpfjit_cop_clobber_tax_add, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COP and used by BPF_ADD+BPF_X");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_tax_add, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 13),       /* A <- 13    */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),      /* X <- A     */
+		BPF_STMT(BPF_MISC+BPF_COP, 5),      /* clobber    */
+		BPF_STMT(BPF_ALU+BPF_ADD+BPF_X, 0), /* A <- A + X */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == clobber(&ctx, &args, 13) + 13);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_ldx_copx);
+ATF_TC_HEAD(libbpfjit_cop_clobber_ldx_copx, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COP and used as BPF_COPX index");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_ldx_copx, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LDX+BPF_IMM, 3),   /* X <- 3  */
+		BPF_STMT(BPF_MISC+BPF_COP, 5),  /* clobber */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* retNF   */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == ctx.nfuncs);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_cop_clobber_tax_copx);
+ATF_TC_HEAD(libbpfjit_cop_clobber_tax_copx, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COP and used as BPF_COPX index");
+}
+
+ATF_TC_BODY(libbpfjit_cop_clobber_tax_copx, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 3),    /* A <- 3  */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),  /* X <- A  */
+		BPF_STMT(BPF_MISC+BPF_COP, 5),  /* clobber */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* retNF   */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == ctx.nfuncs);
+
+	bpfjit_free_code(code);
+}
+
 ATF_TC(libbpfjit_copx_no_ctx);
 ATF_TC_HEAD(libbpfjit_copx_no_ctx, tc)
 {
@@ -365,7 +769,7 @@ ATF_TC_HEAD(libbpfjit_copx_no_ctx, tc)
 ATF_TC_BODY(libbpfjit_copx_no_ctx, tc)
 {
 	static struct bpf_insn insns[] = {
-		BPF_STMT(BPF_MISC+BPF_COP, 0),
+		BPF_STMT(BPF_MISC+BPF_COPX, 0),
 		BPF_STMT(BPF_RET+BPF_K, 7)
 	};
 
@@ -572,7 +976,7 @@ ATF_TC_BODY(libbpfjit_copx_cop, tc)
 		BPF_STMT(BPF_LD+BPF_B+BPF_ABS, 0),   /* A = P[0]  */
 		BPF_STMT(BPF_ALU+BPF_ADD+BPF_X, 1),  /* A = A + X */
 		BPF_STMT(BPF_MISC+BPF_TAX, 0),       /* X <- A    */
-		BPF_STMT(BPF_MISC+BPF_COP, 3),      /* retNF     */
+		BPF_STMT(BPF_MISC+BPF_COP, 3),       /* retNF     */
 		BPF_STMT(BPF_ALU+BPF_ADD+BPF_X, 1),  /* A = A + X */
 		BPF_STMT(BPF_RET+BPF_A, 0)
 	};
@@ -605,7 +1009,7 @@ ATF_TC_HEAD(libbpfjit_copx_invalid_index, tc)
 ATF_TC_BODY(libbpfjit_copx_invalid_index, tc)
 {
 	static struct bpf_insn insns[] = {
-		BPF_STMT(BPF_LDX+BPF_IMM, 5), // invalid index
+		BPF_STMT(BPF_LDX+BPF_IMM, 6), // invalid index
 		BPF_STMT(BPF_MISC+BPF_COPX, 0),
 		BPF_STMT(BPF_RET+BPF_K, 27)
 	};
@@ -628,6 +1032,359 @@ ATF_TC_BODY(libbpfjit_copx_invalid_index, tc)
 	bpfjit_free_code(code);
 }
 
+ATF_TC(libbpfjit_copx_clobber_ldx_txa);
+ATF_TC_HEAD(libbpfjit_copx_clobber_ldx_txa, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COPX and copied to A by BPF_TXA");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_ldx_txa, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LDX+BPF_IMM, 5),   /* X <- 5  */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_MISC+BPF_TXA, 0),  /* A <- X  */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 5);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_tax_txa);
+ATF_TC_HEAD(libbpfjit_copx_clobber_tax_txa, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COPX and copied to A by BPF_TXA");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_tax_txa, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 5),    /* A <- 5  */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),  /* X <- A  */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_MISC+BPF_TXA, 0),  /* A <- X  */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 5);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_ldx_ind);
+ATF_TC_HEAD(libbpfjit_copx_clobber_ldx_ind, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COPX and used by BPF_LD+BPF_IND");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_ldx_ind, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LDX+BPF_IMM, 5),      /* X <- 5      */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0),    /* clobber     */
+		BPF_STMT(BPF_LD+BPF_B+BPF_IND, 1), /* A <- P[X+1] */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[7] = { 11, 22, 33, 44, 55, 66, 77 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 77);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_tax_ind);
+ATF_TC_HEAD(libbpfjit_copx_clobber_tax_ind, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COPX and used by BPF_LD+BPF_IND");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_tax_ind, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 5),       /* A <- 5      */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),     /* X <- A      */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0),    /* clobber     */
+		BPF_STMT(BPF_LD+BPF_B+BPF_IND, 1), /* A <- P[X+1] */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[7] = { 11, 22, 33, 44, 55, 66, 77 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 77);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_ldx_jmp);
+ATF_TC_HEAD(libbpfjit_copx_clobber_ldx_jmp, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COPX and used by BPF_JMP+BPF_JEQ");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_ldx_jmp, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LDX+BPF_IMM, 5),   /* X <- 5  */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_LD+BPF_IMM, 5),    /* A <- 5  */
+		BPF_JUMP(BPF_JMP+BPF_JEQ+BPF_X, 0, 0, 1),
+		BPF_STMT(BPF_RET+BPF_A, 0),
+		BPF_STMT(BPF_RET+BPF_K, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 5);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_tax_jmp);
+ATF_TC_HEAD(libbpfjit_copx_clobber_tax_jmp, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COPX and used by BPF_JMP+BPF_JEQ");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_tax_jmp, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 5),    /* A <- 5  */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),  /* X <- A  */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_LD+BPF_IMM, 5),    /* A <- 5  */
+		BPF_JUMP(BPF_JMP+BPF_JEQ+BPF_X, 0, 0, 1),
+		BPF_STMT(BPF_RET+BPF_A, 0),
+		BPF_STMT(BPF_RET+BPF_K, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == 5);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_ldx_add);
+ATF_TC_HEAD(libbpfjit_copx_clobber_ldx_add, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COPX and used by BPF_ADD+BPF_X");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_ldx_add, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 17),       /* A <- 17    */
+		BPF_STMT(BPF_LDX+BPF_IMM, 5),       /* X <- 5     */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0),     /* clobber    */
+		BPF_STMT(BPF_ALU+BPF_ADD+BPF_X, 0), /* A <- A + X */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == clobber(&ctx, &args, 17) + 5);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_tax_add);
+ATF_TC_HEAD(libbpfjit_copx_clobber_tax_add, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COPX and used by BPF_ADD+BPF_X");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_tax_add, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 5),        /* A <- 5     */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),      /* X <- A     */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0),     /* clobber    */
+		BPF_STMT(BPF_ALU+BPF_ADD+BPF_X, 0), /* A <- A + X */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) == clobber(&ctx, &args, 5) + 5);
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_ldx_copx);
+ATF_TC_HEAD(libbpfjit_copx_clobber_ldx_copx, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_LDX "
+	    "is preserved across BPF_COPX and used as BPF_COPX index");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_ldx_copx, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 17),   /* A <- 17 */
+		BPF_STMT(BPF_LDX+BPF_IMM, 5),   /* X <- 5  */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) ==
+	    clobber(&ctx, &args, clobber(&ctx, &args, 17)));
+
+	bpfjit_free_code(code);
+}
+
+ATF_TC(libbpfjit_copx_clobber_tax_copx);
+ATF_TC_HEAD(libbpfjit_copx_clobber_tax_copx, tc)
+{
+	atf_tc_set_md_var(tc, "descr", "Test that X set by BPF_TAX "
+	    "is preserved across BPF_COPX and used as BPF_COPX index");
+}
+
+ATF_TC_BODY(libbpfjit_copx_clobber_tax_copx, tc)
+{
+	static struct bpf_insn insns[] = {
+		BPF_STMT(BPF_LD+BPF_IMM, 5),    /* A <- 5  */
+		BPF_STMT(BPF_MISC+BPF_TAX, 0),  /* X <- A  */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_MISC+BPF_COPX, 0), /* clobber */
+		BPF_STMT(BPF_RET+BPF_A, 0)
+	};
+
+	bpfjit_func_t code;
+	uint8_t pkt[1] = { 0 };
+	bpf_args_t args = {
+		.pkt = pkt,
+		.buflen = sizeof(pkt),
+		.wirelen = sizeof(pkt),
+	};
+
+	size_t insn_count = sizeof(insns) / sizeof(insns[0]);
+
+	code = bpfjit_generate_code(&ctx, insns, insn_count);
+	ATF_REQUIRE(code != NULL);
+
+	ATF_CHECK(code(&ctx, &args) ==
+	    clobber(&ctx, &args, clobber(&ctx, &args, 5)));
+
+	bpfjit_free_code(code);
+}
+
 ATF_TP_ADD_TCS(tp)
 {
 
@@ -643,6 +1400,16 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, libbpfjit_cop_side_effect);
 	ATF_TP_ADD_TC(tp, libbpfjit_cop_copx);
 	ATF_TP_ADD_TC(tp, libbpfjit_cop_invalid_index);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_ldx_txa);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_tax_txa);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_ldx_ind);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_tax_ind);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_ldx_jmp);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_tax_jmp);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_ldx_add);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_tax_add);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_ldx_copx);
+	ATF_TP_ADD_TC(tp, libbpfjit_cop_clobber_tax_copx);
 
 	ATF_TP_ADD_TC(tp, libbpfjit_copx_no_ctx);
 	ATF_TP_ADD_TC(tp, libbpfjit_copx_ret_A);
@@ -652,6 +1419,16 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, libbpfjit_copx_side_effect);
 	ATF_TP_ADD_TC(tp, libbpfjit_copx_cop);
 	ATF_TP_ADD_TC(tp, libbpfjit_copx_invalid_index);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_ldx_txa);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_tax_txa);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_ldx_ind);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_tax_ind);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_ldx_jmp);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_tax_jmp);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_ldx_add);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_tax_add);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_ldx_copx);
+	ATF_TP_ADD_TC(tp, libbpfjit_copx_clobber_tax_copx);
 
 	return atf_no_error();
 }
