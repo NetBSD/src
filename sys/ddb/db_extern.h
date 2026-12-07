@@ -1,4 +1,4 @@
-/*	$NetBSD: db_extern.h,v 1.16 2008/04/28 20:23:46 martin Exp $	*/
+/*	$NetBSD: db_extern.h,v 1.16.126.1 2026/12/07 16:03:53 martin Exp $	*/
 
 /*-
  * Copyright (c) 1995 The NetBSD Foundation, Inc.
@@ -64,5 +64,10 @@ void	db_write_cmd(db_expr_t, bool, db_expr_t, const char *);
 
 /* Callback for MD platform code to manage watchdogs, etc. */
 extern void (*db_trap_callback)(int);
+
+/* crash(8) */
+#ifndef _KERNEL
+extern bool db_lockdebug_enabled;
+#endif
 
 #endif /* _DDB_DB_EXTERN_H_ */
