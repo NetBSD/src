@@ -1,11 +1,12 @@
-# $NetBSD: Makefile,v 1.10 2024/01/20 08:09:13 skrll Exp $
+# $NetBSD: Makefile,v 1.11 2026/12/07 21:40:31 jmcneill Exp $
 
 NOMAN=	# define
 
 .include <bsd.own.mk>
 
 # Only install the SDIO firmware binaries on platforms where it will
-# be useful.
+# be useful. "evbppc" is excluded from this list as it only needs one
+# SDIO firmware binary.
 .if (${MACHINE} == "evbarm" || \
      ${MACHINE} == "riscv")
 BWFM_WANT_SDIO_FIRMWARE=	yes
@@ -53,6 +54,12 @@ FILES+=	dist/brcmfmac4354-sdio.bin
 FILES+=	dist/brcmfmac4356-sdio.bin
 FILES+=	dist/brcmfmac4373-sdio.bin
 .endif	# BWFM_WANT_SDIO_FIRMWARE
+
+# SDIO firmware and configuration file for the Nintendo Wii U
+.if ${MACHINE} == "evbppc"
+FILES+=	dist/brcmfmac43362-sdio.bin
+FILES+=	dist/brcmfmac43362-sdio.nintendo,wiiu.txt
+.endif
 
 # Platform-specific configuration files
 .if ${MACHINE} == "evbarm"

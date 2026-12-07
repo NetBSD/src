@@ -1,10 +1,12 @@
-# $NetBSD: md.evbppc,v 1.5 2026/01/09 22:54:26 jmcneill Exp $
+# $NetBSD: md.evbppc,v 1.6 2026/12/07 21:40:31 jmcneill Exp $
 #
 ./lib/libc_aligned.so		base-sys-shlib	dynamicroot,!machine_arch=powerpc64
 ./lib/libc_aligned.so.0		base-sys-shlib	dynamicroot,!machine_arch=powerpc64
 ./lib/libc_aligned.so.0.0	base-sys-shlib	dynamicroot,!machine_arch=powerpc64
 ./lib/libpowerpc_espresso.so.0			base-sys-shlib		dynamicroot,pic,!machine_arch=powerpc64
 ./lib/libpowerpc_espresso.so.0.0		base-sys-shlib		dynamicroot,pic,!machine_arch=powerpc64
+./libdata/firmware/if_bwfm/brcmfmac43362-sdio.bin		base-firmware-root	firmware
+./libdata/firmware/if_bwfm/brcmfmac43362-sdio.nintendo,wiiu.txt	base-firmware-root	firmware
 ./usr/lib/libc_aligned.so	base-sys-shlib	pic,!machine_arch=powerpc64
 ./usr/lib/libc_aligned.so.0	base-sys-shlib	pic,!machine_arch=powerpc64
 ./usr/lib/libc_aligned.so.0.0	base-sys-shlib	pic,!machine_arch=powerpc64
