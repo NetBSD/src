@@ -1,4 +1,4 @@
-/*	$NetBSD: zone.c,v 1.25.2.2 2026/06/27 10:14:33 martin Exp $	*/
+/*	$NetBSD: zone.c,v 1.25.2.3 2026/12/07 15:53:05 martin Exp $	*/
 
 /*
  * Copyright (C) Internet Systems Consortium, Inc. ("ISC")
@@ -543,14 +543,16 @@ struct dns_zone {
 #define ISC_ZONE_SET(z, f, o) \
 	({ \
 		isc_mutex_lock(&(z)->atomic_lock); \
-		uint64_t x = ((z)->f | (o)); \
+		uint64_t x = (z)->f; \
+		(z)->f |= (o); \
 		isc_mutex_unlock(&(z)->atomic_lock); \
 		x; \
 	})
 #define ISC_ZONE_CLR(z, f, o) \
 	({ \
 		isc_mutex_lock(&(z)->atomic_lock); \
-		uint64_t x = ((z)->f & ~(o)); \
+		uint64_t x = (z)->f; \
+		(z)->f &= ~(o); \
 		isc_mutex_unlock(&(z)->atomic_lock); \
 		x; \
 	})

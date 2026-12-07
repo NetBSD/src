@@ -1,4 +1,4 @@
-/*	$NetBSD: qp.c,v 1.4.2.2 2026/06/27 10:14:32 martin Exp $	*/
+/*	$NetBSD: qp.c,v 1.4.2.3 2026/12/07 15:53:06 martin Exp $	*/
 
 /*
  * Copyright (C) Internet Systems Consortium, Inc. ("ISC")
@@ -77,7 +77,8 @@ static isc_mutex_t qp_mutex = PTHREAD_MUTEX_INITIALIZER;
 #define ISC_QP_ADD(v, a) \
 	({ \
 		isc_mutex_lock(&qp_mutex); \
-		uint64_t x = (v) + (a); \
+		uint64_t x = (v); \
+		(v) = x + (a); \
 		isc_mutex_unlock(&qp_mutex); \
 		x; \
 	})
