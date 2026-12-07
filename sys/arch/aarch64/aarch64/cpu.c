@@ -1,4 +1,4 @@
-/* $NetBSD: cpu.c,v 1.87 2026/12/06 16:01:24 skrll Exp $ */
+/* $NetBSD: cpu.c,v 1.88 2026/12/07 15:30:05 skrll Exp $ */
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.87 2026/12/06 16:01:24 skrll Exp $");
+__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.88 2026/12/07 15:30:05 skrll Exp $");
 
 #include "locators.h"
 #include "opt_arm_debug.h"
@@ -613,10 +613,19 @@ cpu_setup_id(struct cpu_info *ci)
 
 	id->ac_aa64smfr0 = reg_id_aa64smfr0_el1_read();
 
-	id->ac_pmcr      = reg_pmcr_el0_read();
+	const u_int pmuver =
+	    __SHIFTOUT(id->ac_aa64dfr0, ID_AA64DFR0_EL1_PMUVER);
+	if (pmuver == ID_AA64DFR0_EL1_PMUVER_V3 || 
+	    pmuver == ID_AA64DFR0_EL1_PMUVER_V3P1 ||
+	    pmuver == ID_AA64DFR0_EL1_PMUVER_V3P4 ||
+	    pmuver == ID_AA64DFR0_EL1_PMUVER_V3P5 ||
+	    pmuver == ID_AA64DFR0_EL1_PMUVER_V3P7 ||
+	    pmuver == ID_AA64DFR0_EL1_PMUVER_V3P8) {
+		id->ac_pmcr      = reg_pmcr_el0_read();
 
-	id->ac_pmceid0   = reg_pmceid0_el0_read();
-	id->ac_pmceid1   = reg_pmceid1_el0_read();
+		id->ac_pmceid0   = reg_pmceid0_el0_read();
+		id->ac_pmceid1   = reg_pmceid1_el0_read();
+	}
 }
 
 /*
