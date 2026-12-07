@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-11.2,v 1.1.2.6 2026/11/27 10:04:31 martin Exp $
+# $NetBSD: CHANGES-11.2,v 1.1.2.7 2026/12/07 16:31:49 martin Exp $
 
 A complete list of changes between the 11.1 release on 2026-11-02
 until the 11.2 release:
@@ -145,4 +145,63 @@ sys/kern/vfs_wapbl.c				1.118
 	WAPBL failures.
 	[hannken, ticket #586]
 
+sys/arch/x86/x86/genfb_machdep.c		1.24
+
+	Enable shadowfb for pre-UEFI maschines.
+	[is, ticket #587]
+
+usr.bin/cmp/regular.c				1.27
+
+	Fix the byte offset when using cmp -l.
+	[nat, ticket #588]
+
+sys/net/bpfjit.c				1.51
+tests/lib/libbpfjit/t_cop.c			1.5
+tests/net/bpfjit/t_cop.c			1.5
+
+	bpfjit: preserve the X register accross "coprocessor" instructions.
+	[alnsn, ticket #589]
+
+sys/arch/mips/mips/locore.S			1.232-1.235
+sys/arch/mips/mips/mipsX_subr.S			1.121,1.123
+
+	mips: fix VR4100 instability
+	[skrll, ticket #590]
+
+external/mpl/bind/dist/lib/dns/qp.c		1.8
+external/mpl/bind/dist/lib/dns/zone.c		1.31
+
+	named(8): PR 60833: fix ILP32 flag setting.
+	[bouyer, ticket #591]
+
+sys/dev/wscons/wsdisplay.c			1.168
+
+	wsdisplay(4): PR 60948: fix wrong WSDISPLAYIO_GMODE value.
+	[tsutsui, ticket #592]
+
+sys/ddb/db_command.c				1.194,1.195
+sys/ddb/db_extern.h				1.18
+sys/external/bsd/drm2/linux/linux_rwsem.c	1.5
+sys/external/bsd/drm2/linux/linux_ww_mutex.c	1.17
+sys/kern/kern_lock.c				1.198
+sys/kern/kern_mutex.c				1.113
+sys/kern/kern_rwlock.c				1.77
+sys/sys/lockdebug.h				1.23,1.24
+usr.sbin/crash/crash.c				1.18
+
+	kernel: PR 60030: track lock waits for ddb/crash without
+	option LOCKDEBUG, so the command `show all locks' always
+	works to give at least some information about who's waiting
+	for what lock even without LOCKDEBUG.
+	[riastradh, ticket #593]
+
+sys/external/bsd/drm2/linux/linux_sync_file.c	1.4
+
+	drm: PR 61098: fix missing fd type check.
+	[riastradh, ticket #594]
+
+sys/external/bsd/drm2/linux/linux_dma_fence.c	1.43
+
+	drm: PR 61131: fix indexing typo in dma_fence_wait_any_timeout.
+	[riastradh, ticket #595]
 
