@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.40 2026/12/06 19:36:43 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.41 2026/12/07 10:38:50 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -127,7 +127,7 @@ static void	bwfm_sdio_attachhook(device_t);
 #ifdef FDT
 static int	bwfm_fdt_find_phandle(device_t, device_t);
 #endif
-static const char *bwfm_get_model(void);
+static const char *bwfm_get_model(device_t);
 
 static void	bwfm_sdio_backplane(struct bwfm_sdio_softc *, uint32_t);
 static uint8_t	bwfm_sdio_read_1(struct bwfm_sdio_softc *, uint32_t);
@@ -489,7 +489,7 @@ bwfm_sdio_attachhook(device_t self)
 
 	bwfm_firmware_context_init(&fwctx,
 	    bwfm->sc_chip.ch_chip, bwfm->sc_chip.ch_chiprev,
-	    bwfm_get_model(),
+	    bwfm_get_model(self),
 	    BWFM_FWREQ(BWFM_FILETYPE_UCODE)
 	    | BWFM_FWREQ(BWFM_FILETYPE_NVRAM)
 	    | BWFM_FWOPT(BWFM_FILETYPE_CLM)
@@ -632,10 +632,11 @@ bwfm_fdt_find_phandle(device_t self, device_t parent)
 #endif
 
 static const char *
-bwfm_get_model(void)
+bwfm_get_model(device_t self)
 {
+	const char *model = NULL;
+
 #ifdef FDT
-	const char *model;
 	int phandle;
 
 	phandle = OF_finddevice("/");
@@ -644,11 +645,14 @@ bwfm_get_model(void)
 	    (model != NULL && strcmp(model, "netbsd,generic-acpi") == 0)) {
 		model = pmf_get_platform("system-product");
 	}
+#endif
+
+	if (model == NULL) {
+		prop_dictionary_get_string(device_properties(self),
+		    "model", &model);
+	}
 
 	return model;
-#else
-	return NULL;
-#endif
 }
 
 static int
