@@ -1,4 +1,4 @@
-/*	$NetBSD: mipsX_subr.S,v 1.116.2.1 2026/10/02 10:27:02 martin Exp $	*/
+/*	$NetBSD: mipsX_subr.S,v 1.116.2.2 2026/12/07 15:27:21 martin Exp $	*/
 
 /*
  * Copyright 2002 Wasabi Systems, Inc.
@@ -117,7 +117,7 @@
  */
 
 #include <mips/asm.h>
-RCSID("$NetBSD: mipsX_subr.S,v 1.116.2.1 2026/10/02 10:27:02 martin Exp $")
+RCSID("$NetBSD: mipsX_subr.S,v 1.116.2.2 2026/12/07 15:27:21 martin Exp $")
 
 #include "opt_cputype.h"
 #include "opt_ddb.h"
@@ -2764,7 +2764,7 @@ LEAF_NOPROFILE(MIPSX(cpu_switch_resume))
 #if (USPACE > PAGE_SIZE)
 #error Unsupported
 #else
-	/* even/odd are contiguaous */
+	/* even/odd are contiguous */
 	INT_ADD a2, a1, MIPS3_PG_NEXT		# a2 = upper half
 #endif
 #else
@@ -2835,6 +2835,31 @@ MIPSX(entry0set):
 MIPSX(resume):
 #endif /* (USPACE > PAGE_SIZE) || !defined(_LP64) */
 #endif /* PAGE_SIZE < 16384 */
+#ifdef MIPS3_4100
+	/*
+	 * Some MIPS implementations have micro-TLBs that get invalidated
+	 * when a write to TLB_HI occurs. Unfortunately, on the NEC VR4100
+	 * family this doesn't happen so we need to handle this here.
+	 *
+	 * The simplest way to perform the invalidation is to perform a
+	 * tlbr of entry 0 (the wired entry) with interrupts off and the
+	 * new ASID in place. As the 'tlbr' corrupts TLB_{HI,PG_MASK}
+	 * they need to be restored.
+	 */
+	_MFC0	ta1, MIPS_COP_0_TLB_HI		# save TLB_HI
+	mfc0	t2, MIPS_COP_0_TLB_PG_MASK
+	mtc0	zero, MIPS_COP_0_TLB_INDEX
+	COP0_SYNC
+	tlbr
+	COP0_SYNC
+	_MTC0	ta1, MIPS_COP_0_TLB_HI
+	mtc0	t2, MIPS_COP_0_TLB_PG_MASK
+	COP0_SYNC
+#endif
+#else
+#ifdef MIPS3_4100
+#error Needs micro-TLB flush workaround
+#endif
 #endif /* ! LP64 */
 #ifdef MIPSNNR2
 	PTR_L	v0, L_PRIVATE(a0)		# get lwp private
