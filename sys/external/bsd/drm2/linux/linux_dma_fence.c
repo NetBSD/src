@@ -1,4 +1,4 @@
-/*	$NetBSD: linux_dma_fence.c,v 1.42 2022/09/01 09:37:06 riastradh Exp $	*/
+/*	$NetBSD: linux_dma_fence.c,v 1.42.4.1 2026/12/07 16:14:05 martin Exp $	*/
 
 /*-
  * Copyright (c) 2018 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: linux_dma_fence.c,v 1.42 2022/09/01 09:37:06 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: linux_dma_fence.c,v 1.42.4.1 2026/12/07 16:14:05 martin Exp $");
 
 #include <sys/atomic.h>
 #include <sys/condvar.h>
@@ -952,7 +952,7 @@ dma_fence_wait_any_timeout(struct dma_fence **fences, uint32_t nfences,
 	 * have, return success.
 	 */
 	for (j = 0; j < nfences; j++) {
-		if (dma_fence_is_signaled(fences[i])) {
+		if (dma_fence_is_signaled(fences[j])) {
 			if (ip)
 				*ip = j;
 			ret = MAX(1, timeout);
