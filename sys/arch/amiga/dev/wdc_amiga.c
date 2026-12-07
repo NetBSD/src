@@ -1,4 +1,4 @@
-/*	$NetBSD: wdc_amiga.c,v 1.41 2023/12/20 00:40:42 thorpej Exp $ */
+/*	$NetBSD: wdc_amiga.c,v 1.42 2026/12/07 14:53:56 thorpej Exp $ */
 
 /*-
  * Copyright (c) 2000, 2003 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: wdc_amiga.c,v 1.41 2023/12/20 00:40:42 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: wdc_amiga.c,v 1.42 2026/12/07 14:53:56 thorpej Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -134,6 +134,19 @@ wdc_amiga_attach(device_t parent, device_t self, void *aux)
 	sc->sc_wdcdev.wdc_maxdrives = 2;
 	sc->sc_channel.ch_channel = 0;
 	sc->sc_channel.ch_atac = &sc->sc_wdcdev.sc_atac;
+
+	/*
+	 * XXX There seems to be a race or some other oddity
+	 * accessing the Gayle interrupt latch on A1200 systems w/
+	 * 68060 accelerator boards that leads to lost interrupts
+	 * that eventually renders the disk non-responsive.  This
+	 * minimally-invasive tweak to use polling mode works
+	 * around the problem while the issue continues to be
+	 * investigated.  See port-amiga/61136.
+	 */
+	if (is_a1200() && cputype == CPU_68060) {
+		sc->sc_wdcdev.sc_atac.atac_cap |= ATAC_CAP_NOIRQ;
+	}
 
 	wdc_init_shadow_regs(wdr);
 
