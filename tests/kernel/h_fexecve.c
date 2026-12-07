@@ -1,4 +1,4 @@
-/*	$NetBSD: h_fexecve.c,v 1.1 2019/09/15 16:53:58 christos Exp $	*/
+/*	$NetBSD: h_fexecve.c,v 1.2 2026/12/07 09:39:25 kre Exp $	*/
 
 /*-
  * Copyright (c) 2019 The NetBSD Foundation, Inc.
@@ -29,7 +29,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: h_fexecve.c,v 1.1 2019/09/15 16:53:58 christos Exp $");
+__RCSID("$NetBSD: h_fexecve.c,v 1.2 2026/12/07 09:39:25 kre Exp $");
 
 #include <unistd.h>
 #include <fcntl.h>
@@ -43,7 +43,7 @@ main(int argc, char *argv[])
 	int fd = open(args[0], O_RDONLY);
 	if (fd == -1)
 		err(EXIT_FAILURE, "open %s", args[0]);
-	if (fcntl(fd, F_SETFD, FD_CLOEXEC) == -1)
+	if (argc > 2 && fcntl(fd, F_SETFD, FD_CLOEXEC) == -1)
 		err(EXIT_FAILURE, "fcntl");
 	if (fexecve(fd, args, NULL) == -1)
 		err(EXIT_FAILURE, "fexecve");
