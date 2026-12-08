@@ -1,4 +1,4 @@
-/* $NetBSD: wsdisplayvar.h,v 1.59 2026/12/07 18:19:22 macallan Exp $ */
+/* $NetBSD: wsdisplayvar.h,v 1.60 2026/12/08 11:24:54 macallan Exp $ */
 
 /*
  * Copyright (c) 1996, 1997 Christopher G. Demetriou.  All rights reserved.
@@ -91,16 +91,6 @@ struct wsdisplay_emulops {
 #define WSATTR_PRIVATE4 32768
 	/* XXX need a free_attr() ??? */
 	void	(*replaceattr)(void *, long, long);
-	/*
-	 * this gets called by the terminal emulator to report DECSET / DECRST
-	 * not handled by the emulator itself to the underlying driver, iff
-	 * WSSCREEN_SETMODE is set, so it's safe to leave alone.
-	 * Mostly for things like enabling / disabling mouse event reporting
-	 * which are outside wsemul's scope. May need to be expanded for other
-	 * things like DECOSC 'operating system controls' which graphical
-	 * wsdisplay drivers may be able to support.
-	 */
-	int	(*setmode)(void *, long, int);
 };
 
 struct wsscreen_descr {
@@ -118,7 +108,6 @@ struct wsscreen_descr {
 #define WSSCREEN_FREE		64	/* free() this struct when deleting
 					 * internal only, do not set */
 #define WSSCREEN_256COL		128
-#define WSSCREEN_SETMODE	256	/* has setmode method */
 	void *modecookie;
 };
 

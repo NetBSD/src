@@ -1,4 +1,4 @@
-/* $NetBSD: wsemul_vt100_subr.c,v 1.36 2026/12/07 18:19:22 macallan Exp $ */
+/* $NetBSD: wsemul_vt100_subr.c,v 1.37 2026/12/08 11:24:54 macallan Exp $ */
 
 /*
  * Copyright (c) 1998
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: wsemul_vt100_subr.c,v 1.36 2026/12/07 18:19:22 macallan Exp $");
+__KERNEL_RCSID(0, "$NetBSD: wsemul_vt100_subr.c,v 1.37 2026/12/08 11:24:54 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -976,14 +976,8 @@ vt100_decmode(struct vt100base_data *vd, int nr, int op)
 	    case 68: /* DECKBUM keyboard usage data processing/typewriter */
 		break;
 	    default:
-		int ret = -1;
-		if (vd->scrcapabilities & WSSCREEN_SETMODE) {
-			ret = (*vd->emulops->setmode)(vd->emulcookie, nr, op);
-		}
 #ifdef VT100_PRINTUNKNOWN
-		if (ret != 0) printf("DEC mode %d unknown\n", nr);
-#else
-		__USE(ret);
+		printf("DEC mode %d unknown\n", nr);
 #endif
 		break;
 	}
