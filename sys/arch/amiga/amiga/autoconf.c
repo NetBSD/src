@@ -1,4 +1,4 @@
-/*	$NetBSD: autoconf.c,v 1.122 2023/10/14 08:05:25 andvar Exp $	*/
+/*	$NetBSD: autoconf.c,v 1.123 2026/12/08 04:42:31 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.122 2023/10/14 08:05:25 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.123 2026/12/08 04:42:31 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -396,6 +396,70 @@ struct cfdriver *genericconf[] = {
 	NULL,
 };
 
+#if NSD > 0 || NWD > 0
+static void
+findroot_by_offset(struct cfdriver *cfd, const struct bdevsw *bdp)
+{
+	struct disk *dkp;
+	struct partition *pp;
+	device_t *devs;
+	int i, maj, unit;
+
+	for (unit = 0; unit < cfd->cd_ndevs; ++unit) {
+#ifdef DEBUG_KERNEL_START
+		printf("probing for %s%d\n", cfd->cd_name, unit);
+#endif
+		if (device_lookup(cfd, unit) == NULL) {
+			continue;
+		}
+
+		/*
+		 * Find the disk corresponding to the current
+		 * device.
+		 */
+		devs = cfd->cd_devs;
+		if ((dkp = disk_find(device_xname(device_lookup(cfd,
+						  unit)))) == NULL) {
+			continue;
+		}
+
+		if (dkp->dk_driver == NULL ||
+		    dkp->dk_driver->d_strategy == NULL) {
+			continue;
+		}
+		maj = bdevsw_lookup_major(bdp);
+		if ((*bdp->d_open)(MAKEDISKDEV(maj, unit, RAW_PART),
+				   FREAD | FNONBLOCK, 0, curlwp)) {
+			continue;
+		}
+		(*bdp->d_close)(MAKEDISKDEV(maj, unit, RAW_PART),
+				FREAD | FNONBLOCK, 0, curlwp);
+		pp = &dkp->dk_label->d_partitions[0];
+
+		for (i = 0; i < dkp->dk_label->d_npartitions; i++, pp++) {
+#ifdef DEBUG_KERNEL_START
+			printf("%s%d%c type %d offset %d size %d\n",
+				cfd->cd_name, unit, i+'a', pp->p_fstype,
+				pp->p_offset, pp->p_size);
+#endif
+			if (pp->p_size == 0 ||
+			    (pp->p_fstype != FS_BSDFFS &&
+			     pp->p_fstype != FS_SWAP)) {
+				continue;
+			}
+			if (pp->p_offset == boot_partition) {
+				if (booted_device == NULL) {
+					booted_device = devs[unit];
+					booted_partition = i;
+				} else {
+					printf("Ambiguous boot device\n");
+				}
+			}
+		}
+	}
+}
+#endif /* NSD || NWD */
+
 void
 findroot(void)
 {
@@ -405,7 +469,7 @@ findroot(void)
 	int i, maj, unit;
 	const struct bdevsw *bdp;
 
-#if NSD > 0
+#if NSD > 0 || NWD > 0
 	/*
 	 * If we have the boot partition offset (boot_partition), try
 	 * to locate the device corresponding to that partition.
@@ -414,53 +478,12 @@ findroot(void)
 	printf("Boot partition offset is %ld\n", boot_partition);
 #endif
 	if (boot_partition != 0) {
-
-		for (unit = 0; unit < sd_cd.cd_ndevs; ++unit) {
-#ifdef DEBUG_KERNEL_START
-			printf("probing for sd%d\n", unit);
+#if NSD > 0
+		findroot_by_offset(&sd_cd, &sd_bdevsw);
 #endif
-			if (device_lookup(&sd_cd,unit) == NULL)
-				continue;
-
-			/*
-			 * Find the disk corresponding to the current
-			 * device.
-			 */
-			devs = sd_cd.cd_devs;
-			if ((dkp = disk_find(device_xname(device_lookup(&sd_cd, unit)))) == NULL)
-				continue;
-
-			if (dkp->dk_driver == NULL ||
-			    dkp->dk_driver->d_strategy == NULL)
-				continue;
-			bdp = &sd_bdevsw;
-			maj = bdevsw_lookup_major(bdp);
-			if ((*bdp->d_open)(MAKEDISKDEV(maj, unit, RAW_PART),
-			    FREAD | FNONBLOCK, 0, curlwp))
-				continue;
-			(*bdp->d_close)(MAKEDISKDEV(maj, unit, RAW_PART),
-			    FREAD | FNONBLOCK, 0, curlwp);
-			pp = &dkp->dk_label->d_partitions[0];
-			for (i = 0; i < dkp->dk_label->d_npartitions;
-			    i++, pp++) {
-#ifdef DEBUG_KERNEL_START
-				printf("sd%d%c type %d offset %d size %d\n",
-					unit, i+'a', pp->p_fstype,
-					pp->p_offset, pp->p_size);
+#if NWD > 0
+		findroot_by_offset(&wd_cd, &wd_bdevsw);
 #endif
-				if (pp->p_size == 0 ||
-				    (pp->p_fstype != FS_BSDFFS &&
-				    pp->p_fstype != FS_SWAP))
-					continue;
-				if (pp->p_offset == boot_partition) {
-					if (booted_device == NULL) {
-						booted_device = devs[unit];
-						booted_partition = i;
-					} else
-						printf("Ambiguous boot device\n");
-				}
-			}
-		}
 	}
 	if (booted_device != NULL)
 		return;		/* we found the boot device */
