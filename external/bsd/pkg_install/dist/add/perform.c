@@ -1,4 +1,4 @@
-/*	$NetBSD: perform.c,v 1.14 2025/05/09 13:26:37 wiz Exp $	*/
+/*	$NetBSD: perform.c,v 1.15 2026/12/08 20:26:41 wiz Exp $	*/
 #if HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -6,7 +6,7 @@
 #if HAVE_SYS_CDEFS_H
 #include <sys/cdefs.h>
 #endif
-__RCSID("$NetBSD: perform.c,v 1.14 2025/05/09 13:26:37 wiz Exp $");
+__RCSID("$NetBSD: perform.c,v 1.15 2026/12/08 20:26:41 wiz Exp $");
 
 /*-
  * Copyright (c) 2003 Grant Beattie <grant@NetBSD.org>
@@ -805,7 +805,7 @@ extract_files(struct pkg_task *pkg)
 		if (owner != NULL)
 			archive_entry_set_uname(pkg->entry, owner);
 		if (group != NULL)
-			archive_entry_set_uname(pkg->entry, group);
+			archive_entry_set_gname(pkg->entry, group);
 		if (permissions != NULL) {
 			mode_t mode;
 
