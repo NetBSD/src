@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.170 2026/11/14 22:40:15 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.171 2026/12/08 16:01:57 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -570,7 +570,6 @@ Lmmuenabled:
 	movl	%d7,%sp@-		| push nextpa saved above
 	jbsr	_C_LABEL(machine_init)	| additional pre-main initialization
 	addql	#4,%sp
-	movw	#PSL_LOWIPL,%sr		| lower SPL
 	jra	_C_LABEL(main)		| main() (never returns)
 
 #if defined(MVME162) || defined(MVME167) || defined(MVME172) || defined(MVME177)

@@ -1,4 +1,4 @@
-/*	$NetBSD: autoconf.c,v 1.49 2026/01/10 21:35:12 thorpej Exp $	*/
+/*	$NetBSD: autoconf.c,v 1.50 2026/12/08 16:01:57 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -45,7 +45,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.49 2026/01/10 21:35:12 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.50 2026/12/08 16:01:57 thorpej Exp $");
 
 #include "opt_mvmeconf.h"
 
@@ -90,6 +90,8 @@ cpu_configure(void)
 
 	if (config_rootfound("mainbus", NULL) == NULL)
 		panic("autoconfig failed, no root");
+
+	spl0();
 }
 
 void
