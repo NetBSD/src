@@ -1,4 +1,4 @@
-/*	$NetBSD: crypto.c,v 1.131.12.1 2026/05/07 14:40:13 martin Exp $ */
+/*	$NetBSD: crypto.c,v 1.131.12.2 2026/12/08 17:43:51 martin Exp $ */
 /*	$FreeBSD: src/sys/opencrypto/crypto.c,v 1.4.2.5 2003/02/26 00:14:05 sam Exp $	*/
 /*	$OpenBSD: crypto.c,v 1.41 2002/07/17 23:52:38 art Exp $	*/
 
@@ -53,24 +53,26 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: crypto.c,v 1.131.12.1 2026/05/07 14:40:13 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: crypto.c,v 1.131.12.2 2026/12/08 17:43:51 martin Exp $");
 
 #include <sys/param.h>
-#include <sys/reboot.h>
-#include <sys/systm.h>
-#include <sys/proc.h>
-#include <sys/pool.h>
-#include <sys/kthread.h>
-#include <sys/once.h>
-#include <sys/sysctl.h>
-#include <sys/intr.h>
-#include <sys/errno.h>
-#include <sys/module.h>
-#include <sys/xcall.h>
-#include <sys/device.h>
+
 #include <sys/cpu.h>
-#include <sys/percpu.h>
+#include <sys/device.h>
+#include <sys/errno.h>
+#include <sys/intr.h>
 #include <sys/kmem.h>
+#include <sys/kthread.h>
+#include <sys/module.h>
+#include <sys/once.h>
+#include <sys/percpu.h>
+#include <sys/pool.h>
+#include <sys/proc.h>
+#include <sys/reboot.h>
+#include <sys/sdt.h>
+#include <sys/sysctl.h>
+#include <sys/systm.h>
+#include <sys/xcall.h>
 
 #if defined(_KERNEL_OPT)
 #include "opt_ocf.h"
@@ -624,7 +626,7 @@ crypto_destroy(bool exit_kthread)
 		percpu_foreach(crypto_crp_qs_percpu, crypto_crp_q_is_busy_pc,
 				   &is_busy);
 		if (is_busy)
-			return EBUSY;
+			return SET_ERROR(EBUSY);
 		/* FIXME:
 		 * prohibit enqueue to crp_q and crp_kq after here.
 		 */
@@ -636,7 +638,7 @@ crypto_destroy(bool exit_kthread)
 				continue;
 			if (cap->cc_sessions != 0) {
 				mutex_exit(&crypto_drv_mtx);
-				return EBUSY;
+				return SET_ERROR(EBUSY);
 			}
 		}
 		mutex_exit(&crypto_drv_mtx);
@@ -783,7 +785,7 @@ again:
 		error = module_autoload("swcrypto", MODULE_CLASS_DRIVER);
 		mutex_enter(&crypto_drv_mtx);
 		if (error == 0) {
-			error = EINVAL;
+			error = SET_ERROR(EINVAL);
 			goto again;
 		}
 	}
@@ -845,7 +847,7 @@ crypto_newsession(uint64_t *sid, struct cryptoini *cri, int hard)
 
 	mutex_exit(&crypto_drv_mtx);
 
-	return err;
+	return err ? SET_ERROR(err) : 0;
 }
 
 /*
@@ -1088,7 +1090,7 @@ crypto_kregister(uint32_t driverid, int kalg, uint32_t flags,
 		}
 		err = 0;
 	} else
-		err = EINVAL;
+		err = SET_ERROR(EINVAL);
 
 	mutex_exit(&crypto_drv_mtx);
 	return err;
@@ -1111,7 +1113,7 @@ crypto_register(uint32_t driverid, int alg, uint16_t maxoplen,
 
 	cap = crypto_checkdriver_lock(driverid);
 	if (cap == NULL)
-		return EINVAL;
+		return SET_ERROR(EINVAL);
 
 	/* NB: algorithms are in the range [1..max] */
 	if (CRYPTO_ALGORITHM_MIN <= alg && alg <= CRYPTO_ALGORITHM_MAX) {
@@ -1142,7 +1144,7 @@ crypto_register(uint32_t driverid, int alg, uint16_t maxoplen,
 		}
 		err = 0;
 	} else
-		err = EINVAL;
+		err = SET_ERROR(EINVAL);
 
 	crypto_driver_unlock(cap);
 
@@ -1160,10 +1162,10 @@ crypto_unregister_locked(struct cryptocap *cap, int alg, bool all)
 	KASSERT(mutex_owned(&cap->cc_lock));
 
 	if (alg < CRYPTO_ALGORITHM_MIN || CRYPTO_ALGORITHM_MAX < alg)
-		return EINVAL;
+		return SET_ERROR(EINVAL);
 
 	if (!all && cap->cc_alg[alg] == 0)
-		return EINVAL;
+		return SET_ERROR(EINVAL);
 
 	cap->cc_alg[alg] = 0;
 	cap->cc_max_op_len[alg] = 0;
@@ -1249,7 +1251,7 @@ crypto_unblock(uint32_t driverid, int what)
 
 	cap = crypto_checkdriver_lock(driverid);
 	if (cap == NULL)
-		return EINVAL;
+		return SET_ERROR(EINVAL);
 
 	if (what & CRYPTO_SYMQ) {
 		needwakeup |= cap->cc_qblocked;
@@ -1484,7 +1486,7 @@ crypto_kinvoke(struct cryptkop *krp, int hint)
 		    error);
 		return error;
 	} else {
-		krp->krp_status = ENODEV;
+		krp->krp_status = SET_ERROR(ENODEV);
 		krp->reqcpu = curcpu();
 		crypto_kdone(krp);
 		return 0;
@@ -1557,7 +1559,7 @@ crypto_invoke(struct cryptop *crp, int hint)
 			crypto_driver_unlock(cap);
 			crypto_freesession(crp->crp_sid);
 		}
-		crp->crp_etype = ENODEV;
+		crp->crp_etype = SET_ERROR(ENODEV);
 		crypto_done(crp);
 		return 0;
 	}
@@ -2022,7 +2024,7 @@ opencrypto_modcmd(modcmd_t cmd, void *opaque)
 #endif
 		break;
 	default:
-		error = ENOTTY;
+		error = SET_ERROR(ENOTTY);
 	}
 	return error;
 }

@@ -1,4 +1,4 @@
-/*	$NetBSD: cryptosoft.h,v 1.7.94.1 2026/05/07 14:40:13 martin Exp $ */
+/*	$NetBSD: cryptosoft.h,v 1.7.94.2 2026/12/08 17:43:51 martin Exp $ */
 /*	$OpenBSD: cryptosoft.h,v 1.10 2002/04/22 23:10:09 deraadt Exp $	*/
 
 /*
@@ -24,6 +24,13 @@
 
 #ifndef _CRYPTO_CRYPTOSOFT_H_
 #define _CRYPTO_CRYPTOSOFT_H_
+
+#include <sys/types.h>
+
+struct cryptodesc;
+struct cryptop;
+struct swcr_auth_hash;
+struct swcr_enc_xform;
 
 /* Software session entry */
 struct swcr_data {

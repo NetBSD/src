@@ -1,4 +1,4 @@
-/*	$NetBSD: ocryptodev.c,v 1.17.12.2 2026/06/27 15:23:23 martin Exp $ */
+/*	$NetBSD: ocryptodev.c,v 1.17.12.3 2026/12/08 17:43:52 martin Exp $ */
 /*	$FreeBSD: src/sys/opencrypto/cryptodev.c,v 1.4.2.4 2003/06/03 00:09:02 sam Exp $	*/
 /*	$OpenBSD: cryptodev.c,v 1.53 2002/07/10 22:21:30 mickey Exp $	*/
 
@@ -69,28 +69,30 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ocryptodev.c,v 1.17.12.2 2026/06/27 15:23:23 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ocryptodev.c,v 1.17.12.3 2026/12/08 17:43:52 martin Exp $");
 
 #include <sys/param.h>
-#include <sys/systm.h>
+
+#include <sys/atomic.h>
+#include <sys/compat_stub.h>
+#include <sys/conf.h>
+#include <sys/device.h>
+#include <sys/errno.h>
+#include <sys/file.h>
+#include <sys/filedesc.h>
+#include <sys/kauth.h>
 #include <sys/kmem.h>
 #include <sys/malloc.h>
 #include <sys/mbuf.h>
-#include <sys/pool.h>
-#include <sys/sysctl.h>
-#include <sys/file.h>
-#include <sys/filedesc.h>
-#include <sys/errno.h>
 #include <sys/md5.h>
-#include <sys/sha1.h>
-#include <sys/conf.h>
-#include <sys/device.h>
-#include <sys/kauth.h>
-#include <sys/select.h>
-#include <sys/poll.h>
-#include <sys/atomic.h>
-#include <sys/compat_stub.h> 
 #include <sys/module.h>
+#include <sys/poll.h>
+#include <sys/pool.h>
+#include <sys/sdt.h>
+#include <sys/select.h>
+#include <sys/sha1.h>
+#include <sys/sysctl.h>
+#include <sys/systm.h>
 
 #ifdef _KERNEL_OPT
 #include "opt_ocf.h"
@@ -132,7 +134,7 @@ ocryptof_ioctl(struct file *fp, u_long cmd, void *data)
 		osgop = (struct ocrypt_sgop *)data;
 		if (osgop->count <= 0 || osgop->count >
 		    MIN(CRYPTODEV_OPS_MAX, SIZE_MAX/sizeof(*osnop))) {
-			error = EINVAL;
+			error = SET_ERROR(EINVAL);
 			break;
 		}
 		osnop = kmem_alloc(osgop->count * sizeof(*osnop), KM_SLEEP);
@@ -157,7 +159,7 @@ mbail:
 		cse = cryptodev_cse_find(fcr, ocop->ses);
 		if (cse == NULL) {
 			DPRINTF("csefind failed\n");
-			return EINVAL;
+			return SET_ERROR(EINVAL);
 		}
 		error = ocryptodev_op(cse, ocop, curlwp);
 		cryptodev_cse_free(cse);
@@ -166,7 +168,7 @@ mbail:
 	case OCIOCNCRYPTM:
 		omop = (struct ocrypt_mop *)data;
 		if (omop->count <= 0 || omop->count > 1) {
-			error = EINVAL;
+			error = SET_ERROR(EINVAL);
 			break;
 		}
 		ocnop = kmem_alloc(omop->count * sizeof(*ocnop), KM_SLEEP);
@@ -188,7 +190,7 @@ nbail:
 		break;
 	default:
 		DPRINTF("invalid ioctl cmd 0x%lx\n", cmd);
-		return EINVAL;
+		return SET_ERROR(EINVAL);
 	}
 	return error;
 }
