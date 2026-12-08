@@ -1,4 +1,4 @@
-/*	$NetBSD: nvmm.c,v 1.47.12.1 2026/12/08 17:58:14 martin Exp $	*/
+/*	$NetBSD: nvmm.c,v 1.47.12.2 2026/12/08 18:00:49 martin Exp $	*/
 
 /*
  * Copyright (c) 2018-2020 Maxime Villard, m00nbsd.net
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: nvmm.c,v 1.47.12.1 2026/12/08 17:58:14 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: nvmm.c,v 1.47.12.2 2026/12/08 18:00:49 martin Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -671,12 +671,11 @@ nvmm_vcpu_run(struct nvmm_owner *owner, struct nvmm_ioc_vcpu_run *args)
 		goto out;
 
 	error = nvmm_do_vcpu_run(mach, vcpu, &args->exit);
+	vcpu->comm->stop = 0;
 	nvmm_vcpu_put(vcpu);
 
 out:
 	nvmm_machine_put(mach);
-	if (vcpu)
-		vcpu->comm->stop = 0;
 	return error;
 }
 
