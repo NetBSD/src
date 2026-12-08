@@ -1,4 +1,4 @@
-/*	$NetBSD: su.c,v 1.74 2021/10/30 11:25:30 nia Exp $	*/
+/*	$NetBSD: su.c,v 1.74.2.1 2026/12/08 17:35:32 martin Exp $	*/
 
 /*
  * Copyright (c) 1988 The Regents of the University of California.
@@ -39,7 +39,7 @@ __COPYRIGHT("@(#) Copyright (c) 1988\
 #if 0
 static char sccsid[] = "@(#)su.c	8.3 (Berkeley) 4/2/94";*/
 #else
-__RCSID("$NetBSD: su.c,v 1.74 2021/10/30 11:25:30 nia Exp $");
+__RCSID("$NetBSD: su.c,v 1.74.2.1 2026/12/08 17:35:32 martin Exp $");
 #endif
 #endif /* not lint */
 
@@ -488,7 +488,7 @@ kerberos5(char *username, const char *user, uid_t uid)
 		}
 		goto fail;
 	}
-	ret = krb5_cc_new_unique(context, krb5_mcc_ops.prefix, NULL, &ccache2);
+	ret = krb5_cc_new_unique(context, krb5_fcc_ops.prefix, NULL, &ccache2);
 	if (ret) {
 		krb5_cc_destroy(context, ccache);
 		goto fail;
