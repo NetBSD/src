@@ -1,0 +1,47 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Traditional Chinese Messages for xz-man
+.\" Copyright (C) 2026 the last and past translators
+.\" Alang Hsu <alang.hsu@gmail.com>, 2026.
+.\"
+.\" (Note that this file is not based on gzip's zdiff.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZDIFF 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH 名稱
+xzcmp、xzdiff、lzcmp、lzdiff \- 比較壓縮檔案
+.
+.SH 概要
+\fBxzcmp\fP [\fIoption...\fP] \fIfile1\fP [\fIfile2\fP]
+.br
+\fBxzdiff\fP \&...
+.br
+\fBlzcmp\fP \&...（已棄用）
+.br
+\fBlzdiff\fP \&...（已棄用）
+.
+.SH 說明
+\fBxzcmp\fP 與 \fBxzdiff\fP 比較兩個檔案的未壓縮內容。除非指定 \fB\-\-help\fP 或
+\fB\-\-version\fP，否則未壓縮的資料與選項會傳給 \fBcmp\fP(1) 或 \fBdiff\fP(1)。
+.PP
+若同時指定 \fIfile1\fP 與 \fIfile2\fP，它們可以是未壓縮的檔案，也可以是
+\fBxz\fP(1)、\fBgzip\fP(1)、\fBbzip2\fP(1)、\fBlzop\fP(1)、\fBzstd\fP(1) 或 \fBlz4\fP(1)
+能解壓縮的格式。所需的解壓縮命令是依 \fIfile1\fP 與 \fIfile2\fP 的檔名副檔名來判定的。副檔名未知的檔案會被視為未壓縮，或是
+\fBxz\fP(1) 能解壓縮的格式。
+.PP
+若只提供一個檔名，\fIfile1\fP 必須具有受支援壓縮格式的副檔名，而 \fIfile2\fP 的名稱則推定為移除該壓縮格式副檔名後的 \fIfile1\fP。
+.PP
+命令 \fBlzcmp\fP 與 \fBlzdiff\fP 是為了與 LZMA Utils 保持相容而提供。它們已棄用，未來版本將會移除。
+.
+.SH 結束狀態
+若發生解壓縮錯誤，結束狀態為 \fB2\fP。否則會使用 \fBcmp\fP(1) 或 \fBdiff\fP(1) 的結束狀態。
+.
+.SH 參考資料
+\fBcmp\fP(1)、\fBdiff\fP(1)、\fBxz\fP(1)、\fBgzip\fP(1)、\fBbzip2\fP(1)、\fBlzop\fP(1)、\fBzstd\fP(1)、\fBlz4\fP(1)

@@ -1,0 +1,55 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Latvian translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" # Rihards Priedītis <rprieditis@gmail.com>, 2026.
+.\"
+.\" (Note that this file is not based on gzip's zdiff.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZDIFF 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH NOSAUKUMS
+xzcmp, xzdiff, lzcmp, lzdiff \- salīdzināt saspiestos failus
+.
+.SH KOPSAVILKUMS
+\fBxzcmp\fP [\fIopcija...\fP] \fIfails1\fP [\fIfails2\fP]
+.br
+\fBxzdiff\fP \&...
+.br
+\fBlzcmp\fP \&...  (NOVECOJIS)
+.br
+\fBlzdiff\fP \&...  (NOVECOJIS)
+.
+.SH APRAKSTS
+\fBxzcmp\fP un \fBxzdiff\fP salīdzina divu failu nesaspiesto saturu. Nesaspiestie
+dati un opcijas tiek nodoti \fBcmp\fP(1) vai \fBdiff\fP(1), ja vien nav norādīts
+\fB\-\-help\fP vai \fB\-\-version\fP.
+.PP
+Ja ir norādīti gan \fIfails1\fP, gan \fIfails2\fP, tie var būt nesaspiesti faili
+vai faili formātos, kurus var atspiest \fBxz\fP(1), \fBgzip\fP(1), \fBbzip2\fP(1),
+\fBlzop\fP(1), \fBzstd\fP(1) vai \fBlz4\fP(1). Nepieciešamās atspiešanas komandas
+tiek noteiktas pēc \fIfails1\fP un \fIfails2\fP faila nosaukuma piedēkļiem. Ja
+failam ir nezināms piedēklis, tiek pieņemts, ka tas ir vai nu nesaspiests,
+vai formātā, kuru spēj atspiest \fBxz\fP(1).
+.PP
+Ja ir norādīts tikai viens faila nosaukums, \fIfails1\fP ir jābūt ar atbalstīta
+saspiešanas formāta piedēkli, un par \fIfails2\fP nosaukumu tiek pieņemts
+\fIfails1\fP ar noņemtu saspiešanas formāta piedēkli.
+.PP
+Komandas \fBlzcmp\fP un \fBlzdiff\fP ir nodrošinātas atpakaļsaderībai ar LZMA
+Utils. Tās ir novecojušas un nākotnes versijā tiks noņemtas.
+.
+.SH "IZPILDES STATUSS"
+Ja rodas atspiešanas kļūda, izpildes statuss ir \fB2\fP. Pretējā gadījumā tiek
+izmantots \fBcmp\fP(1) vai \fBdiff\fP(1) izpildes statuss.
+.
+.SH "SKATĪT ARĪ"
+\fBcmp\fP(1), \fBdiff\fP(1), \fBxz\fP(1), \fBgzip\fP(1), \fBbzip2\fP(1), \fBlzop\fP(1),
+\fBzstd\fP(1), \fBlz4\fP(1)

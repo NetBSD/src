@@ -1,12 +1,11 @@
+// SPDX-License-Identifier: 0BSD
+
 ///////////////////////////////////////////////////////////////////////////////
 //
 /// \file       signals.h
 /// \brief      Handling signals to abort operation
 //
 //  Author:     Lasse Collin
-//
-//  This file has been put into the public domain.
-//  You can do whatever you want with this file.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -25,9 +24,8 @@ extern void signals_init(void);
 #	define signals_block() do { } while (0)
 #	define signals_unblock() do { } while (0)
 #else
-/// Block the signals which don't have SA_RESTART and which would just set
-/// user_abort to true. This is handy when we don't want to handle EINTR
-/// and don't want SA_RESTART either.
+/// Block the signals for which we have established a signal handler. This is
+/// handy when we don't want to handle EINTR and don't want SA_RESTART either.
 extern void signals_block(void);
 
 /// Unblock the signals blocked by signals_block().

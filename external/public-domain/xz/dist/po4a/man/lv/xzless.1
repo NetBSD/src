@@ -1,0 +1,48 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Andrew Dudman
+.\"          Lasse Collin
+.\"
+.\" Latvian translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" # Rihards Priedītis <rprieditis@gmail.com>, 2026.
+.\"
+.\" (Note that this file is not based on gzip's zless.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZLESS 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH NOSAUKUMS
+xzless, lzless \- skatīt xz vai lzma saspiestus (teksta) failus
+.SH KOPSAVILKUMS
+\fBxzless\fP [\fIfails\fP...]
+.br
+\fBlzless\fP [\fIfails\fP...] (NOVECOJIS)
+.SH APRAKSTS
+\fBxzless\fP ir filtrs, kas attēlo tekstu no saspiestiem failiem
+terminālī. Faili, kurus atbalsta \fBxz\fP(1), tiek atspiesti; pārējie faili
+tiek uzskatīti par jau nesaspiestiem. Ja nav norādīti \fIfaili\fP, \fBxzless\fP
+lasa no standarta ievades.
+.PP
+\fBxzless\fP izmanto \fBless\fP(1), lai parādītu savu izvadi. Atšķirībā no
+\fBxzmore\fP, tā lapotāja izvēli nevar mainīt, iestatot vides mainīgo. Komandas
+ir balstītas gan uz \fBmore\fP(1), gan uz \fBvi\fP(1) un ļauj pārvietoties uz
+priekšu un atpakaļ, kā arī meklēt. Plašāku informāciju skatiet \fBless\fP(1)
+rokasgrāmatā.
+.PP
+Komanda ar nosaukumu \fBlzless\fP ir nodrošināta atpakaļsaderībai ar LZMA
+Utils. Tā ir novecojusi un tiks noņemta kādā no nākamajām versijām.
+.SH VIDE
+.TP 
+\fBLESSMETACHARS\fP
+Čaulai īpašo rakstzīmju saraksts. To iestata \fBxzless\fP, ja vien tas jau nav
+iestatīts vidē.
+.TP 
+\fBLESSOPEN\fP
+Iestatīts uz komandrindu, lai izsauktu \fBxz\fP(1) atspiedēju ievades failu
+pirmapstrādei programmai \fBless\fP(1).
+.SH "SKATĪT ARĪ"
+\fBless\fP(1), \fBxz\fP(1), \fBxzmore\fP(1), \fBzless\fP(1)

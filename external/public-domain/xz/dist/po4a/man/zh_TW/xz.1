@@ -1,0 +1,1425 @@
+'\" t
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Traditional Chinese Messages for xz-man
+.\" Copyright (C) 2026 the last and past translators
+.\" Alang Hsu <alang.hsu@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZ 1 2025\-03\-08 Tukaani "XZ Utils"
+.
+.SH 名稱
+xz、unxz、xzcat、lzma、unlzma、lzcat \- 壓縮或解壓縮 .xz 與 .lzma 檔案
+.
+.SH 概要
+\fBxz\fP [\fIoption...\fP] [\fIfile...\fP]
+.
+.SH 命令別名
+\fBunxz\fP 等同於 \fBxz \-\-decompress\fP。
+.br
+\fBxzcat\fP 等同於 \fBxz \-\-decompress \-\-stdout\fP。
+.br
+\fBlzma\fP 等同於 \fBxz \-\-format=lzma\fP。
+.br
+\fBunlzma\fP 等同於 \fBxz \-\-format=lzma \-\-decompress\fP。
+.br
+\fBlzcat\fP 等同於 \fBxz \-\-format=lzma \-\-decompress \-\-stdout\fP。
+.PP
+撰寫需要解壓縮檔案的指令碼時，建議一律使用名稱 \fBxz\fP 搭配適當引數（\fBxz \-d\fP 或 \fBxz \-dc\fP），而非名稱 \fBunxz\fP 與
+\fBxzcat\fP。
+.
+.SH 說明
+\fBxz\fP 是一般用途的資料壓縮工具，其命令列語法類似 \fBgzip\fP(1) 與 \fBbzip2\fP(1)。原生檔案格式為 \fB.xz\fP 格式，但亦支援
+LZMA Utils 所使用的舊版 \fB.lzma\fP 格式，以及不含容器格式標頭的原始壓縮串流。此外，也支援解壓縮 \fBlzip\fP 所使用的
+\&\fB.lz\fP 格式。
+.PP
+\fBxz\fP 會依選定的操作模式壓縮或解壓縮每個 \fIfile\fP。若未指定 \fIfiles\fP，或 \fIfile\fP 為 \fB\-\fP，\fBxz\fP
+便會從標準輸入讀取，並將處理後的資料寫至標準輸出。若標準輸出是終端機，\fBxz\fP 將拒絕把壓縮資料寫入標準輸出（顯示錯誤並略過該
+\fIfile\fP）。同樣地，若標準輸入是終端機，\fBxz\fP 也會拒絕從標準輸入讀取壓縮資料。
+.PP
+除非指定 \fB\-\-stdout\fP，否則 \fB\-\fP 以外的 \fIfiles\fP 都會寫入新檔案，其檔名由來源 \fIfile\fP 的檔名衍生而來：
+.IP \(bu 3
+壓縮時，會將目標檔案格式的副檔名（\fB.xz\fP 或 \fB.lzma\fP）附加到來源檔名之後，以取得目標檔名。
+.IP \(bu 3
+解壓縮時，會從檔名移除 \fB.xz\fP、\fB.lzma\fP 或 \fB.lz\fP 副檔名，以取得目標檔名。\fBxz\fP 也認得 \fB.txz\fP 與 \fB.tlz\fP
+副檔名，並將其換成 \fB.tar\fP 副檔名。
+.PP
+若目標檔案已存在，便會顯示錯誤並略過該 \fIfile\fP。
+.PP
+除非寫入標準輸出，否則符合下列任一情況時，\fBxz\fP 會顯示警告並略過該 \fIfile\fP：
+.IP \(bu 3
+\fIFile\fP 不是一般檔案。符號連結不會被跟隨，因此不被視為一般檔案。
+.IP \(bu 3
+\fIFile\fP 具有一個以上的硬連結。
+.IP \(bu 3
+\fIFile\fP 設定了 setuid、setgid 或黏著位元。
+.IP \(bu 3
+操作模式設為壓縮，而 \fIfile\fP 已經具有目標檔案格式的副檔名（壓縮成 \fB.xz\fP 格式時為 \fB.xz\fP 或 \fB.txz\fP，壓縮成
+\&\fB.lzma\fP 格式時為 \fB.lzma\fP 或 \fB.tlz\fP）。
+.IP \(bu 3
+操作模式設為解壓縮，而 \fIfile\fP 沒有任何受支援檔案格式的副檔名（\fB.xz\fP、\fB.txz\fP、\fB.lzma\fP、\fB.tlz\fP 或
+\&\fB.lz\fP）。
+.PP
+成功壓縮或解壓縮 \fIfile\fP 之後，\fBxz\fP 會將來源 \fIfile\fP
+的擁有者、群組、權限、存取時間與修改時間複製到目標檔案。若複製群組失敗，便會調整權限，使目標檔案不會變成無權存取來源 \fIfile\fP
+的使用者也能存取。\fBxz\fP 目前尚不支援複製存取控制清單或擴充屬性等其他中繼資料。
+.PP
+目標檔案成功關閉後，除非有指定 \fB\-\-keep\fP，否則會移除來源 \fIfile\fP。若輸出是寫至標準輸出，或發生錯誤，則絕不會移除來源 \fIfile\fP。
+.PP
+向 \fBxz\fP 程序送出 \fBSIGINFO\fP 或 \fBSIGUSR1\fP，可使其將進度資訊列印到標準錯誤。此功能用途有限，因為當標準錯誤是終端機時，使用
+\fB\-\-verbose\fP 便會顯示自動更新的進度指示器。
+.
+.SS 記憶體用量
+\fBxz\fP 的記憶體用量會隨壓縮設定而異，從數百個位元組到數個 GB
+不等。壓縮檔案時所用的設定，決定了解壓縮器的記憶體需求。解壓縮器通常只需要壓縮器建立該檔案時所用記憶體的 5\ % 到 20\ %。例如，目前解壓縮以
+\fBxz \-9\fP 建立的檔案需要 65\ MiB 記憶體。不過，確實存在需要數個 GB 記憶體才能解壓縮的 \fB.xz\fP 檔案。
+.PP
+尤其是舊系統的使用者，可能會對記憶體用量極大的可能性感到困擾。為避免令人不快的意外，\fBxz\fP
+內建了記憶體用量限制器，預設為停用。雖然某些作業系統提供限制程序記憶體用量的方法，但依賴它仍不夠有彈性（例如，使用 \fBulimit\fP(1)
+限制虛擬記憶體，往往會使 \fBmmap\fP(2) 效能受限）。
+.PP
+.\" TRANSLATORS: Don't translate the uppercase XZ_DEFAULTS.
+.\" It's a name of an environment variable.
+記憶體用量限制器可透過命令列選項 \fB\-\-memlimit=\fP\fIlimit\fP 啟用。通常較方便的做法是設定環境變數 \fBXZ_DEFAULTS\fP
+來預設啟用限制器，例如 \fBXZ_DEFAULTS=\-\-memlimit=150MiB\fP。也可以使用
+\fB\-\-memlimit\-compress=\fP\fIlimit\fP 與 \fB\-\-memlimit\-decompress=\fP\fIlimit\fP
+分別為壓縮與解壓縮設定限制。在 \fBXZ_DEFAULTS\fP 之外使用這兩個選項很少有用，因為 \fBxz\fP 的單次執行無法同時進行壓縮與解壓縮，而
+\fB\-\-memlimit=\fP\fIlimit\fP（或 \fB\-M\fP \fIlimit\fP）在命令列上輸入較簡短。
+.PP
+若解壓縮時超出指定的記憶體用量限制，\fBxz\fP 會顯示錯誤，且解壓縮該檔案將會失敗。若壓縮時超出限制，\fBxz\fP 會嘗試調低設定，使限制不再被超出（使用
+\fB\-\-format=raw\fP 或 \fB\-\-no\-adjust\fP
+時除外）。如此一來，除非限制極小，否則操作不會失敗。設定的調降是以不同於壓縮等級預設值的步階進行；例如，若限制只比 \fBxz \-9\fP
+所需的量稍小，設定只會略微調低，而不會一路降到 \fBxz \-8\fP。
+.
+.SS "以 .xz 檔案串接與填充"
+可以直接串接 \fB.xz\fP 檔案。\fBxz\fP 會將這類檔案當成單一 \fB.xz\fP 檔案來解壓縮。
+.PP
+可以在串接的各部分之間，或在最後一部分之後插入填充。填充必須由 null 位元組組成，且填充的大小必須是四個位元組的倍數。舉例而言，若 \fB.xz\fP
+檔案儲存在以 512 位元組區塊計算檔案大小的介質上，這項功能就很有用。
+.PP
+\&\fB.lzma\fP 檔案或原始串流不允許串接與填充。
+.
+.SH 選項
+.
+.SS 整數後綴與特殊值
+在大多數需要整數引數的地方，都支援選用的後綴，以便輕鬆表示大整數。整數與後綴之間不得有空格。
+.TP 
+\fBKiB\fP
+將整數乘以 1,024（2^10）。\fBKi\fP、\fBk\fP、\fBkB\fP、\fBK\fP 與 \fBKB\fP 都可作為 \fBKiB\fP 的同義詞使用。
+.TP 
+\fBMiB\fP
+將整數乘以 1,048,576（2^20）。\fBMi\fP、\fBm\fP、\fBM\fP 與 \fBMB\fP 都可作為 \fBMiB\fP 的同義詞使用。
+.TP 
+\fBGiB\fP
+將整數乘以 1,073,741,824（2^30）。\fBGi\fP、\fBg\fP、\fBG\fP 與 \fBGB\fP 都可作為 \fBGiB\fP 的同義詞使用。
+.PP
+特殊值 \fBmax\fP 可用來表示該選項所支援的最大整數值。
+.
+.SS 操作模式
+若指定多個操作模式選項，以最後一個為準。
+.TP 
+\fB\-z\fP、\fB\-\-compress\fP
+壓縮。當未指定操作模式選項，且命令名稱本身也未隱含其他操作模式時，這是預設的操作模式（例如，\fBunxz\fP 隱含 \fB\-\-decompress\fP）。
+.IP
+.\" The DESCRIPTION section already says this but it's good to repeat it
+.\" here because the default behavior is a bit dangerous and new users
+.\" in a hurry may skip reading the DESCRIPTION section.
+成功壓縮後，除非是寫入標準輸出或有指定 \fB\-\-keep\fP，否則會移除來源檔案。
+.TP 
+\fB\-d\fP、\fB\-\-decompress\fP、\fB\-\-uncompress\fP
+.\" The DESCRIPTION section already says this but it's good to repeat it
+.\" here because the default behavior is a bit dangerous and new users
+.\" in a hurry may skip reading the DESCRIPTION section.
+解壓縮。成功解壓縮後，除非是寫入標準輸出或有指定 \fB\-\-keep\fP，否則會移除來源檔案。
+.TP 
+\fB\-t\fP、\fB\-\-test\fP
+測試壓縮 \fIfiles\fP 的完整性。此選項等同於 \fB\-\-decompress \-\-stdout\fP，差別在於解壓縮後的資料會被丟棄而非寫入標準輸出。不會建立或移除任何檔案。
+.TP 
+\fB\-l\fP、\fB\-\-list\fP
+列印壓縮 \fIfiles\fP 的資訊。不會產生未壓縮的輸出，也不會建立或移除任何檔案。在列表模式下，程式無法從標準輸入或其他不可定位的來源讀取壓縮資料。
+.IP
+預設的列表會每行顯示一個 \fIfiles\fP 的基本資訊。若要取得更詳細的資訊，請一併使用 \fB\-\-verbose\fP 選項。若要更多資訊，可使用兩次
+\fB\-\-verbose\fP，但請注意這可能較慢，因為取得所有額外資訊需要許多定位操作。詳細輸出的寬度超過 80 個字元，因此若終端機寬度不足，將輸出管接給
+\fBless\ \-S\fP 之類的工具可能會比較方便。
+.IP
+確切的輸出可能因 \fBxz\fP 版本與語系而異。若需要機器可讀的輸出，應使用 \fB\-\-robot \-\-list\fP。
+.
+.SS 操作修飾符
+.TP 
+\fB\-k\fP、\fB\-\-keep\fP
+不要刪除輸入檔案。
+.IP
+自 \fBxz\fP 5.2.6 起，此選項也會讓 \fBxz\fP 在輸入為指向一般檔案的符號連結、具有一個以上的硬連結，或設定了
+setuid、setgid、黏著位元時仍進行壓縮或解壓縮。setuid、setgid 與黏著位元不會被複製到目標檔案。在較早的版本中，只有搭配
+\fB\-\-force\fP 時才會如此。
+.TP 
+\fB\-f\fP、\fB\-\-force\fP
+此選項具有以下幾項作用：
+.RS
+.IP \(bu 3
+若目標檔案已存在，則在壓縮或解壓縮前先將其刪除。
+.IP \(bu 3
+即使輸入為指向一般檔案的符號連結、具有一個以上的硬連結，或設定了 setuid、setgid、黏著位元，仍進行壓縮或解壓縮。setuid、setgid
+與黏著位元不會被複製到目標檔案。
+.IP \(bu 3
+當搭配 \fB\-\-decompress\fP \fB\-\-stdout\fP 使用，且 \fBxz\fP 無法判別來源檔案的類型時，會將來源檔案原樣複製到標準輸出。這讓
+\fBxzcat\fP \fB\-\-force\fP 能以類似 \fBcat\fP(1) 的方式處理未以 \fBxz\fP 壓縮的檔案。請注意，\fBxz\fP
+未來可能支援新的壓縮檔案格式，屆時 \fBxz\fP 或許便能解壓縮更多類型的檔案，而非原樣複製到標準輸出。可使用 \fB\-\-format=\fP\fIformat\fP
+將 \fBxz\fP 限制為只解壓縮單一檔案格式。
+.RE
+.TP 
+\fB\-c\fP、\fB\-\-stdout\fP、\fB\-\-to\-stdout\fP
+將壓縮或解壓縮後的資料寫入標準輸出而非檔案。這隱含啟用 \fB\-\-keep\fP。
+.TP 
+\fB\-\-single\-stream\fP
+只解壓縮第一個 \fB.xz\fP 串流，並無聲忽略該串流之後可能剩餘的輸入資料。正常情況下，這類尾隨的垃圾資料會讓 \fBxz\fP 顯示錯誤。
+.IP
+\fBxz\fP 從不會解壓縮 \fB.lzma\fP 檔案或原始串流中的一個以上串流，但此選項仍會讓 \fBxz\fP 忽略 \fB.lzma\fP
+檔案或原始串流之後可能存在的尾隨資料。
+.IP
+若操作模式不是 \fB\-\-decompress\fP 或 \fB\-\-test\fP，此選項不會有任何作用。
+.IP
+自 \fBxz\fP 5.7.1alpha 起，\fB\-\-single\-stream\fP 隱含啟用 \fB\-\-keep\fP。
+.TP 
+\fB\-\-no\-sparse\fP
+停用稀疏檔案的建立。預設情況下，若解壓縮至一般檔案，且解壓縮後的資料含有長串的二進位零，\fBxz\fP
+便會嘗試將該檔案變成稀疏檔案。只要標準輸出連接的是一般檔案，且滿足確保安全的其他條件，此機制在寫入標準輸出時也同樣有效。建立稀疏檔案可藉由減少磁碟
+I/O 量來節省磁碟空間並加快解壓縮速度。
+.TP 
+\fB\-S\fP \fI.suf\fP、\fB\-\-suffix=\fP\fI.suf\fP
+壓縮時，以 \fI.suf\fP 作為目標檔案的副檔名，而非 \fB.xz\fP 或 \fB.lzma\fP。若不是寫入標準輸出，而來源檔案已具有副檔名
+\&\fI.suf\fP，則會顯示警告並略過該檔案。
+.IP
+解壓縮時，除了具有 \fB.xz\fP、\fB.txz\fP、\fB.lzma\fP、\fB.tlz\fP 或 \fB.lz\fP 副檔名的檔案外，也會辨識具有副檔名 \fI.suf\fP
+的檔案。若來源檔案的副檔名為 \fI.suf\fP，則移除該副檔名以取得目標檔名。
+.IP
+壓縮或解壓縮原始串流（\fB\-\-format=raw\fP）時，除非是寫入標準輸出，否則一律必須指定副檔名，因為原始串流沒有預設的副檔名。
+.TP 
+\fB\-\-files\fP[\fB=\fP\fIfile\fP]
+從 \fIfile\fP 讀取要處理的檔名；若省略
+\fIfile\fP，則從標準輸入讀取檔名。檔名必須以換行字元結尾。連字號（\fB\-\fP）會被視為一般檔名，並不表示標準輸入。若也有以命令列引數指定檔名，這些檔名會先於從
+\fIfile\fP 讀取的檔名處理。
+.TP 
+\fB\-\-files0\fP[\fB=\fP\fIfile\fP]
+此選項與 \fB\-\-files\fP[\fB=\fP\fIfile\fP] 完全相同，差別在於每個檔名都必須以 null 字元結尾。
+.
+.SS 基本檔案格式與壓縮選項
+.TP 
+\fB\-F\fP \fIformat\fP、\fB\-\-format=\fP\fIformat\fP
+指定要壓縮或解壓縮的檔案 \fIformat\fP：
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate bold string B<auto>.
+\fBauto\fP
+這是預設值。壓縮時，\fBauto\fP 等同於 \fBxz\fP。解壓縮時會自動偵測輸入檔案的格式。請注意，原始串流（以 \fB\-\-format=raw\fP
+建立）無法自動偵測。
+.TP 
+\fBxz\fP
+壓縮成 \fB.xz\fP 檔案格式，或在解壓縮時只接受 \fB.xz\fP 檔案。
+.TP 
+\fBlzma\fP、\fBalone\fP
+壓縮成舊版 \fB.lzma\fP 檔案格式，或在解壓縮時只接受 \fB.lzma\fP 檔案。備用名稱 \fBalone\fP 為與 LZMA Utils
+保持相容而提供。
+.TP 
+\fBlzip\fP
+解壓縮時只接受 \fB.lz\fP 檔案。不支援壓縮。
+.IP
+支援 \fB.lz\fP 格式的第 0 版與第 1 版。第 0 版檔案由 \fBlzip\fP 1.3
+及更早的版本產生。這類檔案並不常見，但因為有少數原始碼套件以此格式發布，仍可能從檔案庫中找到。使用者的舊個人檔案也可能是這個格式。\fBlzip\fP
+1.18 已移除對第 0 版格式的解壓縮支援。\fBlzip\fP 1.4 及之後的版本會建立第 1 版格式的檔案。
+.TP 
+\fBraw\fP
+壓縮或解壓縮原始串流（無標頭）。這僅供進階使用者使用。要解碼原始串流，你必須使用
+\fB\-\-format=raw\fP，並明確指定過濾器鏈；這些過濾器鏈通常會儲存在容器標頭中。
+.RE
+.TP 
+\fB\-C\fP \fIcheck\fP、\fB\-\-check=\fP\fIcheck\fP
+指定完整性檢查的類型。檢查值由未壓縮的資料計算而來，並儲存在 \fB.xz\fP 檔案中。此選項僅在壓縮成 \fB.xz\fP 格式時有效；\fB.lzma\fP
+格式不支援完整性檢查。完整性檢查（若有）會在解壓縮 \fB.xz\fP 檔案時驗證。
+.IP
+支援的 \fIcheck\fP 類型：
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate the bold strings B<none>, B<crc32>,
+.\" B<crc64>, and B<sha256>. The command line option --check accepts
+.\" only the untranslated strings.
+\fBnone\fP
+完全不計算完整性檢查。這通常不是好主意。當資料的完整性原本就由其他方式驗證時，這項功能才可能有用。
+.TP 
+\fBcrc32\fP
+使用 IEEE\-802.3（Ethernet）的多項式計算 CRC32。
+.TP 
+\fBcrc64\fP
+使用 ECMA\-182 的多項式計算 CRC64。這是預設值，因為它在偵測損毀檔案方面略優於 CRC32，而速度差異微乎其微。
+.TP 
+\fBsha256\fP
+計算 SHA\-256。這比 CRC32 與 CRC64 稍慢。
+.RE
+.IP
+\&\fB.xz\fP 標頭的完整性一律以 CRC32 驗證。無法變更或停用。
+.TP 
+\fB\-\-ignore\-check\fP
+解壓縮時不驗證壓縮資料的完整性檢查。\fB.xz\fP 標頭中的 CRC32 值仍會照常驗證。
+.IP
+\fB除非你清楚自己在做什麼，否則請勿使用此選項。\fP 使用此選項的可能理由：
+.RS
+.IP \(bu 3
+嘗試從損毀的 .xz 檔案中復原資料。
+.IP \(bu 3
+加快解壓縮速度。這對 SHA\-256 而言特別重要，也適用於壓縮率極佳的檔案。除非檔案完整性已透過其他外部方式驗證，否則建議不要為此目的使用此選項。
+.RE
+.TP 
+\fB\-0\fP ... \fB\-9\fP
+選擇壓縮預設等級。預設值為 \fB\-6\fP。若指定多個預設等級，以最後一個為準。若先前已指定自訂過濾器鏈，設定壓縮預設等級會清除該自訂過濾器鏈。
+.IP
+各預設值之間的差異，比 \fBgzip\fP(1) 與 \fBbzip2\fP(1)
+的情況更為顯著。所選的壓縮設定決定解壓縮器的記憶體需求，因此使用過高的預設等級，可能會讓在 RAM 不多的舊系統上解壓縮檔案變得痛苦。特別是，\fB把 \-9 一律用在所有東西上並不是好主意\fP，而這在 \fBgzip\fP(1) 與 \fBbzip2\fP(1) 中卻很常見。
+.RS
+.TP 
+\fB\-0\fP ... \fB\-3\fP
+這些預設值算是快速的。\fB\-0\fP 有時比 \fBgzip \-9\fP 還快，卻能壓縮得好得多。較高等的預設值，速度通常與 \fBbzip2\fP(1)
+相當，壓縮率則相若或更佳，不過結果相當依賴被壓縮資料的類型。
+.TP 
+\fB\-4\fP ... \fB\-6\fP
+在舊系統上也能維持合理的解壓縮記憶體用量，壓縮效果良好至非常好。\fB\-6\fP 是預設值，通常很適合用來散播那些在只有 16\ MiB RAM
+的系統上仍須能解壓縮的檔案。（\fB\-5e\fP 或 \fB\-6e\fP 也值得考慮。請參閱 \fB\-\-extreme\fP。）
+.TP 
+\fB\-7 ... \-9\fP
+這些類似 \fB\-6\fP，但對壓縮器與解壓縮器的記憶體需求較高。只有在壓縮大於 8\ MiB、16\ MiB 與 32\ MiB 的檔案時，它們才分別有用。
+.RE
+.IP
+在相同硬體上，解壓縮速度約為每秒處理固定位元組數的壓縮資料。換句話說，壓縮效果越好，解壓縮通常也就越快。這同時表示每秒產生的未壓縮輸出量可能有很大差異。
+.IP
+下表彙整了各預設值的特性：
+.RS
+.PP
+.TS
+tab(;);
+c c c c c
+n n n n n.
+預\&設\&值\&;字\&典\&大\&小\&;壓\&縮\& CPU 用\&量\&;壓\&縮\&記\&憶\&體\&用\&量\&;解\&壓\&縮\&記\&憶\&體\&用\&量\&
+\-0;256 KiB;0;3 MiB;1 MiB
+\-1;1 MiB;1;9 MiB;2 MiB
+\-2;2 MiB;2;17 MiB;3 MiB
+\-3;4 MiB;3;32 MiB;5 MiB
+\-4;4 MiB;4;48 MiB;5 MiB
+\-5;8 MiB;5;94 MiB;9 MiB
+\-6;8 MiB;6;94 MiB;9 MiB
+\-7;16 MiB;6;186 MiB;17 MiB
+\-8;32 MiB;6;370 MiB;33 MiB
+\-9;64 MiB;6;674 MiB;65 MiB
+.TE
+.RE
+.IP
+各欄說明：
+.RS
+.IP \(bu 3
+字典大小是 LZMA2 字典的大小。使用比未壓縮檔案更大的字典會浪費記憶體。因此，在沒有實際需求時，最好避免使用預設值 \fB\-7\fP
+\&... \fB\-9\fP。在 \fB\-6\fP 與更低的等級，浪費的記憶體量通常小到不足以造成影響。
+.IP \(bu 3
+壓縮 CPU 用量是影響壓縮速度的 LZMA2 設定的簡化表示。字典大小也會影響速度，因此儘管 \fB\-6\fP ... \fB\-9\fP 等級的壓縮 CPU
+用量相同，等級愈高通常仍會稍微慢一點。若想要更慢、因而可能壓縮得更好的效果，請參閱 \fB\-\-extreme\fP。
+.IP \(bu 3
+壓縮記憶體用量是單執行緒模式下的壓縮器記憶體需求。它可能因 \fBxz\fP 版本而略有差異。
+.IP \(bu 3
+解壓縮記憶體用量是解壓縮器的記憶體需求。也就是說，壓縮設定決定了解壓縮器的記憶體需求。解壓縮器的實際記憶體用量略高於 LZMA2
+字典大小，但表中的數值已向上取整至完整的 MiB。
+.RE
+.IP
+多執行緒模式的記憶體需求明顯高於單執行緒模式。在 \fB\-\-block\-size\fP 的預設值下，每個執行緒需要
+3*3*字典大小再加上壓縮記憶體用量或解壓縮記憶體用量。舉例而言，使用預設值 \fB\-6\fP 的四個執行緒需要 660\(en670\ MiB 記憶體。
+.TP 
+\fB\-e\fP、\fB\-\-extreme\fP
+使用所選壓縮預設等級（\fB\-0\fP
+\&... \fB\-9\fP）的較慢變體，希望取得稍好一點的壓縮率，但運氣不佳時也可能反而更差。這不會影響解壓縮器的記憶體用量，但在預設等級 \fB\-0\fP
+\&... \fB\-3\fP 時，壓縮器的記憶體用量會稍微增加。
+.IP
+因為有兩個預設值的字典大小分別為 4\ MiB 與 8\ MiB，所以預設值 \fB\-3e\fP 與 \fB\-5e\fP 分別採用比 \fB\-4e\fP 與 \fB\-6e\fP
+稍快的設定（較低的壓縮 CPU 用量）。如此便不會有任何兩個預設值完全相同。
+.RS
+.PP
+.TS
+tab(;);
+c c c c c
+n n n n n.
+預\&設\&值\&;字\&典\&大\&小\&;壓\&縮\& CPU 用\&量\&;壓\&縮\&記\&憶\&體\&用\&量\&;解\&壓\&縮\&記\&憶\&體\&用\&量\&
+\-0e;256 KiB;8;4 MiB;1 MiB
+\-1e;1 MiB;8;13 MiB;2 MiB
+\-2e;2 MiB;8;25 MiB;3 MiB
+\-3e;4 MiB;7;48 MiB;5 MiB
+\-4e;4 MiB;8;48 MiB;5 MiB
+\-5e;8 MiB;7;94 MiB;9 MiB
+\-6e;8 MiB;8;94 MiB;9 MiB
+\-7e;16 MiB;8;186 MiB;17 MiB
+\-8e;32 MiB;8;370 MiB;33 MiB
+\-9e;64 MiB;8;674 MiB;65 MiB
+.TE
+.RE
+.IP
+舉例而言，總共有四個預設值使用 8\ MiB 字典，由最快到最慢的順序為 \fB\-5\fP、\fB\-6\fP、\fB\-5e\fP 與 \fB\-6e\fP。
+.TP 
+\fB\-\-fast\fP
+.PD 0
+.TP 
+\fB\-\-best\fP
+.PD
+這兩者分別是 \fB\-0\fP 與 \fB\-9\fP 的別名，多少有些誤導。它們純粹是為與 LZMA Utils 保持相容而提供。請避免使用這些選項。
+.TP 
+\fB\-\-block\-size=\fP\fIsize\fP
+壓縮成 \fB.xz\fP 格式時，將輸入資料分割成 \fIsize\fP
+位元組的區塊。各區塊會彼此獨立壓縮，這有助於多執行緒處理，並使有限度的隨機存取解壓縮成為可能。此選項通常用於覆寫多執行緒模式下的預設區塊大小，但單執行緒模式也可使用。
+.IP
+在多執行緒模式下，每個執行緒會配置約三倍 \fIsize\fP 的位元組，用於緩衝輸入與輸出。預設的 \fIsize\fP 是 LZMA2 字典大小的三倍或 1
+MiB，以較大者為準。通常良好的取值是 LZMA2 字典大小的 2\(en4 倍，或至少 1 MiB。使用小於 LZMA2 字典大小的 \fIsize\fP
+會浪費 RAM，因為 LZMA2
+字典緩衝區將永遠無法被充分利用。在多執行緒模式下，各區塊的大小會儲存在區塊標頭中。進行多執行緒解壓縮時需要這項大小資訊。
+.IP
+在單執行緒模式下，預設不會進行區塊分割。設定此選項不會影響記憶體用量。區塊標頭中不會儲存大小資訊，因此在單執行緒模式建立的檔案，不會與在多執行緒模式建立的檔案完全相同。缺少大小資訊也意味著
+\fBxz\fP 無法以多執行緒模式解壓縮這些檔案。
+.TP 
+\fB\-\-block\-list=\fP\fIitems\fP
+壓縮成 \fB.xz\fP 格式時，在指定的未壓縮資料區間之後，以選用的自訂過濾器鏈開始一個新區塊。
+.IP
+\fIitems\fP 是以逗號分隔的清單。每個項目由 0 到 9
+之間的選用過濾器鏈編號、後接冒號（\fB:\fP），以及必要的未壓縮資料大小所組成。省略某個項目（兩個或更多個連續逗號）是使用前一項目的大小與過濾器鏈的簡寫。
+.IP
+若輸入檔案大於 \fIitems\fP 中各項大小的總和，便會重複最後一個項目直到檔案結尾。可將特殊值 \fB0\fP
+用作最後一個大小，表示檔案的其餘部分應編碼成單一區塊。
+.IP
+每個區塊的替代過濾器鏈可搭配 \fB\-\-filters1=\fP\fIfilters\fP \&...\& \fB\-\-filters9=\fP\fIfilters\fP
+選項指定。這些選項定義編號介於 1\(en9 之間的過濾器鏈。過濾器鏈 0
+可用來代表預設過濾器鏈，與不指定過濾器鏈相同。過濾器鏈編號可寫在未壓縮資料大小之前，後接冒號（\fB:\fP）。例如，若指定
+\fB\-\-block\-list=1:2MiB,3:2MiB,2:4MiB,,2MiB,0:4MiB\fP，各區塊會依下列方式建立：
+.RS
+.IP \(bu 3
+\fB\-\-filters1\fP 指定的過濾器鏈，以及 2 MiB 輸入
+.IP \(bu 3
+\fB\-\-filters3\fP 指定的過濾器鏈，以及 2 MiB 輸入
+.IP \(bu 3
+\fB\-\-filters2\fP 指定的過濾器鏈，以及 4 MiB 輸入
+.IP \(bu 3
+\fB\-\-filters2\fP 指定的過濾器鏈，以及 4 MiB 輸入
+.IP \(bu 3
+預設過濾器鏈，以及 2 MiB 輸入
+.IP \(bu 3
+預設過濾器鏈，以及每個區塊 4 MiB 輸入，直到輸入結尾。
+.RE
+.IP
+若指定的大小超過編碼器的區塊大小（多執行緒模式下的預設值，或以 \fB\-\-block\-size=\fP\fIsize\fP 指定的值），編碼器會在維持
+\fIitems\fP 所指定邊界的前提下建立額外區塊。舉例而言，若指定 \fB\-\-block\-size=10MiB\fP
+\fB\-\-block\-list=5MiB,10MiB,8MiB,12MiB,24MiB\fP 而輸入檔案為 80 MiB，就會得到 11
+個區塊：5、10、8、10、2、10、10、4、10、10 與 1 MiB。
+.IP
+在多執行緒模式下，各區塊的大小會儲存在區塊標頭中。單執行緒模式下則不會如此，因此編碼後的輸出不會與多執行緒模式相同。
+.TP 
+\fB\-\-flush\-timeout=\fP\fItimeout\fP
+壓縮時，若自上次清空以來已經過超過 \fItimeout\fP
+毫秒（正整數），且讀取更多輸入會造成阻塞，便會將編碼器中所有待處理的輸入資料清空，使其可在輸出串流中取得。若使用 \fBxz\fP
+壓縮透過網路串流的資料，這項功能會很有用。較小的 \fItimeout\fP 值能讓接收端較快取得資料，但較大的 \fItimeout\fP 值能提供更好的壓縮率。
+.IP
+此功能預設為停用。若此選項被指定多次，以最後一個為準。可使用特殊 \fItimeout\fP 值 \fB0\fP 來明確停用此功能。
+.IP
+此功能在非 POSIX 系統上無法使用。
+.IP
+.\" FIXME
+\fB此功能仍屬實驗性。\fP由於 \fBxz\fP 的緩衝方式，目前 \fBxz\fP 並不適合即時解壓縮串流。
+.TP 
+\fB\-\-no\-sync\fP
+在移除來源檔案之前，不要將目標檔案及其目錄同步至儲存裝置。若壓縮或解壓縮大量小檔案，這可改善效能。不過，若系統在刪除後不久就當機，可能出現目標檔案尚未寫入儲存裝置、但刪除動作卻已完成的情況。這時原始來源檔案與目標檔案都無法取得。
+.IP
+此選項僅在 \fBxz\fP 將要移除來源檔案時才有效。其他情況下從不做同步。
+.IP
+同步功能與 \fB\-\-no\-sync\fP 是在 \fBxz\fP 5.7.1alpha 中加入的。
+.TP 
+\fB\-\-memlimit\-compress=\fP\fIlimit\fP
+設定壓縮時的記憶體用量限制。若此選項被指定多次，以最後一個為準。
+.IP
+若壓縮設定超出 \fIlimit\fP，\fBxz\fP
+會嘗試向下調整設定，使限制不再被超出，並顯示已完成自動調整的提示。調整依序進行：先減少執行緒數目；若多執行緒模式下連一個執行緒都超出
+\fIlimit\fP，則切換為單執行緒模式；最後才縮小 LZMA2 字典大小。
+.IP
+以 \fB\-\-format=raw\fP 壓縮時，或已指定 \fB\-\-no\-adjust\fP
+時，由於減少執行緒數目不會影響壓縮後的輸出，因此只有執行緒數目可能減少。
+.IP
+若即使經過上述調整仍無法滿足 \fIlimit\fP，便會顯示錯誤，且 \fBxz\fP 會以結束狀態 1 結束。
+.IP
+\fIlimit\fP 可以用多種方式指定：
+.RS
+.IP \(bu 3
+\fIlimit\fP 可以是以位元組表示的絕對值。使用 \fBMiB\fP 之類的整數後綴會很方便。範例：\fB\-\-memlimit\-compress=80MiB\fP
+.IP \(bu 3
+\fIlimit\fP 可指定為實體記憶體（RAM）總量的百分比。當在多台電腦共用的 shell 啟動指令碼中設定 \fBXZ_DEFAULTS\fP
+環境變數時，這特別有用。如此一來，記憶體較多的系統上限制會自動較大。範例：\fB\-\-memlimit\-compress=70%\fP
+.IP \(bu 3
+將 \fIlimit\fP 設為 \fB0\fP，便可重設回其預設值。這目前等同於將 \fIlimit\fP 設為 \fBmax\fP（不限制記憶體用量）。
+.RE
+.IP
+對 32 位元的 \fBxz\fP 有一項特殊處理：若 \fIlimit\fP 會超過 \fB4020\ MiB\fP，便將 \fIlimit\fP 設為 \fB4020\ MiB\fP。在 MIPS32 上則改用 \fB2000\ MiB\fP。（\fB0\fP 與 \fBmax\fP 這兩個值不受此影響。解壓縮方面沒有類似的功能。）當 32
+位元的執行檔程式能使用 4\ GiB 位址空間（MIPS32 上為 2 GiB）時，這會有所幫助，同時希望在其他情況下不會造成任何損害。
+.IP
+另請參閱 \fB記憶體用量\fP 一節。
+.TP 
+\fB\-\-memlimit\-decompress=\fP\fIlimit\fP
+設定解壓縮時的記憶體用量限制。這也會影響 \fB\-\-list\fP 模式。若不超出 \fIlimit\fP 就無法進行該操作，\fBxz\fP
+便會顯示錯誤，且解壓縮該檔案將會失敗。\fIlimit\fP 的各種指定方式請參閱 \fB\-\-memlimit\-compress=\fP\fIlimit\fP。
+.TP 
+\fB\-\-memlimit\-mt\-decompress=\fP\fIlimit\fP
+設定多執行緒解壓縮時的記憶體用量限制。這只會影響執行緒數目，絕不會讓 \fBxz\fP 拒絕解壓縮檔案。若 \fIlimit\fP
+低到無法進行任何多執行緒處理，便會忽略 \fIlimit\fP，而 \fBxz\fP 將以單執行緒模式繼續。請注意，若同時使用
+\fB\-\-memlimit\-decompress\fP，它會同時套用於單執行緒與多執行緒模式，因此多執行緒實際生效的 \fIlimit\fP 絕不會高於以
+\fB\-\-memlimit\-decompress\fP 設定的限制。
+.IP
+與其他記憶體用量限制選項不同，\fB\-\-memlimit\-mt\-decompress=\fP\fIlimit\fP 有一套依系統而定的預設 \fIlimit\fP。可使用
+\fBxz \-\-info\-memory\fP 查看目前的值。
+.IP
+此選項及其預設值存在的原因，是因為若完全沒有限制，多執行緒解壓縮器在遇到某些輸入檔案時，可能會配置過多的記憶體。若你系統上的預設 \fIlimit\fP
+太低，可以自行提高 \fIlimit\fP，但絕不要設成大於可用 RAM 總量的值，因為遇到適當的輸入檔案時，即便執行緒數目很少，\fBxz\fP
+仍會試著使用那麼多記憶體。記憶體耗盡或開始置換並不會改善解壓縮效能。
+.IP
+\fIlimit\fP 的各種指定方式請參閱 \fB\-\-memlimit\-compress=\fP\fIlimit\fP。將 \fIlimit\fP 設為 \fB0\fP，便可將
+\fIlimit\fP 重設為依系統而定的預設值。
+.TP 
+\fB\-M\fP \fIlimit\fP、\fB\-\-memlimit=\fP\fIlimit\fP、\fB\-\-memory=\fP\fIlimit\fP
+這等同於同時指定 \fB\-\-memlimit\-compress=\fP\fIlimit\fP \fB\-\-memlimit\-decompress=\fP\fIlimit\fP
+\fB\-\-memlimit\-mt\-decompress=\fP\fIlimit\fP。
+.TP 
+\fB\-\-no\-adjust\fP
+若必須調整會影響壓縮後輸出的設定才能滿足記憶體用量限制，便顯示錯誤並結束。也就是說，這會防止 \fBxz\fP
+將編碼器從多執行緒模式切換為單執行緒模式，也防止其縮小 LZMA2
+字典大小。即使使用此選項，執行緒數目仍可能為了滿足記憶體用量限制而減少，因為這不會影響壓縮後的輸出。
+.IP
+建立原始串流（\fB\-\-format=raw\fP）時，一律會停用自動調整。
+.TP 
+\fB\-T\fP \fIthreads\fP、\fB\-\-threads=\fP\fIthreads\fP
+指定要使用的工作執行緒數目。將 \fIthreads\fP 設為特殊值 \fB0\fP，會讓 \fBxz\fP
+最多使用系統處理器所支援的執行緒數目。若輸入檔案在目前設定下不夠大，無法進行多執行緒處理，或使用更多執行緒會超出記憶體用量限制，實際的執行緒數目可能少於
+\fIthreads\fP。
+.IP
+單執行緒與多執行緒壓縮器產生的輸出並不相同。單執行緒壓縮器會產生最小的檔案大小，但只有多執行緒壓縮器的輸出才能以多執行緒解壓縮。將 \fIthreads\fP
+設為 \fB1\fP 會使用單執行緒模式。將 \fIthreads\fP 設為其他任何值（包括
+\fB0\fP）都會使用多執行緒壓縮器，即使系統只支援一個硬體執行緒亦然。（\fBxz\fP 5.2.x 在這種情況下會使用單執行緒模式。）
+.IP
+若要以只有一個執行緒的多執行緒模式運作，請將 \fIthreads\fP 設為 \fB+1\fP。\fB+\fP 前綴對 \fB1\fP 以外的值沒有作用。除非使用
+\fB\-\-no\-adjust\fP，否則記憶體用量限制仍可能讓 \fBxz\fP 切換為單執行緒模式。\fB+\fP 前綴的支援是在 \fBxz\fP 5.4.0 中加入的。
+.IP
+若已要求自動決定執行緒數目，但未指定記憶體用量限制，便會採用一套依系統而定的預設軟性限制，視需要限制執行緒數目。之所以稱為軟性限制，是因為當執行緒數目變成
+1 時便會被忽略，因此軟性限制絕不會阻止 \fBxz\fP 進行壓縮或解壓縮。此預設軟性限制也不會讓 \fBxz\fP
+從多執行緒模式切換為單執行緒模式。目前生效的限制可用 \fBxz \-\-info\-memory\fP 查看。
+.IP
+目前唯一的多執行緒處理方式，是將輸入分割成區塊並彼此獨立壓縮。預設的區塊大小取決於壓縮等級，並可用 \fB\-\-block\-size=\fP\fIsize\fP
+選項覆寫。
+.IP
+多執行緒解壓縮只適用於含有多個區塊、且區塊標頭中帶有大小資訊的檔案。以多執行緒模式壓縮的檔案，只要夠大都符合此條件；但單執行緒模式壓縮的檔案則不符合，即使使用了
+\fB\-\-block\-size=\fP\fIsize\fP 也是如此。
+.IP
+\fIthreads\fP 的預設值為 \fB0\fP。在 \fBxz\fP 5.4.x 與更早的版本中，預設值為 \fB1\fP。
+.
+.SS 自訂壓縮器過濾器鏈
+自訂過濾器鏈可讓你詳細指定壓縮設定，而不必依賴與預設值相關聯的設定。當指定自訂過濾器鏈時，命令列較前面出現的預設值選項（\fB\-0\fP \&...\&
+\fB\-9\fP 與
+\fB\-\-extreme\fP）都會被忽略。若在一個或多個自訂過濾器鏈選項之後指定預設值選項，則新的預設值會生效，而較早指定的自訂過濾器鏈選項會被忽略。
+.PP
+過濾器鏈可比擬為命令列上的管線。壓縮時，未壓縮的輸入會進入第一個過濾器，其輸出再送入下一個過濾器（若有）。最後一個過濾器的輸出會寫入壓縮檔案。鏈中的過濾器最多四個，不過過濾器鏈通常只有一或兩個過濾器。
+.PP
+許多過濾器對自己在過濾器鏈中的位置有所限制：有些過濾器只能作為鏈中最後一個過濾器，有些只能作為非最後一個過濾器，也有些在鏈中任何位置都能運作。視過濾器而定，這項限制可能是過濾器設計本身的特性，也可能是為了避免安全問題。
+.PP
+自訂過濾器鏈有兩種指定方式。選項 \fB\-\-filters=\fP\fIfilters\fP 與 \fB\-\-filters1=\fP\fIfilters\fP \&...\&
+\fB\-\-filters9=\fP\fIfilters\fP 允許使用 liblzma
+過濾器字串語法，在單一選項中指定完整的過濾器鏈。另一種方式是依過濾器鏈中想要的順序，使用一個或多個個別過濾器選項來指定。也就是說，個別過濾器選項的順序具有意義！解碼原始串流（\fB\-\-format=raw\fP）時，過濾器鏈必須與壓縮時指定的順序相同。完整鏈選項（\fB\-\-filters=\fP\fIfilters\fP）之前指定的任何個別過濾器或預設值選項都會被忽略。完整鏈選項之後指定的個別過濾器則會重設過濾器鏈。
+.PP
+完整過濾器選項與個別過濾器選項都會以逗號分隔的清單接受該過濾器專屬的 \fIoptions\fP。\fIoptions\fP
+中多餘的逗號會被忽略。每個選項都有預設值，因此請只指定你想變更的部分。
+.PP
+若要查看完整的過濾器鏈與 \fIoptions\fP，請使用 \fBxz \-vv\fP（也就是使用兩次
+\fB\-\-verbose\fP）。這同樣可用於檢視預設值所使用的過濾器鏈選項。
+.TP 
+\fB\-\-filters=\fP\fIfilters\fP
+在單一選項中指定完整的過濾器鏈或預設值。各過濾器可用空格或兩個連字號（\fB\-\-\fP）分隔。\fIfilters\fP 在 shell
+命令列上可能需要加引號，才會被解析成單一選項。要表示 \fIoptions\fP，請使用 \fB:\fP 或 \fB=\fP。預設值可加上 \fB\-\fP
+前綴，後接零或多個旗標。唯一支援的旗標是 \fBe\fP，用來套用與 \fB\-\-extreme\fP 相同的選項。
+.TP 
+\fB\-\-filters1\fP=\fIfilters\fP ... \fB\-\-filters9=\fP\fIfilters\fP
+指定最多九個額外的過濾器鏈，可搭配 \fB\-\-block\-list\fP 使用。
+.IP
+舉例而言，當壓縮的封裝內容是先執行檔、後文字檔時，執行檔部分可使用含 BCJ 過濾器的過濾器鏈，而文字部分只使用 LZMA2 過濾器。
+.TP 
+\fB\-\-filters\-help\fP
+顯示說明訊息，介紹如何在 \fB\-\-filters\fP 與 \fB\-\-filters1=\fP\fIfilters\fP \&...\&
+\fB\-\-filters9=\fP\fIfilters\fP 選項中指定預設值與自訂過濾器鏈，然後成功結束。
+.TP 
+\fB\-\-lzma1\fP[\fB=\fP\fIoptions\fP]
+.PD 0
+.TP 
+\fB\-\-lzma2\fP[\fB=\fP\fIoptions\fP]
+.PD
+將 LZMA1 或 LZMA2 過濾器加入過濾器鏈。這些過濾器只能作為鏈中最後一個過濾器。
+.IP
+LZMA1 是舊版過濾器，幾乎純粹是為了支援只支援 LZMA1 的舊版 \fB.lzma\fP 檔案格式而保留。LZMA2 是 LZMA1 的更新版本，修復了
+LZMA1 的一些實務問題。\fB.xz\fP 格式使用 LZMA2，完全不支援 LZMA1。LZMA1 與 LZMA2 的壓縮速度與壓縮率實務上相同。
+.IP
+LZMA1 與 LZMA2 共用同一組 \fIoptions\fP：
+.RS
+.TP 
+.\" TRANSLATORS: Don't translate bold strings like B<preset>, B<dict>,
+.\" B<mode>, B<nice>, B<fast>, or B<normal> because those are command line
+.\" options. On the other hand, do translate the italic strings like
+.\" I<preset>, I<size>, and I<mode>, because such italic strings are
+.\" placeholders which a user replaces with an actual value.
+\fBpreset=\fP\fIpreset\fP
+將所有 LZMA1 或 LZMA2 \fIoptions\fP 重設為 \fIpreset\fP。\fIPreset\fP
+由一個整數構成，後可接單字母的預設值修飾符。整數可為 \fB0\fP 到 \fB9\fP，對應命令列選項 \fB\-0\fP \&...\&
+\fB\-9\fP。目前唯一支援的修飾符是 \fBe\fP，對應 \fB\-\-extreme\fP。若未指定 \fBpreset\fP，LZMA1 或 LZMA2
+\fIoptions\fP 的預設值會取自預設值 \fB6\fP。
+.TP 
+\fBdict=\fP\fIsize\fP
+字典（歷史緩衝區）  \fIsize\fP
+表示記憶體中保留多少位元組近期處理過的未壓縮資料。演算法會嘗試在未壓縮資料中找出重複的位元組序列（比對），並將其換成對字典中目前資料的參照。字典越大，找到比對的機會就越高。因此，增大字典
+\fIsize\fP 通常能改善壓縮率，但比未壓縮檔案更大的字典會浪費記憶體。
+.IP
+字典 \fIsize\fP 的典型值從 64\ KiB 到 64\ MiB。最小值為 4\ KiB。目前壓縮的最大值為 1.5\ GiB（1536\ MiB）。解壓縮器已支援最大到比 4\ GiB 少一個位元組的字典，這是 LZMA1 與 LZMA2 串流格式的上限。
+.IP
+字典 \fIsize\fP 與比對器（\fImf\fP）共同決定 LZMA1 或 LZMA2 編碼器的記憶體用量。解壓縮時需要與壓縮時所用相同（或更大）的字典
+\fIsize\fP，因此解碼器的記憶體用量由壓縮時所用的字典大小決定。\fB.xz\fP 標頭會將字典 \fIsize\fP 儲存為 2^\fIn\fP 或 2^\fIn\fP +
+2^(\fIn\fP\-1)，因此這些 \fIsizes\fP 在壓縮時略為優先。其他 \fIsizes\fP 在存入 \fB.xz\fP 標頭時會被向上取整。
+.TP 
+\fBlc=\fP\fIlc\fP
+指定文字情境位元數。最小值為 0，最大值為 4；預設值為 3。此外，\fIlc\fP 與 \fIlp\fP 的總和不得超過 4。
+.IP
+所有無法編碼為比對的位元組都會編碼為文字。也就是說，文字就是一次編碼一個的 8 位元位元組。
+.IP
+文字編碼假設前一個未壓縮位元組的最高 \fIlc\fP
+個位元與下一個位元組有所關聯。例如，在典型的英文文字中，大寫字母後常接小寫字母，而小寫字母後通常也是小寫字母。在 US\-ASCII
+字元集裡，大寫字母的最高三個位元為 010，小寫字母則為 011。當 \fIlc\fP 至少為 3 時，文字編碼便能利用未壓縮資料的這項特性。
+.IP
+預設值（3）通常就很好。若你想要最大程度的壓縮，請試試 \fBlc=4\fP。有時它會帶來一點幫助，有時反而使壓縮變差。若結果變差，也請試試 \fBlc=2\fP。
+.TP 
+\fBlp=\fP\fIlp\fP
+指定文字位置位元數。最小值為 0，最大值為 4；預設值為 0。
+.IP
+\fILp\fP 會影響編碼文字時，對未壓縮資料的對齊方式所做的假設。關於對齊的更多資訊，請參閱下文的 \fIpb\fP。
+.TP 
+\fBpb=\fP\fIpb\fP
+指定位置位元數。最小值為 0，最大值為 4；預設值為 2。
+.IP
+\fIPb\fP
+一般來說會影響對未壓縮資料的對齊方式所做的假設。預設值代表四個位元組對齊（2^\fIpb\fP=2^2=4），在沒有更好的推測時，這通常是個不錯的選擇。
+.IP
+當對齊方式已知時，相應地設定 \fIpb\fP
+可略微減少檔案大小。例如，對齊方式為一個位元組的文字檔案（US\-ASCII、ISO\-8859\-*、UTF\-8），設定 \fBpb=0\fP 可略微改善壓縮。對
+UTF\-16 文字而言，\fBpb=1\fP 是個不錯的選擇。若對齊方式像 3 個位元組這樣的奇數，\fBpb=0\fP 可能是最佳的選擇。
+.IP
+即使可用 \fIpb\fP 與 \fIlp\fP 調整所假設的對齊方式，LZMA1 與 LZMA2 仍略偏好 16 個位元組的對齊。設計可能經常以 LZMA1 或
+LZMA2 壓縮的檔案格式時，值得將這點納入考量。
+.TP 
+\fBmf=\fP\fImf\fP
+比對器對編碼器速度、記憶體用量與壓縮率有重大影響。雜湊鏈比對器通常比二元樹比對器快。預設值取決於 \fIpreset\fP：0 使用
+\fBhc3\fP，1\(en3 使用 \fBhc4\fP，其餘則使用 \fBbt4\fP。
+.IP
+支援下列比對器。以下的記憶體用量公式為概略估計，當 \fIdict\fP 為 2 的冪次時最接近實際情況。
+.RS
+.TP 
+\fBhc3\fP
+採用 2 位元組與 3 位元組雜湊的雜湊鏈
+.br
+\fInice\fP 的最小值：3
+.br
+記憶體用量：
+.br
+\fIdict\fP * 7.5（若 \fIdict\fP <= 16 MiB）；
+.br
+\fIdict\fP * 5.5 + 64 MiB（若 \fIdict\fP > 16 MiB）
+.TP 
+\fBhc4\fP
+採用 2、3 與 4 位元組雜湊的雜湊鏈
+.br
+\fInice\fP 的最小值：4
+.br
+記憶體用量：
+.br
+\fIdict\fP * 7.5（若 \fIdict\fP <= 32 MiB）；
+.br
+\fIdict\fP * 6.5（若 \fIdict\fP > 32 MiB）
+.TP 
+\fBbt2\fP
+採用 2 位元組雜湊的二元樹
+.br
+\fInice\fP 的最小值：2
+.br
+記憶體用量：\fIdict\fP * 9.5
+.TP 
+\fBbt3\fP
+採用 2 位元組與 3 位元組雜湊的二元樹
+.br
+\fInice\fP 的最小值：3
+.br
+記憶體用量：
+.br
+\fIdict\fP * 11.5（若 \fIdict\fP <= 16 MiB）；
+.br
+\fIdict\fP * 9.5 + 64 MiB（若 \fIdict\fP > 16 MiB）
+.TP 
+\fBbt4\fP
+採用 2、3 與 4 位元組雜湊的二元樹
+.br
+\fInice\fP 的最小值：4
+.br
+記憶體用量：
+.br
+\fIdict\fP * 11.5（若 \fIdict\fP <= 32 MiB）；
+.br
+\fIdict\fP * 10.5（若 \fIdict\fP > 32 MiB）
+.RE
+.TP 
+\fBmode=\fP\fImode\fP
+壓縮 \fImode\fP 指定用來分析比對器所產生資料的方法。支援的 \fImodes\fP 為 \fBfast\fP 與 \fBnormal\fP。\fIpresets\fP
+0\(en3 的預設值是 \fBfast\fP，\fIpresets\fP 4\(en9 的預設值則是 \fBnormal\fP。
+.IP
+通常雜湊鏈比對器會搭配 \fBfast\fP，二元樹比對器則搭配 \fBnormal\fP。\fIpresets\fP 也是如此。
+.TP 
+\fBnice=\fP\fInice\fP
+指定被視為理想長度的比對長度。一旦找到至少 \fInice\fP 個位元組的比對，演算法便停止尋找可能更好的比對。
+.IP
+\fINice\fP 可為 2\(en273 個位元組。較高的值通常能以速度為代價換取更好的壓縮率。預設值取決於 \fIpreset\fP。
+.TP 
+\fBdepth=\fP\fIdepth\fP
+指定比對器中的最大搜尋深度。預設值為特殊值 0，這會讓壓縮器依 \fImf\fP 與 \fInice\fP 決定合理的 \fIdepth\fP。
+.IP
+雜湊鏈的合理 \fIdepth\fP 為 4\(en100，二元樹則為 16\(en1000。對某些檔案使用非常高的 \fIdepth\fP
+值，可能會使編碼器極度緩慢。除非你已準備好在壓縮耗時過久時中斷它，否則請避免將 \fIdepth\fP 設為超過 1000。
+.RE
+.IP
+解碼原始串流（\fB\-\-format=raw\fP）時，LZMA2 只需要字典 \fIsize\fP。LZMA1 還需要 \fIlc\fP、\fIlp\fP 與 \fIpb\fP。
+.TP 
+\fB\-\-x86\fP[\fB=\fP\fIoptions\fP]
+.PD 0
+.TP 
+\fB\-\-arm\fP[\fB=\fP\fIoptions\fP]
+.TP 
+\fB\-\-armthumb\fP[\fB=\fP\fIoptions\fP]
+.TP 
+\fB\-\-arm64\fP[\fB=\fP\fIoptions\fP]
+.TP 
+\fB\-\-powerpc\fP[\fB=\fP\fIoptions\fP]
+.TP 
+\fB\-\-ia64\fP[\fB=\fP\fIoptions\fP]
+.TP 
+\fB\-\-sparc\fP[\fB=\fP\fIoptions\fP]
+.TP 
+\fB\-\-riscv\fP[\fB=\fP\fIoptions\fP]
+.PD
+將分支／呼叫／跳轉（BCJ）過濾器加入過濾器鏈。這些過濾器只能作為過濾器鏈中的非最後一個過濾器。
+.IP
+BCJ 過濾器會將機器碼中的相對位址轉換為其絕對對應位址。這不會改變資料大小，卻會增加重複性，有助於 LZMA2 產生小 0\(en15\ % 的
+\&\fB.xz\fP 檔案。BCJ 過濾器永遠是可逆的，因此對錯誤類型的資料使用 BCJ 過濾器不會造成任何資料遺失，儘管可能使壓縮率略微變差。BCJ
+過濾器速度非常快，且只佔用微不足道的記憶體。
+.IP
+這些 BCJ 過濾器有已知的壓縮率相關問題：
+.RS
+.IP \(bu 3
+某些含有可執行碼的檔案類型（例如目的檔、靜態函式庫與 Linux 核心模組），其指令中的位址會填入填充值。這些 BCJ
+過濾器仍會進行位址轉換，使得這類檔案的壓縮結果變差。
+.IP \(bu 3
+若對封裝檔套用 BCJ 過濾器，壓縮率可能比不使用 BCJ
+過濾器更差。例如，若其中有相似甚至完全相同的執行檔，過濾很可能會讓這些檔案變得較不相似，因而使壓縮結果變差。同一封裝檔中非執行檔的內容也可能有影響。實務上必須分別在有、無
+BCJ 過濾器的情況下試驗，才能知道哪種情況較好。
+.RE
+.IP
+不同指令集有不同的對齊要求：輸入資料中的可執行檔必須對齊到此值的倍數，過濾器才能正常運作。
+.RS
+.PP
+.TS
+tab(;);
+l n l
+l n l.
+過\&濾\&器\&;對\&齊\&;備\&註\&
+x86;1;32 位\&元\&或\& 64 位\&元\& x86
+ARM;4;
+ARM\-Thumb;2;
+ARM64;4;以\& 4096 位\&元\&組\&對\&齊\&最\&佳\&
+PowerPC;4;僅\&支\&援\&大\&端\&序\&
+IA\-64;16;Itanium
+SPARC;4;
+RISC\-V;2;
+.TE
+.RE
+.IP
+由於經 BCJ 過濾的資料通常以 LZMA2 壓縮，若將 LZMA2 選項設成與所選 BCJ 過濾器的對齊方式相符，壓縮率可能會略微改善。範例：
+.RS
+.IP \(bu 3
+IA\-64 過濾器為 16 位元組對齊，因此 \fBpb=4,lp=4,lc=0\fP 搭配 LZMA2（2^4=16）效果良好。
+.IP \(bu 3
+RISC\-V 程式碼的對齊方式為 2 位元組或 4 位元組，取決於檔案是否含有 16 位元壓縮指令（C 擴充）。使用 16
+位元指令時，\fBpb=2,lp=1,lc=3\fP 或 \fBpb=1,lp=1,lc=3\fP 效果良好。沒有 16
+位元指令時，\fBpb=2,lp=2,lc=2\fP 是最佳的。可用 \fBreadelf \-h\fP 檢查「Flags」那一行是否出現「RVC」。
+.IP \(bu 3
+ARM64 一律為 4 位元組對齊，因此 \fBpb=2,lp=2,lc=2\fP 是最佳的。
+.IP \(bu 3
+x86 過濾器是個例外。壓縮 x86 執行檔時，通常維持 LZMA2 的預設值（\fBpb=2,lp=0,lc=3\fP）較好。
+.RE
+.IP
+所有 BCJ 過濾器都支援同一組 \fIoptions\fP：
+.RS
+.TP 
+\fBstart=\fP\fIoffset\fP
+指定在相對位址與絕對位址之間轉換時所使用的起始 \fIoffset\fP。\fIoffset\fP
+必須是過濾器對齊值的倍數（請參閱上表）。預設值為零。實務上預設值就很好；指定自訂 \fIoffset\fP 幾乎從來沒有用處。
+.RE
+.TP 
+\fB\-\-delta\fP[\fB=\fP\fIoptions\fP]
+將 Delta 過濾器加入過濾器鏈。Delta 過濾器只能作為過濾器鏈中的非最後一個過濾器。
+.IP
+目前只支援簡單的逐位元組差分計算。壓縮未壓縮的點陣圖影像或未壓縮的 PCM 音訊時，這可能會有幫助。不過，專用演算法可能比 Delta + LZMA2
+產生顯著更好的結果。音訊尤其如此，例如使用 \fBflac\fP(1) 就壓縮得更快也更好。
+.IP
+支援的 \fIoptions\fP：
+.RS
+.TP 
+\fBdist=\fP\fIdistance\fP
+指定差分計算的 \fIdistance\fP，以位元組為單位。\fIdistance\fP 必須為 1\(en256。預設值為 1。
+.IP
+例如，使用 \fBdist=2\fP 且八個位元組的輸入為 A1 B1 A2 B3 A3 B5 A4 B7 時，輸出會是 A1 B1 01 02 01 02
+01 02。
+.RE
+.
+.SS 其他選項
+.TP 
+\fB\-q\fP、\fB\-\-quiet\fP
+抑制警告與提示。指定兩次可連錯誤一併抑制。此選項對結束狀態沒有影響。也就是說，即使警告被抑制了，仍會使用表示警告的結束狀態。
+.TP 
+\fB\-v\fP、\fB\-\-verbose\fP
+輸出詳細資訊。若標準錯誤連接的是終端機，\fBxz\fP 便會顯示進度指示器。指定兩次 \fB\-\-verbose\fP 會產生更詳細的輸出。
+.IP
+進度指示器會顯示下列資訊：
+.RS
+.IP \(bu 3
+若已知輸入檔案大小，便會顯示完成百分比。也就是說，在管線中無法顯示百分比。
+.IP \(bu 3
+已產生的壓縮資料量（壓縮時），或已消耗的壓縮資料量（解壓縮時）。
+.IP \(bu 3
+已消耗的未壓縮資料量（壓縮時），或已產生的未壓縮資料量（解壓縮時）。
+.IP \(bu 3
+壓縮率，以目前已處理的壓縮資料量除以目前已處理的未壓縮資料量計算而得。
+.IP \(bu 3
+壓縮或解壓縮速度。以每秒消耗（壓縮）或產生（解壓縮）的未壓縮資料量計算。會在 \fBxz\fP 開始處理檔案數秒之後顯示。
+.IP \(bu 3
+經過時間，格式為 M:SS 或 H:MM:SS。
+.IP \(bu 3
+只有在已知輸入檔案大小，且 \fBxz\fP 開始處理檔案數秒之後，才會顯示預估的剩餘時間。時間以精確度較低的格式顯示，且完全不含冒號，例如 2 min 30
+s。
+.RE
+.IP
+當標準錯誤不是終端機時，\fB\-\-verbose\fP 會讓 \fBxz\fP
+在壓縮或解壓縮檔案之後，將檔名、壓縮後大小、未壓縮大小、壓縮率，以及可能的速率與經過時間，以單行列印到標準錯誤。只有當操作至少耗費數秒時，才會包含速率與經過時間。若操作未完成（例如因使用者中斷），且已知輸入檔案大小，則也會列印完成百分比。
+.TP 
+\fB\-Q\fP、\fB\-\-no\-warn\fP
+即使偵測到值得警告的情況，也不要將結束狀態設為 2。此選項不影響詳細程度，因此必須同時使用 \fB\-\-quiet\fP 與
+\fB\-\-no\-warn\fP，才能既不顯示警告又不改變結束狀態。
+.TP 
+\fB\-\-robot\fP
+以機器可解析的格式列印訊息。這是為了讓各種指令碼更容易撰寫改用 \fBxz\fP 而非 liblzma 的前端程式。啟用此選項後的輸出，設計上會在各個
+\fBxz\fP 版本間保持穩定。詳情請參閱 \fBROBOT MODE\fP 一節。
+.TP 
+\fB\-\-info\-memory\fP
+以人類可讀的格式顯示 \fBxz\fP 所判斷的系統實體記憶體（RAM）容量與處理器執行緒數目，以及壓縮與解壓縮的記憶體用量限制，然後成功結束。
+.TP 
+\fB\-h\fP、\fB\-\-help\fP
+顯示說明訊息，介紹最常用的選項，然後成功結束。
+.TP 
+\fB\-H\fP、\fB\-\-long\-help\fP
+顯示說明訊息，介紹 \fBxz\fP 的所有功能，然後成功結束
+.TP 
+\fB\-V\fP、\fB\-\-version\fP
+以人類可讀的格式顯示 \fBxz\fP 與 liblzma 的版本號碼。若要取得機器可解析的輸出，請在 \fB\-\-version\fP 之前指定
+\fB\-\-robot\fP。
+.
+.SH "ROBOT 模式"
+Robot 模式以 \fB\-\-robot\fP 選項啟用。它讓其他程式更容易解析 \fBxz\fP 的輸出。目前 \fB\-\-robot\fP 只能與
+\fB\-\-list\fP、\fB\-\-filters\-help\fP、\fB\-\-info\-memory\fP 與 \fB\-\-version\fP
+搭配使用。未來將支援壓縮與解壓縮。
+.
+.SS 列表模式
+\fBxz \-\-robot \-\-list\fP 採用以製表符分隔的輸出。每一行的第一欄都有一個字串，用來表示該行所含資訊的類型：
+.TP 
+.\" TRANSLATORS: The bold strings B<name>, B<file>, B<stream>, B<block>,
+.\" B<summary>, and B<totals> are produced by the xz tool for scripts to
+.\" parse, thus the untranslated strings must be included in the translated
+.\" man page. It may be useful to provide a translated string in parenthesis
+.\" without bold, for example: "B<name> (nimi)"
+\fBname\fP
+開始列出檔案時，這永遠是第一行。該行的第二欄是檔名。
+.TP 
+\fBfile\fP
+此行含有關於 \fB.xz\fP 檔案的整體資訊。它永遠列印在 \fBname\fP 行之後。
+.TP 
+\fBstream\fP
+只有在指定 \fB\-\-verbose\fP 時才會使用這種行類型。\fB.xz\fP 檔案中有多少個串流，就會有多少行 \fBstream\fP。
+.TP 
+\fBblock\fP
+只有在指定 \fB\-\-verbose\fP 時才會使用這種行類型。\fB.xz\fP 檔案中有多少個區塊，就會有多少行 \fBblock\fP。所有 \fBblock\fP
+行都會顯示在 \fBstream\fP 行之後；不同類型的行不會交錯出現。
+.TP 
+\fBsummary\fP
+只有當 \fB\-\-verbose\fP 被指定兩次時才會使用這種行類型。此行會列印在所有 \fBblock\fP 行之後。與 \fBfile\fP
+行相同，\fBsummary\fP 行含有關於 \fB.xz\fP 檔案的整體資訊。
+.TP 
+\fBtotals\fP
+這永遠是列表輸出的最後一行。它會顯示總數與總大小。
+.PP
+\fBfile\fP 行的各欄：
+.PD 0
+.RS
+.IP 2. 4
+檔案中的串流數目
+.IP 3. 4
+串流中的區塊總數
+.IP 4. 4
+檔案的壓縮後大小
+.IP 5. 4
+檔案的未壓縮大小
+.IP 6. 4
+壓縮率，例如 \fB0.123\fP。若比值超過 9.999，則會顯示三個連字號（\fB\-\-\-\fP）取代比值。
+.IP 7. 4
+.\" TRANSLATORS: Don't translate the bold strings B<None>, B<CRC32>,
+.\" B<CRC64>, B<SHA-256>, or B<Unknown-> here. In robot mode, xz produces
+.\" them in untranslated form for scripts to parse.
+以逗號分隔的完整性檢查名稱清單。已知檢查類型使用下列字串：\fBNone\fP、\fBCRC32\fP、\fBCRC64\fP 與
+\fBSHA\-256\fP。未知的檢查類型則使用 \fBUnknown\-\fP\fIN\fP，其中 \fIN\fP 是以十進位表示的 Check ID（一或兩位數字）。
+.IP 8. 4
+檔案中串流填充的總大小
+.RE
+.PD
+.PP
+\fBstream\fP 行的各欄：
+.PD 0
+.RS
+.IP 2. 4
+串流編號（第一個串流為 1）
+.IP 3. 4
+串流中的區塊數目
+.IP 4. 4
+壓縮後起始位移
+.IP 5. 4
+未壓縮起始位移
+.IP 6. 4
+壓縮後大小（不含串流填充）
+.IP 7. 4
+未壓縮大小
+.IP 8. 4
+壓縮率
+.IP 9. 4
+完整性檢查的名稱
+.IP 10. 4
+串流填充的大小
+.RE
+.PD
+.PP
+\fBblock\fP 行的各欄：
+.PD 0
+.RS
+.IP 2. 4
+含有此區塊的串流編號
+.IP 3. 4
+相對於串流開頭的區塊編號（第一個區塊為 1）
+.IP 4. 4
+相對於檔案開頭的區塊編號
+.IP 5. 4
+相對於檔案開頭的壓縮後起始位移
+.IP 6. 4
+相對於檔案開頭的未壓縮起始位移
+.IP 7. 4
+區塊的壓縮後總大小（含標頭）
+.IP 8. 4
+未壓縮大小
+.IP 9. 4
+壓縮率
+.IP 10. 4
+完整性檢查的名稱
+.RE
+.PD
+.PP
+若 \fB\-\-verbose\fP 被指定兩次，\fBblock\fP 行會加入額外的欄位。只指定一次 \fB\-\-verbose\fP
+時不會顯示這些欄位，因為取得這些資訊需要許多定位操作，因此可能較慢：
+.PD 0
+.RS
+.IP 11. 4
+完整性檢查的值（十六進位）
+.IP 12. 4
+區塊標頭大小
+.IP 13. 4
+區塊旗標：\fBc\fP 表示含有壓縮後大小，\fBu\fP
+表示含有未壓縮大小。若未設定該旗標，則顯示連字號（\fB\-\fP）以維持字串長度固定。未來可能會在字串尾端加入新的旗標。
+.IP 14. 4
+區塊中實際壓縮資料的大小（不含區塊標頭、區塊填充與檢查欄位）
+.IP 15. 4
+以這個 \fBxz\fP 版本解壓縮此區塊所需的記憶體量（以位元組為單位）
+.IP 16. 4
+過濾器鏈。請注意，壓縮時使用的大部分選項都無法得知，因為只有解壓縮所需的選項才會儲存在 \fB.xz\fP 標頭中。
+.RE
+.PD
+.PP
+\fBsummary\fP 行的各欄：
+.PD 0
+.RS
+.IP 2. 4
+以這個 \fBxz\fP 版本解壓縮此檔案所需的記憶體量（以位元組為單位）
+.IP 3. 4
+\fByes\fP 或 \fBno\fP，表示所有區塊標頭是否都同時儲存了壓縮後大小與未壓縮大小
+.PP
+\fISince\fP \fBxz\fP \fI5.1.2alpha:\fP
+.IP 4. 4
+解壓縮此檔案所需的最低 \fBxz\fP 版本
+.RE
+.PD
+.PP
+\fBtotals\fP 行的各欄：
+.PD 0
+.RS
+.IP 2. 4
+串流數目
+.IP 3. 4
+區塊數目
+.IP 4. 4
+壓縮後大小
+.IP 5. 4
+未壓縮大小
+.IP 6. 4
+平均壓縮率
+.IP 7. 4
+檔案中出現過的完整性檢查名稱，以逗號分隔的清單
+.IP 8. 4
+串流填充大小
+.IP 9. 4
+檔案數目。保留此欄是為了讓前面各欄的順序與 \fBfile\fP 行相同。
+.PD
+.RE
+.PP
+若 \fB\-\-verbose\fP 被指定兩次，\fBtotals\fP 行會加入額外的欄位：
+.PD 0
+.RS
+.IP 10. 4
+以這個 \fBxz\fP 版本解壓縮這些檔案所需的最大記憶體量（以位元組為單位）
+.IP 11. 4
+\fByes\fP 或 \fBno\fP，表示所有區塊標頭是否都同時儲存了壓縮後大小與未壓縮大小
+.PP
+\fISince\fP \fBxz\fP \fI5.1.2alpha:\fP
+.IP 12. 4
+解壓縮此檔案所需的最低 \fBxz\fP 版本
+.RE
+.PD
+.PP
+未來的版本可能會加入新的行類型，也可能在既有的行類型中加入新欄位，但既有欄位不會變更。
+.
+.SS 過濾器說明
+\fBxz \-\-robot \-\-filters\-help\fP 會以下列格式印出支援的過濾器：
+.PP
+\fIfilter\fP\fB:\fP\fIoption\fP\fB=<\fP\fIvalue\fP\fB>,\fP\fIoption\fP\fB=<\fP\fIvalue\fP\fB>\fP...
+.TP 
+\fIfilter\fP
+過濾器名稱
+.TP 
+\fIoption\fP
+過濾器專屬選項的名稱
+.TP 
+\fIvalue\fP
+數值 \fIvalue\fP 的範圍會顯示為 \fB<\fP\fImin\fP\fB\-\fP\fImax\fP\fB>\fP。字串 \fIvalue\fP 的選項會顯示在
+\fB< >\fP 之間，並以 \fB|\fP 字元分隔。
+.PP
+每個過濾器會各自印在一行。
+.
+.SS 記憶體限制資訊
+\fBxz \-\-robot \-\-info\-memory\fP 會印出單一行，其中含多個以製表符分隔的欄位：
+.IP 1. 4
+實體記憶體（RAM）總量，以位元組為單位。
+.IP 2. 4
+壓縮時的記憶體用量限制，以位元組為單位（\fB\-\-memlimit\-compress\fP）。特殊值 \fB0\fP 表示預設設定，對單執行緒模式而言等同於不限制。
+.IP 3. 4
+解壓縮時的記憶體用量限制，以位元組為單位（\fB\-\-memlimit\-decompress\fP）。特殊值 \fB0\fP
+表示預設設定，對單執行緒模式而言等同於不限制。
+.IP 4. 4
+自 \fBxz\fP 5.3.4alpha
+起：多執行緒解壓縮的記憶體用量，以位元組為單位（\fB\-\-memlimit\-mt\-decompress\fP）。若未明確指定限制，便會採用第 5
+欄所顯示的依系統而定預設值，因此此值絕不會是零。即使以 \fB\-\-memlimit\-mt\-decompress\fP 指定了較大的值，此值也絕不會大於第 3
+欄的值。
+.IP 5. 4
+自 \fBxz\fP 5.3.4alpha
+起：依系統而定的預設記憶體用量限制，當以自動執行緒數目（\fB\-\-threads=0\fP）壓縮且未指定記憶體用量限制（\fB\-\-memlimit\-compress\fP）時，用來限制執行緒數目。此值也用作
+\fB\-\-memlimit\-mt\-decompress\fP 的預設值。
+.IP 6. 4
+自 \fBxz\fP 5.3.4alpha 起：可用的處理器執行緒數目。
+.PP
+未來 \fBxz \-\-robot \-\-info\-memory\fP 的輸出可能會有更多欄位，但永遠不會超過單一行。
+.
+.SS 版本
+\fBxz \-\-robot \-\-version\fP 會以下列格式印出 \fBxz\fP 與 liblzma 的版本號碼：
+.PP
+.\" TRANSLATORS: Don't translate the uppercase XZ_VERSION or LIBLZMA_VERSION.
+\fBXZ_VERSION=\fP\fIXYYYZZZS\fP
+.br
+\fBLIBLZMA_VERSION=\fP\fIXYYYZZZS\fP
+.TP 
+\fIX\fP
+主要版本。
+.TP 
+\fIYYY\fP
+次要版本。偶數為穩定版本，奇數為 alpha 或 beta 版本。
+.TP 
+\fIZZZ\fP
+穩定發行版的修補層級，或開發發行版的單純計數。
+.TP 
+\fIS\fP
+穩定性。0 為 alpha，1 為 beta，2 為穩定版。當 \fIYYY\fP 為偶數時，\fIS\fP 應永遠是 2。
+.PP
+若 \fBxz\fP 與 liblzma 來自同一次 XZ Utils 發行版，兩行的 \fIXYYYZZZS\fP 會相同。
+.PP
+範例：4.999.9beta 是 \fB49990091\fP，而 5.0.0 是 \fB50000002\fP。
+.
+.SH 結束狀態
+.TP 
+\fB0\fP
+一切正常。
+.TP 
+\fB1\fP
+發生錯誤。
+.TP 
+\fB2\fP
+發生值得警告的情況，但沒有實際錯誤。
+.PP
+列印到標準錯誤的提示（非警告或錯誤）不影響結束狀態。
+.
+.SH 環境變數
+.\" TRANSLATORS: Don't translate the uppercase XZ_DEFAULTS or XZ_OPT.
+.\" They are names of environment variables.
+\fBxz\fP 會先依序從環境變數 \fBXZ_DEFAULTS\fP 與 \fBXZ_OPT\fP
+解析以空格分隔的選項清單，然後才解析命令列的選項。請注意，從環境變數只會解析選項；所有非選項的內容都會被無聲忽略。解析是以
+\fBgetopt_long\fP(3) 進行，命令列引數也使用同一方式。
+.PP
+\fB警告：\fP 設定這些環境變數，實際上等同於修改執行 \fBxz\fP
+的程式與指令碼。大多數時候，透過環境變數設定記憶體用量限制、執行緒數目與壓縮選項是安全的。不過，某些選項可能會讓指令碼出問題。顯而易見的例子是
+\fB\-\-help\fP，它會讓 \fBxz\fP 顯示說明文字而不進行壓縮或解壓縮。較不顯而易見的例子則是 \fB\-\-quiet\fP 與
+\fB\-\-verbose\fP。在許多情況下，用 \fB\-\-verbose\fP 啟用進度指示器的效果很好，但在某些狀況下，額外的訊息會造成問題。詳細程度也會影響
+\fB\-\-list\fP 的行為。
+.TP 
+\fBXZ_DEFAULTS\fP
+使用者專屬或全系統共用的預設選項。通常會在 shell 啟動指令碼中設定，用以預設啟用 \fBxz\fP 的記憶體用量限制器或設定預設的執行緒數目。除
+shell 啟動指令碼與類似的特殊情況外，指令碼絕不應設定或取消設定 \fBXZ_DEFAULTS\fP。
+.TP 
+\fBXZ_OPT\fP
+當無法直接於 \fBxz\fP 命令列上設定選項時，可用此環境變數把選項傳給 \fBxz\fP。例如當 \fBxz\fP 是由指令碼或工具（像 GNU
+\fBtar\fP(1)）執行時，就屬於這種情況：
+.RS
+.RS
+.PP
+.nf
+\f(CRXZ_OPT=\-2v tar caf foo.tar.xz foo\fR
+.fi
+.RE
+.RE
+.IP
+指令碼可以使用 \fBXZ_OPT\fP，例如設定指令碼專屬的預設壓縮選項。不過，若合理，仍建議允許使用者覆寫 \fBXZ_OPT\fP。例如在 \fBsh\fP(1)
+指令碼中，可以使用類似這樣的寫法：
+.RS
+.RS
+.PP
+.nf
+\f(CRXZ_OPT=${XZ_OPT\-"\-7e"}
+export XZ_OPT\fR
+.fi
+.RE
+.RE
+.
+.SH "與 LZMA UTILS 的相容性"
+\fBxz\fP 的命令列語法實際上是 LZMA Utils 4.32.x 中 \fBlzma\fP、\fBunlzma\fP 與 \fBlzcat\fP
+的超集。在多數情況下，都可以用 XZ Utils 取代 LZMA Utils 而不會破壞既有的指令碼。不過仍存在一些不相容之處，有時可能會造成問題。
+.
+.SS 壓縮預設等級
+壓縮等級預設值的編號方式，在 \fBxz\fP 與 LZMA Utils
+中並不相同。最大的差異在於字典大小如何對應到不同的預設值。字典大小大致等於解壓縮器的記憶體用量。
+.RS
+.PP
+.TS
+tab(;);
+c c c
+c n n.
+等\&級\&;xz;LZMA Utils
+\-0;256 KiB;不\&適\&用\&
+\-1;1 MiB;64 KiB
+\-2;2 MiB;1 MiB
+\-3;4 MiB;512 KiB
+\-4;4 MiB;1 MiB
+\-5;8 MiB;2 MiB
+\-6;8 MiB;4 MiB
+\-7;16 MiB;8 MiB
+\-8;32 MiB;16 MiB
+\-9;64 MiB;32 MiB
+.TE
+.RE
+.PP
+字典大小的差異也會影響壓縮器的記憶體用量，不過 LZMA Utils 與 XZ Utils 之間還有一些其他差異，使差距更大：
+.RS
+.PP
+.TS
+tab(;);
+c c c
+c n n.
+等\&級\&;xz;LZMA Utils 4.32.x
+\-0;3 MiB;不\&適\&用\&
+\-1;9 MiB;2 MiB
+\-2;17 MiB;12 MiB
+\-3;32 MiB;12 MiB
+\-4;48 MiB;16 MiB
+\-5;94 MiB;26 MiB
+\-6;94 MiB;45 MiB
+\-7;186 MiB;83 MiB
+\-8;370 MiB;159 MiB
+\-9;674 MiB;311 MiB
+.TE
+.RE
+.PP
+LZMA Utils 的預設等級是 \fB\-7\fP，而 XZ Utils 則是 \fB\-6\fP，因此兩者預設都使用 8 MiB 字典。
+.
+.SS "串流與非串流的 .lzma 檔案"
+檔案的未壓縮大小可以儲存在 \fB.lzma\fP 標頭中。LZMA Utils
+壓縮一般檔案時會這麼做。另一種做法是標記未壓縮大小未知，並使用資料結尾標記來指示解壓縮器應在哪裡停止。當未壓縮大小未知時（例如在管線中），LZMA
+Utils 就會採用這種方法。
+.PP
+\fBxz\fP 支援解壓縮有或沒有資料結尾標記的 \fB.lzma\fP 檔案，但 \fBxz\fP 建立的所有 \fB.lzma\fP 檔案都會使用資料結尾標記，並在
+\&\fB.lzma\fP 標頭中將未壓縮大小標記為未知。這在某些不常見的情況下可能會造成問題。舉例而言，內嵌裝置中的 \fB.lzma\fP
+解壓縮器可能只能處理未壓縮大小已知的檔案。若遇到這個問題，你必須使用 LZMA Utils 或 LZMA SDK 來建立未壓縮大小已知的
+\&\fB.lzma\fP 檔案。
+.
+.SS "不支援的 .lzma 檔案"
+\&\fB.lzma\fP 格式允許 \fIlc\fP 值最大為 8，\fIlp\fP 值最大為 4。LZMA Utils 可以解壓縮具有任何 \fIlc\fP 與 \fIlp\fP
+的檔案，但建立檔案時一律使用 \fBlc=3\fP 與 \fBlp=0\fP。使用其他 \fIlc\fP 與 \fIlp\fP 建立檔案，則可用 \fBxz\fP 或 LZMA
+SDK 做到。
+.PP
+liblzma 中 LZMA1 過濾器的實作要求 \fIlc\fP 與 \fIlp\fP 的總和不得超過 4。因此，超出這項限制的 \fB.lzma\fP 檔案無法以
+\fBxz\fP 解壓縮。
+.PP
+LZMA Utils 只會建立字典大小為 2^\fIn\fP（2 的冪次）的 \fB.lzma\fP 檔案，但可接受任何字典大小的檔案。liblzma
+則只接受字典大小為 2^\fIn\fP 或 2^\fIn\fP + 2^(\fIn\fP\-1) 的 \fB.lzma\fP 檔案。這是為了減少偵測 \fB.lzma\fP
+檔案時的誤判。
+.PP
+實務上這些限制不應造成問題，因為幾乎所有 \fB.lzma\fP 檔案都是以 liblzma 能接受的設定壓縮而成。
+.
+.SS 尾隨垃圾資料
+解壓縮時，LZMA Utils 會無聲忽略第一個 \fB.lzma\fP 串流之後的所有內容。在多數情況下，這是個缺陷。這也表示 LZMA Utils
+不支援解壓縮串接而成的 \fB.lzma\fP 檔案。
+.PP
+若第一個 \fB.lzma\fP 串流之後還有殘留資料，除非使用了 \fB\-\-single\-stream\fP，否則 \fBxz\fP
+會認為該檔案已損毀。這可能會讓某些預期尾隨垃圾資料會被忽略的冷門指令碼出問題。
+.
+.SH 備註
+.
+.SS 壓縮後的輸出可能有所不同
+即使壓縮選項完全相同，同一個未壓縮輸入檔案所產生的確切壓縮輸出，也可能因 XZ Utils
+版本而異。這是因為編碼器可以在不影響檔案格式的前提下獲得改進（更快或壓縮更好）。若採用不同的建置選項，即使是同一個 XZ Utils
+版本的不同組建，輸出也可能有所不同。
+.PP
+上述情況意味著，一旦 \fB\-\-rsyncable\fP 實作出來，除非新舊檔案都是以同一個 xz 版本壓縮的，否則所產生的檔案不一定能讓 rsync
+有效率地同步。若凍結編碼器實作的某個部分，讓 rsyncable 輸出在各 xz 版本間維持穩定，就可以解決這個問題。
+.
+.SS "內嵌的 .xz 解壓縮器"
+像 XZ Embedded 這類內嵌 \fB.xz\fP 解壓縮器實作，未必支援以 \fBnone\fP 與 \fBcrc32\fP 以外的完整性 \fIcheck\fP
+類型建立的檔案。由於預設值為 \fB\-\-check=crc64\fP，為內嵌系統建立檔案時，必須使用 \fB\-\-check=none\fP 或
+\fB\-\-check=crc32\fP。
+.PP
+在內嵌系統之外，所有 \fB.xz\fP 格式的解壓縮器都支援全部的 \fIcheck\fP 類型，或至少能在特定 \fIcheck\fP
+不受支援時，不驗證完整性檢查就完成解壓縮。
+.PP
+XZ Embedded 支援 BCJ 過濾器，但僅限搭配預設的起始位移。
+.
+.SH 範例
+.
+.SS 基本用法
+以預設壓縮等級（\fB\-6\fP）將檔案 \fIfoo\fP 壓縮成 \fIfoo.xz\fP，若壓縮成功則移除 \fIfoo\fP：
+.RS
+.PP
+.nf
+\f(CRxz foo\fR
+.fi
+.RE
+.PP
+將 \fIbar.xz\fP 解壓縮成 \fIbar\fP，即使解壓縮成功也不移除 \fIbar.xz\fP：
+.RS
+.PP
+.nf
+\f(CRxz \-dk bar.xz\fR
+.fi
+.RE
+.PP
+以預設值 \fB\-4e\fP（\fB\-4 \-\-extreme\fP）建立 \fIbaz.tar.xz\fP，它比預設的 \fB\-6\fP
+慢，但壓縮與解壓縮所需的記憶體較少（分別為 48\ MiB 與 5\ MiB）：
+.RS
+.PP
+.nf
+\f(CRtar cf \- baz | xz \-4e > baz.tar.xz\fR
+.fi
+.RE
+.PP
+混合的已壓縮與未壓縮檔案，可用單一命令解壓縮到標準輸出：
+.RS
+.PP
+.nf
+\f(CRxz \-dcf a.txt b.txt.xz c.txt d.txt.lzma > abcd.txt\fR
+.fi
+.RE
+.
+.SS 平行壓縮大量檔案
+在 GNU 與 *BSD 上，可以使用 \fBfind\fP(1) 與 \fBxargs\fP(1) 平行壓縮大量檔案：
+.RS
+.PP
+.nf
+\f(CRfind . \-type f \e! \-name '*.xz' \-print0 \e
+    | xargs \-0r \-P4 \-n16 xz \-T1\fR
+.fi
+.RE
+.PP
+\fBxargs\fP(1) 的 \fB\-P\fP 選項可設定平行的 \fBxz\fP 程序數目。\fB\-n\fP
+選項的最佳取值取決於要壓縮的檔案數量。若只有幾個檔案，這個值大概應設為 1；若有数萬個檔案，則 100 甚至更大的值可能更合適，以減少
+\fBxargs\fP(1) 最終建立的 \fBxz\fP 程序數目。
+.PP
+\fBxz\fP 的 \fB\-T1\fP 選項是為了強制其以單執行緒模式運作，因為平行化的程度是由 \fBxargs\fP(1) 控制的。
+.
+.SS "Robot 模式"
+計算壓縮多個檔案後總共節省了多少位元組：
+.RS
+.PP
+.nf
+\f(CRxz \-\-robot \-\-list *.xz | awk '/^totals/{print $5\-$4}'\fR
+.fi
+.RE
+.PP
+指令碼可能需要知道自己使用的 \fBxz\fP 是否夠新。下列 \fBsh\fP(1) 指令碼會檢查 \fBxz\fP 工具的版本號碼是否至少為
+5.0.0。此方法與不支援 \fB\-\-robot\fP 選項的舊 beta 版本相容：
+.RS
+.PP
+.nf
+\f(CRif ! eval "$(xz \-\-robot \-\-version 2> /dev/null)" ||
+        [ "$XZ_VERSION" \-lt 50000002 ]; then
+    echo "Your xz is too old."
+fi
+unset XZ_VERSION LIBLZMA_VERSION\fR
+.fi
+.RE
+.PP
+使用 \fBXZ_OPT\fP 設定解壓縮時的記憶體用量限制，但若已設定過限制，就不要提高它：
+.RS
+.PP
+.nf
+\f(CRNEWLIM=$((123 << 20))\ \ # 123 MiB
+OLDLIM=$(xz \-\-robot \-\-info\-memory | cut \-f3)
+if [ $OLDLIM \-eq 0 \-o $OLDLIM \-gt $NEWLIM ]; then
+    XZ_OPT="$XZ_OPT \-\-memlimit\-decompress=$NEWLIM"
+    export XZ_OPT
+fi\fR
+.fi
+.RE
+.
+.SS 自訂壓縮器過濾器鏈
+自訂過濾器鏈最簡單的用法，是自訂 LZMA2 預設值。這可能很有用，因為預設值只涵蓋了可能有用的壓縮設定組合中的一小部分。
+.PP
+\fB\-0\fP ... \fB\-9\fP 與 \fB\-\-extreme\fP 選項說明中表格的壓縮 CPU 用量欄，在自訂 LZMA2
+預設值時相當有用。以下是從那兩個表格中彙整出來的相關部分：
+.RS
+.PP
+.TS
+tab(;);
+c c
+n n.
+預\&設\&值\&;壓\&縮\& CPU 用\&量\&
+\-0;0
+\-1;1
+\-2;2
+\-3;3
+\-4;4
+\-5;5
+\-6;6
+\-5e;7
+\-6e;8
+.TE
+.RE
+.PP
+若你已知某個檔案需要頗大的字典（例如 32\ MiB）才能壓縮得好，但又希望比 \fBxz \-8\fP 壓縮得更快，可以修改一個壓縮 CPU
+用量值較低的預設值（例如 1），讓它使用更大的字典：
+.RS
+.PP
+.nf
+\f(CRxz \-\-lzma2=preset=1,dict=32MiB foo.tar\fR
+.fi
+.RE
+.PP
+對某些檔案而言，上述命令可能比 \fBxz \-6\fP 更快，卻能顯著壓縮得更好。不過必須強調，只有部分檔案能在維持低壓縮 CPU
+用量的同時受惠於大字典。大字典最能發揮作用的情況，是封裝檔中含有非常相似、且每個至少有數百 KB 的檔案。字典大小必須明顯大於任何單一檔案，LZMA2
+才能充分利用相鄰檔案之間的相似性。
+.PP
+若可以接受非常高的壓縮器與解壓縮器記憶體用量，而且要壓縮的檔案至少有數百 MB，那麼使用比 \fBxz \-9\fP 所用的 64 MiB
+更大的字典可能會有用：
+.RS
+.PP
+.nf
+\f(CRxz \-vv \-\-lzma2=dict=192MiB big_foo.tar\fR
+.fi
+.RE
+.PP
+如上例所示使用 \fB\-vv\fP（\fB\-\-verbose \-\-verbose\fP）有助於查看壓縮器與解壓縮器的記憶體需求。請記得，使用比未壓縮檔案更大的字典會浪費記憶體，因此上述命令對小檔案沒有用處。
+.PP
+有時壓縮時間並不重要，但解壓縮器的記憶體用量必須維持很低，例如為了能在內嵌系統上解壓縮該檔案。下列命令以 \fB\-6e\fP（\fB\-6 \-\-extreme\fP）為基礎，並將字典設為僅 64\ KiB。產生的檔案可以用 XZ Embedded（這就是有 \fB\-\-check=crc32\fP
+的原因）以約 100\ KiB 記憶體解壓縮。
+.RS
+.PP
+.nf
+\f(CRxz \-\-check=crc32 \-\-lzma2=preset=6e,dict=64KiB foo\fR
+.fi
+.RE
+.PP
+若你想盡可能擠出更多位元組，調整文字情境位元數（\fIlc\fP）與位置位元數（\fIpb\fP）有時會有幫助。調整文字位置位元數（\fIlp\fP）也可能有幫助，但通常
+\fIlc\fP 與 \fIpb\fP 更為重要。舉例而言，一個原始碼封裝檔大多含有 US\-ASCII 文字，因此類似下列的命令，可能比 \fBxz \-6e\fP
+產生稍小（約 0.1\ %）的檔案（也請試試不加 \fBlc=4\fP）：
+.RS
+.PP
+.nf
+\f(CRxz \-\-lzma2=preset=6e,pb=0,lc=4 source_code.tar\fR
+.fi
+.RE
+.PP
+將另一個過濾器與 LZMA2 搭配使用，可改善某些檔案類型的壓縮效果。舉例而言，若要以 x86 BCJ 過濾器壓縮 x86\-32 或 x86\-64
+共用函式庫：
+.RS
+.PP
+.nf
+\f(CRxz \-\-x86 \-\-lzma2 libfoo.so\fR
+.fi
+.RE
+.PP
+請注意，過濾器選項的順序具有意義。若在 \fB\-\-lzma2\fP 之後指定 \fB\-\-x86\fP，\fBxz\fP 會回報錯誤，因為 LZMA2
+之後不能有任何過濾器，而且 x86 BCJ 過濾器也不能作為過濾器鏈中最後一個過濾器。
+.PP
+Delta 過濾器搭配 LZMA2 對點陣圖影像可以產生不錯的結果。它通常會勝過 PNG，因為 PNG
+雖然有幾個比單純差分更進階的過濾器，但實際壓縮採用的是 Deflate。
+.PP
+影像必須以未壓縮格式儲存，例如未壓縮的 TIFF。Delta 過濾器的距離參數要設定為與影像每個像素的位元組數相符。舉例而言，24 位元 RGB
+點陣圖需要 \fBdist=3\fP，同時把 \fBpb=0\fP 傳給 LZMA2 以配合三個位元組的對齊也是不錯的選擇：
+.RS
+.PP
+.nf
+\f(CRxz \-\-delta=dist=3 \-\-lzma2=pb=0 foo.tiff\fR
+.fi
+.RE
+.PP
+若多個影像被放進單一封裝檔（例如 \fB.tar\fP），只要所有影像每個像素的位元組數都相同，Delta 過濾器也能對其發揮作用。
+.
+.SH 參考資料
+\fBxzdec\fP(1)、\fBxzdiff\fP(1)、\fBxzgrep\fP(1)、\fBxzless\fP(1)、\fBxzmore\fP(1)、\fBgzip\fP(1)、\fBbzip2\fP(1)、\fB7z\fP(1)
+.PP
+XZ Utils：<https://tukaani.org/xz/>
+.br
+XZ Embedded：<https://tukaani.org/xz/embedded.html>
+.br
+LZMA SDK：<https://7\-zip.org/sdk.html>

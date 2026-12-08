@@ -1,0 +1,71 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Author: Lasse Collin
+.\"
+.\" Chinese (simplified) translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" Mingye Wang (Artoria2e5) <arthur200126@gmail.com>, 2024.
+.\" Xinting Zhou <starccyz@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZDEC 1 2024\-04\-08 Tukaani "XZ Utils"
+.SH 名称
+xzdec、lzmadec \- 小型 .xz 和 .lzma 解压缩器
+.SH 概要
+\fBxzdec\fP [\fI选项...\fP] [\fI文件...\fP]
+.br
+\fBlzmadec\fP [\fI选项...\fP] [\fI文件...\fP]
+.SH 描述
+\fBxzdec\fP 是一个基于 liblzma 的工具，仅用于解压缩 \fB.xz\fP 文件（且仅支持 \fB.xz\fP）。当脚本使用 \fBxz \-\-decompress \-\-stdout\fP（可能还带有其他一些常用选项）解压缩 \fB.xz\fP 文件时，\fBxzdec\fP 旨在在最常见的情况下直接替代
+\fBxz\fP(1)。\fBlzmadec\fP 与 \fBxzdec\fP 相同，只是 \fBlzmadec\fP 支持的是 \fB.lzma\fP 文件而不是 \fB.xz\fP
+文件。
+.PP
+为减小可执行文件的体积，\fBxzdec\fP 不支持多线程或本地化，也不从 \fBXZ_DEFAULTS\fP 和 \fBXZ_OPT\fP
+环境变量读取选项。\fBxzdec\fP 不支持显示中途的进度信息：向 \fBxzdec\fP 发送 \fBSIGINFO\fP 不会产生任何效果，而发送
+\fBSIGUSR1\fP 会终止进程，而非显示进度信息。
+.SH 选项
+.TP 
+\fB\-d\fP, \fB\-\-decompress\fP, \fB\-\-uncompress\fP
+为兼容 \fBxz\fP(1) 而接受此选项，但会忽略它。\fBxzdec\fP 仅支持解压缩。
+.TP 
+\fB\-k\fP, \fB\-\-keep\fP
+为兼容 \fBxz\fP(1) 而接受此选项，但会忽略它。\fBxzdec\fP 从不创建或删除任何文件。
+.TP 
+\fB\-c\fP, \fB\-\-stdout\fP, \fB\-\-to\-stdout\fP
+为兼容 \fBxz\fP(1) 而接受此选项，但会忽略它。\fBxzdec\fP 始终将解压缩的数据写入标准输出。
+.TP 
+\fB\-q\fP, \fB\-\-quiet\fP
+指定一次没有任何效果，因为 \fBxzdec\fP 从不显示警告或提示。指定两次则不显示错误。
+.TP 
+\fB\-Q\fP, \fB\-\-no\-warn\fP
+为兼容 \fBxz\fP(1) 而接受此选项，但会忽略它。\fBxzdec\fP 从不使用退出状态 2。
+.TP 
+\fB\-h\fP, \fB\-\-help\fP
+显示帮助信息并成功退出。
+.TP 
+\fB\-V\fP, \fB\-\-version\fP
+显示 \fBxzdec\fP 和 liblzma 的版本号。
+.SH 退出状态
+.TP 
+\fB0\fP
+一切正常。
+.TP 
+\fB1\fP
+发生错误。
+.PP
+\fBxzdec\fP 不像 \fBxz\fP(1) 那样有警告消息，因此 \fBxzdec\fP 不使用退出状态 2。
+.SH 注释
+日常使用时，请使用 \fBxz\fP(1)，而不是 \fBxzdec\fP 或 \fBlzmadec\fP。\fBxzdec\fP 和 \fBlzmadec\fP
+仅适用于解压缩器的体积必须小于功能完整的 \fBxz\fP(1) 的情况。
+.PP
+\fBxzdec\fP 和 \fBlzmadec\fP 实际上并没有那么小。可以在编译时删除 liblzma
+的部分功能来进一步减小体积，但对于随常见非嵌入式操作系统发行版分发的可执行文件，通常不应这样做。如果需要真正小巧的 \fB.xz\fP 解压缩器，可以考虑
+XZ Embedded。
+.SH 参见
+\fBxz\fP(1)
+.PP
+XZ Embedded: <https://tukaani.org/xz/embedded.html>
