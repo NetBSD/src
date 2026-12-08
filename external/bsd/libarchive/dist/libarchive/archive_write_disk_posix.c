@@ -423,7 +423,7 @@ symlink_add(struct archive_write_disk *a, const struct stat *st)
 	if (sc == NULL)
 		return errno;
 	sc->sc_next = a->symlink_list;
-	a->symlink_list = sc->sc_next;
+	a->symlink_list = sc;
 	sc->sc_dev = st->st_dev;
 	sc->sc_ino = st->st_ino;
 	return 0;
