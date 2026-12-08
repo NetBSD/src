@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-11.2,v 1.1.2.7 2026/12/07 16:31:49 martin Exp $
+# $NetBSD: CHANGES-11.2,v 1.1.2.8 2026/12/08 20:30:59 martin Exp $
 
 A complete list of changes between the 11.1 release on 2026-11-02
 until the 11.2 release:
@@ -204,4 +204,260 @@ sys/external/bsd/drm2/linux/linux_dma_fence.c	1.43
 
 	drm: PR 61131: fix indexing typo in dma_fence_wait_any_timeout.
 	[riastradh, ticket #595]
+
+sys/dev/mii/micphy.c				1.18
+
+	micphy(4): PR 60964: fix softc size.
+	[riastradh, ticket #596]
+
+sys/dev/ic/lpt.c				1.83
+sys/dev/ic/lptvar.h				1.57
+
+	lpt(4): PR 60760: fix concurrency and interrupt safety issues.
+	[riastradh, ticket #597]
+
+usr.bin/su/su.c					1.76
+
+	su(1): PR 61091: fix kerberized path with MKPAM=no MKKERBEROS=yes.
+	[riastradh, ticket #598]
+
+sys/opencrypto/aesxcbcmac.h			1.4
+sys/opencrypto/compat_crypto_50.c		1.3
+sys/opencrypto/compat_crypto_50.c		1.4
+sys/opencrypto/criov.c				1.10
+sys/opencrypto/crypto.c				1.134,1.135
+sys/opencrypto/cryptodev.c			1.134-1.139
+sys/opencrypto/cryptodev.h			1.54
+sys/opencrypto/cryptodev_internal.h		1.6
+sys/opencrypto/cryptosoft.c			1.68,1.69
+sys/opencrypto/cryptosoft.h			1.9
+sys/opencrypto/cryptosoft_xform.c		1.32
+sys/opencrypto/deflate.c			1.26
+sys/opencrypto/deflate.h			1.11
+sys/opencrypto/gmac.h				1.4
+sys/opencrypto/ocryptodev.c			1.20,1.21
+sys/opencrypto/ocryptodev.h			1.7
+sys/opencrypto/xform.h				1.23
+tests/crypto/opencrypto/t_opencrypto.sh		1.15
+
+	crypto(4): PR 60281: fix various bugs:
+	- reference count leaks
+	- error branch mistakes
+	- user-triggered arithmetic overflow
+	[riastradh, ticket #599]
+
+external/cddl/osnet/dist/uts/common/fs/zfs/dsl_dataset.c 1.6
+
+	zfs: PR 60462: fix missig lock destruction in error branch.
+	[riastradh, ticket #600]
+
+sys/dev/nvmm/x86/nvmm_x86_vmx.c			1.97,1.98
+
+	nvmm(4): PR 60559: avoid trouble in vmx error branch.
+	[riastradh, ticket #601]
+
+sys/dev/nvmm/nvmm.c				1.49
+
+	nvmm(4): PR 60544: fix data access race in VM interruption.
+	[riastradh, ticket #602]
+
+sys/dev/nvmm/nvmm.c				1.50
+
+	nvmm(4): PR 60559: fix memory leak on VM destruction.
+	[riastradh, ticket #603]
+
+external/public-domain/xz/dist/po/lv.gmo        up to 1.1.1.1
+external/public-domain/xz/dist/po/lv.po         up to 1.1.1.1
+external/public-domain/xz/dist/src/common/tuklib_cgroup.c up to 1.1.1.1
+external/public-domain/xz/dist/src/common/tuklib_cgroup.h up to 1.1.1.1
+external/public-domain/xz/dist/tests/files/bad-0-index-1.xz.base64 up to 1.1.1.1
+external/public-domain/xz/dist/tests/files/bad-1-index-huge-uncomp.xz.base64 up to 1.1.1.1
+external/public-domain/xz/dist/tests/files/bad-1-powerpc-1.xz.base64 up to 1.1.1.1
+external/public-domain/xz/dist/tests/ossfuzz/fuzz_decode_index.c up to 1.1.1.1
+external/public-domain/xz/dist/tests/decode_byte_by_byte.c up to 1.1.1.1
+external/public-domain/xz/dist/tests/test_alone_decoder.c up to 1.1.1.1
+external/public-domain/xz/dist/tests/test_linux_cgroup.sh up to 1.1.1.1
+external/public-domain/xz/dist/tests/test_raw.c up to 1.1.1.1
+external/public-domain/xz/dist/tests/test_stream_buffer_decode.c up to 1.1.1.1
+external/public-domain/xz/dist/tests/test_stream_buffer_encode.c up to 1.1.1.1
+external/public-domain/xz/dist/tests/test_stream_encoder_mt.c up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/lv/lzmainfo.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/lv/xz.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/lv/xzdec.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/lv/xzdiff.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/lv/xzgrep.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/lv/xzless.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/lv/xzmore.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_CN/lzmainfo.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_CN/xz.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_CN/xzdec.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_CN/xzdiff.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_CN/xzgrep.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_CN/xzless.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_CN/xzmore.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_TW/lzmainfo.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_TW/xz.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_TW/xzdec.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_TW/xzdiff.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_TW/xzgrep.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_TW/xzless.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/man/zh_TW/xzmore.1 up to 1.1.1.1
+external/public-domain/xz/dist/po4a/zh_CN.po    up to 1.1.1.1
+external/public-domain/xz/dist/po4a/lv.po       up to 1.1.1.1
+external/public-domain/xz/dist/po4a/zh_TW.po    up to 1.1.1.1
+external/public-domain/xz/dist/CMakeLists.txt   up to 1.1.1.2
+external/public-domain/xz/dist/ChangeLog        up to 1.1.1.6
+external/public-domain/xz/dist/NEWS             up to 1.1.1.6
+external/public-domain/xz/dist/THANKS           up to 1.1.1.6
+external/public-domain/xz/dist/configure        up to 1.4
+external/public-domain/xz/dist/build-aux/compile up to 1.1.1.3
+external/public-domain/xz/dist/build-aux/config.guess up to 1.4
+external/public-domain/xz/dist/build-aux/config.sub up to 1.1.1.3
+external/public-domain/xz/dist/build-aux/depcomp up to 1.1.1.3
+external/public-domain/xz/dist/build-aux/ltmain.sh up to 1.1.1.3
+external/public-domain/xz/dist/build-aux/missing up to 1.1.1.3
+external/public-domain/xz/dist/build-aux/test-driver up to 1.1.1.2
+external/public-domain/xz/dist/po/ca.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/cs.po         up to 1.1.1.6
+external/public-domain/xz/dist/po/da.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/de.gmo        up to 1.1.1.6
+external/public-domain/xz/dist/po/de.po         up to 1.1.1.6
+external/public-domain/xz/dist/po/eo.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/es.gmo        up to 1.1.1.2
+external/public-domain/xz/dist/po/es.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/fi.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/fr.po         up to 1.1.1.5
+external/public-domain/xz/dist/po/hr.gmo        up to 1.1.1.2
+external/public-domain/xz/dist/po/hr.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/hu.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/it.gmo        up to 1.1.1.6
+external/public-domain/xz/dist/po/it.po         up to 1.1.1.6
+external/public-domain/xz/dist/po/ka.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/ko.gmo        up to 1.1.1.2
+external/public-domain/xz/dist/po/ko.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/nl.gmo        up to 1.1.1.2
+external/public-domain/xz/dist/po/nl.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/pl.gmo        up to 1.1.1.5
+external/public-domain/xz/dist/po/pl.po         up to 1.1.1.5
+external/public-domain/xz/dist/po/pt.gmo        up to 1.1.1.2
+external/public-domain/xz/dist/po/pt.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/pt_BR.gmo     up to 1.1.1.2
+external/public-domain/xz/dist/po/pt_BR.po      up to 1.1.1.2
+external/public-domain/xz/dist/po/ro.gmo        up to 1.1.1.2
+external/public-domain/xz/dist/po/ro.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/sr.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/sv.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/tr.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/uk.gmo        up to 1.1.1.2
+external/public-domain/xz/dist/po/uk.po         up to 1.1.1.2
+external/public-domain/xz/dist/po/vi.po         up to 1.1.1.4
+external/public-domain/xz/dist/po/zh_CN.gmo     up to 1.1.1.2
+external/public-domain/xz/dist/po/zh_CN.po      up to 1.1.1.2
+external/public-domain/xz/dist/po/zh_TW.po      up to 1.1.1.2
+external/public-domain/xz/dist/po4a/ar.po       up to 1.1.1.2
+external/public-domain/xz/dist/po4a/de.po       up to 1.1.1.2
+external/public-domain/xz/dist/po4a/fr.po       up to 1.1.1.2
+external/public-domain/xz/dist/po4a/ko.po       up to 1.1.1.2
+external/public-domain/xz/dist/po4a/po4a.conf   up to 1.1.1.2
+external/public-domain/xz/dist/po4a/pt_BR.po    up to 1.1.1.2
+external/public-domain/xz/dist/po4a/sr.po       up to 1.1.1.2
+external/public-domain/xz/dist/po4a/update-po   up to 1.1.1.2
+external/public-domain/xz/dist/po4a/xz-man.pot  up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/ar/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/ar/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/de/lzmainfo.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/de/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/de/xzdec.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/de/xzdiff.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/de/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/de/xzless.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/de/xzmore.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/fr/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/it/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/it/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/ko/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/ko/xzdec.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/ko/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/pt_BR/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/ro/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/ro/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/sr/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/sr/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/sv/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/sv/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/uk/xz.1 up to 1.1.1.2
+external/public-domain/xz/dist/po4a/man/uk/xzgrep.1 up to 1.1.1.2
+external/public-domain/xz/dist/src/common/my_landlock.h up to 1.1.1.2
+external/public-domain/xz/dist/src/common/tuklib_cpucores.c up to 1.1.1.5
+external/public-domain/xz/dist/src/common/tuklib_cpucores.h up to 1.1.1.3
+external/public-domain/xz/dist/src/common/tuklib_physmem.c up to 1.1.1.5
+external/public-domain/xz/dist/src/common/tuklib_physmem.h up to 1.1.1.3
+external/public-domain/xz/dist/src/liblzma/api/lzma/base.h up to 1.1.1.5
+external/public-domain/xz/dist/src/liblzma/api/lzma/container.h up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/api/lzma/filter.h up to 1.1.1.5
+external/public-domain/xz/dist/src/liblzma/api/lzma/hardware.h up to 1.1.1.4
+external/public-domain/xz/dist/src/liblzma/api/lzma/version.h up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/check/crc32_arm64.h up to 1.1.1.2
+external/public-domain/xz/dist/src/liblzma/check/crc32_loongarch.h up to 1.1.1.2
+external/public-domain/xz/dist/src/liblzma/common/alone_decoder.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/common/auto_decoder.c up to 1.1.1.5
+external/public-domain/xz/dist/src/liblzma/common/common.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/common/easy_decoder_memusage.c up to 1.1.1.3
+external/public-domain/xz/dist/src/liblzma/common/easy_encoder.c up to 1.1.1.4
+external/public-domain/xz/dist/src/liblzma/common/easy_encoder_memusage.c up to 1.1.1.3
+external/public-domain/xz/dist/src/liblzma/common/file_info.c up to 1.1.1.2
+external/public-domain/xz/dist/src/liblzma/common/index.c up to 1.1.1.5
+external/public-domain/xz/dist/src/liblzma/common/index.h up to 1.1.1.3
+external/public-domain/xz/dist/src/liblzma/common/index_decoder.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/common/index_decoder.h up to 1.1.1.2
+external/public-domain/xz/dist/src/liblzma/common/lzip_decoder.c up to 1.1.1.2
+external/public-domain/xz/dist/src/liblzma/common/microlzma_decoder.c up to 1.1.1.2
+external/public-domain/xz/dist/src/liblzma/common/stream_buffer_decoder.c up to 1.1.1.4
+external/public-domain/xz/dist/src/liblzma/common/stream_decoder.c up to 1.1.1.5
+external/public-domain/xz/dist/src/liblzma/common/stream_decoder_mt.c up to 1.1.1.2
+external/public-domain/xz/dist/src/liblzma/common/stream_encoder_mt.c up to 1.1.1.4
+external/public-domain/xz/dist/src/liblzma/lz/lz_decoder.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/lz/lz_encoder.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/lz/lz_encoder.h up to 1.1.1.5
+external/public-domain/xz/dist/src/liblzma/lz/lz_encoder_hash.h up to 1.1.1.4
+external/public-domain/xz/dist/src/liblzma/lz/lz_encoder_mf.c up to 1.1.1.4
+external/public-domain/xz/dist/src/liblzma/lzma/lzma2_decoder.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/lzma/lzma2_encoder.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/lzma/lzma_decoder.c up to 1.1.1.5
+external/public-domain/xz/dist/src/liblzma/rangecoder/range_decoder.h up to 1.1.1.4
+external/public-domain/xz/dist/src/liblzma/simple/simple_coder.c up to 1.1.1.6
+external/public-domain/xz/dist/src/liblzma/simple/x86.c up to 1.1.1.5
+external/public-domain/xz/dist/src/lzmainfo/lzmainfo.c up to 1.1.1.4
+external/public-domain/xz/dist/src/xz/args.c    up to 1.5
+external/public-domain/xz/dist/src/xz/args.h    up to 1.1.1.5
+external/public-domain/xz/dist/src/xz/coder.c   up to 1.1.1.6
+external/public-domain/xz/dist/src/xz/file_io.c up to 1.1.1.6
+external/public-domain/xz/dist/src/xz/hardware.c up to 1.1.1.4
+external/public-domain/xz/dist/src/xz/list.c    up to 1.5
+external/public-domain/xz/dist/src/xz/main.c    up to 1.1.1.5
+external/public-domain/xz/dist/src/xz/message.c up to 1.1.1.6
+external/public-domain/xz/dist/src/xz/signals.c up to 1.1.1.5
+external/public-domain/xz/dist/src/xz/signals.h up to 1.1.1.3
+external/public-domain/xz/dist/src/xz/util.c    up to 1.1.1.4
+external/public-domain/xz/dist/src/xz/xz.1      up to 1.1.1.6
+external/public-domain/xz/dist/tests/test_files.sh up to 1.1.1.4
+external/public-domain/xz/dist/tests/test_index.c up to 1.1.1.4
+external/public-domain/xz/dist/tests/test_memlimit.c up to 1.1.1.2
+external/public-domain/xz/dist/tests/test_scripts.sh up to 1.1.1.3
+external/public-domain/xz/dist/tests/tests.cmake up to 1.1.1.2
+external/public-domain/xz/dist/tests/tuktest.h  up to 1.1.1.2
+external/public-domain/xz/dist/tests/files/README up to 1.1.1.5
+external/public-domain/xz/dist/tests/ossfuzz/fuzz_common.h up to 1.1.1.2
+external/public-domain/xz/dist/tests/ossfuzz/fuzz_decode_alone.c up to 1.1.1.2
+external/public-domain/xz/dist/tests/ossfuzz/fuzz_decode_stream.c up to 1.1.1.2
+external/public-domain/xz/dist/tests/ossfuzz/fuzz_decode_stream_mt.c up to 1.1.1.2
+external/public-domain/xz/dist/tests/ossfuzz/fuzz_encode_stream.c up to 1.1.1.2
+external/public-domain/xz/Makefile.inc		1.8
+external/public-domain/xz/bin/lzmainfo/Makefile	1.4
+external/public-domain/xz/bin/xz/Makefile	1.9
+external/public-domain/xz/lib/Makefile		1.14
+doc/3RDPARTY					1.2286
+
+	xz: import 5.8.5
+	[christos, ticket #604]
 
