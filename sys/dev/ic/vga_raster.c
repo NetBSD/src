@@ -1,4 +1,4 @@
-/*	$NetBSD: vga_raster.c,v 1.50 2021/08/07 16:19:12 thorpej Exp $	*/
+/*	$NetBSD: vga_raster.c,v 1.51 2026/12/08 05:14:57 macallan Exp $	*/
 
 /*
  * Copyright (c) 2001, 2002 Bang Jun-Young
@@ -56,7 +56,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: vga_raster.c,v 1.50 2021/08/07 16:19:12 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: vga_raster.c,v 1.51 2026/12/08 05:14:57 macallan Exp $");
 
 #include "opt_vga.h"
 #include "opt_wsmsgattrs.h" /* for WSDISPLAY_CUSTOM_OUTPUT */
@@ -204,6 +204,7 @@ const struct wsdisplay_emulops vga_raster_emulops = {
 #else /* WSDISPLAY_CUSTOM_OUTPUT */
 	NULL,
 #endif /* WSDISPLAY_CUSTOM_OUTPUT */
+	NULL
 };
 
 /*
