@@ -1,10 +1,10 @@
-# $NetBSD: Makefile,v 1.7.4.1 2026/05/07 17:41:21 martin Exp $
+# $NetBSD: Makefile,v 1.7.4.2 2026/12/08 20:28:58 martin Exp $
 
 PROG=	xz
 BINDIR=	/usr/bin
 SRCS=	args.c coder.c file_io.c hardware.c list.c main.c \
 	message.c options.c signals.c suffix.c util.c \
-	tuklib_exit.c tuklib_cpucores.c tuklib_open_stdxxx.c \
+	tuklib_exit.c tuklib_cgroup.c tuklib_cpucores.c tuklib_open_stdxxx.c \
 	tuklib_mbstr_fw.c tuklib_mbstr_width.c \
 	tuklib_mbstr_nonprint.c tuklib_mbstr_wrap.c \
 	tuklib_physmem.c tuklib_progname.c mytime.c

@@ -1,9 +1,9 @@
-# $NetBSD: Makefile.inc,v 1.6.14.1 2026/05/07 17:41:21 martin Exp $
+# $NetBSD: Makefile.inc,v 1.6.14.2 2026/12/08 20:28:59 martin Exp $
 
 .include <bsd.own.mk>
 
 XZHOMEPAGE=	http://tukaani.org/xz/
-XZVERSION=	5.8.3
+XZVERSION=	5.8.5
 
 XZSRCDIR:=	${.PARSEDIR}/dist
 .if defined(HOSTLIB) || defined(HOSTPROG)

@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2126.2.20 2026/10/30 19:01:28 martin Exp $
+#	$NetBSD: 3RDPARTY,v 1.2126.2.21 2026/12/08 20:28:59 martin Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1564,12 +1564,12 @@ Location:	external/zlib/pigz/dist
 Notes:
 
 Package:	xz
-Version:	5.8.3
-Current Vers:	5.8.3
+Version:	5.8.5
+Current Vers:	5.8.5
 Maintainer:	Lasse Collin <lasse.collin@tukanni.org>
 Archive Site:	http://tukaani.org/xz/
 Home Page:	http://tukaani.org/xz/
-Date: 		2026-04-07
+Date: 		2026-12-05
 Responsible:	joerg
 License:	public-domain
 Location:	external/public-domain/xz/dist

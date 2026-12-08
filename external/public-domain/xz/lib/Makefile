@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.12.2.1 2026/05/07 17:41:57 martin Exp $
+# $NetBSD: Makefile,v 1.12.2.2 2026/12/08 20:28:58 martin Exp $
 
 .include <bsd.init.mk>
 
@@ -33,9 +33,9 @@ CPPFLAGS+=	-DTUKLIB_SYMBOL_PREFIX=lzma_
 CPPFLAGS+=	-DNETBSD_NATIVE_SHA256
 
 .PATH:	${XZSRCDIR}/src/common
-SRCS+=	tuklib_physmem.c tuklib_cpucores.c tuklib_mbstr_nonprint.c
-SRCS+=	tuklib_mbstr_width.c tuklib_mbstr_wrap.c lzip_decoder.c
-SRCS+=	file_info.c filter_decoder.c string_conversion.c
+SRCS+=	tuklib_physmem.c tuklib_cgroup.c tuklib_cpucores.c
+SRCS+=	tuklib_mbstr_nonprint.c tuklib_mbstr_width.c tuklib_mbstr_wrap.c
+SRCS+=	lzip_decoder.c file_info.c filter_decoder.c string_conversion.c
 
 .PATH:	${XZSRCDIR}/src/liblzma/check
 SRCS+=	check.c 
