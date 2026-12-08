@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.42 2026/12/08 00:13:34 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.43 2026/12/08 00:14:16 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -29,6 +29,7 @@
 #include <sys/socket.h>
 #include <sys/systm.h>
 #include <sys/workqueue.h>
+#include <sys/cpu.h>
 
 #include <net/bpf.h>
 #include <net/if.h>
