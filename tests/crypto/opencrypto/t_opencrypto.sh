@@ -1,4 +1,4 @@
-#	$NetBSD: t_opencrypto.sh,v 1.9.8.1 2026/06/27 15:25:56 martin Exp $
+#	$NetBSD: t_opencrypto.sh,v 1.9.8.2 2026/12/08 17:50:49 martin Exp $
 #
 # Copyright (c) 2014 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -67,6 +67,16 @@ common_cleanup() {
 	unset RUMPHIJACK
 	unset LD_PRELOAD
 	rump.halt
+	for core in *.core; do
+		test -s "$core" || continue
+		case $core in
+		h_*)	prog="$(atf_get_srcdir)/${core%.core}" || continue
+			;;
+		*)	prog="${core%.core}" || continue
+			;;
+		esac
+		gdb -batch -ex bt -ex 'info registers' "$prog" "$core"
+	done
 }
 
 atf_test_case arc4 cleanup
