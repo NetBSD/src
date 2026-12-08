@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.41 2026/12/06 19:36:43 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.42 2026/12/08 00:13:34 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -553,7 +553,7 @@ bwfm_start(struct ifnet *ifp)
 
 	/* TODO: return if no link? */
 
-	if (sc->sc_setpm) {
+	if (sc->sc_setpm && !cpu_softintr_p()) {
 		sc->sc_setpm = false;
 		if (bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_PM, sc->sc_pm))
 			printf("%s: could not set power\n", DEVNAME(sc));
