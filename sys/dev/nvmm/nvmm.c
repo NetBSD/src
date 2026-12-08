@@ -1,4 +1,4 @@
-/*	$NetBSD: nvmm.c,v 1.47 2022/09/13 20:10:04 riastradh Exp $	*/
+/*	$NetBSD: nvmm.c,v 1.47.12.1 2026/12/08 17:58:14 martin Exp $	*/
 
 /*
  * Copyright (c) 2018-2020 Maxime Villard, m00nbsd.net
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: nvmm.c,v 1.47 2022/09/13 20:10:04 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: nvmm.c,v 1.47.12.1 2026/12/08 17:58:14 martin Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -373,6 +373,9 @@ nvmm_machine_destroy(struct nvmm_owner *owner,
 	}
 
 	(*nvmm_impl->machine_destroy)(mach);
+
+	/* Free the comm uobj. */
+	uao_detach(mach->commuobj);
 
 	/* Free the machine vmspace. */
 	uvmspace_free(mach->vm);
