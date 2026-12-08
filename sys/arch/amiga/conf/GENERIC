@@ -1,4 +1,4 @@
-# $NetBSD: GENERIC,v 1.341 2026/11/02 13:04:43 thorpej Exp $
+# $NetBSD: GENERIC,v 1.342 2026/12/08 05:01:35 thorpej Exp $
 #
 # This file was automatically created.
 # Changes will be lost when make is run in this directory.
@@ -29,7 +29,7 @@ include "arch/amiga/conf/std.amiga"
 
 options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"GENERIC-$Revision: 1.341 $"
+#ident 		"GENERIC-$Revision: 1.342 $"
 
 makeoptions	COPTS="-O2 -fno-reorder-blocks"
 
@@ -367,6 +367,10 @@ gencp*		at xsurfbus?		# clockports on X-Surf
 wdc*		at xsurfbus?		# IDE on X-Surf
 
 clockport*	at gencp?
+
+# TerribleFire accelerator boards
+tfire*		at zbus0
+wdc*		at tfire?
 
 # Arcnet
 bah*		at zbus0		# C=/Ameristar A2060 / 560
