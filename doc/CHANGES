@@ -1,4 +1,4 @@
-# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3317 $>
+# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3318 $>
 #
 #
 # [Note: This file does not mention every change made to the NetBSD source tree.
@@ -522,4 +522,32 @@ Changes from NetBSD 11.0 to NetBSD 12.0:
 	lua(1): Update Lua to version 5.4.9 [alnsn 20261128]
 	news68k: Allow runtime configuration of colour map in fbbm(4)
 		driver. [tsutsui 20261128]
+	r128fb(4): Support text underline. [macallan 20261130]
+	machfb(4): Support underline in console with antialiased fonts.
+		[macallan 20261201]
+	evbarm: Add a gzboot image for NetWalker devices.
+		[hkenken 20261201]
+	machfb(4): Add hardware cursor support. [macallan 20261202]
+	evbarm: Improved support for i.MX50 and Kobo Glo devices (e.g.
+		non-removable SD card, soft reboot, and real-time clock
+		support). [hkenken 20261203]
+	rc(8): Generate mldsa44-ed25519 keys for sshd(8) by default.
+		[kim 20261203]
+	rpc(3): Relicense to standard BSD license. [christos 20261203]
+	vioif(4): Improve TX performance via segment size correction.
+		[ozaki-r 20261204]
 	xz(1): Import of XZ 5.8.5. [christos 20261205]
+	bwfm(4): Various stability improvements. [jmcneill 20261206]
+	cpuctl(8): Identify Cortex-A725 and Cortex-X925 CPUs.
+		[skrll 20261206]
+	bwfm(4): Add sysctl node to report firmware capabilities.
+		[jmcneill 20261206]
+	re(4): Add support for Killer E2500V2 Ethernet devices.
+		[nia 20261206]
+	amd64, aarch64: Create up to 16 SCSI/NVMe disk device nodes
+		by default in MAKEDEV. [tls 20261207]
+	evbppc: Support for wireless via bwfm(4) on Nintendo Wii U.
+		[jmcneill 20261207]
+	amiga: Add support for the IDE disk interface on the
+		TerribleFire TF1260 68060 accelerator board for
+		the A1200. [thorpej 20261208]
