@@ -8,8 +8,8 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: xz-man 5.8.3\n"
-"POT-Creation-Date: 2026-03-31 18:27+0300\n"
+"Project-Id-Version: xz-man 5.8.5\n"
+"POT-Creation-Date: 2026-12-03 17:57+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

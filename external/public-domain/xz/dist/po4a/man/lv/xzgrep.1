@@ -1,0 +1,94 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Latvian translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" # Rihards Priedītis <rprieditis@gmail.com>, 2026.
+.\"
+.\" (Note that this file is not based on gzip's zgrep.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZGREP 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH NOSAUKUMS
+xzgrep \- meklēt šablonus iespējami saspiestos failos
+.
+.SH KOPSAVILKUMS
+\fBxzgrep\fP [\fIopcija...\fP] [\fIšablonu_saraksts\fP] [\fIfails...\fP]
+.br
+\fBxzegrep\fP \&...
+.br
+\fBxzfgrep\fP \&...
+.br
+\fBlzgrep\fP \&...  (NOVECOJIS)
+.br
+\fBlzegrep\fP \&...  (NOVECOJIS)
+.br
+\fBlzfgrep\fP \&...  (NOVECOJIS)
+.
+.SH APRAKSTS
+\fBxzgrep\fP izsauc \fBgrep\fP(1) nesaspiestam failu saturam. \fIfailu\fP formāti
+tiek noteikti pēc failu nosaukumu piedēkļiem. Jebkurš \fIfails\fP ar piedēkli,
+ko atbalsta \fBxz\fP(1), \fBgzip\fP(1), \fBbzip2\fP(1), \fBlzop\fP(1), \fBzstd\fP(1) vai
+\fBlz4\fP(1), tiks atspiests; visi pārējie faili tiek uzskatīti par
+nesaspiestiem.
+.PP
+Ja nav norādīti \fIfaili\fP vai \fIfails\fP ir \fB\-\fP, tad tiek lasīta standarta
+ievade. Lasot no standarta ievades, tiek atspiesti tikai tie faili, ko
+atbalsta \fBxz\fP(1). Pārējie faili tiek uzskatīti par jau nesaspiestiem.
+.PP
+Tiek atbalstīta lielākā daļa \fBgrep\fP(1) \fIopciju\fP. Tomēr šādas opcijas
+netiek atbalstītas:
+.IP
+\fB\-r\fP, \fB\-\-recursive\fP
+.IP
+\fB\-R\fP, \fB\-\-dereference\-recursive\fP
+.IP
+\fB\-d\fP, \fB\-\-directories=\fP\fIdarbība\fP
+.IP
+\fB\-Z\fP, \fB\-\-null\fP
+.IP
+\fB\-z\fP, \fB\-\-null\-data\fP
+.IP
+\fB\-\-include=\fP\fIglob\fP
+.IP
+\fB\-\-exclude=\fP\fIglob\fP
+.IP
+\fB\-\-exclude\-from=\fP\fIfails\fP
+.IP
+\fB\-\-exclude\-dir=\fP\fIglob\fP
+.PP
+\fBxzegrep\fP ir aizstājvārds komandai \fBxzgrep \-E\fP. \fBxzfgrep\fP ir aizstājvārds
+komandai \fBxzgrep \-F\fP.
+.PP
+Komandas \fBlzgrep\fP, \fBlzegrep\fP un \fBlzfgrep\fP ir nodrošinātas
+atpakaļsaderībai ar LZMA Utils. Tās ir novecojušas un tiks noņemtas kādā no
+nākamajām versijām.
+.
+.SH "IZPILDES STATUSS"
+.TP 
+0
+Vismaz vienā no ievades failiem tika atrasta vismaz viena atbilstība. Kļūdas
+neradās.
+.TP 
+1
+Nevienā no ievades failiem netika atrasta neviena atbilstība. Kļūdas
+neradās.
+.TP 
+>1
+Radās viena vai vairākas kļūdas. Nav zināms, vai tika atrastas atbilstības.
+.
+.SH VIDE
+.TP 
+\fBGREP\fP
+Ja \fBGREP\fP ir iestatīts uz netukšu vērtību, tā tiek izmantota \fBgrep\fP,
+\fBgrep \-E\fP vai \fBgrep \-F\fP vietā.
+.
+.SH "SKATĪT ARĪ"
+\fBgrep\fP(1), \fBxz\fP(1), \fBgzip\fP(1), \fBbzip2\fP(1), \fBlzop\fP(1), \fBzstd\fP(1),
+\fBlz4\fP(1), \fBzgrep\fP(1)

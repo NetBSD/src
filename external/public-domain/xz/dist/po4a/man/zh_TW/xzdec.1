@@ -1,0 +1,70 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Author: Lasse Collin
+.\"
+.\" Traditional Chinese Messages for xz-man
+.\" Copyright (C) 2026 the last and past translators
+.\" Alang Hsu <alang.hsu@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZDEC 1 2024\-04\-08 Tukaani "XZ Utils"
+.SH 名稱
+xzdec、lzmadec \- 小型的 .xz 與 .lzma 解壓縮器
+.SH 概要
+\fBxzdec\fP [\fIoption...\fP] [\fIfile...\fP]
+.br
+\fBlzmadec\fP [\fIoption...\fP] [\fIfile...\fP]
+.SH 說明
+\fBxzdec\fP 是以 liblzma 為基礎、只能解壓縮 \fB.xz\fP（而且只有 \fB.xz\fP）檔案的工具。\fBxzdec\fP
+的設計目的是，在最常見的情境中充當 \fBxz\fP(1) 的直接替代品，也就是指令碼原本是使用 \fBxz \-\-decompress \-\-stdout\fP（可能還有其他幾個常用選項）來解壓縮 \fB.xz\fP 檔案的場合。\fBlzmadec\fP 與 \fBxzdec\fP 完全相同，差別在於
+\fBlzmadec\fP 支援的是 \fB.lzma\fP 檔案而非 \fB.xz\fP 檔案。
+.PP
+為了縮減執行檔的大小，\fBxzdec\fP 不支援多執行緒或在地化，也不從 \fBXZ_DEFAULTS\fP 與 \fBXZ_OPT\fP
+環境變數讀取選項。\fBxzdec\fP 不支援顯示中途的進度資訊：向 \fBxzdec\fP 送出 \fBSIGINFO\fP 不會有任何作用，但送出
+\fBSIGUSR1\fP 會終止程序，而非顯示進度資訊。
+.SH 選項
+.TP 
+\fB\-d\fP、\fB\-\-decompress\fP、\fB\-\-uncompress\fP
+為了與 \fBxz\fP(1) 相容而忽略。\fBxzdec\fP 只支援解壓縮。
+.TP 
+\fB\-k\fP、\fB\-\-keep\fP
+為了與 \fBxz\fP(1) 相容而忽略。\fBxzdec\fP 絕不會建立或移除任何檔案。
+.TP 
+\fB\-c\fP、\fB\-\-stdout\fP、\fB\-\-to\-stdout\fP
+為了與 \fBxz\fP(1) 相容而忽略。\fBxzdec\fP 一律將解壓縮後的資料寫入標準輸出。
+.TP 
+\fB\-q\fP、\fB\-\-quiet\fP
+指定一次不會有任何作用，因為 \fBxzdec\fP 絕不會顯示任何警告或提示。指定兩次則會抑制錯誤。
+.TP 
+\fB\-Q\fP、\fB\-\-no\-warn\fP
+為了與 \fBxz\fP(1) 相容而忽略。\fBxzdec\fP 絕不會使用結束狀態 2。
+.TP 
+\fB\-h\fP、\fB\-\-help\fP
+顯示說明訊息並成功結束。
+.TP 
+\fB\-V\fP、\fB\-\-version\fP
+顯示 \fBxzdec\fP 與 liblzma 的版本號碼。
+.SH 結束狀態
+.TP 
+\fB0\fP
+一切正常。
+.TP 
+\fB1\fP
+發生錯誤。
+.PP
+\fBxzdec\fP 沒有像 \fBxz\fP(1) 那樣的警告訊息，因此 \fBxzdec\fP 不會使用結束狀態 2。
+.SH 備註
+一般日常使用請改用 \fBxz\fP(1)，而非 \fBxzdec\fP 或 \fBlzmadec\fP。\fBxzdec\fP 或 \fBlzmadec\fP
+只適用於必須使用比功能完整的 \fBxz\fP(1) 更小的解壓縮器的情境。
+.PP
+\fBxzdec\fP 與 \fBlzmadec\fP 其實並沒有那麼小。還可以在編譯時從 liblzma
+移除部分功能來進一步縮小，但對一般非內嵌作業系統發行版所散佈的執行檔而言，通常不該這麼做。若你真的需要極小的 \fB.xz\fP 解壓縮器，請考慮使用 XZ
+Embedded。
+.SH 參考資料
+\fBxz\fP(1)
+.PP
+XZ Embedded：<https://tukaani.org/xz/embedded.html>

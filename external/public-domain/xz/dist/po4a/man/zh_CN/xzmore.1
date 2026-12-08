@@ -1,0 +1,45 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Andrew Dudman
+.\"          Lasse Collin
+.\"
+.\" Chinese (simplified) translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" Mingye Wang (Artoria2e5) <arthur200126@gmail.com>, 2024.
+.\" Xinting Zhou <starccyz@gmail.com>, 2026.
+.\"
+.\" (Note that this file is based on xzless.1 instead of gzip's zmore.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZMORE 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH 名称
+xzmore、lzmore \- 查看 xz 或 lzma 压缩的（文本）文件
+.
+.SH 概要
+\fBxzmore\fP [\fI文件\fP...]
+.br
+\fBlzmore\fP [\fI文件\fP...] （已弃用）
+.
+.SH 描述
+\fBxzmore\fP 使用 \fBmore\fP(1) 将压缩文件中的文本显示到终端。\fBxz\fP(1)
+支持的文件会被解压缩；其他文件均被视为已经是未压缩形式。如果未指定 \fI文件\fP，\fBxzmore\fP 将从标准输入读取。键盘命令请参阅
+\fBmore\fP(1) 手册。
+.PP
+请注意，能否向后滚动取决于 \fBmore\fP(1) 的实现。这是因为 \fBxzmore\fP 通过管道将解压缩数据传递给
+\fBmore\fP(1)。\fBxzless\fP(1) 使用的 \fBless\fP(1) 提供了更高级的功能。
+.PP
+提供 \fBlzmore\fP 命令是为了向后兼容 LZMA Utils。它已被弃用，将在未来的版本中移除。
+.
+.SH 环境
+.TP 
+.\" TRANSLATORS: Don't translate the uppercase PAGER.
+.\" It is a name of an environment variable.
+\fBPAGER\fP
+如果设置了 \fBPAGER\fP，则使用其值指定的分页器来代替 \fBmore\fP(1)。
+.
+.SH 参见
+\fBmore\fP(1), \fBxz\fP(1), \fBxzless\fP(1), \fBzmore\fP(1)

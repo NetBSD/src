@@ -1,0 +1,44 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Andrew Dudman
+.\"          Lasse Collin
+.\"
+.\" Traditional Chinese Messages for xz-man
+.\" Copyright (C) 2026 the last and past translators
+.\" Alang Hsu <alang.hsu@gmail.com>, 2026.
+.\"
+.\" (Note that this file is based on xzless.1 instead of gzip's zmore.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZMORE 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH 名稱
+xzmore、lzmore \- 檢視以 xz 或 lzma 壓縮的（文字）檔案
+.
+.SH 概要
+\fBxzmore\fP [\fIfile\fP...]
+.br
+\fBlzmore\fP [\fIfile\fP...]（已棄用）
+.
+.SH 說明
+\fBxzmore\fP 使用 \fBmore\fP(1) 把壓縮檔案中的文字顯示到終端機。\fBxz\fP(1)
+支援的檔案會被解壓縮；其他檔案則視為已是未壓縮格式。若未指定 \fIfiles\fP，\fBxzmore\fP 便會從標準輸入讀取。鍵盤命令請參閱
+\fBmore\fP(1) 手冊。
+.PP
+請注意，依 \fBmore\fP(1) 的實作而定，可能無法往回捲動。這是因為 \fBxzmore\fP 使用管線將解壓縮後的資料傳給
+\fBmore\fP(1)。\fBxzless\fP(1) 使用 \fBless\fP(1)，而後者提供更進階的功能。
+.PP
+命令 \fBlzmore\fP 是為了與 LZMA Utils 保持相容而提供。它已棄用，未來版本將會移除。
+.
+.SH 環境變數
+.TP 
+.\" TRANSLATORS: Don't translate the uppercase PAGER.
+.\" It is a name of an environment variable.
+\fBPAGER\fP
+若設定了 \fBPAGER\fP，便會以其值作為分頁程式，而不使用 \fBmore\fP(1)。
+.
+.SH 參考資料
+\fBmore\fP(1)、\fBxz\fP(1)、\fBxzless\fP(1)、\fBzmore\fP(1)

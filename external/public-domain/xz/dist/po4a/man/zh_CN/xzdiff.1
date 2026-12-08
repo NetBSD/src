@@ -1,0 +1,48 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Authors: Lasse Collin
+.\"          Jia Tan
+.\"
+.\" Chinese (simplified) translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" Mingye Wang (Artoria2e5) <arthur200126@gmail.com>, 2024.
+.\" Xinting Zhou <starccyz@gmail.com>, 2026.
+.\"
+.\" (Note that this file is not based on gzip's zdiff.1.)
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZDIFF 1 2025\-03\-06 Tukaani "XZ Utils"
+.SH 名称
+xzcmp、xzdiff、lzcmp、lzdiff \- 比较压缩文件
+.
+.SH 概要
+\fBxzcmp\fP [\fI选项...\fP] \fI文件1\fP [\fI文件2\fP]
+.br
+\fBxzdiff\fP \&...
+.br
+\fBlzcmp\fP \&...  （已弃用）
+.br
+\fBlzdiff\fP \&...  （已弃用）
+.
+.SH 描述
+\fBxzcmp\fP 和 \fBxzdiff\fP 比较两个文件的未压缩内容。除非指定了 \fB\-\-help\fP 或
+\fB\-\-version\fP，否则将未压缩数据和选项传递给 \fBcmp\fP(1) 或 \fBdiff\fP(1)。
+.PP
+如果同时指定 \fI文件1\fP 和 \fI文件2\fP，它们可以是未压缩文件，也可以是
+\fBxz\fP(1)、\fBgzip\fP(1)、\fBbzip2\fP(1)、\fBlzop\fP(1)、\fBzstd\fP(1) 或 \fBlz4\fP(1) 能解压缩的格式。根据
+\fI文件1\fP 和 \fI文件2\fP 的文件名后缀确定所需的解压缩命令。后缀未知的文件被视为未压缩文件，或 \fBxz\fP(1) 能解压缩的格式。
+.PP
+如果只提供一个文件名，\fI文件1\fP 必须带有受支持压缩格式的后缀；\fI文件2\fP 的名称则被视为去除压缩格式后缀后的 \fI文件1\fP。
+.PP
+提供 \fBlzcmp\fP 和 \fBlzdiff\fP 命令是为了向后兼容 LZMA Utils。它们已被弃用，将在未来的版本中移除。
+.
+.SH 退出状态
+如果发生解压缩错误，退出状态为 \fB2\fP。否则使用 \fBcmp\fP(1) 或 \fBdiff\fP(1) 的退出状态。
+.
+.SH 参见
+\fBcmp\fP(1), \fBdiff\fP(1), \fBxz\fP(1), \fBgzip\fP(1), \fBbzip2\fP(1), \fBlzop\fP(1),
+\fBzstd\fP(1), \fBlz4\fP(1)

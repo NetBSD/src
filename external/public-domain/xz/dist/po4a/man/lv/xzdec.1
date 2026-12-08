@@ -1,0 +1,83 @@
+.\" SPDX-License-Identifier: 0BSD
+.\"
+.\" Author: Lasse Collin
+.\"
+.\" Latvian translation for xz-man.
+.\" Copyright (C) 2026 the last and past translators
+.\" # Rihards Priedītis <rprieditis@gmail.com>, 2026.
+.\"
+.\"*******************************************************************
+.\"
+.\" This file was generated with po4a. Translate the source file.
+.\"
+.\"*******************************************************************
+.TH XZDEC 1 2024\-04\-08 Tukaani "XZ Utils"
+.SH NOSAUKUMS
+xzdec, lzmadec \- mazi .xz un .lzma atspiešanas rīki
+.SH KOPSAVILKUMS
+\fBxzdec\fP [\fIopcija...\fP] [\fIfails...\fP]
+.br
+\fBlzmadec\fP [\fIopcija...\fP] [\fIfails...\fP]
+.SH APRAKSTS
+\fBxzdec\fP ir uz liblzma balstīts rīks, kas paredzēts tikai \fB.xz\fP (un tikai
+\&\fB.xz\fP) failu atspiešanai. \fBxzdec\fP ir paredzēts kā tiešs aizstājējs
+programmai \fBxz\fP(1) visbiežāk sastopamajās situācijās, kad skripts ir
+uzrakstīts, lai izmantotu \fBxz \-\-decompress \-\-stdout\fP (un, iespējams, dažus
+citus bieži lietotas opcijas) \fB.xz\fP failu atspiešanai. \fBlzmadec\fP ir
+identisks \fBxzdec\fP, izņemot to, ka \fBlzmadec\fP atbalsta \fB.lzma\fP failus,
+nevis \fB.xz\fP failus.
+.PP
+Lai samazinātu izpildāmā faila izmēru, \fBxzdec\fP neatbalsta daudzpavedienu
+darbību vai lokalizāciju un nelasa opcijas no \fBXZ_DEFAULTS\fP un \fBXZ_OPT\fP
+vides mainīgajiem. \fBxzdec\fP neatbalsta starpposma progresa informācijas
+attēlošanu: \fBSIGINFO\fP nosūtīšana \fBxzdec\fP neko nedara, bet \fBSIGUSR1\fP
+nosūtīšana pārtrauc procesu, nevis parāda progresa informāciju.
+.SH OPCIJAS
+.TP 
+\fB\-d\fP, \fB\-\-decompress\fP, \fB\-\-uncompress\fP
+Ignorēts saderībai ar \fBxz\fP(1). \fBxzdec\fP atbalsta tikai atspiešanu.
+.TP 
+\fB\-k\fP, \fB\-\-keep\fP
+Ignorēts saderībai ar \fBxz\fP(1). \fBxzdec\fP nekad neizveido un nedzēš nekādus
+failus.
+.TP 
+\fB\-c\fP, \fB\-\-stdout\fP, \fB\-\-to\-stdout\fP
+Ignorēts saderībai ar \fBxz\fP(1). \fBxzdec\fP vienmēr raksta atspiestos datus
+standarta izvadē.
+.TP 
+\fB\-q\fP, \fB\-\-quiet\fP
+Šīs opcijas norādīšana vienreiz neko nedara, jo \fBxzdec\fP nekad nerāda
+brīdinājumus vai paziņojumus. Norādiet to divreiz, lai apspiestu kļūdas.
+.TP 
+\fB\-Q\fP, \fB\-\-no\-warn\fP
+Ignorēts saderībai ar \fBxz\fP(1). \fBxzdec\fP nekad neizmanto izpildes statusu 2.
+.TP 
+\fB\-h\fP, \fB\-\-help\fP
+Parādīt palīdzības ziņojumu un sekmīgi beigt darbu.
+.TP 
+\fB\-V\fP, \fB\-\-version\fP
+Parādīt \fBxzdec\fP un liblzma versijas numuru.
+.SH "IZPILDES STATUSS"
+.TP 
+\fB0\fP
+Viss bija kārtībā.
+.TP 
+\fB1\fP
+Radās kļūda.
+.PP
+\fBxzdec\fP nav nekādu brīdinājuma ziņojumu, kādi ir \fBxz\fP(1), tāpēc \fBxzdec\fP
+neizmanto izpildes statusu 2.
+.SH PIEZĪMES
+Parastai ikdienas lietošanai \fBxzdec\fP vai \fBlzmadec\fP vietā izmantojiet
+\fBxz\fP(1). \fBxzdec\fP vai \fBlzmadec\fP ir paredzēti tikai situācijām, kurās ir
+svarīgi, lai atspiedējs būtu mazāks nekā pilnas funkcionalitātes \fBxz\fP(1).
+.PP
+\fBxzdec\fP un \fBlzmadec\fP patiesībā nav nemaz tik mazi. Izmēru var samazināt
+vēl vairāk, kompilēšanas laikā izslēdzot liblzma iespējas, taču to parasti
+nevajadzētu darīt izpildāmajiem failiem, kas tiek izplatīti tipiskos
+neiegulto operētājsistēmu distribūcijās. Ja nepieciešams patiesi mazs \fB.xz\fP
+atspiedējs, apsveriet iespēju izmantot XZ Embedded.
+.SH "SKATĪT ARĪ"
+\fBxz\fP(1)
+.PP
+XZ Embedded: <https://tukaani.org/xz/embedded.html>
