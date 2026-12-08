@@ -1,4 +1,4 @@
-.\" $NetBSD: autofs.5,v 1.5.12.1 2026/12/08 12:49:49 jdc Exp $
+.\" $NetBSD: autofs.5,v 1.5.12.2 2026/12/08 12:52:09 jdc Exp $
 .\"
 .\" Copyright (c) 2017 The NetBSD Foundation, Inc.
 .\" Copyright (c) 2016 The DragonFly Project
@@ -34,7 +34,7 @@
 .\"
 .\" $FreeBSD$
 .\"
-.Dd December 8, 2026
+.Dd November 25, 2017
 .Dt AUTOFS 5
 .Os
 .Sh NAME
@@ -45,8 +45,7 @@
 .\"place the following line in the
 .\"kernel configuration file:
 .\".Bd -ragged -offset indent
-.Cd "file-system AUTOFS"
-.Cd "pseudo-device autofs"
+.Cd "options AUTOFS"
 .\".Ed
 .\".Pp
 .\"Alternatively, to load the driver as a
