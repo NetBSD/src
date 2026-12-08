@@ -1,4 +1,4 @@
-/*	$NetBSD: nvmm_x86_vmx.c,v 1.90.2.4 2026/12/08 17:58:13 martin Exp $	*/
+/*	$NetBSD: nvmm_x86_vmx.c,v 1.90.2.5 2026/12/08 20:01:39 martin Exp $	*/
 
 /*
  * Copyright (c) 2018-2020 Maxime Villard, m00nbsd.net
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: nvmm_x86_vmx.c,v 1.90.2.4 2026/12/08 17:58:13 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: nvmm_x86_vmx.c,v 1.90.2.5 2026/12/08 20:01:39 martin Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -2293,11 +2293,13 @@ vmx_vcpu_run(struct nvmm_machine *mach, struct nvmm_cpu *vcpu,
 		}
 		cpudata->gcr2 = rcr2();
 		vmx_htlb_flush_ack(cpudata, machgen);
-		exitcode = vmx_vmread(VMCS_EXIT_REASON);
-		exitcode &= __BITS(15,0);
-		if (exitcode == VMCS_EXITCODE_EXC_NMI) {
-			/* handle nmi before vmx_sti() */
-			vmx_exit_exc_nmi(mach, vcpu, exit);
+		if (__predict_true(ret == 0)) {
+			exitcode = vmx_vmread(VMCS_EXIT_REASON);
+			exitcode &= __BITS(15,0);
+			if (exitcode == VMCS_EXITCODE_EXC_NMI) {
+				/* handle nmi before vmx_sti() */
+				vmx_exit_exc_nmi(mach, vcpu, exit);
+			}
 		}
 		vmx_sti();
 		vmx_vcpu_guest_fpu_leave(vcpu);
