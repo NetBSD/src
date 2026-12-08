@@ -1,4 +1,4 @@
-/*	$NetBSD: micphy.c,v 1.15.10.1 2026/05/07 13:46:47 martin Exp $	*/
+/*	$NetBSD: micphy.c,v 1.15.10.2 2026/12/08 17:23:40 martin Exp $	*/
 
 /*-
  * Copyright (c) 1998, 1999, 2000 The NetBSD Foundation, Inc.
@@ -59,7 +59,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: micphy.c,v 1.15.10.1 2026/05/07 13:46:47 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: micphy.c,v 1.15.10.2 2026/12/08 17:23:40 martin Exp $");
 
 #include "opt_mii.h"
 
@@ -82,7 +82,12 @@ static void	micphyattach(device_t, device_t, void *);
 static void	micphy_reset(struct mii_softc *);
 static int	micphy_service(struct mii_softc *, struct mii_data *, int);
 
-CFATTACH_DECL_NEW(micphy, sizeof(struct mii_softc),
+struct micphy_softc {
+	struct mii_softc sc_mii;
+	uint32_t sc_lstype;	/* Type of link status register */
+};
+
+CFATTACH_DECL_NEW(micphy, sizeof(struct micphy_softc),
     micphymatch, micphyattach, mii_phy_detach, mii_phy_activate);
 
 static int	micphy_service(struct mii_softc *, struct mii_data *, int);
@@ -91,11 +96,6 @@ static void	micphy_fixup(struct mii_softc *, int, int, device_t);
 
 static const struct mii_phy_funcs micphy_funcs = {
 	micphy_service, micphy_status, micphy_reset,
-};
-
-struct micphy_softc {
-	struct mii_softc sc_mii;
-	uint32_t sc_lstype;	/* Type of link status register */
 };
 
 static const struct mii_phydesc micphys[] = {
