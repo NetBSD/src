@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_raid.h,v 1.55 2026/10/24 00:20:24 tls Exp $	*/
+/*	$NetBSD: rf_raid.h,v 1.56 2026/12/09 22:53:19 tls Exp $	*/
 /*
  * Copyright (c) 1995 Carnegie-Mellon University.
  * All rights reserved.
@@ -201,8 +201,6 @@ struct RF_Raid_s {
 	rf_declare_cond2(access_suspend_cv);
 	RF_IoCount_t accesses_suspended;
 	RF_IoCount_t accs_in_flight;
-	int     access_suspend_release;
-	int     waiting_for_quiescence;
 	RF_CallbackFuncDesc_t *quiesce_wait_list;
 
 	/*
@@ -211,11 +209,13 @@ struct RF_Raid_s {
 	RF_StripeCount_t     parity_rewrite_stripes_done;
 
 	int     recon_in_progress;
+	int     autorecon_pending;
 	int     parity_rewrite_in_progress;
 	int     changing_components;
 
 	rf_declare_cond2(parity_rewrite_cv);
 	rf_declare_cond2(changing_components_cv);
+	rf_declare_mutex2(label_mutex);
 
 	/*
          * Engine thread control
@@ -229,6 +229,7 @@ struct RF_Raid_s {
 	RF_Thread_t recon_thread;
 	int     shutdown_engine;
 	int     shutdown_raidio;
+	int     parity_map_busy;
 	int     dags_in_flight;	/* debug */
 
 	/*

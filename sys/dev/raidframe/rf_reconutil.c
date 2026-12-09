@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_reconutil.c,v 1.39 2026/10/24 00:20:24 tls Exp $	*/
+/*	$NetBSD: rf_reconutil.c,v 1.40 2026/12/09 22:53:19 tls Exp $	*/
 /*
  * Copyright (c) 1995 Carnegie-Mellon University.
  * All rights reserved.
@@ -31,7 +31,7 @@
  ********************************************/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_reconutil.c,v 1.39 2026/10/24 00:20:24 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_reconutil.c,v 1.40 2026/12/09 22:53:19 tls Exp $");
 
 #include <dev/raidframe/raidframevar.h>
 
@@ -164,9 +164,14 @@ rf_MakeReconControl(RF_RaidReconDesc_t *reconDesc,
 void
 rf_FreeReconControl(RF_Raid_t *raidPtr)
 {
-	RF_ReconCtrl_t *reconCtrlPtr = raidPtr->reconControl;
+	RF_ReconCtrl_t *reconCtrlPtr;
 	RF_ReconBuffer_t *t;
 	RF_ReconUnitNum_t i;
+
+	rf_lock_mutex2(raidPtr->mutex);
+	reconCtrlPtr = raidPtr->reconControl;
+	raidPtr->reconControl = NULL;
+	rf_unlock_mutex2(raidPtr->mutex);
 
 	RF_ASSERT(reconCtrlPtr);
 	for (i = 0; i < raidPtr->numCol; i++)

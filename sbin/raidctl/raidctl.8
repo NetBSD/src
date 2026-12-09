@@ -1,4 +1,4 @@
-.\"     $NetBSD: raidctl.8,v 1.83 2026/12/03 15:58:47 tls Exp $
+.\"     $NetBSD: raidctl.8,v 1.84 2026/12/09 22:53:18 tls Exp $
 .\"
 .\" Copyright (c) 1998, 2002 The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -53,7 +53,7 @@
 .\" any improvements or extensions that they make and grant Carnegie the
 .\" rights to redistribute these changes.
 .\"
-.Dd October 31, 2026
+.Dd December 5, 2026
 .Dt RAIDCTL 8
 .Os
 .Sh NAME
@@ -1002,6 +1002,14 @@ Component label for /dev/sd1e:
    Last configured as: raid0
 .Ed
 .Ss Dealing with Component Failures
+When an active component fails with an I/O error and a hot spare is available,
+reconstruction onto the hot spare begins automatically unless the
+.Xr sysctl 8
+variable
+.Li hw.raidframe.autoreconstruct
+is set to 0 (if a degraded RAID set is autoconfigured with an available hot
+spare, automatic reconstruction begins after a 60-second delay).
+.Pp
 If for some reason
 (perhaps to test reconstruction) it is necessary to pretend a drive
 has failed, the following will perform that function:

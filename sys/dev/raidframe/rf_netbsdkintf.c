@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_netbsdkintf.c,v 1.424 2026/12/03 15:58:47 tls Exp $	*/
+/*	$NetBSD: rf_netbsdkintf.c,v 1.425 2026/12/09 22:53:18 tls Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 1998, 2008-2011 The NetBSD Foundation, Inc.
@@ -101,7 +101,7 @@
  ***********************************************************/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_netbsdkintf.c,v 1.424 2026/12/03 15:58:47 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_netbsdkintf.c,v 1.425 2026/12/09 22:53:18 tls Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_raid_autoconfig.h"
@@ -126,7 +126,9 @@ __KERNEL_RCSID(0, "$NetBSD: rf_netbsdkintf.c,v 1.424 2026/12/03 15:58:47 tls Exp
 #include <sys/bufq.h>
 #include <sys/reboot.h>
 #include <sys/kauth.h>
+#include <sys/kernel.h>
 #include <sys/module.h>
+#include <sys/sysctl.h>
 #include <sys/compat_stub.h>
 
 #include <prop/proplib.h>
@@ -174,8 +176,12 @@ const int rf_b_pass = (B_PHYS|B_RAW|B_MEDIA_FLAGS);
 
 MALLOC_DEFINE(M_RAIDFRAME, "RAIDframe", "RAIDframe structures");
 
+static int rf_autoreconstruct = 1;
+SYSCTL_SETUP_PROTO(sysctl_hw_raidframe_setup);
+
 /* prototypes */
 static void KernelWakeupFunc(struct buf *);
+static bool rf_start_autorecon(RF_Raid_t *, int);
 static void InitBP(struct buf *, struct vnode *, unsigned,
     dev_t, RF_SectorNum_t, RF_SectorCount_t, void *, void (*) (struct buf *),
     void *, int);
@@ -258,6 +264,7 @@ CFATTACH_DECL3_NEW(raid, sizeof(struct raid_softc),
 struct rf_recon_req_internal {
 	RF_RowCol_t col;
 	RF_ReconReqFlags_t flags;
+	int     delay;
 	void   *raidPtr;
 };
 
@@ -1179,7 +1186,8 @@ rf_fail_disk(RF_Raid_t *raidPtr, struct rf_recon_req *rr)
 	if (raidPtr->status == rf_rs_reconstructing) {
 		raidPtr->abortRecon[rr->col] = 1;
 	}
-	if (raidPtr->recon_in_progress != 0) {
+	if (raidPtr->recon_in_progress != 0 ||
+	    raidPtr->changing_components != 0) {
 		rf_unlock_mutex2(raidPtr->mutex);
 		return EBUSY;
 	}
@@ -1204,7 +1212,30 @@ rf_fail_disk(RF_Raid_t *raidPtr, struct rf_recon_req *rr)
 			
 	}
 	raidPtr->recon_in_progress = 1;
+	rf_broadcast_cond2(raidPtr->waitForReconCond);
 	rf_unlock_mutex2(raidPtr->mutex);
+
+	if ((rr->flags & RF_FDFLAGS_RECON) == 0) {
+		int s;
+
+		rf_lock_mutex2(raidPtr->rad_lock);
+		while (raidPtr->parity_rewrite_in_progress &&
+		    !raidPtr->waitShutdown) {
+			rf_wait_cond2(raidPtr->parity_rewrite_cv,
+			    raidPtr->rad_lock);
+		}
+		rf_unlock_mutex2(raidPtr->rad_lock);
+
+		s = splbio();
+		rf_FailDisk(raidPtr, rr->col, 0);
+		splx(s);
+
+		rf_lock_mutex2(raidPtr->mutex);
+		raidPtr->recon_in_progress = 0;
+		rf_broadcast_cond2(raidPtr->waitForReconCond);
+		rf_unlock_mutex2(raidPtr->mutex);
+		return 0;
+	}
 
 	/* make a copy of the recon request so that we don't rely on
 	 * the user's buffer */
@@ -1212,11 +1243,13 @@ rf_fail_disk(RF_Raid_t *raidPtr, struct rf_recon_req *rr)
 	if (rrint == NULL) {
 		rf_lock_mutex2(raidPtr->mutex);
 		raidPtr->recon_in_progress = 0;
+		rf_broadcast_cond2(raidPtr->waitForReconCond);
 		rf_unlock_mutex2(raidPtr->mutex);
 		return(ENOMEM);
 	}
 	rrint->col = rr->col;
 	rrint->flags = rr->flags;
+	rrint->delay = 0;
 	rrint->raidPtr = raidPtr;
 
 	ret = RF_CREATE_THREAD(raidPtr->recon_thread, rf_ReconThread,
@@ -1225,6 +1258,7 @@ rf_fail_disk(RF_Raid_t *raidPtr, struct rf_recon_req *rr)
 		RF_Free(rrint, sizeof(*rrint));
 		rf_lock_mutex2(raidPtr->mutex);
 		raidPtr->recon_in_progress = 0;
+		rf_broadcast_cond2(raidPtr->waitForReconCond);
 		rf_unlock_mutex2(raidPtr->mutex);
 	}
 	return ret;
@@ -1479,6 +1513,10 @@ rf_rebuild_in_place(RF_Raid_t *raidPtr, RF_SingleComponent_t *componentPtr)
 		rf_unlock_mutex2(raidPtr->mutex);
 		return EINVAL;
 	}
+	if (raidPtr->changing_components != 0) {
+		rf_unlock_mutex2(raidPtr->mutex);
+		return EBUSY;
+	}
 
 	if (column < raidPtr->numCol) {
 		if ((raidPtr->Disks[column].status == rf_ds_optimal) &&
@@ -1535,6 +1573,7 @@ rf_rebuild_in_place(RF_Raid_t *raidPtr, RF_SingleComponent_t *componentPtr)
 	}
 
 	raidPtr->recon_in_progress = 1;
+	rf_broadcast_cond2(raidPtr->waitForReconCond);
 	rf_unlock_mutex2(raidPtr->mutex);
 
 	struct rf_recon_req_internal *rrint;
@@ -1542,11 +1581,13 @@ rf_rebuild_in_place(RF_Raid_t *raidPtr, RF_SingleComponent_t *componentPtr)
 	if (rrint == NULL) {
 		rf_lock_mutex2(raidPtr->mutex);
 		raidPtr->recon_in_progress = 0;
+		rf_broadcast_cond2(raidPtr->waitForReconCond);
 		rf_unlock_mutex2(raidPtr->mutex);
 		return ENOMEM;
 	}
 
 	rrint->col = column;
+	rrint->delay = 0;
 	rrint->raidPtr = raidPtr;
 
 	ret = RF_CREATE_THREAD(raidPtr->recon_thread,
@@ -1555,6 +1596,7 @@ rf_rebuild_in_place(RF_Raid_t *raidPtr, RF_SingleComponent_t *componentPtr)
 		RF_Free(rrint, sizeof(*rrint));
 		rf_lock_mutex2(raidPtr->mutex);
 		raidPtr->recon_in_progress = 0;
+		rf_broadcast_cond2(raidPtr->waitForReconCond);
 		rf_unlock_mutex2(raidPtr->mutex);
 	}
 	return ret;
@@ -1567,17 +1609,21 @@ rf_check_recon_status(RF_Raid_t *raidPtr, int *data)
 	 * This makes no sense on a RAID 0, or if we are not reconstructing
 	 * so tell the user it's done.
 	 */
-	if (raidPtr->Layout.map->faultsTolerated == 0 ||
-	    raidPtr->status != rf_rs_reconstructing) {
+	if (raidPtr->Layout.map->faultsTolerated == 0) {
 		*data = 100;
 		return 0;
 	}
-	if (raidPtr->reconControl->numRUsTotal == 0) {
+	rf_lock_mutex2(raidPtr->mutex);
+	if (raidPtr->status != rf_rs_reconstructing ||
+	    raidPtr->reconControl == NULL) {
+		*data = 100;
+	} else if (raidPtr->reconControl->numRUsTotal == 0) {
 		*data = 0;
-		return 0;
+	} else {
+		*data = (raidPtr->reconControl->numRUsComplete * 100
+		    / raidPtr->reconControl->numRUsTotal);
 	}
-	*data = (raidPtr->reconControl->numRUsComplete * 100
-	    / raidPtr->reconControl->numRUsTotal);
+	rf_unlock_mutex2(raidPtr->mutex);
 	return 0;
 }
 
@@ -1692,13 +1738,27 @@ raidioctl(dev_t dev, u_long cmd, void *data, int flag, struct lwp *l)
 			return 0;
 		}
 
-		if (raidPtr->parity_rewrite_in_progress == 1) {
-			/* Re-write is already in progress! */
-			return EINVAL;
+		rf_lock_mutex2(raidPtr->rad_lock);
+		if (raidPtr->parity_rewrite_in_progress == 1 ||
+		    raidPtr->waitShutdown != 0) {
+			/* Re-write is already in progress or shutting down! */
+			retcode = (raidPtr->waitShutdown != 0) ? EBUSY : EINVAL;
+			rf_unlock_mutex2(raidPtr->rad_lock);
+			return retcode;
 		}
+		raidPtr->parity_rewrite_stripes_done = 0;
+		raidPtr->parity_rewrite_in_progress = 1;
+		rf_unlock_mutex2(raidPtr->rad_lock);
 
-		return RF_CREATE_THREAD(raidPtr->parity_rewrite_thread,
-		    rf_RewriteParityThread, raidPtr,"raid_parity");
+		retcode = RF_CREATE_THREAD(raidPtr->parity_rewrite_thread,
+		    rf_RewriteParityThread, raidPtr, "raid_parity");
+		if (retcode != 0) {
+			rf_lock_mutex2(raidPtr->rad_lock);
+			raidPtr->parity_rewrite_in_progress = 0;
+			cv_broadcast(&raidPtr->parity_rewrite_cv);
+			rf_unlock_mutex2(raidPtr->rad_lock);
+		}
+		return retcode;
 
 	case RAIDFRAME_ADD_HOT_SPARE:
 		rf_copy_single_component(&component, data);
@@ -2077,11 +2137,12 @@ raidstart(RF_Raid_t *raidPtr)
 	/* quick check to see if anything has died recently */
 	rf_lock_mutex2(raidPtr->mutex);
 	if (raidPtr->numNewFailures > 0) {
+		raidPtr->numNewFailures = 0;
 		rf_unlock_mutex2(raidPtr->mutex);
 		rf_update_component_labels(raidPtr,
 					   RF_NORMAL_COMPONENT_UPDATE);
+		(void)rf_start_autorecon(raidPtr, 0);
 		rf_lock_mutex2(raidPtr->mutex);
-		raidPtr->numNewFailures--;
 	}
 	rf_unlock_mutex2(raidPtr->mutex);
 
@@ -2250,6 +2311,37 @@ KernelWakeupFunc(struct buf *bp)
 
 	queue = (RF_DiskQueue_t *) req->queue;
 
+	/* XXX Ok, let's get aggressive... If b_error is set, let's go
+	 * ballistic, and mark the component as hosed... */
+
+	if (bp->b_error != 0) {
+		bool mark_failed = false;
+
+		/* Mark the disk as dead */
+		/* but only mark it once... */
+		/* and only if it wouldn't leave this RAID set
+		   completely broken */
+		rf_lock_mutex2(queue->raidPtr->mutex);
+		if ((queue->raidPtr->Disks[queue->col].status ==
+		     rf_ds_optimal) &&
+		    (queue->raidPtr->numFailures <
+		     queue->raidPtr->Layout.map->faultsTolerated)) {
+			queue->raidPtr->Disks[queue->col].status =
+			    rf_ds_failed;
+			queue->raidPtr->status = rf_rs_degraded;
+			queue->raidPtr->numFailures++;
+			queue->raidPtr->numNewFailures++;
+			mark_failed = true;
+		}
+		rf_unlock_mutex2(queue->raidPtr->mutex);
+		if (mark_failed) {
+			printf("raid%d: IO Error (%d). Marking %s as failed.\n",
+			       queue->raidPtr->raidid,
+			       bp->b_error,
+			       queue->raidPtr->Disks[queue->col].devname);
+		}
+	}
+
 	rf_lock_mutex2(queue->raidPtr->iodone_lock);
 
 #if RF_ACC_TRACE > 0
@@ -2263,33 +2355,6 @@ KernelWakeupFunc(struct buf *bp)
 		rf_unlock_mutex2(rf_tracing_mutex);
 	}
 #endif
-
-	/* XXX Ok, let's get aggressive... If b_error is set, let's go
-	 * ballistic, and mark the component as hosed... */
-
-	if (bp->b_error != 0) {
-		/* Mark the disk as dead */
-		/* but only mark it once... */
-		/* and only if it wouldn't leave this RAID set
-		   completely broken */
-		if ((queue->raidPtr->Disks[queue->col].status ==
-		     rf_ds_optimal) &&
-		    (queue->raidPtr->numFailures <
-		     queue->raidPtr->Layout.map->faultsTolerated)) {
-			printf("raid%d: IO Error (%d). Marking %s as failed.\n",
-			       queue->raidPtr->raidid,
-			       bp->b_error,
-			       queue->raidPtr->Disks[queue->col].devname);
-			queue->raidPtr->Disks[queue->col].status =
-			    rf_ds_failed;
-			queue->raidPtr->status = rf_rs_degraded;
-			queue->raidPtr->numFailures++;
-			queue->raidPtr->numNewFailures++;
-		} else {	/* Disk is already dead... */
-			/* printf("Disk already marked as dead!\n"); */
-		}
-
-	}
 
 	/* Fill in the error value */
 	req->error = bp->b_error;
@@ -2667,14 +2732,20 @@ void
 rf_markalldirty(RF_Raid_t *raidPtr)
 {
 	RF_ComponentLabel_t *clabel;
+	RF_DiskStatus_t dstatus;
+	int num_spare;
 	int sparecol;
 	int c;
 
+	rf_lock_mutex2(raidPtr->label_mutex);
 	raidPtr->mod_counter++;
 	for (c = 0; c < raidPtr->numCol; c++) {
+		rf_lock_mutex2(raidPtr->mutex);
+		dstatus = raidPtr->Disks[c].status;
+		rf_unlock_mutex2(raidPtr->mutex);
 		/* we don't want to touch (at all) a disk that has
 		   failed */
-		if (!RF_DEAD_DISK(raidPtr->Disks[c].status)) {
+		if (!RF_DEAD_DISK(dstatus)) {
 			clabel = raidget_component_label(raidPtr, c);
 			if (clabel->status == rf_ds_spared) {
 				/* XXX do something special...
@@ -2688,11 +2759,19 @@ rf_markalldirty(RF_Raid_t *raidPtr)
 		}
 	}
 
-	for (c = 0; c < raidPtr->numSpare ; c++) {
+	rf_lock_mutex2(raidPtr->mutex);
+	num_spare = raidPtr->numSpare;
+	rf_unlock_mutex2(raidPtr->mutex);
+	for (c = 0; c < num_spare; c++) {
 		sparecol = raidPtr->numCol + c;
 
-		if (raidPtr->Disks[sparecol].status == rf_ds_spare ||
-		    raidPtr->Disks[sparecol].status == rf_ds_rebuilding_spare) {
+		rf_lock_mutex2(raidPtr->mutex);
+		dstatus = (c < raidPtr->numSpare) ?
+		    raidPtr->Disks[sparecol].status : rf_ds_failed;
+		rf_unlock_mutex2(raidPtr->mutex);
+
+		if (dstatus == rf_ds_spare ||
+		    dstatus == rf_ds_rebuilding_spare) {
 			clabel = raidget_component_label(raidPtr, sparecol);
 			if (rf_reasonable_label(clabel, 0)) {
 				raid_init_component_label(raidPtr, clabel);
@@ -2705,6 +2784,7 @@ rf_markalldirty(RF_Raid_t *raidPtr)
 			}
 		}
 	}
+	rf_unlock_mutex2(raidPtr->label_mutex);
 }
 
 
@@ -2712,17 +2792,25 @@ void
 rf_update_component_labels(RF_Raid_t *raidPtr, int final)
 {
 	RF_ComponentLabel_t *clabel;
+	RF_DiskStatus_t dstatus;
+	int num_spare;
 	int sparecol;
 	int c;
+	bool sync_caches = (final == RF_FINAL_COMPONENT_UPDATE);
 	struct raid_softc *rs = raidPtr->softc;
 
 	/* XXX should do extra checks to make sure things really are clean,
 	   rather than blindly setting the clean bit... */
 
+	rf_lock_mutex2(raidPtr->label_mutex);
 	raidPtr->mod_counter++;
 
 	for (c = 0; c < raidPtr->numCol; c++) {
-		if (raidPtr->Disks[c].status == rf_ds_optimal) {
+		rf_lock_mutex2(raidPtr->mutex);
+		dstatus = raidPtr->Disks[c].status;
+		rf_unlock_mutex2(raidPtr->mutex);
+
+		if (dstatus == rf_ds_optimal) {
 			clabel = raidget_component_label(raidPtr, c);
 			/* make sure status is noted */
 			clabel->status = rf_ds_optimal;
@@ -2738,15 +2826,36 @@ rf_update_component_labels(RF_Raid_t *raidPtr, int final)
 					raidmarkclean(raidPtr, c);
 				}
 			}
+		} else if (dstatus == rf_ds_failed &&
+		    raidPtr->raid_cinfo[c].ci_vp != NULL) {
+			clabel = raidget_component_label(raidPtr, c);
+			if (rf_reasonable_label(clabel, 0) &&
+			    clabel->status == rf_ds_optimal) {
+				clabel->status = rf_ds_failed;
+				(void)raidwrite_component_label(
+				    raidPtr->bytesPerSector,
+				    raidPtr->Disks[c].dev,
+				    raidPtr->raid_cinfo[c].ci_vp, clabel);
+				(void)rf_sync_component_cache(raidPtr, c, 1);
+				sync_caches = true;
+			}
 		}
 		/* else we don't touch it.. */
 	}
 
-	for (c = 0; c < raidPtr->numSpare ; c++) {
+	rf_lock_mutex2(raidPtr->mutex);
+	num_spare = raidPtr->numSpare;
+	rf_unlock_mutex2(raidPtr->mutex);
+	for (c = 0; c < num_spare; c++) {
 		sparecol = raidPtr->numCol + c;
 
-		if (raidPtr->Disks[sparecol].status == rf_ds_spare ||
-		    raidPtr->Disks[sparecol].status == rf_ds_rebuilding_spare) {
+		rf_lock_mutex2(raidPtr->mutex);
+		dstatus = (c < raidPtr->numSpare) ?
+		    raidPtr->Disks[sparecol].status : rf_ds_spared;
+		rf_unlock_mutex2(raidPtr->mutex);
+
+		if (dstatus == rf_ds_spare ||
+		    dstatus == rf_ds_rebuilding_spare) {
 			clabel = raidget_component_label(raidPtr, sparecol);
 			raid_init_component_label(raidPtr, clabel);
 			clabel->row = 0;
@@ -2763,17 +2872,26 @@ rf_update_component_labels(RF_Raid_t *raidPtr, int final)
 					raidmarkclean(raidPtr, sparecol);
 				}
 			}
-		} else if (raidPtr->Disks[sparecol].status == rf_ds_failed &&
+		} else if (dstatus == rf_ds_failed &&
 		    raidPtr->raid_cinfo[sparecol].ci_vp != NULL) {
 			clabel = raidget_component_label(raidPtr, sparecol);
 			if (rf_reasonable_label(clabel, 0) &&
 			    clabel->status == rf_ds_spare) {
 				clabel->status = rf_ds_failed;
-				(void)raidflush_component_label(raidPtr,
-				    sparecol);
+				(void)raidwrite_component_label(
+				    raidPtr->bytesPerSector,
+				    raidPtr->Disks[sparecol].dev,
+				    raidPtr->raid_cinfo[sparecol].ci_vp,
+				    clabel);
+				(void)rf_sync_component_cache(raidPtr,
+				    sparecol, 1);
+				sync_caches = true;
 			}
 		}
 	}
+	if (sync_caches)
+		(void)rf_sync_component_caches(raidPtr, 1);
+	rf_unlock_mutex2(raidPtr->label_mutex);
 }
 
 void
@@ -2821,30 +2939,252 @@ rf_UnconfigureVnodes(RF_Raid_t *raidPtr)
 }
 
 
+static bool
+rf_start_autorecon(RF_Raid_t *raidPtr, int delay_sec)
+{
+	struct rf_recon_req_internal *rrint;
+	RF_Thread_t recon_thread;
+	RF_RowCol_t fcol = -1;
+	bool have_spare = false;
+	int ret;
+
+	if (!rf_autoreconstruct || raidPtr->Layout.map->faultsTolerated == 0)
+		return false;
+
+	rf_lock_mutex2(raidPtr->mutex);
+	if (raidPtr->numFailures == 0 ||
+	    raidPtr->recon_in_progress != 0 ||
+	    raidPtr->autorecon_pending != 0 ||
+	    raidPtr->waitShutdown != 0) {
+		rf_unlock_mutex2(raidPtr->mutex);
+		return false;
+	}
+	for (int c = 0; c < raidPtr->numCol; c++) {
+		if (raidPtr->Disks[c].status == rf_ds_failed) {
+			fcol = c;
+			break;
+		}
+	}
+	for (int i = 0; i < raidPtr->numSpare; i++) {
+		if (raidPtr->Disks[raidPtr->numCol + i].status == rf_ds_spare) {
+			have_spare = true;
+			break;
+		}
+	}
+	if (fcol == -1 || !have_spare) {
+		rf_unlock_mutex2(raidPtr->mutex);
+		return false;
+	}
+	if (delay_sec > 0)
+		raidPtr->autorecon_pending = 1;
+	else
+		raidPtr->recon_in_progress = 1;
+	rf_unlock_mutex2(raidPtr->mutex);
+
+	rrint = RF_Malloc(sizeof(*rrint));
+	if (rrint == NULL) {
+		rf_lock_mutex2(raidPtr->mutex);
+		if (delay_sec > 0)
+			raidPtr->autorecon_pending = 0;
+		else
+			raidPtr->recon_in_progress = 0;
+		rf_broadcast_cond2(raidPtr->waitForReconCond);
+		rf_unlock_mutex2(raidPtr->mutex);
+		return false;
+	}
+	rrint->col = fcol;
+	rrint->flags = RF_FDFLAGS_RECON;
+	rrint->delay = delay_sec;
+	rrint->raidPtr = raidPtr;
+
+	ret = RF_CREATE_THREAD(recon_thread, rf_ReconThread, rrint,
+	    "raid_recon");
+	if (ret != 0) {
+		RF_Free(rrint, sizeof(*rrint));
+		rf_lock_mutex2(raidPtr->mutex);
+		if (delay_sec > 0)
+			raidPtr->autorecon_pending = 0;
+		else
+			raidPtr->recon_in_progress = 0;
+		rf_broadcast_cond2(raidPtr->waitForReconCond);
+		rf_unlock_mutex2(raidPtr->mutex);
+		return false;
+	}
+	return true;
+}
+
 static void
 rf_ReconThread(struct rf_recon_req_internal *req)
 {
 	int     s;
 	RF_Raid_t *raidPtr;
+	RF_RowCol_t fcol;
+	RF_ReconReqFlags_t flags;
+	int     delay;
+
+	raidPtr = (RF_Raid_t *) req->raidPtr;
+	fcol = req->col;
+	flags = req->flags;
+	delay = req->delay;
+	RF_Free(req, sizeof(*req));
+
+	if (delay > 0) {
+		printf("raid%d: degraded with hot spare available; "
+		    "automatic reconstruction in %d seconds\n",
+		    raidPtr->raidid, delay);
+		rf_lock_mutex2(raidPtr->mutex);
+		for (int sec = 0; ; sec++) {
+			bool have_spare = false;
+			fcol = -1;
+			for (int c = 0; c < raidPtr->numCol; c++) {
+				if (raidPtr->Disks[c].status == rf_ds_failed) {
+					fcol = c;
+					break;
+				}
+			}
+			for (int i = 0; i < raidPtr->numSpare; i++) {
+				if (raidPtr->Disks[raidPtr->numCol + i].status
+				    == rf_ds_spare) {
+					have_spare = true;
+					break;
+				}
+			}
+			if (raidPtr->waitShutdown != 0 ||
+			    raidPtr->recon_in_progress != 0 ||
+			    !rf_autoreconstruct ||
+			    fcol == -1 || !have_spare) {
+				int raidid = raidPtr->raidid;
+				bool log_cancel = (raidPtr->waitShutdown == 0 &&
+				    raidPtr->recon_in_progress == 0);
+				raidPtr->autorecon_pending = 0;
+				rf_broadcast_cond2(raidPtr->waitForReconCond);
+				rf_unlock_mutex2(raidPtr->mutex);
+				if (log_cancel) {
+					printf("raid%d: automatic "
+					    "reconstruction cancelled\n",
+					    raidid);
+				}
+				kthread_exit(0);
+			}
+			if (sec >= delay)
+				break;
+			(void)rf_timedwait_cond2(raidPtr->waitForReconCond,
+			    raidPtr->mutex, hz);
+		}
+		raidPtr->autorecon_pending = 0;
+		raidPtr->recon_in_progress = 1;
+		rf_unlock_mutex2(raidPtr->mutex);
+	}
+
+	rf_lock_mutex2(raidPtr->mutex);
+	while (raidPtr->changing_components != 0 && !raidPtr->waitShutdown) {
+		rf_wait_cond2(raidPtr->changing_components_cv, raidPtr->mutex);
+	}
+	rf_unlock_mutex2(raidPtr->mutex);
+
+	rf_lock_mutex2(raidPtr->rad_lock);
+	while (raidPtr->parity_rewrite_in_progress && !raidPtr->waitShutdown) {
+		rf_wait_cond2(raidPtr->parity_rewrite_cv, raidPtr->rad_lock);
+	}
+	rf_unlock_mutex2(raidPtr->rad_lock);
 
 	s = splbio();
-	raidPtr = (RF_Raid_t *) req->raidPtr;
 
-	if (req->flags & RF_FDFLAGS_RECON_FORCE) {
+	if (flags & RF_FDFLAGS_RECON_FORCE) {
 		raidPtr->forceRecon = 1;
 	}
-	
-	rf_FailDisk((RF_Raid_t *) req->raidPtr, req->col,
-		    ((req->flags & RF_FDFLAGS_RECON) ? 1 : 0));
 
-	if (req->flags & RF_FDFLAGS_RECON_FORCE) {
+	for (;;) {
+		RF_RowCol_t target_scol = -1;
+
+		if ((flags & RF_FDFLAGS_RECON) && rf_autoreconstruct) {
+			rf_lock_mutex2(raidPtr->mutex);
+			for (int i = 0; i < raidPtr->numSpare; i++) {
+				RF_RowCol_t sc = raidPtr->numCol + i;
+				if (raidPtr->Disks[sc].status == rf_ds_spare) {
+					target_scol = sc;
+					break;
+				}
+			}
+			rf_unlock_mutex2(raidPtr->mutex);
+		}
+
+		rf_FailDisk(raidPtr, fcol,
+		    ((flags & RF_FDFLAGS_RECON) ? 1 : 0));
+
+		if (!(flags & RF_FDFLAGS_RECON) || !rf_autoreconstruct)
+			break;
+
+		rf_lock_mutex2(raidPtr->mutex);
+		if (raidPtr->waitShutdown) {
+			rf_unlock_mutex2(raidPtr->mutex);
+			break;
+		}
+		/*
+		 * If fcol is still failed, retry only if the spare we tried
+		 * to rebuild onto itself failed (write error) and another
+		 * unused spare is available.
+		 */
+		if (raidPtr->Disks[fcol].status == rf_ds_failed) {
+			bool retry = false;
+			if (target_scol != -1 &&
+			    target_scol < raidPtr->numCol + raidPtr->numSpare &&
+			    raidPtr->Disks[target_scol].status ==
+			    rf_ds_failed) {
+				for (int i = 0; i < raidPtr->numSpare; i++) {
+					if (raidPtr->Disks[raidPtr->numCol +
+					    i].status == rf_ds_spare) {
+						retry = true;
+						break;
+					}
+				}
+			}
+			rf_unlock_mutex2(raidPtr->mutex);
+			if (retry) {
+				printf("raid%d: spare %s failed during "
+				    "reconstruction; retrying with next "
+				    "available spare\n", raidPtr->raidid,
+				    raidPtr->Disks[target_scol].devname);
+				continue;
+			}
+			break;
+		}
+		/*
+		 * Check if another failed column and unused spare remain
+		 * (e.g. a multi-pair RAID 1 set).
+		 */
+		fcol = -1;
+		if (raidPtr->numFailures > 0) {
+			bool have_spare = false;
+			for (int i = 0; i < raidPtr->numSpare; i++) {
+				if (raidPtr->Disks[raidPtr->numCol + i].status
+				    == rf_ds_spare) {
+					have_spare = true;
+					break;
+				}
+			}
+			if (have_spare) {
+				for (int c = 0; c < raidPtr->numCol; c++) {
+					if (raidPtr->Disks[c].status ==
+					    rf_ds_failed) {
+						fcol = c;
+						break;
+					}
+				}
+			}
+		}
+		rf_unlock_mutex2(raidPtr->mutex);
+		if (fcol == -1)
+			break;
+	}
+
+	if (flags & RF_FDFLAGS_RECON_FORCE) {
 		raidPtr->forceRecon = 0;
 	}
 
-	RF_Free(req, sizeof(*req));
-
 	rf_lock_mutex2(raidPtr->mutex);
 	raidPtr->recon_in_progress = 0;
+	rf_broadcast_cond2(raidPtr->waitForReconCond);
 	rf_unlock_mutex2(raidPtr->mutex);
 	splx(s);
 
@@ -2858,8 +3198,6 @@ rf_RewriteParityThread(RF_Raid_t *raidPtr)
 	int retcode;
 	int s;
 
-	raidPtr->parity_rewrite_stripes_done = 0;
-	raidPtr->parity_rewrite_in_progress = 1;
 	s = splbio();
 	retcode = rf_RewriteParity(raidPtr);
 	splx(s);
@@ -2872,14 +3210,12 @@ rf_RewriteParityThread(RF_Raid_t *raidPtr)
 		   set */
 		raidPtr->parity_good = RF_RAID_CLEAN;
 	}
-	raidPtr->parity_rewrite_in_progress = 0;
 
 	/* Anyone waiting for us to stop?  If so, inform them... */
-	if (raidPtr->waitShutdown) {
-		rf_lock_mutex2(raidPtr->rad_lock);
-		cv_broadcast(&raidPtr->parity_rewrite_cv);
-		rf_unlock_mutex2(raidPtr->rad_lock);
-	}
+	rf_lock_mutex2(raidPtr->rad_lock);
+	raidPtr->parity_rewrite_in_progress = 0;
+	cv_broadcast(&raidPtr->parity_rewrite_cv);
+	rf_unlock_mutex2(raidPtr->rad_lock);
 
 	/* That's all... */
 	kthread_exit(0);	/* does not return */
@@ -2907,6 +3243,7 @@ rf_ReconstructInPlaceThread(struct rf_recon_req_internal *req)
 	RF_Free(req, sizeof(*req));
 	rf_lock_mutex2(raidPtr->mutex);
 	raidPtr->recon_in_progress = 0;
+	rf_broadcast_cond2(raidPtr->waitForReconCond);
 	rf_unlock_mutex2(raidPtr->mutex);
 	splx(s);
 
@@ -3521,7 +3858,8 @@ rf_create_configuration(RF_AutoConfig_t *ac, RF_Config_t *config,
 
 	clabel = ac->clabel;
 	for (ac_it = ac; ac_it != NULL; ac_it = ac_it->next) {
-		if (ac_it->clabel->status != rf_ds_spare) {
+		if (ac_it->clabel->status != rf_ds_spare &&
+		    ac_it->clabel->status != rf_ds_failed) {
 			clabel = ac_it->clabel;
 			break;
 		}
@@ -3770,6 +4108,8 @@ rf_auto_config_set(RF_ConfigSet_t *cset)
 			break;
 		}
 		rf_markalldirty(raidPtr);
+		if (raidPtr->numFailures > 0)
+			(void)rf_start_autorecon(raidPtr, 60);
 	} else {
 		raidput(sc);
 		sc = NULL;
@@ -3993,13 +4333,16 @@ rf_check_recon_status_ext(RF_Raid_t *raidPtr, RF_ProgressInfo_t *info)
 
 	memset(info, 0, sizeof(*info));
 
-	if (raidPtr->status != rf_rs_reconstructing) {
+	rf_lock_mutex2(raidPtr->mutex);
+	if (raidPtr->status != rf_rs_reconstructing ||
+	    raidPtr->reconControl == NULL) {
 		info->total = 100;
 		info->completed = 100;
 	} else {
 		info->total = raidPtr->reconControl->numRUsTotal;
 		info->completed = raidPtr->reconControl->numRUsComplete;
 	}
+	rf_unlock_mutex2(raidPtr->mutex);
 	info->remaining = info->total - info->completed;
 }
 
@@ -4220,4 +4563,26 @@ raid_modcmd_fini(void)
 	mutex_destroy(&raid_lock);
 
 	return error;
+}
+
+SYSCTL_SETUP(sysctl_hw_raidframe_setup, "sysctl hw.raidframe subtree setup")
+{
+	const struct sysctlnode *node = NULL;
+
+	sysctl_createv(clog, 0, NULL, &node,
+	    CTLFLAG_PERMANENT,
+	    CTLTYPE_NODE, "raidframe",
+	    SYSCTL_DESCR("RAIDframe settings"),
+	    NULL, 0, NULL, 0,
+	    CTL_HW, CTL_CREATE, CTL_EOL);
+
+	if (node == NULL)
+		return;
+
+	sysctl_createv(clog, 0, &node, NULL,
+	    CTLFLAG_PERMANENT | CTLFLAG_READWRITE,
+	    CTLTYPE_INT, "autoreconstruct",
+	    SYSCTL_DESCR("Automatically reconstruct onto available hot spares"),
+	    NULL, 0, &rf_autoreconstruct, 0,
+	    CTL_CREATE, CTL_EOL);
 }

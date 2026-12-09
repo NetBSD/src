@@ -1,4 +1,4 @@
-.\"     $NetBSD: raid.4,v 1.42 2026/12/03 15:58:47 tls Exp $
+.\"     $NetBSD: raid.4,v 1.43 2026/12/09 22:53:18 tls Exp $
 .\"
 .\" Copyright (c) 1998 The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -53,7 +53,7 @@
 .\" any improvements or extensions that they make and grant Carnegie the
 .\" rights to redistribute these changes.
 .\"
-.Dd October 31, 2026
+.Dd December 5, 2026
 .Dt RAID 4
 .Os
 .Sh NAME
@@ -194,6 +194,13 @@ the reconstructed data from the hot spare to the previously failed
 (and now replaced) disk.
 Hot spares can also be hot-added using
 .Xr raidctl 8 .
+When the
+.Xr sysctl 8
+variable
+.Li hw.raidframe.autoreconstruct
+is non-zero (the default is 1), reconstruction onto an available hot spare
+is initiated automatically when an active component fails with an I/O error,
+or 60 seconds after a degraded RAID set is autoconfigured.
 .Pp
 If a component cannot be detected when the RAID device is configured,
 that component will be simply marked as
@@ -431,7 +438,8 @@ device special files.
 .Xr MAKEDEV 8 ,
 .Xr mount 8 ,
 .Xr newfs 8 ,
-.Xr raidctl 8
+.Xr raidctl 8 ,
+.Xr sysctl 8
 .Sh HISTORY
 The
 .Nm

@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_disks.c,v 1.100 2026/12/03 15:58:47 tls Exp $	*/
+/*	$NetBSD: rf_disks.c,v 1.101 2026/12/09 22:53:18 tls Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -60,7 +60,7 @@
  ***************************************************************/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_disks.c,v 1.100 2026/12/03 15:58:47 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_disks.c,v 1.101 2026/12/09 22:53:18 tls Exp $");
 
 #include <dev/raidframe/raidframevar.h>
 
@@ -1151,6 +1151,10 @@ rf_add_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 	while (raidPtr->changing_components == 1) {
 		rf_wait_cond2(raidPtr->changing_components_cv, raidPtr->mutex);
 	}
+	if (raidPtr->recon_in_progress != 0 || raidPtr->waitShutdown != 0) {
+		rf_unlock_mutex2(raidPtr->mutex);
+		return (EBUSY);
+	}
 	raidPtr->changing_components = 1;
 	rf_unlock_mutex2(raidPtr->mutex);
 
@@ -1311,7 +1315,7 @@ out:
 	}
 
 	raidPtr->changing_components = 0;
-	rf_signal_cond2(raidPtr->changing_components_cv);
+	rf_broadcast_cond2(raidPtr->changing_components_cv);
 	rf_unlock_mutex2(raidPtr->mutex);
 
 	return(ret);
@@ -1327,12 +1331,20 @@ rf_remove_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 	int ret = EINVAL;
 
 	spare_number = sparePtr->column - raidPtr->numCol;
-	if (spare_number < 0 || spare_number >= raidPtr->numSpare)
+	if (spare_number < 0)
 		return(ret);
 
 	rf_lock_mutex2(raidPtr->mutex);
 	while (raidPtr->changing_components == 1) {
 		rf_wait_cond2(raidPtr->changing_components_cv, raidPtr->mutex);
+	}
+	if (raidPtr->recon_in_progress != 0 || raidPtr->waitShutdown != 0) {
+		rf_unlock_mutex2(raidPtr->mutex);
+		return (EBUSY);
+	}
+	if (spare_number >= raidPtr->numSpare) {
+		rf_unlock_mutex2(raidPtr->mutex);
+		return (ret);
 	}
 	raidPtr->changing_components = 1;
 	rf_unlock_mutex2(raidPtr->mutex);
@@ -1344,6 +1356,7 @@ rf_remove_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 	    disk->status != rf_ds_failed &&
 	    disk->status != rf_ds_spared) {
 		printf("Spare is in use %d\n", disk->status);
+		rf_ResumeNewRequests(raidPtr);
 		ret = EBUSY;
 		goto out;
 	}
@@ -1359,6 +1372,9 @@ rf_remove_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 		(void)raidflush_component_label(raidPtr,
 		    raidPtr->numCol + spare_number);
 	}
+	rf_close_component(raidPtr, vp, acd);
+
+	rf_lock_mutex2(raidPtr->mutex);
 	raidPtr->raid_cinfo[raidPtr->numCol + spare_number].ci_vp = NULL;
 	raidPtr->raid_cinfo[raidPtr->numCol + spare_number].ci_dev = 0;
 
@@ -1370,9 +1386,6 @@ rf_remove_hot_spare(RF_Raid_t *raidPtr, RF_SingleComponent_t *sparePtr)
 	disk->status = rf_ds_failed;
 	snprintf(disk->devname, sizeof(disk->devname),
 		 "absent_spare%d", spare_number);
-	rf_close_component(raidPtr, vp, acd);
-
-	rf_lock_mutex2(raidPtr->mutex);
 
 	/* at this point we know spare_number is to be pushed all the way to the end of the array... */
 
@@ -1394,7 +1407,7 @@ out:
 
 	rf_lock_mutex2(raidPtr->mutex);		
 	raidPtr->changing_components = 0;
-	rf_signal_cond2(raidPtr->changing_components_cv);
+	rf_broadcast_cond2(raidPtr->changing_components_cv);
 	rf_unlock_mutex2(raidPtr->mutex);
 
 	return(ret);
@@ -1418,6 +1431,10 @@ rf_delete_component(RF_Raid_t *raidPtr, RF_SingleComponent_t *component)
 	rf_lock_mutex2(raidPtr->mutex);
 	while (raidPtr->changing_components == 1) {
 		rf_wait_cond2(raidPtr->changing_components_cv, raidPtr->mutex);
+	}
+	if (raidPtr->recon_in_progress != 0 || raidPtr->waitShutdown != 0) {
+		rf_unlock_mutex2(raidPtr->mutex);
+		return (EBUSY);
 	}
 	raidPtr->changing_components = 1;
 	rf_unlock_mutex2(raidPtr->mutex);
@@ -1460,7 +1477,7 @@ rf_delete_component(RF_Raid_t *raidPtr, RF_SingleComponent_t *component)
 out:
 	rf_lock_mutex2(raidPtr->mutex);
 	raidPtr->changing_components = 0;
-	rf_signal_cond2(raidPtr->changing_components_cv);
+	rf_broadcast_cond2(raidPtr->changing_components_cv);
 	rf_unlock_mutex2(raidPtr->mutex);
 
 	return(ret);
@@ -1471,7 +1488,7 @@ rf_remove_component(RF_Raid_t *raidPtr, RF_SingleComponent_t *component)
 {
 	RF_RowCol_t col = component->column;
 
-	if (col < 0 || col >= raidPtr->numCol + raidPtr->numSpare)
+	if (col < 0)
 		return(EINVAL);
 
 	if (col >= raidPtr->numCol)

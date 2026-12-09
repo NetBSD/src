@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_states.c,v 1.54 2026/10/18 01:39:05 tls Exp $	*/
+/*	$NetBSD: rf_states.c,v 1.55 2026/12/09 22:53:19 tls Exp $	*/
 /*
  * Copyright (c) 1995 Carnegie-Mellon University.
  * All rights reserved.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_states.c,v 1.54 2026/10/18 01:39:05 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_states.c,v 1.55 2026/12/09 22:53:19 tls Exp $");
 
 #include <sys/errno.h>
 
@@ -278,7 +278,6 @@ rf_State_Quiesce(RF_RaidAccessDesc_t *desc)
 	RF_CallbackFuncDesc_t *cb;
 	RF_Raid_t *raidPtr;
 	int     suspended = RF_FALSE;
-	int need_cb, used_cb;
 
 	raidPtr = desc->raidPtr;
 
@@ -287,36 +286,39 @@ rf_State_Quiesce(RF_RaidAccessDesc_t *desc)
 	RF_ETIMER_START(desc->timer);
 #endif
 
-	need_cb = 0;
-	used_cb = 0;
 	cb = NULL;
-
-	rf_lock_mutex2(raidPtr->access_suspend_mutex);
-	/* Do an initial check to see if we might need a callback structure */
-	if (raidPtr->accesses_suspended) {
-		need_cb = 1;
-	}
-	rf_unlock_mutex2(raidPtr->access_suspend_mutex);
-
-	if (need_cb) {
-		/* create a callback if we might need it...
-		   and we likely do. */
+	for (;;) {
+		rf_lock_mutex2(raidPtr->access_suspend_mutex);
+		if (!raidPtr->accesses_suspended) {
+			raidPtr->accs_in_flight++;
+			rf_unlock_mutex2(raidPtr->access_suspend_mutex);
+			if (cb != NULL)
+				rf_FreeCallbackFuncDesc(raidPtr, cb);
+			/*
+			 * Advance past both rf_QuiesceState and
+			 * rf_IncrAccessesCountState now that accs_in_flight
+			 * has been incremented atomically with the check.
+			 */
+			desc->state += 2;
+			suspended = RF_FALSE;
+			break;
+		}
+		if (cb != NULL) {
+			cb->callbackFunc = rf_ContinueRaidAccess;
+			cb->callbackArg = desc;
+			cb->next = raidPtr->quiesce_wait_list;
+			raidPtr->quiesce_wait_list = cb;
+			rf_unlock_mutex2(raidPtr->access_suspend_mutex);
+			/*
+			 * Remain in rf_QuiesceState so that when resumed we
+			 * re-check accesses_suspended and increment
+			 * accs_in_flight atomically.
+			 */
+			suspended = RF_TRUE;
+			break;
+		}
+		rf_unlock_mutex2(raidPtr->access_suspend_mutex);
 		cb = rf_AllocCallbackFuncDesc(raidPtr);
-	}
-
-	rf_lock_mutex2(raidPtr->access_suspend_mutex);
-	if (raidPtr->accesses_suspended) {
-		cb->callbackFunc = rf_ContinueRaidAccess;
-		cb->callbackArg = desc;
-		cb->next = raidPtr->quiesce_wait_list;
-		raidPtr->quiesce_wait_list = cb;
-		suspended = RF_TRUE;
-		used_cb = 1;
-	}
-	rf_unlock_mutex2(raidPtr->access_suspend_mutex);
-
-	if ((need_cb == 1) && (used_cb == 0)) {
-		rf_FreeCallbackFuncDesc(raidPtr, cb);
 	}
 
 #if RF_ACC_TRACE > 0
@@ -329,7 +331,6 @@ rf_State_Quiesce(RF_RaidAccessDesc_t *desc)
 	if (suspended && rf_quiesceDebug)
 		printf("Stalling access due to quiescence lock\n");
 #endif
-	desc->state++;
 	return suspended;
 }
 

@@ -1,4 +1,4 @@
-/* $NetBSD: rf_paritymap.c,v 1.13 2026/12/03 15:58:47 tls Exp $ */
+/* $NetBSD: rf_paritymap.c,v 1.14 2026/12/09 22:53:18 tls Exp $ */
 
 /*-
  * Copyright (c) 2009 Jed Davis.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_paritymap.c,v 1.13 2026/12/03 15:58:47 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_paritymap.c,v 1.14 2026/12/09 22:53:18 tls Exp $");
 
 #include <sys/param.h>
 #include <sys/callout.h>
@@ -584,14 +584,20 @@ rf_paritymap_merge(struct rf_paritymap_ondisk *dst,
 void
 rf_paritymap_detach(RF_Raid_t *raidPtr)
 {
-	if (raidPtr->parity_map == NULL)
-		return;
+	struct rf_paritymap *pm;
 
 	rf_lock_mutex2(raidPtr->iodone_lock);
-	struct rf_paritymap *pm = raidPtr->parity_map;
+	pm = raidPtr->parity_map;
+	if (pm == NULL) {
+		rf_unlock_mutex2(raidPtr->iodone_lock);
+		return;
+	}
 	raidPtr->parity_map = NULL;
+	while (raidPtr->parity_map_busy) {
+		rf_wait_cond2(raidPtr->iodone_cv, raidPtr->iodone_lock);
+	}
 	rf_unlock_mutex2(raidPtr->iodone_lock);
-	/* XXXjld is that enough locking?  Or too much? */
+
 	rf_paritymap_destroy(pm, 0);
 	kmem_free(pm, sizeof(*pm));
 }

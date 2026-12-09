@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_driver.c,v 1.147 2026/12/03 15:58:47 tls Exp $	*/
+/*	$NetBSD: rf_driver.c,v 1.148 2026/12/09 22:53:18 tls Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -66,7 +66,7 @@
 
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_driver.c,v 1.147 2026/12/03 15:58:47 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_driver.c,v 1.148 2026/12/09 22:53:18 tls Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_raid_diagnostic.h"
@@ -234,7 +234,9 @@ rf_Shutdown(RF_Raid_t *raidPtr)
 
 	/* Wait for any reconstruction to stop... */
 	rf_lock_mutex2(raidPtr->mutex);
-	while (raidPtr->reconInProgress) {
+	rf_broadcast_cond2(raidPtr->waitForReconCond);
+	while (raidPtr->reconInProgress || raidPtr->recon_in_progress ||
+	    raidPtr->autorecon_pending) {
 		printf("raid%d: Waiting for reconstruction to stop...\n",
 		       raidPtr->raidid);
 		rf_wait_cond2(raidPtr->waitForReconCond, raidPtr->mutex);
@@ -876,7 +878,7 @@ rf_FailDisk(RF_Raid_t *raidPtr, int fcol, int initRecon)
 		rf_ReconstructFailedDisk(raidPtr, fcol);
 	return (0);
 }
-/* releases a thread that is waiting for the array to become quiesced.
+/* releases threads that are waiting for the array to become quiesced.
  * access_suspend_mutex should be locked upon calling this
  */
 void
@@ -888,11 +890,7 @@ rf_SignalQuiescenceLock(RF_Raid_t *raidPtr)
 		       raidPtr->raidid);
 	}
 #endif
-	raidPtr->access_suspend_release = 1;
-
-	if (raidPtr->waiting_for_quiescence) {
-		SIGNAL_QUIESCENT_COND(raidPtr);
-	}
+	SIGNAL_QUIESCENT_COND(raidPtr);
 }
 /* suspends all new requests to the array.  No effect on accesses that are in flight.  */
 int
@@ -904,25 +902,19 @@ rf_SuspendNewRequestsAndWait(RF_Raid_t *raidPtr)
 #endif
 	rf_lock_mutex2(raidPtr->access_suspend_mutex);
 	raidPtr->accesses_suspended++;
-	raidPtr->waiting_for_quiescence = (raidPtr->accs_in_flight == 0) ? 0 : 1;
-
-	if (raidPtr->waiting_for_quiescence) {
-		raidPtr->access_suspend_release = 0;
-		while (!raidPtr->access_suspend_release) {
+	while (raidPtr->accs_in_flight > 0) {
 #if RF_DEBUG_QUIESCE
-			printf("raid%d: Suspending: Waiting for Quiescence\n",
-			       raidPtr->raidid);
+		printf("raid%d: Suspending: Waiting for Quiescence\n",
+		       raidPtr->raidid);
 #endif
-			WAIT_FOR_QUIESCENCE(raidPtr);
-			raidPtr->waiting_for_quiescence = 0;
-		}
+		WAIT_FOR_QUIESCENCE(raidPtr);
 	}
 #if RF_DEBUG_QUIESCE
 	printf("raid%d: Quiescence reached..\n", raidPtr->raidid);
 #endif
 
 	rf_unlock_mutex2(raidPtr->access_suspend_mutex);
-	return (raidPtr->waiting_for_quiescence);
+	return (0);
 }
 /* wake up everyone waiting for quiescence to be released */
 void
@@ -937,11 +929,11 @@ rf_ResumeNewRequests(RF_Raid_t *raidPtr)
 
 	rf_lock_mutex2(raidPtr->access_suspend_mutex);
 	raidPtr->accesses_suspended--;
-	if (raidPtr->accesses_suspended == 0)
+	if (raidPtr->accesses_suspended == 0) {
 		cb = raidPtr->quiesce_wait_list;
-	else
+		raidPtr->quiesce_wait_list = NULL;
+	} else
 		cb = NULL;
-	raidPtr->quiesce_wait_list = NULL;
 	rf_unlock_mutex2(raidPtr->access_suspend_mutex);
 
 	while (cb) {
@@ -1042,12 +1034,14 @@ rf_alloc_mutex_cond(RF_Raid_t *raidPtr)
 	rf_init_cond2(raidPtr->waitForReconCond, "rfrcnw");
 
 	rf_init_cond2(raidPtr->changing_components_cv, "rfcc");
+	rf_init_mutex2(raidPtr->label_mutex, IPL_NONE);
 }
 
 static void
 rf_destroy_mutex_cond(RF_Raid_t *raidPtr)
 {
 
+	rf_destroy_mutex2(raidPtr->label_mutex);
 	rf_destroy_cond2(raidPtr->waitForReconCond);
 	rf_destroy_cond2(raidPtr->changing_components_cv);
 

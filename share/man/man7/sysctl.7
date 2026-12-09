@@ -1,4 +1,4 @@
-.\"	$NetBSD: sysctl.7,v 1.178 2026/11/27 01:11:50 gutteridge Exp $
+.\"	$NetBSD: sysctl.7,v 1.179 2026/12/09 22:53:18 tls Exp $
 .\"
 .\" Copyright (c) 1993
 .\"	The Regents of the University of California.  All rights reserved.
@@ -29,7 +29,7 @@
 .\"
 .\"	@(#)sysctl.3	8.4 (Berkeley) 5/9/95
 .\"
-.Dd November 27, 2026
+.Dd December 5, 2026
 .Dt SYSCTL 7
 .Os
 .Sh NAME
@@ -278,7 +278,9 @@ The bytes of non-kernel memory as a 64-bit integer.
 There are also various device-specific nodes exposed in this part of the
 subtree.
 For example, see those documented for
-.Xr acpi 4 .
+.Xr acpi 4
+and
+.Xr raid 4 .
 .Ss The kern.* subtree
 This subtree includes data generally related to the kernel.
 The string and integer information available for the

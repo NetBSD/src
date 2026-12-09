@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_engine.c,v 1.53 2019/10/10 03:43:59 christos Exp $	*/
+/*	$NetBSD: rf_engine.c,v 1.54 2026/12/09 22:53:18 tls Exp $	*/
 /*
  * Copyright (c) 1995 Carnegie-Mellon University.
  * All rights reserved.
@@ -55,7 +55,7 @@
  ****************************************************************************/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_engine.c,v 1.53 2019/10/10 03:43:59 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_engine.c,v 1.54 2026/12/09 22:53:18 tls Exp $");
 
 #include <sys/errno.h>
 
@@ -865,9 +865,14 @@ rf_RaidIOThread(RF_ThreadArg_t arg)
 
 		/* Check for deferred parity-map-related work. */
 		if (raidPtr->parity_map != NULL) {
+			struct rf_paritymap *pm = raidPtr->parity_map;
+			raidPtr->parity_map_busy = 1;
 			rf_unlock_mutex2(raidPtr->iodone_lock);
-			rf_paritymap_checkwork(raidPtr->parity_map);
+			rf_paritymap_checkwork(pm);
 			rf_lock_mutex2(raidPtr->iodone_lock);
+			raidPtr->parity_map_busy = 0;
+			if (raidPtr->parity_map == NULL)
+				rf_broadcast_cond2(raidPtr->iodone_cv);
 		}
 
 		/* See what I/Os, if any, have arrived */

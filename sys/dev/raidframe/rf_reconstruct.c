@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_reconstruct.c,v 1.133 2026/12/03 15:58:47 tls Exp $	*/
+/*	$NetBSD: rf_reconstruct.c,v 1.134 2026/12/09 22:53:19 tls Exp $	*/
 /*
  * Copyright (c) 1995 Carnegie-Mellon University.
  * All rights reserved.
@@ -33,7 +33,7 @@
  ************************************************************/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_reconstruct.c,v 1.133 2026/12/03 15:58:47 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_reconstruct.c,v 1.134 2026/12/09 22:53:19 tls Exp $");
 
 #include <sys/param.h>
 #include <sys/time.h>
@@ -962,37 +962,18 @@ rf_ContinueReconstructFailedDisk(RF_RaidReconDesc_t *reconDesc)
 		/* resume IO */
 		rf_ResumeNewRequests(raidPtr);
 
-		/* At this point there are two cases:
-		   1) If we've experienced a read error, then we've
-		   already waited for all the reads we're going to get,
-		   and we just need to wait for the writes.
+		/*
+		 * Wait for all in-flight reconstruction writes to complete so
+		 * their queue descriptors and buffers are reclaimed before
+		 * reconControl is torn down (or another spare is tried).
+		 */
+		while (raidPtr->reconControl->pending_writes > 0) {
+			event = rf_GetNextReconEvent(reconDesc);
+			status = ProcessReconEvent(raidPtr, event);
 
-		   2) If we've experienced a write error, we've also
-		   already waited for all the reads to complete,
-		   but there is little point in waiting for the writes --
-		   when they do complete, they will just be ignored.
-
-		   So we just wait for writes to complete if we didn't have a
-		   write error.
-		*/
-
-		if (!write_error) {
-			/* wait for writes to complete */
-			while (raidPtr->reconControl->pending_writes > 0) {
-
-				event = rf_GetNextReconEvent(reconDesc);
-				status = ProcessReconEvent(raidPtr, event);
-
-				if (status == RF_RECON_WRITE_ERROR) {
-					raidPtr->reconControl->error = 1;
-					write_error = 1;
-					/* an error was encountered at the very end... bail.
-					   This will be very bad news for the user, since
-					   at this point there will have been a read error
-					   on one component, and a write error on another!
-					*/
-					break;
-				}
+			if (status == RF_RECON_WRITE_ERROR) {
+				raidPtr->reconControl->error = 1;
+				write_error = 1;
 			}
 		}
 
