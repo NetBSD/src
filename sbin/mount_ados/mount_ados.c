@@ -1,4 +1,4 @@
-/* $NetBSD: mount_ados.c,v 1.30 2020/07/26 08:20:22 mlelstv Exp $ */
+/* $NetBSD: mount_ados.c,v 1.31 2026/12/09 03:12:02 thorpej Exp $ */
 
 /*
  * Copyright (c) 1994 Christopher G. Demetriou
@@ -36,7 +36,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: mount_ados.c,v 1.30 2020/07/26 08:20:22 mlelstv Exp $");
+__RCSID("$NetBSD: mount_ados.c,v 1.31 2026/12/09 03:12:02 thorpej Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -81,7 +81,7 @@ mount_ados(int argc, char **argv)
 	struct adosfs_args args;
 	struct stat sb;
 	mntoptparse_t mp;
-	int c, mntflags, set_gid, set_uid, set_mask;
+	int c, mntflags, set_gid, set_uid, set_mask, saved_errno;
 	char *dev, *dir, canon_dir[MAXPATHLEN], canon_dev[MAXPATHLEN];
 
 	mntflags = set_gid = set_uid = set_mask = 0;
@@ -139,22 +139,32 @@ mount_ados(int argc, char **argv)
 			args.mask = sb.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO);
 	}
 
-	if (mount(MOUNT_ADOSFS, dir, mntflags, &args, sizeof args) == -1)
-		if (errno != EROFS)
+	if (mount(MOUNT_ADOSFS, dir, mntflags, &args, sizeof args) == -1) {
+		saved_errno = errno;
+		if (saved_errno != EROFS) {
 			err(1, "%s on %s", dev, dir);
+		}
+	} else {
+		saved_errno = 0;
+	}
 
 	if (mntflags & MNT_GETARGS) {
-		assert(errno != EROFS);
+		assert(saved_errno != EROFS);
 		printf("uid=%d, gid=%d, mask=0%o\n", args.uid, args.gid,
 		    args.mask);
 		exit(0);
 	}
 
-	mntflags |= MNT_RDONLY;
-	if (mount(MOUNT_ADOSFS, dir, mntflags, &args, sizeof args) == -1)
-		err(1, "%s on %s", dev, dir);
+	if (saved_errno) {
+		assert(saved_errno == EROFS);
+		mntflags |= MNT_RDONLY;
+		if (mount(MOUNT_ADOSFS, dir, mntflags, &args,
+			  sizeof args) == -1) {
+			err(1, "%s on %s", dev, dir);
+		}
+	}
 
-	exit (0);
+	exit(0);
 }
 
 static void
