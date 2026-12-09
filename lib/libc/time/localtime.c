@@ -1,4 +1,4 @@
-/*	$NetBSD: localtime.c,v 1.158 2026/11/25 01:43:03 kre Exp $	*/
+/*	$NetBSD: localtime.c,v 1.159 2026/12/09 21:21:51 wiz Exp $	*/
 
 /* Convert timestamp from time_t to struct tm.  */
 
@@ -12,7 +12,7 @@
 #if 0
 static char	elsieid[] = "@(#)localtime.c	8.17";
 #else
-__RCSID("$NetBSD: localtime.c,v 1.158 2026/11/25 01:43:03 kre Exp $");
+__RCSID("$NetBSD: localtime.c,v 1.159 2026/12/09 21:21:51 wiz Exp $");
 #endif
 #endif /* LIBC_SCCS and not lint */
 
@@ -39,6 +39,12 @@ __RCSID("$NetBSD: localtime.c,v 1.158 2026/11/25 01:43:03 kre Exp $");
 
 #include "tzfile.h"
 #include <fcntl.h>
+/*
+ * XXX clone() fails if a file descriptor is used with O_CLOFORK,
+ * see PR 61160.  Until that PR is fixed, as a workaround, undefine
+ * O_CLOFORK, so that the sanitizers work.
+ */
+#undef O_CLOFORK
 
 /* Expose stuff for the benefit of strftime/libc12 */
 #define lclptr __lcl_ptr
