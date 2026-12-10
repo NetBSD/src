@@ -1,4 +1,4 @@
-/*	$NetBSD: ffs_balloc.c,v 1.66 2022/11/17 06:40:40 chs Exp $	*/
+/*	$NetBSD: ffs_balloc.c,v 1.67 2026/12/10 21:24:29 christos Exp $	*/
 
 /*
  * Copyright (c) 2002 Networks Associates Technology, Inc.
@@ -41,7 +41,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ffs_balloc.c,v 1.66 2022/11/17 06:40:40 chs Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ffs_balloc.c,v 1.67 2026/12/10 21:24:29 christos Exp $");
 
 #if defined(_KERNEL_OPT)
 #include "opt_quota.h"
@@ -585,7 +585,8 @@ ffs_balloc_ufs2(struct vnode *vp, off_t off, int size, kauth_cred_t cred,
 				if (error)
 					return (error);
 				dp->di_extsize = ffs_lblktosize(fs, nb + 1);
-				dp->di_extb[nb] = FFS_DBTOFSB(fs, bp->b_blkno);
+				dp->di_extb[nb] = ufs_rw64(
+				    FFS_DBTOFSB(fs, bp->b_blkno), needswap);
 				ip->i_flag |= IN_CHANGE | IN_UPDATE;
 				if (flags & IO_SYNC)
 					bwrite(bp);
@@ -596,7 +597,7 @@ ffs_balloc_ufs2(struct vnode *vp, off_t off, int size, kauth_cred_t cred,
 		/*
 		 * All blocks are direct blocks
 		 */
-		nb = dp->di_extb[lbn];
+		nb = ffs_extb(fs, dp, lbn);
 		if (nb != 0 && dp->di_extsize >= ffs_lblktosize(fs, lbn + 1)) {
 			error = bread(vp, -1 - lbn, fs->fs_bsize,
 			    0, &bp);
@@ -651,7 +652,8 @@ ffs_balloc_ufs2(struct vnode *vp, off_t off, int size, kauth_cred_t cred,
 			if (error)
 				return error;
 		}
-		dp->di_extb[lbn] = FFS_DBTOFSB(fs, bp->b_blkno);
+		dp->di_extb[lbn] = ufs_rw64(FFS_DBTOFSB(fs, bp->b_blkno),
+		    needswap);
 		ip->i_flag |= IN_CHANGE | IN_UPDATE;
 		*bpp = bp;
 		return (0);

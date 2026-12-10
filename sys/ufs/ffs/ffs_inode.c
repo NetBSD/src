@@ -1,4 +1,4 @@
-/*	$NetBSD: ffs_inode.c,v 1.132 2026/07/22 14:44:49 hannken Exp $	*/
+/*	$NetBSD: ffs_inode.c,v 1.133 2026/12/10 21:24:29 christos Exp $	*/
 
 /*-
  * Copyright (c) 2008 The NetBSD Foundation, Inc.
@@ -61,7 +61,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ffs_inode.c,v 1.132 2026/07/22 14:44:49 hannken Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ffs_inode.c,v 1.133 2026/12/10 21:24:29 christos Exp $");
 
 #if defined(_KERNEL_OPT)
 #include "opt_ffs.h"
@@ -263,7 +263,8 @@ ffs_truncate(struct vnode *ovp, off_t length, int ioflag, kauth_cred_t cred)
 			oip->i_din2->di_extsize = 0;
 			for (i = 0; i < UFS_NXADDR; i++) {
 				binvalbuf(ovp, -1 - i);
-				oldblks[i] = oip->i_din2->di_extb[i];
+				oldblks[i] = ufs_rw64(oip->i_din2->di_extb[i],
+				    UFS_FSNEEDSWAP(fs));
 				oip->i_din2->di_extb[i] = 0;
 			}
 			oip->i_flag |= IN_CHANGE;
