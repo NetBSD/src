@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $NetBSD: postfix,v 1.20 2023/12/25 08:37:08 kre Exp $
+# $NetBSD: postfix,v 1.21 2026/12/10 00:54:49 thorpej Exp $
 #
 
 # PROVIDE: mail
@@ -75,7 +75,22 @@ postfix_op()
 
 check_use_postfix()
 {
-	_mta_path=$(awk '/^sendmail[ \t]/{print$2}' /etc/mailer.conf)
+	local _line
+
+	while IFS= read -r _line || [ -n "$_line" ]; do
+		set -- $_line
+		case "$1" in
+		\#*) ;;
+		sendmail)
+			# mailwrapper(8) uses the first hit.
+			if [ -z "$_mta_path" ]; then
+				_mta_path="$2"
+			fi
+			;;
+		*) ;;
+		esac
+	done < /etc/mailer.conf
+
 	_postfix_path="/usr/libexec/postfix/sendmail"
 	_sendmail_path="/usr/libexec/sendmail/sendmail"
 
