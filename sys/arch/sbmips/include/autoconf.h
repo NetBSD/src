@@ -1,4 +1,4 @@
-/* $NetBSD: autoconf.h,v 1.4 2009/12/14 00:46:12 matt Exp $ */
+/* $NetBSD: autoconf.h,v 1.5 2026/12/10 21:13:24 andvar Exp $ */
 
 /*
  * Copyright 2000, 2001
@@ -42,7 +42,7 @@
  *
  *	a0 - CFE handle
  *	a1 - bootinfo magic
- *	a2 - pointer to bootinfo_v1 structrure
+ *	a2 - pointer to bootinfo_v1 structure
  *	a3 - reserved, 0
  */
 

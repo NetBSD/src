@@ -1,4 +1,4 @@
-/*	$NetBSD: seglist.h,v 1.1 2026/04/04 12:24:41 thorpej Exp $	*/
+/*	$NetBSD: seglist.h,v 1.2 2026/12/10 21:13:24 andvar Exp $	*/
 
 /*
  * Copyright (c) 1997 The Steve Woodford
@@ -29,7 +29,7 @@
 #define	_M68K_SEGLIST_H_
 
 /*
- * Struture describing a physical memory segment.  ps_start and ps_end
+ * Structure describing a physical memory segment.  ps_start and ps_end
  * cover the entire segment, while ps_avail_start and ps_avail_end
  * account for memory stolen from the segment for various reasons.
  * Ultimately, [ps_avail_start,ps_avail_end) is what gets loaded
