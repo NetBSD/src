@@ -99,7 +99,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: npf_bpf_comp.c,v 1.19 2025/07/10 11:44:12 joe Exp $");
+__RCSID("$NetBSD: npf_bpf_comp.c,v 1.20 2026/12/10 19:13:49 joe Exp $");
 
 #include <stdlib.h>
 #include <stdbool.h>
@@ -770,7 +770,7 @@ npfctl_bpf_ports(npf_bpf_t *ctx, unsigned opts, in_port_t from, in_port_t to)
 		/* Port range case. */
 		struct bpf_insn insns_range[] = {
 			BPF_JUMP(BPF_JMP+BPF_JGE+BPF_K, from, 0, 1),
-			BPF_JUMP(BPF_JMP+BPF_JGT+BPF_K, to, 0, 1),
+			BPF_JUMP(BPF_JMP+BPF_JGT+BPF_K, to, JUMP_MAGIC, 1),
 			BPF_STMT(BPF_JMP+BPF_JA, JUMP_MAGIC),
 		};
 		add_insns(ctx, insns_range, __arraycount(insns_range));
