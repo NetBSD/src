@@ -1,4 +1,4 @@
-/*	$NetBSD: krpc_subr.c,v 1.45 2026/12/08 11:42:46 tsutsui Exp $	*/
+/*	$NetBSD: krpc_subr.c,v 1.46 2026/12/10 16:55:46 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1995 Gordon Ross, Adam Glass
@@ -43,7 +43,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: krpc_subr.c,v 1.45 2026/12/08 11:42:46 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: krpc_subr.c,v 1.46 2026/12/10 16:55:46 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -211,6 +211,7 @@ static int krpccheck(struct mbuf **mp, void *context)
 /*
  * Do a remote procedure call (RPC) and wait for its reply.
  * The request mbuf chain is freed on both success and failure.
+ * Any reply mbuf chan is also freed on failure.
  * If from_p is non-null, then we are doing broadcast, and
  * the address from whence the response came is saved there.
  */
@@ -221,7 +222,7 @@ krpc_call(struct sockaddr_in *sa, u_int prog, u_int vers, u_int func, struct mbu
 {
 	struct socket *so;
 	struct sockaddr_in sin;
-	struct mbuf *m, *mreq, *from;
+	struct mbuf *m, *mreq, *mrep, *from;
 	struct rpc_call *call;
 	struct rpc_reply *reply;
 	int error, len;
@@ -240,7 +241,8 @@ krpc_call(struct sockaddr_in *sa, u_int prog, u_int vers, u_int func, struct mbu
 		return (EAFNOSUPPORT);
 	}
 
-	/* Free the source address mbuf unless returned to the caller. */
+	/* Free reply and source address mbufs unless returned to caller. */
+	mrep = NULL;
 	from = NULL;
 
 	/*
@@ -320,13 +322,13 @@ krpc_call(struct sockaddr_in *sa, u_int prog, u_int vers, u_int func, struct mbu
 	mreq->m_pkthdr.len = len;
 	m_reset_rcvif(mreq);
 
-	error = nfs_boot_sendrecv(so, &sin, NULL, mreq, krpccheck, &m, &from,
-	    &xid, l);
+	error = nfs_boot_sendrecv(so, &sin, NULL, mreq, krpccheck, &mrep,
+	    &from, &xid, l);
 	if (error)
 		goto out;
 
 	/* m_pullup() was done in krpccheck() */
-	reply = mtod(m, struct rpc_reply *);
+	reply = mtod(mrep, struct rpc_reply *);
 
 	/* Was RPC accepted? (authorization OK) */
 	if (reply->rp_astatus != 0) {
@@ -379,10 +381,11 @@ krpc_call(struct sockaddr_in *sa, u_int prog, u_int vers, u_int func, struct mbu
 		len += fxdr_unsigned(u_int32_t, reply->rp_auth.authlen);
 		len = (len + 3) & ~3; /* XXX? */
 	}
-	m_adj(m, len);
+	m_adj(mrep, len);
 
-	/* result */
-	*data = m;
+	/* Return the reply and source address. */
+	*data = mrep;
+	mrep = NULL;
 	if (from_p && error == 0) {
 		*from_p = from;
 		from = NULL;
@@ -390,6 +393,7 @@ krpc_call(struct sockaddr_in *sa, u_int prog, u_int vers, u_int func, struct mbu
 
  out:
 	m_freem(mreq);
+	m_freem(mrep);
 	m_freem(from);
 	soclose(so);
 	return error;
