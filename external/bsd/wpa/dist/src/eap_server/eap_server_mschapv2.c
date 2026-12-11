@@ -135,8 +135,8 @@ static struct wpabuf * eap_mschapv2_build_challenge(
 		wpabuf_put_data(req, data->auth_challenge, CHALLENGE_LEN);
 	else
 		wpabuf_put(req, CHALLENGE_LEN);
-	wpa_hexdump(MSG_MSGDUMP, "EAP-MSCHAPV2: Challenge",
-		    data->auth_challenge, CHALLENGE_LEN);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-MSCHAPV2: Challenge",
+			data->auth_challenge, CHALLENGE_LEN);
 	wpabuf_put_data(req, sm->cfg->server_id, sm->cfg->server_id_len);
 
 	return req;
@@ -329,9 +329,10 @@ static void eap_mschapv2_process_response(struct eap_sm *sm,
 			   "Peer-Challenge");
 		peer_challenge = data->peer_challenge;
 	}
-	wpa_hexdump(MSG_MSGDUMP, "EAP-MSCHAPV2: Peer-Challenge",
-		    peer_challenge, 16);
-	wpa_hexdump(MSG_MSGDUMP, "EAP-MSCHAPV2: NT-Response", nt_response, 24);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-MSCHAPV2: Peer-Challenge",
+			peer_challenge, 16);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-MSCHAPV2: NT-Response",
+			nt_response, 24);
 	wpa_printf(MSG_MSGDUMP, "EAP-MSCHAPV2: Flags 0x%x", flags);
 	wpa_hexdump_ascii(MSG_MSGDUMP, "EAP-MSCHAPV2: Name", name, name_len);
 
@@ -446,7 +447,8 @@ static void eap_mschapv2_process_response(struct eap_sm *sm,
 		wpa_hexdump_key(MSG_DEBUG, "EAP-MSCHAPV2: Derived Master Key",
 				data->master_key, MSCHAPV2_KEY_LEN);
 	} else {
-		wpa_hexdump(MSG_MSGDUMP, "EAP-MSCHAPV2: Expected NT-Response",
+		wpa_hexdump_key(MSG_MSGDUMP,
+				"EAP-MSCHAPV2: Expected NT-Response",
 			    expected, 24);
 		wpa_printf(MSG_DEBUG, "EAP-MSCHAPV2: Invalid NT-Response");
 		data->state = FAILURE_REQ;

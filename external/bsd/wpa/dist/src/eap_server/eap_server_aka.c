@@ -39,7 +39,7 @@ struct eap_aka_data {
 	char *next_pseudonym;
 	char *next_reauth_id;
 	u16 counter;
-	struct eap_sim_reauth *reauth;
+	bool reauth;
 	int auts_reported; /* whether the current AUTS has been reported to the
 			    * eap_sim_db */
 	u16 notification;
@@ -93,6 +93,14 @@ static int eap_aka_check_identity_reauth(struct eap_sm *sm,
 					 struct eap_aka_data *data,
 					 const char *username)
 {
+	u16 counter;
+	u8 mk[EAP_SIM_MK_LEN];
+	u8 k_encr[EAP_SIM_K_ENCR_LEN];
+	u8 k_aut[EAP_AKA_PRIME_K_AUT_LEN];
+	u8 k_re[EAP_AKA_PRIME_K_RE_LEN];
+	char *permanent;
+	int ret = -1;
+
 	if (data->eap_method == EAP_TYPE_AKA_PRIME &&
 	    username[0] != EAP_AKA_PRIME_REAUTH_ID_PREFIX)
 		return 0;
@@ -101,54 +109,61 @@ static int eap_aka_check_identity_reauth(struct eap_sm *sm,
 		return 0;
 
 	wpa_printf(MSG_DEBUG, "EAP-AKA: Reauth username '%s'", username);
-	data->reauth = eap_sim_db_get_reauth_entry(sm->cfg->eap_sim_db_priv,
-						   username);
-	if (data->reauth == NULL) {
+	if (eap_sim_db_get_reauth_entry(sm->cfg->eap_sim_db_priv,
+					username, &permanent, &counter,
+					mk, k_encr, k_aut, k_re) < 0) {
 		wpa_printf(MSG_DEBUG, "EAP-AKA: Unknown reauth identity - "
 			   "request full auth identity");
 		/* Remain in IDENTITY state for another round */
+		data->reauth = false;
 		return 0;
 	}
+	data->reauth = true;
 
-	if (data->reauth->counter > sm->cfg->eap_sim_aka_fast_reauth_limit) {
+	if (counter > sm->cfg->eap_sim_aka_fast_reauth_limit) {
 		wpa_printf(MSG_DEBUG,
 			   "EAP-AKA: Too many fast re-authentication attemps - fall back to full authentication");
 		if (sm->cfg->eap_sim_id & 0x04) {
 			wpa_printf(MSG_DEBUG,
 				   "EAP-AKA: Permanent identity recognized - skip AKA-Identity exchange");
-			os_strlcpy(data->permanent, data->reauth->permanent,
+			os_strlcpy(data->permanent, permanent,
 				   sizeof(data->permanent));
-			os_strlcpy(sm->sim_aka_permanent,
-				   data->reauth->permanent,
+			os_strlcpy(sm->sim_aka_permanent, permanent,
 				   sizeof(sm->sim_aka_permanent));
 			eap_sim_db_remove_reauth(sm->cfg->eap_sim_db_priv,
-						 data->reauth);
-			data->reauth = NULL;
+						 permanent);
+			data->reauth = false;
 			eap_aka_fullauth(sm, data);
-			return 1;
+			ret = 1;
+			goto out;
 		}
-		return 0;
+		ret = 0;
+		goto out;
 	}
 
 	wpa_printf(MSG_DEBUG,
 		   "EAP-AKA: Using fast re-authentication (counter=%d)",
-		   data->reauth->counter);
-	os_strlcpy(data->permanent, data->reauth->permanent,
-		   sizeof(data->permanent));
-	data->counter = data->reauth->counter;
+		   counter);
+	os_strlcpy(data->permanent, permanent, sizeof(data->permanent));
+	data->counter = counter;
 	if (data->eap_method == EAP_TYPE_AKA_PRIME) {
-		os_memcpy(data->k_encr, data->reauth->k_encr,
-			  EAP_SIM_K_ENCR_LEN);
-		os_memcpy(data->k_aut, data->reauth->k_aut,
-			  EAP_AKA_PRIME_K_AUT_LEN);
-		os_memcpy(data->k_re, data->reauth->k_re,
-			  EAP_AKA_PRIME_K_RE_LEN);
+		os_memcpy(data->k_encr, k_encr, EAP_SIM_K_ENCR_LEN);
+		os_memcpy(data->k_aut, k_aut, EAP_AKA_PRIME_K_AUT_LEN);
+		os_memcpy(data->k_re, k_re, EAP_AKA_PRIME_K_RE_LEN);
 	} else {
-		os_memcpy(data->mk, data->reauth->mk, EAP_SIM_MK_LEN);
+		os_memcpy(data->mk, mk, EAP_SIM_MK_LEN);
 	}
 
 	eap_aka_state(data, REAUTH);
-	return 1;
+	ret = 1;
+out:
+	forced_memzero(mk, sizeof(mk));
+	forced_memzero(k_encr, sizeof(k_encr));
+	forced_memzero(k_aut, sizeof(k_aut));
+	forced_memzero(k_re, sizeof(k_re));
+	os_free(permanent);
+
+	return ret;
 }
 
 
@@ -936,7 +951,7 @@ static void eap_aka_fullauth(struct eap_sm *sm, struct eap_aka_data *data)
 	}
 #endif /* EAP_SERVER_AKA_PRIME */
 
-	data->reauth = NULL;
+	data->reauth = false;
 	data->counter = 0; /* reset re-auth counter since this is full auth */
 
 	if (res != 0) {
@@ -1254,8 +1269,8 @@ static void eap_aka_process_reauth(struct eap_sm *sm,
 		data->next_reauth_id = NULL;
 	} else {
 		eap_sim_db_remove_reauth(sm->cfg->eap_sim_db_priv,
-					 data->reauth);
-		data->reauth = NULL;
+					 data->permanent);
+		data->reauth = false;
 	}
 
 	return;
@@ -1263,8 +1278,8 @@ static void eap_aka_process_reauth(struct eap_sm *sm,
 fail:
 	data->notification = EAP_SIM_GENERAL_FAILURE_BEFORE_AUTH;
 	eap_aka_state(data, NOTIFICATION);
-	eap_sim_db_remove_reauth(sm->cfg->eap_sim_db_priv, data->reauth);
-	data->reauth = NULL;
+	eap_sim_db_remove_reauth(sm->cfg->eap_sim_db_priv, data->permanent);
+	data->reauth = false;
 	os_free(decrypted);
 }
 

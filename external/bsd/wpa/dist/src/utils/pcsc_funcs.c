@@ -341,7 +341,7 @@ static int scard_parse_fsp_templ(unsigned char *buf, size_t buf_len,
 		case USIM_TLV_PIN_STATUS_TEMPLATE:
 			wpa_hexdump(MSG_MSGDUMP, "SCARD: PIN Status Template "
 				    "DO TLV", pos, len);
-			if (len >= 2 && pos[0] == USIM_PS_DO_TAG &&
+			if (len >= 3 && pos[0] == USIM_PS_DO_TAG &&
 			    pos[1] >= 1 && ps_do) {
 				wpa_printf(MSG_DEBUG, "SCARD: PS_DO=0x%02x",
 					   pos[2]);
@@ -793,8 +793,8 @@ static long scard_transmit(struct scard_data *scard,
 			    NULL, _recv, &rlen);
 	*recv_len = rlen;
 	if (ret == SCARD_S_SUCCESS) {
-		wpa_hexdump(MSG_DEBUG, "SCARD: scard_transmit: recv",
-			    _recv, rlen);
+		wpa_hexdump_key(MSG_DEBUG, "SCARD: scard_transmit: recv",
+				_recv, rlen);
 	} else {
 		wpa_printf(MSG_WARNING, "SCARD: SCardTransmit failed "
 			   "(err=0x%lx)", ret);
@@ -1310,8 +1310,8 @@ int scard_gsm_auth(struct scard_data *scard, const unsigned char *_rand,
 		os_memcpy(kc, buf + 6, 8);
 	}
 
-	wpa_hexdump(MSG_DEBUG, "SCARD: GSM auth - SRES", sres, 4);
-	wpa_hexdump(MSG_DEBUG, "SCARD: GSM auth - Kc", kc, 8);
+	wpa_hexdump_key(MSG_DEBUG, "SCARD: GSM auth - SRES", sres, 4);
+	wpa_hexdump_key(MSG_DEBUG, "SCARD: GSM auth - Kc", kc, 8);
 
 	return 0;
 }
@@ -1371,7 +1371,8 @@ int scard_umts_auth(struct scard_data *scard, const unsigned char *_rand,
 		return -1;
 
 	if (len <= sizeof(resp))
-		wpa_hexdump(MSG_DEBUG, "SCARD: UMTS alg response", resp, len);
+		wpa_hexdump_key(MSG_DEBUG, "SCARD: UMTS alg response",
+				resp, len);
 
 	if (len == 2 && resp[0] == 0x98 && resp[1] == 0x62) {
 		wpa_printf(MSG_WARNING, "SCARD: UMTS auth failed - "
@@ -1390,7 +1391,7 @@ int scard_umts_auth(struct scard_data *scard, const unsigned char *_rand,
 	if (ret != SCARD_S_SUCCESS || len > sizeof(buf))
 		return -1;
 
-	wpa_hexdump(MSG_DEBUG, "SCARD: UMTS get response result", buf, len);
+	wpa_hexdump_key(MSG_DEBUG, "SCARD: UMTS get response result", buf, len);
 	if (len >= 2 + AKA_AUTS_LEN && buf[0] == 0xdc &&
 	    buf[1] == AKA_AUTS_LEN) {
 		wpa_printf(MSG_DEBUG, "SCARD: UMTS Synchronization-Failure");
@@ -1409,7 +1410,7 @@ int scard_umts_auth(struct scard_data *scard, const unsigned char *_rand,
 		*res_len = *pos++;
 		os_memcpy(res, pos, *res_len);
 		pos += *res_len;
-		wpa_hexdump(MSG_DEBUG, "SCARD: RES", res, *res_len);
+		wpa_hexdump_key(MSG_DEBUG, "SCARD: RES", res, *res_len);
 
 		/* CK */
 		if (pos[0] != CK_LEN || CK_LEN > end - pos) {
@@ -1419,7 +1420,7 @@ int scard_umts_auth(struct scard_data *scard, const unsigned char *_rand,
 		pos++;
 		os_memcpy(ck, pos, CK_LEN);
 		pos += CK_LEN;
-		wpa_hexdump(MSG_DEBUG, "SCARD: CK", ck, CK_LEN);
+		wpa_hexdump_key(MSG_DEBUG, "SCARD: CK", ck, CK_LEN);
 
 		/* IK */
 		if (pos[0] != IK_LEN || IK_LEN > end - pos) {
@@ -1429,12 +1430,12 @@ int scard_umts_auth(struct scard_data *scard, const unsigned char *_rand,
 		pos++;
 		os_memcpy(ik, pos, IK_LEN);
 		pos += IK_LEN;
-		wpa_hexdump(MSG_DEBUG, "SCARD: IK", ik, IK_LEN);
+		wpa_hexdump_key(MSG_DEBUG, "SCARD: IK", ik, IK_LEN);
 
 		if (end > pos) {
-			wpa_hexdump(MSG_DEBUG,
-				    "SCARD: Ignore extra data in end",
-				    pos, end - pos);
+			wpa_hexdump_key(MSG_DEBUG,
+					"SCARD: Ignore extra data in end",
+					pos, end - pos);
 		}
 
 		return 0;

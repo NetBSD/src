@@ -61,7 +61,7 @@ xml_node_t * get_node_uri(struct xml_node_ctx *ctx, xml_node_t *root,
 
 
 static xml_node_t * get_node_iter(struct xml_node_ctx *ctx,
-				  xml_node_t *root, const char *path)
+				  xml_node_t *root, char *path)
 {
 	char *end;
 	xml_node_t *node;
@@ -362,7 +362,7 @@ static xml_node_t * add_mo_node(struct xml_node_ctx *ctx, xml_node_t *root,
 		parent = get_node_uri(ctx, root, uri);
 		xml_node_get_text_free(ctx, path);
 		if (parent == NULL) {
-			printf("Could not find URI '%s'\n", uri);
+			printf("Could not find URI\n");
 			xml_node_get_text_free(ctx, nodename);
 			xml_node_get_text_free(ctx, value);
 			return NULL;
@@ -437,35 +437,4 @@ xml_node_t * tnds_to_mo(struct xml_node_ctx *ctx, xml_node_t *tnds)
 	if (!node)
 		return NULL;
 	return tnds_to_mo_iter(ctx, NULL, node, NULL);
-}
-
-
-xml_node_t * soap_build_envelope(struct xml_node_ctx *ctx, xml_node_t *node)
-{
-	xml_node_t *envelope, *body;
-	xml_namespace_t *ns;
-
-	envelope = xml_node_create_root(
-		ctx, "http://www.w3.org/2003/05/soap-envelope", "soap12", &ns,
-		"Envelope");
-	if (envelope == NULL)
-		return NULL;
-	body = xml_node_create(ctx, envelope, ns, "Body");
-	xml_node_add_child(ctx, body, node);
-	return envelope;
-}
-
-
-xml_node_t * soap_get_body(struct xml_node_ctx *ctx, xml_node_t *soap)
-{
-	xml_node_t *body, *child;
-
-	body = get_node_uri(ctx, soap, "Envelope/Body");
-	if (body == NULL)
-		return NULL;
-	xml_node_for_each_child(ctx, child, body) {
-		xml_node_for_each_check(ctx, child);
-		return child;
-	}
-	return NULL;
 }

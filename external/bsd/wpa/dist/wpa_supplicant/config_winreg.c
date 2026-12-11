@@ -447,7 +447,7 @@ static int wpa_config_read_networks(struct wpa_config *config, HKEY hk)
 
 
 struct wpa_config * wpa_config_read(const char *name, struct wpa_config *cfgp,
-				    bool ro)
+				    bool ro, bool show_details)
 {
 	TCHAR buf[256];
 	int errors = 0;
@@ -1015,6 +1015,9 @@ int wpa_config_write(const char *name, struct wpa_config *config)
 	struct wpa_ssid *ssid;
 	struct wpa_config_blob *blob;
 	int id;
+
+	if (!name)
+		return -1;
 
 	wpa_printf(MSG_DEBUG, "Writing configuration file '%s'", name);
 

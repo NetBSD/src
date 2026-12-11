@@ -473,6 +473,8 @@ static void list_session_enum_cb(struct fst_group *g, struct fst_session *s,
 	int ret;
 
 	ret = os_snprintf(c->buf, c->buflen, " %u", fst_session_get_id(s));
+	if (os_snprintf_error(c->buflen, ret))
+		return;
 
 	c->buf += ret;
 	c->buflen -= ret;
@@ -484,6 +486,7 @@ static int list_sessions(const char *group_id, char *buf, size_t buflen)
 {
 	struct list_sessions_cb_ctx ctx;
 	struct fst_group *g;
+	int res;
 
 	g = get_fst_group_by_id(group_id);
 	if (!g) {
@@ -498,7 +501,9 @@ static int list_sessions(const char *group_id, char *buf, size_t buflen)
 
 	fst_session_enum(g, list_session_enum_cb, &ctx);
 
-	ctx.reply_len += os_snprintf(buf + ctx.reply_len, ctx.buflen, "\n");
+	res = os_snprintf(buf + ctx.reply_len, ctx.buflen, "\n");
+	if (!os_snprintf_error(ctx.buflen, res))
+		ctx.reply_len += res;
 
 	return ctx.reply_len;
 }

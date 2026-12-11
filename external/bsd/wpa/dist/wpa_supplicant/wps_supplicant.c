@@ -148,7 +148,7 @@ int wpas_wps_eapol_cb(struct wpa_supplicant *wpa_s)
 
 		wpa_printf(MSG_DEBUG, "WPS: Checking whether fast association "
 			   "without a new scan can be used");
-		bss = wpa_supplicant_pick_network(wpa_s, &ssid);
+		bss = wpa_supplicant_pick_network(wpa_s, &ssid, true);
 		if (bss) {
 			struct wpabuf *wps;
 			struct wps_parse_attr attr;
@@ -226,7 +226,7 @@ static void wpas_wps_security_workaround(struct wpa_supplicant *wpa_s,
 
 	wpa_printf(MSG_DEBUG, "WPS: AP found from BSS table");
 
-	ie = wpa_bss_get_ie(bss, WLAN_EID_RSN);
+	ie = wpa_bss_get_rsne(wpa_s, bss, ssid, false);
 	if (ie && wpa_parse_wpa_ie(ie, 2 + ie[1], &adv) == 0) {
 		wpa2 = 1;
 		if (adv.pairwise_cipher & WPA_CIPHER_CCMP)
@@ -389,14 +389,14 @@ static int wpa_supplicant_wps_cred(void *ctx,
 		if (buf) {
 			wpa_snprintf_hex(buf, blen,
 					 cred->cred_attr, cred->cred_attr_len);
-			wpa_msg(wpa_s, MSG_INFO, "%s%s",
-				WPS_EVENT_CRED_RECEIVED, buf);
+			wpa_msg_ctrl(wpa_s, MSG_INFO, "%s%s",
+				     WPS_EVENT_CRED_RECEIVED, buf);
 			os_free(buf);
 		}
 
 		wpas_notify_wps_credential(wpa_s, cred);
 	} else
-		wpa_msg(wpa_s, MSG_INFO, WPS_EVENT_CRED_RECEIVED);
+		wpa_msg_ctrl(wpa_s, MSG_INFO, WPS_EVENT_CRED_RECEIVED);
 
 	wpa_hexdump_key(MSG_DEBUG, "WPS: Received Credential attribute",
 			cred->cred_attr, cred->cred_attr_len);
@@ -1375,7 +1375,7 @@ int wpas_wps_cancel(struct wpa_supplicant *wpa_s)
 		wpa_printf(MSG_DEBUG, "WPS: Cancel operation - cancel scan");
 		wpa_supplicant_cancel_scan(wpa_s);
 		wpas_clear_wps(wpa_s);
-	} else if (wpa_s->wpa_state >= WPA_ASSOCIATED) {
+	} else if (wpa_s->wpa_state >= WPA_ASSOCIATING) {
 		wpa_printf(MSG_DEBUG, "WPS: Cancel operation - "
 			   "deauthenticate");
 		wpa_s->own_disconnect_req = 1;
@@ -1709,6 +1709,7 @@ void wpas_wps_deinit(struct wpa_supplicant *wpa_s)
 #endif /* CONFIG_WPS_ER */
 
 	wps_registrar_deinit(wpa_s->wps->registrar);
+	dh5_free(wpa_s->wps->dh_ctx);
 	wpabuf_free(wpa_s->wps->dh_pubkey);
 	wpabuf_free(wpa_s->wps->dh_privkey);
 	wpabuf_free(wpa_s->wps->dev.vendor_ext_m1);
@@ -2523,7 +2524,7 @@ static int wpas_wps_nfc_tag_process(struct wpa_supplicant *wpa_s,
 {
 	struct wps_parse_attr attr;
 
-	wpa_hexdump_buf(MSG_DEBUG, "WPS: Received NFC tag payload", wps);
+	wpa_hexdump_buf_key(MSG_DEBUG, "WPS: Received NFC tag payload", wps);
 
 	if (wps_parse_msg(wps, &attr)) {
 		wpa_printf(MSG_DEBUG, "WPS: Ignore invalid data from NFC tag");
@@ -2693,7 +2694,7 @@ static int wpas_wps_nfc_rx_handover_sel(struct wpa_supplicant *wpa_s,
 		return -1;
 	wpa_printf(MSG_DEBUG, "WPS: Received application/vnd.wfa.wsc "
 		   "payload from NFC connection handover");
-	wpa_hexdump_buf(MSG_DEBUG, "WPS: NFC payload", wps);
+	wpa_hexdump_buf_key(MSG_DEBUG, "WPS: NFC payload", wps);
 	if (wpabuf_len(wps) < 2) {
 		wpa_printf(MSG_DEBUG, "WPS: Too short Wi-Fi Handover Select "
 			   "Message");
@@ -2708,13 +2709,13 @@ static int wpas_wps_nfc_rx_handover_sel(struct wpa_supplicant *wpa_s,
 	}
 	pos += 2;
 
-	wpa_hexdump(MSG_DEBUG,
-		    "WPS: WSC attributes in Wi-Fi Handover Select Message",
-		    pos, wsc_len);
+	wpa_hexdump_key(MSG_DEBUG,
+			"WPS: WSC attributes in Wi-Fi Handover Select Message",
+			pos, wsc_len);
 	if (wsc_len < wpabuf_len(wps) - 2) {
-		wpa_hexdump(MSG_DEBUG,
-			    "WPS: Ignore extra data after WSC attributes",
-			    pos + wsc_len, wpabuf_len(wps) - 2 - wsc_len);
+		wpa_hexdump_key(MSG_DEBUG,
+				"WPS: Ignore extra data after WSC attributes",
+				pos + wsc_len, wpabuf_len(wps) - 2 - wsc_len);
 	}
 
 	wpabuf_set(&msg, pos, wsc_len);
@@ -2779,8 +2780,8 @@ static int wpas_wps_nfc_rx_handover_sel(struct wpa_supplicant *wpa_s,
 		}
 	}
 
-	wpa_hexdump(MSG_DEBUG, "WPS: Out-of-Band Device Password",
-		    attr.oob_dev_password, attr.oob_dev_password_len);
+	wpa_hexdump_key(MSG_DEBUG, "WPS: Out-of-Band Device Password",
+			attr.oob_dev_password, attr.oob_dev_password_len);
 	dev_pw_id = WPA_GET_BE16(attr.oob_dev_password +
 				 WPS_OOB_PUBKEY_HASH_LEN);
 	if (dev_pw_id != DEV_PW_NFC_CONNECTION_HANDOVER) {
@@ -2834,7 +2835,7 @@ int wpas_er_wps_nfc_report_handover(struct wpa_supplicant *wpa_s,
 		return -1;
 	wpa_printf(MSG_DEBUG, "WPS: Received application/vnd.wfa.wsc "
 		   "payload from NFC connection handover");
-	wpa_hexdump_buf(MSG_DEBUG, "WPS: NFC payload", wps);
+	wpa_hexdump_buf_key(MSG_DEBUG, "WPS: NFC payload", wps);
 	if (wpabuf_len(wps) < 2) {
 		wpa_printf(MSG_DEBUG, "WPS: Too short Wi-Fi Handover Request "
 			   "Message");
@@ -2849,13 +2850,13 @@ int wpas_er_wps_nfc_report_handover(struct wpa_supplicant *wpa_s,
 	}
 	pos += 2;
 
-	wpa_hexdump(MSG_DEBUG,
-		    "WPS: WSC attributes in Wi-Fi Handover Request Message",
-		    pos, wsc_len);
+	wpa_hexdump_key(MSG_DEBUG,
+			"WPS: WSC attributes in Wi-Fi Handover Request Message",
+			pos, wsc_len);
 	if (wsc_len < wpabuf_len(wps) - 2) {
-		wpa_hexdump(MSG_DEBUG,
-			    "WPS: Ignore extra data after WSC attributes",
-			    pos + wsc_len, wpabuf_len(wps) - 2 - wsc_len);
+		wpa_hexdump_key(MSG_DEBUG,
+				"WPS: Ignore extra data after WSC attributes",
+				pos + wsc_len, wpabuf_len(wps) - 2 - wsc_len);
 	}
 
 	wpabuf_set(&msg, pos, wsc_len);
@@ -2883,8 +2884,8 @@ int wpas_er_wps_nfc_report_handover(struct wpa_supplicant *wpa_s,
 
 	wpa_hexdump(MSG_DEBUG, "WPS: UUID-E", attr.uuid_e, WPS_UUID_LEN);
 
-	wpa_hexdump(MSG_DEBUG, "WPS: Out-of-Band Device Password",
-		    attr.oob_dev_password, attr.oob_dev_password_len);
+	wpa_hexdump_key(MSG_DEBUG, "WPS: Out-of-Band Device Password",
+			attr.oob_dev_password, attr.oob_dev_password_len);
 	dev_pw_id = WPA_GET_BE16(attr.oob_dev_password +
 				 WPS_OOB_PUBKEY_HASH_LEN);
 	if (dev_pw_id != DEV_PW_NFC_CONNECTION_HANDOVER) {

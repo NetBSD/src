@@ -175,6 +175,12 @@ static void fils_dhcp_handler(int sd, void *eloop_ctx, void *sock_ctx)
 	wpa_printf(MSG_DEBUG, "FILS: DHCP response from server %s:%d (len=%d)",
 		   inet_ntoa(addr.sin_addr), ntohs(addr.sin_port), (int) res);
 	wpa_hexdump(MSG_MSGDUMP, "FILS: HLP - DHCP server response", buf, res);
+	if (addr.sin_addr.s_addr != hapd->conf->dhcp_server.u.v4.s_addr ||
+	    ntohs(addr.sin_port) != hapd->conf->dhcp_server_port) {
+		wpa_printf(MSG_DEBUG,
+			   "FILS: Discard DHCP response from unexpected source");
+		return;
+	}
 	if ((size_t) res < sizeof(*dhcp))
 		return;
 	dhcp = (struct dhcp_data *) buf;

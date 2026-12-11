@@ -352,7 +352,8 @@ static int eap_tlv_add_cryptobinding(struct eap_sm *sm,
 	wpabuf_put_u8(buf, 1); /* SubType: 0 = Request, 1 = Response */
 	wpabuf_put_data(buf, data->binding_nonce, 32); /* Nonce */
 	mac = wpabuf_put(buf, 20); /* Compound_MAC */
-	wpa_hexdump(MSG_MSGDUMP, "EAP-PEAP: Compound_MAC CMK", data->cmk, 20);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-PEAP: Compound_MAC CMK",
+			data->cmk, 20);
 	wpa_hexdump(MSG_MSGDUMP, "EAP-PEAP: Compound_MAC data 1",
 		    addr[0], len[0]);
 	wpa_hexdump(MSG_MSGDUMP, "EAP-PEAP: Compound_MAC data 2",
@@ -512,7 +513,7 @@ static int eap_tlv_process(struct eap_sm *sm, struct eap_peap_data *data,
 	pos = eap_hdr_validate(EAP_VENDOR_IETF, EAP_TYPE_TLV, req, &left);
 	if (pos == NULL)
 		return -1;
-	wpa_hexdump(MSG_DEBUG, "EAP-TLV: Received TLVs", pos, left);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-TLV: Received TLVs", pos, left);
 	while (left >= 4) {
 		mandatory = !!(pos[0] & 0x80);
 		tlv_type = WPA_GET_BE16(pos) & 0x3fff;
@@ -843,8 +844,8 @@ static int eap_peap_decrypt(struct eap_sm *sm, struct eap_peap_data *data,
 	}
 
 continue_req:
-	wpa_hexdump_buf(MSG_DEBUG, "EAP-PEAP: Decrypted Phase 2 EAP",
-			in_decrypted);
+	wpa_hexdump_buf_key(MSG_DEBUG, "EAP-PEAP: Decrypted Phase 2 EAP",
+			    in_decrypted);
 
 	hdr = wpabuf_mhead(in_decrypted);
 	if (wpabuf_len(in_decrypted) == 5 && hdr->code == EAP_CODE_REQUEST &&
@@ -1332,8 +1333,8 @@ static u8 * eap_peap_getKey(struct eap_sm *sm, void *priv, size_t *len)
 		}
 		wpa_hexdump_key(MSG_DEBUG, "EAP-PEAP: CSK", csk, sizeof(csk));
 		os_memcpy(key, csk, EAP_TLS_KEY_LEN);
-		wpa_hexdump(MSG_DEBUG, "EAP-PEAP: Derived key",
-			    key, EAP_TLS_KEY_LEN);
+		wpa_hexdump_key(MSG_DEBUG, "EAP-PEAP: Derived key",
+				key, EAP_TLS_KEY_LEN);
 		forced_memzero(csk, sizeof(csk));
 	} else
 		os_memcpy(key, data->key_data, EAP_TLS_KEY_LEN);

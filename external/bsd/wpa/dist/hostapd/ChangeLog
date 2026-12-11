@@ -1,5 +1,76 @@
 ChangeLog for hostapd
 
+2026-12-07 - v2.12.2
+	* fix a likely theoretical case of use of freed memory in group key
+	  rekeying
+	* fix bounds checking in MACsec/PAE message debug printing
+	* reduce debug logging of sensitive information without -K on the
+	  command line
+	* fix various security issues in testing tools
+	  (only applicable with CONFIG_OPTIONS_TESTING=y, EAP-SIM DB, and
+	  hlr_auc_gw)
+
+2026-12-02 - v2.12.1
+	* EAP-TTLS: fix bounds checking for AVPs to avoid reading beyond the
+	  end of a buffer, fix a potential double free on unexpected
+	  EAP-Message AVPs
+	* RADIUS: fix an issue in Message-Authenticator validation that could
+	  result in process termination on receiving a malformed message
+	* fix parsing of link reconfiguration to avoid reading beyond the end
+	  of a buffer
+	* fix off-by-one out-of-bounds read in NAN USD frame parsing
+	* EAP-PEAP: fix bounds checking for SoH TLV, fix key derivation with
+	  TLS 1.3 cryptobinding
+	* fix SAE-PK KEK derivation for groups 20 and 21
+	* fix SAE password tracking for cases where STAs change the password
+	  they use
+	* fix RSN overriding to not require RSN Selection element when a STA
+	  uses the SNonce cookie
+	* fix FT resource request processing to avoid cass that could end up
+	  writing beyond the end of a buffer
+	* fix FT VLAN ID determination with ft_psk_generate_local=1
+	* fix DPP PKEX processing to not read beyond the buffer
+	* fix DPP-over-TCP cases that could result in using freed memory or
+	  dereferencing a NULL pointer
+	* limit PMKSA caching to cases that use the same AKMP as the one that
+	  was used when the PMKSA was created
+	* clear FT PMK-R0/R1 cache entries on RADIUS DAS disconnect
+	* use the newer wolfSSL API for EAP-FAST ticket handling
+	* fix Session-Identifier derivation for EAP-SAKE
+	* fix per-STA random IGTK generation for GTK/IGTK-disabled cases to
+	  not use uninitialized stack memory
+	* various other security improvements and hardening, and general fixes
+
+2026-08-07 - v2.12
+	* support RSN overriding (e.g., WPA3-Personal Compatibility Mode)
+	* EHT/IEEE 802.11be/Wi-Fi 7
+	  - more complete support
+	  - fix message validation issues that could enable DoS attacks
+	  - fix group key rekeying
+	* enable SAE group 20 by default if SAE-EXT-KEY is enabled
+	* reject unexpected SAE password identifier to avoid DoS attack against
+	  a specific STA
+	* mandate use of SAE H2E when using password identifiers
+	* assign VLAN when using SAE with PMKSA caching
+	* support SPP A-MSDU negotiation
+	* support IEEE 802.11bi functionality
+	  - changing SAE password identifiers
+	  - EPPKE
+	  - IEEE 802.1X/EAP in Authentication frames
+	  - Association frame encryption
+	  - PMKID privacy
+	* remove the driver interface for now obsolete Host AP driver
+	* remove the driver interface for now obsolete Atheros WEXT interface
+	* move supported, basic, and Beacon TX rate configuration to be at BSS
+	  level instead of per-radio for all BSSs
+	* fix various issues in Multiple-BSSID functionality
+	* support OpenSSL 3.0 API changes
+	* EAP-TEAP: protocol changes based on RFC 9930; this is not compatible
+	  with previous versions
+	* support Automated Frequency Coordination (AFC) on the 6 GHz band
+	* improve GAS/ANQP processing to support larger ANQP responses
+	* a large number of other fixes, cleanup, and extensions
+
 2024-07-20 - v2.11
 	* Wi-Fi Easy Connect
 	  - add support for DPP release 3

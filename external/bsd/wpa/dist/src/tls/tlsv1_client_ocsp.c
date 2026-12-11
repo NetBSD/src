@@ -614,16 +614,16 @@ tls_process_basic_ocsp_response(struct tlsv1_client *conn,
 		}
 	}
 
+	if (x509_check_signature(signer, &alg, sign_value, sign_value_len,
+				 resp_data_signed, resp_data_signed_len) < 0) {
+		wpa_printf(MSG_DEBUG, "OCSP: Invalid signature");
+		goto fail;
+	}
+
 	x509_free_name(&name);
 	os_memset(&name, 0, sizeof(name));
 	x509_certificate_chain_free(certs);
 	certs = NULL;
-
-	if (x509_check_signature(signer, &alg, sign_value, sign_value_len,
-				 resp_data_signed, resp_data_signed_len) < 0) {
-		    wpa_printf(MSG_DEBUG, "OCSP: Invalid signature");
-		    return TLS_OCSP_INVALID;
-	}
 
 	res = tls_process_ocsp_responses(conn, srv_cert, issuer,
 					 responses, responses_len);

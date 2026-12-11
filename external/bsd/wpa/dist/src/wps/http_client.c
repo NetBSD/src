@@ -316,7 +316,7 @@ char * http_client_get_hdr_line(struct http_client *c, const char *tag)
 
 char * http_link_update(char *url, const char *base)
 {
-	char *n;
+	char *n, *p;
 	size_t len;
 	const char *pos;
 
@@ -326,6 +326,12 @@ char * http_link_update(char *url, const char *base)
 	if (url == NULL)
 		return NULL;
 
+	p = os_strchr(url, '\n');
+	if (p)
+		*p = '\0';
+	p = os_strchr(url, '\r');
+	if (p)
+		*p = '\0';
 	if (os_strncmp(url, "http://", 7) == 0)
 		return url; /* absolute link */
 

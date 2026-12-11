@@ -38,7 +38,11 @@ int wpa_command(const char *ifname, const char *cmd)
 	char buf[128];
 	size_t len;
 
-	printf("wpa_command(ifname='%s', cmd='%s')\n", ifname, cmd);
+	if (os_strncmp(cmd, "SET_CRED ", 9) == 0)
+		printf("wpa_command(ifname='%s', cmd='SET_CRED ...')\n",
+		       ifname);
+	else
+		printf("wpa_command(ifname='%s', cmd='%s')\n", ifname, cmd);
 	ctrl = wpa_open_ctrl(ifname);
 	if (ctrl == NULL)
 		return -1;

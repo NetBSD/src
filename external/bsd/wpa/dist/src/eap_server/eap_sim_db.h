@@ -64,23 +64,13 @@ int eap_sim_db_add_reauth_prime(struct eap_sim_db_data *data,
 const char * eap_sim_db_get_permanent(struct eap_sim_db_data *data,
 				      const char *pseudonym);
 
-struct eap_sim_reauth {
-	struct eap_sim_reauth *next;
-	char *permanent; /* Permanent username */
-	char *reauth_id; /* Fast re-authentication username */
-	u16 counter;
-	u8 mk[EAP_SIM_MK_LEN];
-	u8 k_encr[EAP_SIM_K_ENCR_LEN];
-	u8 k_aut[EAP_AKA_PRIME_K_AUT_LEN];
-	u8 k_re[EAP_AKA_PRIME_K_RE_LEN];
-};
-
-struct eap_sim_reauth *
-eap_sim_db_get_reauth_entry(struct eap_sim_db_data *data,
-			    const char *reauth_id);
+int eap_sim_db_get_reauth_entry(struct eap_sim_db_data *data,
+				const char *reauth_id,
+				char **permanent, u16 *counter, u8 *mk,
+				u8 *k_encr, u8 *k_aut, u8 *k_re);
 
 void eap_sim_db_remove_reauth(struct eap_sim_db_data *data,
-			      struct eap_sim_reauth *reauth);
+			      const char *permanent);
 
 int eap_sim_db_get_aka_auth(struct eap_sim_db_data *data, const char *username,
 			    u8 *_rand, u8 *autn, u8 *ik, u8 *ck,

@@ -1,5 +1,79 @@
 ChangeLog for wpa_supplicant
 
+2026-12-07 - v2.12.2
+	* fix an issue where stapled OCSP validation might use freed memory
+	  when using OpenSSL
+	* fix IEEE 802.11s mesh use of SAE to avoid process termination when
+	  processing unexpected message sequences
+	* fix bounds checking in wpa_priv
+	* fix bounds checking in PCSC reading of a SIM card
+	* fix bounds checking in MACsec/PAE message debug printing
+	* reduce debug logging of sensitive information without -K on the
+	  command line
+	* filter out more potentially sensitive commands from wpa_cli
+	  history file
+
+2026-12-02 - v2.12.1
+	* fix issues in SAE processing that could result in process
+	  termination or use of freed memory and double freeing a heap
+	  allocation
+	* fix beacon reporting to avoid cases that could result in an
+	  infinite loop or unbounded memory consumption
+	* EAP-TTLS: fix bounds checking for AVPs to avoid reading beyond the
+	  end of a buffer, fix a potential double free on unexpected
+	  EAP-Message AVPs
+	* fix parsing of group keys in WNM sleep mode exit
+	* restrict access and allowed locations for writing configuration
+	  files (see the new -x command line argument); this applies to both
+	  the main wpa_supplicant configuration file and EAP-FAST PAC file
+	* fix processing of P2PS ASP service queries to avoid reading beyond
+	  then end of a buffer
+	* fix SAE-PK KEK derivation for groups 20 and 21
+	* fix DPP PKEX processing to not read beyond the buffer
+	* fix cases where an unexpected DPP message could result in process
+	  termination in AP/P2P GO mode
+	* use the newer wolfSSL API for EAP-FAST ticket handling
+	* fix Wi-Fi Direct R2 use of PMKSA caches to avoid a sequence that
+	  could result in accessing out-of-bounds memory
+	* fix DPP-over-TCP cases that could result in using freed memory or
+	  dereferencing a NULL pointer
+	* fix a potential NULL pointer deferencing in PASN with unexpected
+	  wrapped FILS data contents
+	* fix Session-Identifier derivation for EAP-SAKE
+	* various other security improvements and hardening, and general fixes
+
+2026-08-07 - v2.12
+	* support RSN overriding (e.g., WPA3-Personal Compatibility Mode)
+	* improve BSS transition management support
+	* EHT/IEEE 802.11be/Wi-Fi 7
+	  - more complete support
+	  - fix message validation issues that could enable DoS attacks
+	* support Wi-Fi Direct R2
+	* support Wi-Fi Aware (add synchronized NAN; extend USD support)
+	* support Proximity Ranging
+	* support SPP A-MSDU negotiation
+	* support IEEE 802.11bi functionality
+	  - changing SAE password identifiers
+	  - EPPKE
+	  - IEEE 802.1X/EAP in Authentication frames
+	  - Association frame encryption
+	  - PMKID privacy
+	* enable layer 2/Wi-Fi multicast filtering for all networks (not
+	  just some Passpoint networks which enabled this before)
+	* wpa_gui: port to Qt6
+	* support OpenSSL 3.0 API changes
+	* EAP-TEAP: protocol changes based on RFC 9930; this is not compatible
+	  with previous versions
+	* maintain configuration file permissions when writing updated
+	  configuration
+	* add option to validate PKCS#11/OpenSC engine and module paths
+	* fix PMKSA caching to enforce network context to avoid misuse of
+	  unexpected PMKSA cache entries
+	* fix a potential DoS attack in SAE processing of an unexpected element
+	* fix incomplete bounds checking of mesh AMPE messages that could have
+	  resulted in DoS attacks and memory corruption
+	* a large number of other fixes, cleanup, and extensions
+
 2024-07-20 - v2.11
 	* Wi-Fi Easy Connect
 	  - add support for DPP release 3

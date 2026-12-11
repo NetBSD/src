@@ -129,7 +129,7 @@ void * aes_decrypt_init(const u8 *key, size_t len)
 int aes_decrypt(void *ctx, const u8 *crypt, u8 *plain)
 {
 	symmetric_key *skey = ctx;
-	return aes_ecb_encrypt(plain, (u8 *) crypt, skey) == CRYPT_OK ? 0 : -1;
+	return aes_ecb_decrypt(crypt, plain, skey) == CRYPT_OK ? 0 : -1;
 }
 
 
@@ -314,9 +314,6 @@ struct crypto_cipher * crypto_cipher_init(enum crypto_cipher_alg alg,
 		break;
 	case CRYPTO_CIPHER_ALG_DES:
 		idx = find_cipher("des");
-		break;
-	case CRYPTO_CIPHER_ALG_RC2:
-		idx = find_cipher("rc2");
 		break;
 	case CRYPTO_CIPHER_ALG_RC4:
 		idx = -1;

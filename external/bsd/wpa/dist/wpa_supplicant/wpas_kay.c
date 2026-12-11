@@ -249,6 +249,7 @@ int ieee802_1x_alloc_kay_sm(struct wpa_supplicant *wpa_s, struct wpa_ssid *ssid)
 				  ssid->macsec_replay_window,
 				  ssid->macsec_offload, ssid->macsec_port,
 				  ssid->mka_priority, ssid->macsec_csindex,
+				  ssid->macsec_icv_indicator,
 				  wpa_s->ifname, wpa_s->own_addr);
 	/* ieee802_1x_kay_init() frees kay_ctx on failure */
 	if (res == NULL)
@@ -359,15 +360,9 @@ void * ieee802_1x_notify_create_actor(struct wpa_supplicant *wpa_s,
 					EAP_EXCHANGE, false);
 
 fail:
-	if (msk) {
-		os_memset(msk, 0, sizeof(*msk));
-		os_free(msk);
-	}
+	bin_clear_free(msk, sizeof(*msk));
 	os_free(ckn);
-	if (cak) {
-		os_memset(cak, 0, sizeof(*cak));
-		os_free(cak);
-	}
+	bin_clear_free(cak, sizeof(*cak));
 
 	return res;
 }

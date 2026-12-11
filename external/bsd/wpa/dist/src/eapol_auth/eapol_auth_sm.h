@@ -47,7 +47,7 @@ struct eapol_auth_cb {
 	void (*aaa_send)(void *ctx, void *sta_ctx, const u8 *data,
 			 size_t datalen);
 	bool (*finished)(void *ctx, void *sta_ctx, int success, int preauth,
-			 int remediation, bool logoff);
+			 bool logoff);
 	int (*get_eap_user)(void *ctx, const u8 *identity, size_t identity_len,
 			    int phase2, struct eap_user *user);
 	int (*sta_entry_alive)(void *ctx, const u8 *addr);
@@ -79,5 +79,6 @@ int eapol_auth_eap_pending_cb(struct eapol_state_machine *sm, void *ctx);
 void eapol_auth_reauthenticate(struct eapol_state_machine *sm);
 int eapol_auth_set_conf(struct eapol_state_machine *sm, const char *param,
 			const char *value);
+void eapol_auth_restart_sm(struct eapol_state_machine *sm);
 
 #endif /* EAPOL_AUTH_SM_H */

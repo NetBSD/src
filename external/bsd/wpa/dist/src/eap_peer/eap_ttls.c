@@ -419,7 +419,8 @@ static int eap_ttls_phase2_request_eap_method(struct eap_sm *sm,
 
 	if (data->tnc_started) {
 		if (data->phase2_eap_type.vendor != EAP_VENDOR_IETF ||
-		    data->phase2_eap_type.method == EAP_TYPE_TNC) {
+		    data->phase2_eap_type.method == EAP_TYPE_TNC ||
+		    vendor != EAP_VENDOR_IETF || method != EAP_TYPE_TNC) {
 			wpa_printf(MSG_DEBUG, "EAP-TTLS: Unexpected EAP "
 				   "type %d for TNC", method);
 			return -1;
@@ -521,8 +522,8 @@ static int eap_ttls_phase2_request_eap(struct eap_sm *sm,
 	if (*resp == NULL)
 		return -1;
 
-	wpa_hexdump_buf(MSG_DEBUG, "EAP-TTLS: AVP encapsulate EAP Response",
-			*resp);
+	wpa_hexdump_buf_key(MSG_DEBUG, "EAP-TTLS: AVP encapsulate EAP Response",
+			    *resp);
 	return eap_ttls_avp_encapsulate(resp, RADIUS_ATTR_EAP_MESSAGE, 1);
 }
 
@@ -705,9 +706,9 @@ static int eap_ttls_phase2_request_mschap(struct eap_sm *sm,
 		wpa_hexdump_ascii_key(MSG_DEBUG, "EAP-TTLS: MSCHAP password",
 				      password, password_len);
 	}
-	wpa_hexdump(MSG_DEBUG, "EAP-TTLS: MSCHAP implicit challenge",
-		    challenge, EAP_TTLS_MSCHAP_CHALLENGE_LEN);
-	wpa_hexdump(MSG_DEBUG, "EAP-TTLS: MSCHAP response", pos, 24);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-TTLS: MSCHAP implicit challenge",
+			challenge, EAP_TTLS_MSCHAP_CHALLENGE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-TTLS: MSCHAP response", pos, 24);
 	pos += 24;
 	os_free(challenge);
 	AVP_PAD(buf, pos);
@@ -839,10 +840,10 @@ static int eap_ttls_phase2_request_chap(struct eap_sm *sm,
 			  identity, identity_len);
 	wpa_hexdump_ascii_key(MSG_DEBUG, "EAP-TTLS: CHAP password",
 			      password, password_len);
-	wpa_hexdump(MSG_DEBUG, "EAP-TTLS: CHAP implicit challenge",
-		    challenge, EAP_TTLS_CHAP_CHALLENGE_LEN);
-	wpa_hexdump(MSG_DEBUG, "EAP-TTLS: CHAP password",
-		    pos, EAP_TTLS_CHAP_PASSWORD_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-TTLS: CHAP implicit challenge",
+			challenge, EAP_TTLS_CHAP_CHALLENGE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-TTLS: CHAP password",
+			pos, EAP_TTLS_CHAP_PASSWORD_LEN);
 	pos += EAP_TTLS_CHAP_PASSWORD_LEN;
 	os_free(challenge);
 	AVP_PAD(buf, pos);
@@ -949,7 +950,9 @@ static int eap_ttls_parse_attr_eap(const u8 *dpos, size_t dlen,
 			return -1;
 		}
 		parse->eap_len = dlen;
-	} else {
+	} else if (dlen > 0) {
+		/* Do not call realloc() with size 0: it may free the buffer
+		 * and return NULL. */
 		u8 *neweap = os_realloc(parse->eapdata, parse->eap_len + dlen);
 		if (neweap == NULL) {
 			wpa_printf(MSG_WARNING, "EAP-TTLS: Failed to allocate "
@@ -972,6 +975,13 @@ static int eap_ttls_parse_avp(u8 *pos, size_t left,
 	u32 avp_code, avp_length, vendor_id = 0;
 	u8 avp_flags, *dpos;
 	size_t dlen;
+
+	if (left < sizeof(*avp)) {
+		wpa_printf(MSG_WARNING,
+			   "EAP-TTLS: Truncated AVP (left=%zu < %zu)",
+			   left, sizeof(*avp));
+		return -1;
+	}
 
 	avp = (struct ttls_avp *) pos;
 	avp_code = be_to_host32(avp->avp_code);
@@ -1061,7 +1071,8 @@ static int eap_ttls_parse_avps(struct wpabuf *in_decrypted,
 
 	pos = wpabuf_mhead(in_decrypted);
 	left = wpabuf_len(in_decrypted);
-	wpa_hexdump(MSG_DEBUG, "EAP-TTLS: Decrypted Phase 2 AVPs", pos, left);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-TTLS: Decrypted Phase 2 AVPs",
+			pos, left);
 	if (left < sizeof(struct ttls_avp)) {
 		wpa_printf(MSG_WARNING, "EAP-TTLS: Too short Phase 2 AVP frame"
 			   " len=%lu expected %lu or more - dropped",

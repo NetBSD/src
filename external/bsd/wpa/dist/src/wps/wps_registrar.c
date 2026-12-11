@@ -1459,9 +1459,11 @@ static int wps_build_r_hash(struct wps_data *wps, struct wpabuf *msg)
 
 	if (random_get_bytes(wps->snonce, 2 * WPS_SECRET_NONCE_LEN) < 0)
 		return -1;
-	wpa_hexdump(MSG_DEBUG, "WPS: R-S1", wps->snonce, WPS_SECRET_NONCE_LEN);
-	wpa_hexdump(MSG_DEBUG, "WPS: R-S2",
-		    wps->snonce + WPS_SECRET_NONCE_LEN, WPS_SECRET_NONCE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "WPS: R-S1", wps->snonce,
+			WPS_SECRET_NONCE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "WPS: R-S2",
+			wps->snonce + WPS_SECRET_NONCE_LEN,
+			WPS_SECRET_NONCE_LEN);
 
 	if (wps->dh_pubkey_e == NULL || wps->dh_pubkey_r == NULL) {
 		wpa_printf(MSG_DEBUG, "WPS: DH public keys not available for "

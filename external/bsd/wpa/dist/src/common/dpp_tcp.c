@@ -1,7 +1,7 @@
 /*
  * DPP over TCP
  * Copyright (c) 2019-2020, The Linux Foundation
- * Copyright (c) 2021-2022, Qualcomm Innovation Center, Inc.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * This software may be distributed under the terms of the BSD license.
  * See README for more details.
@@ -254,9 +254,11 @@ static void dpp_controller_gas_done(struct dpp_connection *conn)
 }
 
 
+/* Returns -2 or 2 if the connection has been deinitialized */
 static int dpp_tcp_send(struct dpp_connection *conn)
 {
 	int res;
+	int ret = 0;
 
 	if (!conn->msg_out) {
 		eloop_unregister_sock(conn->sock, EVENT_TYPE_WRITE);
@@ -270,7 +272,7 @@ static int dpp_tcp_send(struct dpp_connection *conn)
 		wpa_printf(MSG_DEBUG, "DPP: Failed to send buffer: %s",
 			   strerror(errno));
 		dpp_connection_remove(conn);
-		return -1;
+		return -2;
 	}
 
 	conn->msg_out_pos += res;
@@ -302,6 +304,7 @@ static int dpp_tcp_send(struct dpp_connection *conn)
 		    conn->tcp_msg_sent(conn->cb_ctx, conn->auth))
 			return 0;
 		dpp_connection_remove(conn);
+		ret = 2;
 	} else if (conn->auth && (conn->ctrl || conn->auth->configurator) &&
 		   conn->on_tcp_tx_complete_gas_done) {
 		dpp_controller_gas_done(conn);
@@ -310,13 +313,18 @@ static int dpp_tcp_send(struct dpp_connection *conn)
 		dpp_controller_auth_success(conn, 1);
 	}
 
-	return 0;
+	return ret;
 }
 
 
 static int dpp_tcp_send_msg(struct dpp_connection *conn,
-			    const struct wpabuf *msg)
+			    const struct wpabuf *msg, bool *conn_freed)
 {
+	int res;
+
+	if (conn_freed)
+		*conn_freed = false;
+
 	wpabuf_free(conn->msg_out);
 	conn->msg_out_pos = 0;
 	conn->msg_out = wpabuf_alloc(4 + wpabuf_len(msg) - 1);
@@ -326,7 +334,8 @@ static int dpp_tcp_send_msg(struct dpp_connection *conn,
 	wpabuf_put_data(conn->msg_out, wpabuf_head_u8(msg) + 1,
 			wpabuf_len(msg) - 1);
 
-	if (dpp_tcp_send(conn) == 1) {
+	res = dpp_tcp_send(conn);
+	if (res == 1) {
 		if (!conn->write_eloop) {
 			if (eloop_register_sock(conn->sock, EVENT_TYPE_WRITE,
 						dpp_conn_tx_ready,
@@ -335,6 +344,9 @@ static int dpp_tcp_send_msg(struct dpp_connection *conn,
 			conn->write_eloop = 1;
 		}
 	}
+
+	if (conn_freed && (res == -2 || res == 2))
+		*conn_freed = true;
 
 	return 0;
 }
@@ -357,7 +369,7 @@ static void dpp_controller_start_gas_client(struct dpp_connection *conn)
 		return;
 	}
 
-	dpp_tcp_send_msg(conn, buf);
+	dpp_tcp_send_msg(conn, buf, NULL);
 	wpabuf_free(buf);
 }
 
@@ -797,7 +809,7 @@ static int dpp_controller_rx_auth_req(struct dpp_connection *conn,
 				 conn->ctrl->configurator_params) < 0)
 		return -1;
 
-	return dpp_tcp_send_msg(conn, conn->auth->resp_msg);
+	return dpp_tcp_send_msg(conn, conn->auth->resp_msg, NULL);
 }
 
 
@@ -825,7 +837,7 @@ static int dpp_controller_rx_auth_resp(struct dpp_connection *conn,
 	}
 
 	conn->on_tcp_tx_complete_auth_ok = 1;
-	res = dpp_tcp_send_msg(conn, msg);
+	res = dpp_tcp_send_msg(conn, msg, NULL);
 	wpabuf_free(msg);
 	return res;
 }
@@ -953,7 +965,11 @@ static int dpp_controller_rx_presence_announcement(struct dpp_connection *conn,
 	u16 r_bootstrap_len;
 	struct dpp_bootstrap_info *peer_bi;
 	struct dpp_authentication *auth;
-	struct dpp_global *dpp = conn->ctrl->global;
+	struct dpp_global *dpp;
+
+	if (!conn->ctrl)
+		return 0;
+	dpp = conn->ctrl->global;
 
 	wpa_printf(MSG_DEBUG, "DPP: Presence Announcement");
 
@@ -989,7 +1005,7 @@ static int dpp_controller_rx_presence_announcement(struct dpp_connection *conn,
 	}
 
 	conn->auth = auth;
-	return dpp_tcp_send_msg(conn, conn->auth->req_msg);
+	return dpp_tcp_send_msg(conn, conn->auth->req_msg, NULL);
 }
 
 
@@ -1000,9 +1016,13 @@ static int dpp_controller_rx_reconfig_announcement(struct dpp_connection *conn,
 	const u8 *csign_hash, *fcgroup, *a_nonce, *e_id;
 	u16 csign_hash_len, fcgroup_len, a_nonce_len, e_id_len;
 	struct dpp_configurator *conf;
-	struct dpp_global *dpp = conn->ctrl->global;
+	struct dpp_global *dpp;
 	struct dpp_authentication *auth;
 	u16 group;
+
+	if (!conn->ctrl)
+		return 0;
+	dpp = conn->ctrl->global;
 
 	if (conn->auth) {
 		wpa_printf(MSG_DEBUG,
@@ -1051,7 +1071,7 @@ static int dpp_controller_rx_reconfig_announcement(struct dpp_connection *conn,
 	}
 
 	conn->auth = auth;
-	return dpp_tcp_send_msg(conn, auth->reconfig_req_msg);
+	return dpp_tcp_send_msg(conn, auth->reconfig_req_msg, NULL);
 }
 
 
@@ -1075,7 +1095,7 @@ static int dpp_controller_rx_reconfig_auth_resp(struct dpp_connection *conn,
 	if (!conf)
 		return -1;
 
-	res = dpp_tcp_send_msg(conn, conf);
+	res = dpp_tcp_send_msg(conn, conf, NULL);
 	wpabuf_free(conf);
 	return res;
 }
@@ -1119,7 +1139,7 @@ static int dpp_controller_rx_pkex_exchange_req(struct dpp_connection *conn,
 		return -1;
 	}
 
-	return dpp_tcp_send_msg(conn, conn->pkex->exchange_resp);
+	return dpp_tcp_send_msg(conn, conn->pkex->exchange_resp, NULL);
 }
 
 
@@ -1145,7 +1165,7 @@ static int dpp_controller_rx_pkex_exchange_resp(struct dpp_connection *conn,
 	}
 
 	wpa_printf(MSG_DEBUG, "DPP: Send PKEX Commit-Reveal Request");
-	res = dpp_tcp_send_msg(conn, msg);
+	res = dpp_tcp_send_msg(conn, msg, NULL);
 	wpabuf_free(msg);
 	return res;
 }
@@ -1156,9 +1176,11 @@ static int dpp_controller_rx_pkex_commit_reveal_req(struct dpp_connection *conn,
 						    const u8 *buf, size_t len)
 {
 	struct dpp_pkex *pkex = conn->pkex;
+	struct dpp_global *dpp = conn->global;
 	struct wpabuf *msg;
 	int res;
 	struct dpp_bootstrap_info *bi;
+	bool conn_freed;
 
 	wpa_printf(MSG_DEBUG, "DPP: PKEX Commit-Reveal Request");
 
@@ -1174,14 +1196,15 @@ static int dpp_controller_rx_pkex_commit_reveal_req(struct dpp_connection *conn,
 	}
 
 	wpa_printf(MSG_DEBUG, "DPP: Send PKEX Commit-Reveal Response");
-	res = dpp_tcp_send_msg(conn, msg);
+	res = dpp_tcp_send_msg(conn, msg, &conn_freed);
 	wpabuf_free(msg);
 	if (res < 0)
 		return res;
-	bi = dpp_pkex_finish(conn->global, pkex, NULL, 0);
+	bi = dpp_pkex_finish(dpp, pkex, NULL, 0);
 	if (!bi)
 		return -1;
-	conn->pkex = NULL;
+	if (!conn_freed)
+		conn->pkex = NULL;
 	return 0;
 }
 
@@ -1614,7 +1637,7 @@ static int dpp_tcp_rx_gas_resp(struct dpp_connection *conn, struct wpabuf *resp)
 		return -1;
 
 	conn->on_tcp_tx_complete_remove = 1;
-	res = dpp_tcp_send_msg(conn, msg);
+	res = dpp_tcp_send_msg(conn, msg, NULL);
 	wpabuf_free(msg);
 
 	/* This exchange will be terminated in the TX status handler */
@@ -2291,12 +2314,12 @@ void dpp_controller_new_qr_code(struct dpp_global *dpp,
 	dl_list_for_each(conn, &ctrl->conn, struct dpp_connection, list) {
 		struct dpp_authentication *auth = conn->auth;
 
-		if (!auth->response_pending ||
+		if (!auth || !auth->response_pending ||
 		    dpp_notify_new_qr_code(auth, bi) != 1)
 			continue;
 		wpa_printf(MSG_DEBUG,
 			   "DPP: Sending out pending authentication response");
-		dpp_tcp_send_msg(conn, conn->auth->resp_msg);
+		dpp_tcp_send_msg(conn, conn->auth->resp_msg, NULL);
 	}
 }
 
@@ -2621,7 +2644,7 @@ static void dpp_tcp_send_conn_status_msg(struct dpp_global *dpp,
 		return;
 	}
 
-	res = dpp_tcp_send_msg(conn, msg);
+	res = dpp_tcp_send_msg(conn, msg, NULL);
 	wpabuf_free(msg);
 
 	if (res < 0) {
