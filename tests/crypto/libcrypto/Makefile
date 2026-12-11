@@ -1,12 +1,12 @@
-# $NetBSD: Makefile,v 1.18 2025/10/19 00:59:59 riastradh Exp $
+# $NetBSD: Makefile,v 1.19 2026/12/11 23:15:46 riastradh Exp $
 
 .include <bsd.own.mk>
 
-SUBDIR+=bf bn cast conf des dh dsa ec engine evp hmac \
+SUBDIR+=bf bn cast conf des dh dsa ec ecdsa engine evp hmac \
 	rc2 rc4 rsa srp threads
 
 .if ${HAVE_OPENSSL} <= 11
-SUBDIR+= ecdh ecdsa md2
+SUBDIR+= ecdh md2
 .endif
 
 SUBDIR+=idea mdc2
