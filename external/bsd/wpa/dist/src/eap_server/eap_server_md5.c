@@ -116,7 +116,7 @@ static void eap_md5_process(struct eap_sm *sm, void *priv,
 		return; /* Should not happen - frame already validated */
 
 	pos++; /* Skip response len */
-	wpa_hexdump(MSG_MSGDUMP, "EAP-MD5: Response", pos, CHAP_MD5_LEN);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-MD5: Response", pos, CHAP_MD5_LEN);
 
 	id = eap_get_id(respData);
 	if (chap_md5(id, sm->user->password, sm->user->password_len,

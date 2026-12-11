@@ -693,6 +693,12 @@ static int tlsv1_process_diffie_hellman(struct tlsv1_client *conn,
 			    pos, conn->dh_p_len);
 		goto fail;
 	}
+	if (bits > 10000) {
+		wpa_printf(MSG_INFO,
+			   "TLSv1: Reject over 10000-bit DH prime (wold need too much CPU) (%u bits)",
+			   bits);
+		goto fail;
+	}
 	conn->dh_p = os_memdup(pos, conn->dh_p_len);
 	if (conn->dh_p == NULL)
 		goto fail;

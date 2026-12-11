@@ -67,5 +67,8 @@ int tls_prf_sha384(const u8 *secret, size_t secret_len, const char *label,
 		pos += clen;
 	}
 
+	forced_memzero(A, SHA384_MAC_LEN);
+	forced_memzero(P, SHA384_MAC_LEN);
+
 	return 0;
 }

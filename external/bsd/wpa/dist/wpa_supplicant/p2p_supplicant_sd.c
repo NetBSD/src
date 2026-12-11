@@ -559,9 +559,9 @@ static void wpas_sd_req_asp(struct wpa_supplicant *wpa_s,
 			    const u8 *query, size_t query_len)
 {
 	struct p2ps_advertisement *adv_data;
-	const u8 *svc = &query[1];
+	const u8 *svc;
 	const u8 *info = NULL;
-	size_t svc_len = query[0];
+	size_t svc_len;
 	size_t info_len = 0;
 	int prefix = 0;
 	u8 *count_pos = NULL;
@@ -575,6 +575,11 @@ static void wpas_sd_req_asp(struct wpa_supplicant *wpa_s,
 		return;
 	}
 
+	if (query_len < 1)
+		goto bad;
+	svc = &query[1];
+	svc_len = query[0];
+
 	/* Info block is optional */
 	if (svc_len + 1 < query_len) {
 		info = &svc[svc_len];
@@ -583,6 +588,7 @@ static void wpas_sd_req_asp(struct wpa_supplicant *wpa_s,
 
 	/* Range check length of svc string and info block */
 	if (svc_len + (info_len ? info_len + 2 : 1) > query_len) {
+	bad:
 		wpa_printf(MSG_DEBUG, "P2P: ASP bad request");
 		wpas_sd_add_bad_request(resp, P2P_SERV_P2PS, srv_trans_id);
 		return;
@@ -596,12 +602,15 @@ static void wpas_sd_req_asp(struct wpa_supplicant *wpa_s,
 
 	for (adv_data = p2p_get_p2ps_adv_list(wpa_s->global->p2p);
 	     adv_data; adv_data = adv_data->next) {
+		size_t adv_len = os_strlen(adv_data->svc_name);
+
 		/* If not a prefix match, reject length mismatches */
-		if (!prefix && svc_len != os_strlen(adv_data->svc_name))
+		if (!prefix && svc_len != adv_len)
 			continue;
 
 		/* Search each service for request */
-		if (os_memcmp(adv_data->svc_name, svc, svc_len) == 0 &&
+		if (adv_len >= svc_len &&
+		    os_memcmp(adv_data->svc_name, svc, svc_len) == 0 &&
 		    find_p2ps_substr(adv_data, info, info_len)) {
 			size_t len = os_strlen(adv_data->svc_name);
 			size_t svc_info_len = 0;

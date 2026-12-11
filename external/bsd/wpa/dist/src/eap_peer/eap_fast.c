@@ -1152,8 +1152,8 @@ static int eap_fast_encrypt_response(struct eap_sm *sm,
 	if (resp == NULL)
 		return 0;
 
-	wpa_hexdump_buf(MSG_DEBUG, "EAP-FAST: Encrypting Phase 2 data",
-			resp);
+	wpa_hexdump_buf_key(MSG_DEBUG, "EAP-FAST: Encrypting Phase 2 data",
+			    resp);
 	if (eap_peer_tls_encrypt(sm, &data->ssl, EAP_TYPE_FAST,
 				 data->fast_version, identifier,
 				 resp, out_data)) {
@@ -1331,8 +1331,8 @@ static int eap_fast_decrypt(struct eap_sm *sm, struct eap_fast_data *data,
 		return res;
 
 continue_req:
-	wpa_hexdump_buf(MSG_MSGDUMP, "EAP-FAST: Decrypted Phase 2 TLV(s)",
-			in_decrypted);
+	wpa_hexdump_buf_key(MSG_MSGDUMP, "EAP-FAST: Decrypted Phase 2 TLV(s)",
+			    in_decrypted);
 
 	if (wpabuf_len(in_decrypted) < 4) {
 		wpa_printf(MSG_INFO, "EAP-FAST: Too short Phase 2 "

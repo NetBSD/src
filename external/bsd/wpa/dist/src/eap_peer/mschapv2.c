@@ -52,10 +52,10 @@ int mschapv2_derive_response(const u8 *identity, size_t identity_len,
 	wpa_hexdump_ascii(MSG_DEBUG, "MSCHAPV2: Username",
 			  username, username_len);
 
-	wpa_hexdump(MSG_DEBUG, "MSCHAPV2: auth_challenge",
-		    auth_challenge, MSCHAPV2_CHAL_LEN);
-	wpa_hexdump(MSG_DEBUG, "MSCHAPV2: peer_challenge",
-		    peer_challenge, MSCHAPV2_CHAL_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "MSCHAPV2: auth_challenge",
+			auth_challenge, MSCHAPV2_CHAL_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "MSCHAPV2: peer_challenge",
+			peer_challenge, MSCHAPV2_CHAL_LEN);
 	wpa_hexdump_ascii(MSG_DEBUG, "MSCHAPV2: username",
 			  username, username_len);
 	/* Authenticator response is not really needed yet, but calculate it
@@ -86,10 +86,10 @@ int mschapv2_derive_response(const u8 *identity, size_t identity_len,
 						    auth_response))
 			return -1;
 	}
-	wpa_hexdump(MSG_DEBUG, "MSCHAPV2: NT Response",
-		    nt_response, MSCHAPV2_NT_RESPONSE_LEN);
-	wpa_hexdump(MSG_DEBUG, "MSCHAPV2: Auth Response",
-		    auth_response, MSCHAPV2_AUTH_RESPONSE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "MSCHAPV2: NT Response",
+			nt_response, MSCHAPV2_NT_RESPONSE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "MSCHAPV2: Auth Response",
+			auth_response, MSCHAPV2_AUTH_RESPONSE_LEN);
 
 	/* Generate master_key here since we have the needed data available. */
 	if (pwhash) {

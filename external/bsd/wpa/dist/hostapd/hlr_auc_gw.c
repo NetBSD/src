@@ -1,6 +1,6 @@
 /*
  * HLR/AuC testing gateway for hostapd EAP-SIM/AKA database/authenticator
- * Copyright (c) 2005-2007, 2012-2017, Jouni Malinen <j@w1.fi>
+ * Copyright (c) 2005-2007, 2012-2024, Jouni Malinen <j@w1.fi>
  *
  * This software may be distributed under the terms of the BSD license.
  * See README for more details.
@@ -52,6 +52,7 @@
 #include <sys/un.h>
 #ifdef CONFIG_SQLITE
 #include <sqlite3.h>
+#include <fcntl.h>
 #endif /* CONFIG_SQLITE */
 
 #include "common.h"
@@ -66,6 +67,7 @@ static int update_milenage = 0;
 static int sqn_changes = 0;
 static int ind_len = 5;
 static int stdout_debug = 1;
+static bool stop = false;
 
 /* GSM triplets */
 struct gsm_triplet {
@@ -144,6 +146,14 @@ static int db_table_create_milenage(sqlite3 *db)
 static sqlite3 * db_open(const char *db_file)
 {
 	sqlite3 *db;
+	int fd;
+
+	fd = open(db_file, O_CREAT, S_IRUSR | S_IWUSR);
+	if (fd < 0) {
+		printf("Failed to create file for database %s: %s",
+		       db_file, strerror(errno));
+	}
+	close(fd);
 
 	if (sqlite3_open(db_file, &db)) {
 		printf("Failed to open database %s: %s\n",
@@ -619,13 +629,21 @@ static int sim_req_auth(char *imsi, char *resp, size_t resp_len)
 			if (random_get_bytes(_rand, 16) < 0)
 				return -1;
 			gsm_milenage(m->opc, m->ki, _rand, sres, kc);
+			if (rend - rpos < 1)
+				return -1;
 			*rpos++ = ' ';
 			rpos += wpa_snprintf_hex(rpos, rend - rpos, kc, 8);
+			if (rend - rpos < 1)
+				return -1;
 			*rpos++ = ':';
 			rpos += wpa_snprintf_hex(rpos, rend - rpos, sres, 4);
+			if (rend - rpos < 1)
+				return -1;
 			*rpos++ = ':';
 			rpos += wpa_snprintf_hex(rpos, rend - rpos, _rand, 16);
 		}
+		if (rend - rpos < 1)
+			return -1;
 		*rpos = '\0';
 		return 0;
 	}
@@ -686,8 +704,12 @@ static int gsm_auth_req(char *imsi, char *resp, size_t resp_len)
 			if (hexstr2bin(pos, _rand, 16) != 0)
 				return -1;
 			gsm_milenage(m->opc, m->ki, _rand, sres, kc);
+			if (rend - rpos < 1)
+				return -1;
 			*rpos++ = count == 0 ? ' ' : ':';
 			rpos += wpa_snprintf_hex(rpos, rend - rpos, kc, 8);
+			if (rend - rpos < 1)
+				return -1;
 			*rpos++ = ':';
 			rpos += wpa_snprintf_hex(rpos, rend - rpos, sres, 4);
 			pos += 16 * 2;
@@ -695,6 +717,8 @@ static int gsm_auth_req(char *imsi, char *resp, size_t resp_len)
 				break;
 			pos++;
 		}
+		if (rend - rpos < 1)
+			return -1;
 		*rpos = '\0';
 		return 0;
 	}
@@ -795,12 +819,20 @@ static int aka_req_auth(char *imsi, char *resp, size_t resp_len)
 		return 0;
 	}
 	pos += wpa_snprintf_hex(pos, end - pos, _rand, EAP_AKA_RAND_LEN);
+	if (end - pos < 1)
+		return -1;
 	*pos++ = ' ';
 	pos += wpa_snprintf_hex(pos, end - pos, autn, EAP_AKA_AUTN_LEN);
+	if (end - pos < 1)
+		return -1;
 	*pos++ = ' ';
 	pos += wpa_snprintf_hex(pos, end - pos, ik, EAP_AKA_IK_LEN);
+	if (end - pos < 1)
+		return -1;
 	*pos++ = ' ';
 	pos += wpa_snprintf_hex(pos, end - pos, ck, EAP_AKA_CK_LEN);
+	if (end - pos < 1)
+		return -1;
 	*pos++ = ' ';
 	pos += wpa_snprintf_hex(pos, end - pos, res, res_len);
 
@@ -877,6 +909,12 @@ static int process_cmd(char *cmd, char *resp, size_t resp_len)
 	if (os_strncmp(cmd, "AKA-AUTS ", 9) == 0)
 		return aka_auts(cmd + 9, resp, resp_len);
 
+	if (strncmp(cmd, "TERMINATE", 9) == 0) {
+		stop = true;
+		resp[0] = '\0';
+		return 0;
+	}
+
 	printf("Unknown request: %s\n", cmd);
 	return -1;
 }
@@ -931,10 +969,13 @@ static void cleanup(void)
 	struct gsm_triplet *g, *gprev;
 	struct milenage_parameters *m, *prev;
 
-	if (update_milenage && milenage_file && sqn_changes)
+	if (update_milenage && milenage_file && sqn_changes) {
+		sqn_changes = 0;
 		update_milenage_file(milenage_file);
+	}
 
 	g = gsm_db;
+	gsm_db = NULL;
 	while (g) {
 		gprev = g;
 		g = g->next;
@@ -942,16 +983,21 @@ static void cleanup(void)
 	}
 
 	m = milenage_db;
+	milenage_db = NULL;
 	while (m) {
 		prev = m;
 		m = m->next;
 		os_free(prev);
 	}
 
-	if (serv_sock >= 0)
+	if (serv_sock >= 0) {
 		close(serv_sock);
-	if (socket_path)
+		serv_sock = -1;
+	}
+	if (socket_path) {
 		unlink(socket_path);
+		socket_path = NULL;
+	}
 
 #ifdef CONFIG_SQLITE
 	if (sqlite_db) {
@@ -965,6 +1011,7 @@ static void cleanup(void)
 static void handle_term(int sig)
 {
 	printf("Signal %d - terminate\n", sig);
+	cleanup();
 	exit(0);
 }
 
@@ -973,7 +1020,7 @@ static void usage(void)
 {
 	printf("HLR/AuC testing gateway for hostapd EAP-SIM/AKA "
 	       "database/authenticator\n"
-	       "Copyright (c) 2005-2017, Jouni Malinen <j@w1.fi>\n"
+	       "Copyright (c) 2005-2024, Jouni Malinen <j@w1.fi>\n"
 	       "\n"
 	       "usage:\n"
 	       "hlr_auc_gw [-hu] [-s<socket path>] [-g<triplet file>] "
@@ -1081,8 +1128,9 @@ int main(int argc, char *argv[])
 		signal(SIGTERM, handle_term);
 		signal(SIGINT, handle_term);
 
-		for (;;)
+		while (!stop)
 			process(serv_sock);
+		cleanup();
 	} else {
 		char buf[1000];
 		socket_path = NULL;

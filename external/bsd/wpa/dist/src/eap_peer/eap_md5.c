@@ -93,7 +93,7 @@ static struct wpabuf * eap_md5_process(struct eap_sm *sm, void *priv,
 		wpabuf_free(resp);
 		return NULL;
 	}
-	wpa_hexdump(MSG_MSGDUMP, "EAP-MD5: Response", rpos, CHAP_MD5_LEN);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-MD5: Response", rpos, CHAP_MD5_LEN);
 
 	return resp;
 }

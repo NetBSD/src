@@ -36,7 +36,7 @@ struct eap_sim_data {
 	char *next_pseudonym;
 	char *next_reauth_id;
 	u16 counter;
-	struct eap_sim_reauth *reauth;
+	bool reauth;
 	u16 notification;
 	int use_result_ind;
 	int start_round;
@@ -119,7 +119,8 @@ static struct wpabuf * eap_sim_build_start(struct eap_sm *sm,
 		username = sim_get_username(sm->identity, sm->identity_len);
 		if (username && username[0] == EAP_SIM_REAUTH_ID_PREFIX &&
 		    eap_sim_db_get_reauth_entry(sm->cfg->eap_sim_db_priv,
-						username))
+						username, NULL, NULL, NULL,
+						NULL, NULL, NULL) == 0)
 			id_req = false;
 
 		os_free(username);
@@ -503,46 +504,54 @@ skip_id_attr:
 		goto failed;
 
 	if (username[0] == EAP_SIM_REAUTH_ID_PREFIX) {
+		u16 counter;
+		u8 mk[EAP_SIM_MK_LEN];
+		char *permanent;
+
 		wpa_printf(MSG_DEBUG, "EAP-SIM: Reauth username '%s'",
 			   username);
-		data->reauth = eap_sim_db_get_reauth_entry(
-			sm->cfg->eap_sim_db_priv, username);
+		if (eap_sim_db_get_reauth_entry(sm->cfg->eap_sim_db_priv,
+						username, &permanent, &counter,
+						mk, NULL, NULL, NULL) < 0)
+			data->reauth = false;
+		else
+			data->reauth = true;
 		os_free(username);
-		if (data->reauth == NULL) {
+		if (!data->reauth) {
 			wpa_printf(MSG_DEBUG, "EAP-SIM: Unknown reauth "
 				   "identity - request full auth identity");
 			/* Remain in START state for another round */
 			return;
 		}
 
-		if (data->reauth->counter >
-		    sm->cfg->eap_sim_aka_fast_reauth_limit &&
+		if (counter > sm->cfg->eap_sim_aka_fast_reauth_limit &&
 		    (sm->cfg->eap_sim_id & 0x04)) {
 			wpa_printf(MSG_DEBUG,
 				   "EAP-SIM: Too many fast re-authentication attemps - fall back to full authentication");
 			wpa_printf(MSG_DEBUG,
 				   "EAP-SIM: Permanent identity recognized - skip new Identity query");
-			os_strlcpy(data->permanent,
-				   data->reauth->permanent,
+			os_strlcpy(data->permanent, permanent,
 				   sizeof(data->permanent));
-			os_strlcpy(sm->sim_aka_permanent,
-				   data->reauth->permanent,
+			os_strlcpy(sm->sim_aka_permanent, permanent,
 				   sizeof(sm->sim_aka_permanent));
 			eap_sim_db_remove_reauth(
 				sm->cfg->eap_sim_db_priv,
-				data->reauth);
-			data->reauth = NULL;
+				permanent);
+			data->reauth = false;
+			os_free(permanent);
+			forced_memzero(mk, sizeof(mk));
 			goto skip_id_update;
 		}
 
 		wpa_printf(MSG_DEBUG,
 			   "EAP-SIM: Using fast re-authentication (counter=%d)",
-			   data->reauth->counter);
-		os_strlcpy(data->permanent, data->reauth->permanent,
-			   sizeof(data->permanent));
-		data->counter = data->reauth->counter;
-		os_memcpy(data->mk, data->reauth->mk, EAP_SIM_MK_LEN);
+			   counter);
+		os_strlcpy(data->permanent, permanent, sizeof(data->permanent));
+		data->counter = counter;
+		os_memcpy(data->mk, mk, EAP_SIM_MK_LEN);
 		eap_sim_state(data, REAUTH);
+		os_free(permanent);
+		forced_memzero(mk, sizeof(mk));
 		return;
 	}
 
@@ -656,7 +665,7 @@ skip_id_update:
 	}
 
 	data->counter = 0; /* reset re-auth counter since this is full auth */
-	data->reauth = NULL;
+	data->reauth = false;
 
 	data->num_chal = eap_sim_db_get_gsm_triplets(
 		sm->cfg->eap_sim_db_priv, data->permanent, EAP_SIM_MAX_CHAL,
@@ -808,8 +817,8 @@ static void eap_sim_process_reauth(struct eap_sm *sm,
 		data->next_reauth_id = NULL;
 	} else {
 		eap_sim_db_remove_reauth(sm->cfg->eap_sim_db_priv,
-					 data->reauth);
-		data->reauth = NULL;
+					 data->permanent);
+		data->reauth = false;
 	}
 
 	return;
@@ -817,8 +826,8 @@ static void eap_sim_process_reauth(struct eap_sm *sm,
 fail:
 	data->notification = EAP_SIM_GENERAL_FAILURE_BEFORE_AUTH;
 	eap_sim_state(data, NOTIFICATION);
-	eap_sim_db_remove_reauth(sm->cfg->eap_sim_db_priv, data->reauth);
-	data->reauth = NULL;
+	eap_sim_db_remove_reauth(sm->cfg->eap_sim_db_priv, data->permanent);
+	data->reauth = false;
 	os_free(decrypted);
 }
 

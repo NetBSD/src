@@ -438,7 +438,7 @@ static int tls_connection_prf(void *tls_ctx, struct tls_connection *conn,
 #endif /* CONFIG_TLS_INTERNAL_SERVER */
 	if (ret == 0 && skip_keyblock)
 		os_memcpy(out, _out + skip, out_len);
-	bin_clear_free(tmp_out, skip);
+	bin_clear_free(tmp_out, skip + out_len);
 
 	return ret;
 }

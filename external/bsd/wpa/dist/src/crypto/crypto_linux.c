@@ -41,7 +41,7 @@ static int linux_af_alg_socket(const char *type, const char *name)
 	os_memset(&sa, 0, sizeof(sa));
 	sa.salg_family = AF_ALG;
 	os_strlcpy((char *) sa.salg_type, type, sizeof(sa.salg_type));
-	os_strlcpy((char *) sa.salg_name, name, sizeof(sa.salg_type));
+	os_strlcpy((char *) sa.salg_name, name, sizeof(sa.salg_name));
 	if (bind(s, (struct sockaddr *) &sa, sizeof(sa)) < 0) {
 		wpa_printf(MSG_ERROR,
 			   "%s: Failed to bind AF_ALG socket(%s,%s): %s",
@@ -363,8 +363,8 @@ int crypto_hash_finish(struct crypto_hash *ctx, u8 *mac, size_t *len)
 	}
 
 	if (*len < ctx->mac_len) {
-		crypto_hash_deinit(ctx);
 		*len = ctx->mac_len;
+		crypto_hash_deinit(ctx);
 		return -1;
 	}
 	*len = ctx->mac_len;
@@ -580,7 +580,6 @@ int rc4_skip(const u8 *key, size_t keylen, size_t skip,
 		linux_af_alg_skcipher_deinit(skcipher);
 		return -1;
 	}
-	os_free(skip_buf);
 
 	msg.msg_control = NULL;
 	msg.msg_controllen = 0;
@@ -588,9 +587,11 @@ int rc4_skip(const u8 *key, size_t keylen, size_t skip,
 	if (ret < 0) {
 		wpa_printf(MSG_ERROR, "%s: recvmsg failed: %s",
 			   __func__, strerror(errno));
+		os_free(skip_buf);
 		linux_af_alg_skcipher_deinit(skcipher);
 		return -1;
 	}
+	os_free(skip_buf);
 	linux_af_alg_skcipher_deinit(skcipher);
 
 	if ((size_t) ret < skip + data_len) {
@@ -827,6 +828,7 @@ int aes_unwrap(const u8 *kek, size_t kek_len, int n, const u8 *cipher,
 	if (ret < 0) {
 		wpa_printf(MSG_ERROR, "%s: sendmsg failed: %s",
 			   __func__, strerror(errno));
+		linux_af_alg_skcipher_deinit(skcipher);
 		return -1;
 	}
 

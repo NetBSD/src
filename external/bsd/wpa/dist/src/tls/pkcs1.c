@@ -111,8 +111,11 @@ int pkcs1_v15_private_key_decrypt(struct crypto_rsa_key *key,
 	/* Skip PS (pseudorandom non-zero octets) */
 	pos = out + 2;
 	end = out + *outlen;
-	while (*pos && pos < end)
+	while (pos < end) {
+		if (!*pos)
+			break;
 		pos++;
+	}
 	if (pos == end)
 		return -1;
 	if (pos - out - 2 < 8) {

@@ -129,8 +129,9 @@ static void event_retry(struct wps_event_ *e, int do_next_address)
 		wpa_printf(MSG_DEBUG, "WPS UPnP: Try address %d", e->retry);
 	}
 	if (e->retry >= dl_list_len(&s->addr_list)) {
-		wpa_printf(MSG_DEBUG, "WPS UPnP: Giving up on sending event "
-			   "for %s", e->addr->domain_and_port);
+		wpa_printf(MSG_DEBUG,
+			   "WPS UPnP: Giving up on sending event for %s",
+			   e->addr ? e->addr->domain_and_port : "(freed)");
 		event_delete(e);
 		s->last_event_failed = 1;
 		if (!dl_list_empty(&s->event_queue))

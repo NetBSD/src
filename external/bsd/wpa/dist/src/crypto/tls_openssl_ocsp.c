@@ -453,7 +453,7 @@ static int issuer_match(X509 *cert, X509 *issuer, CertID *certid)
 
 static X509 * ocsp_find_signer(STACK_OF(X509) *certs, ResponderID *rid)
 {
-	unsigned int i;
+	int i;
 	unsigned char hash[SHA_DIGEST_LENGTH];
 
 	if (rid->type == 0) {
@@ -528,6 +528,7 @@ enum ocsp_result check_ocsp_resp(SSL_CTX *ssl_ctx, SSL *ssl, X509 *cert,
 	if (status != 0) {
 		wpa_printf(MSG_INFO, "OpenSSL: OCSP responder error %d",
 			   status);
+		OCSPResponse_free(resp);
 		return OCSP_INVALID;
 	}
 
@@ -537,10 +538,11 @@ enum ocsp_result check_ocsp_resp(SSL_CTX *ssl_ctx, SSL *ssl, X509 *cert,
 	    OBJ_obj2nid(bytes->responseType) != NID_id_pkix_OCSP_basic) {
 		wpa_printf(MSG_INFO,
 			   "OpenSSL: Could not find BasicOCSPResponse");
+		OCSPResponse_free(resp);
 		return OCSP_INVALID;
 	}
 
-	basic_data = ASN1_STRING_data(bytes->response);
+	basic_data = ASN1_STRING_get0_data(bytes->response);
 	basic_len = ASN1_STRING_length(bytes->response);
 	wpa_hexdump(MSG_DEBUG, "OpenSSL: BasicOCSPResponse",
 		    basic_data, basic_len);

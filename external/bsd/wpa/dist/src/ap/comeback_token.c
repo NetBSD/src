@@ -88,8 +88,8 @@ auth_build_token_req(struct os_reltime *last_comeback_key_update,
 	    comeback_idx == 0xffff) {
 		if (random_get_bytes(comeback_key, COMEBACK_KEY_SIZE) < 0)
 			return NULL;
-		wpa_hexdump(MSG_DEBUG, "Comeback: Updated token key",
-			    comeback_key, COMEBACK_KEY_SIZE);
+		wpa_hexdump_key(MSG_DEBUG, "Comeback: Updated token key",
+				comeback_key, COMEBACK_KEY_SIZE);
 		*last_comeback_key_update = now;
 		comeback_idx = 0;
 		os_memset(comeback_pending_idx, 0, idx_len);

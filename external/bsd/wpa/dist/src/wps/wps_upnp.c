@@ -311,6 +311,19 @@ static int local_network_addr(struct upnp_wps_device_sm *sm,
 }
 
 
+static bool invalid_url(const char *url, size_t len)
+{
+	size_t i;
+
+	for (i = 0; i < len; i++) {
+		if (url[i] == '\r' || url[i] == '\n')
+			return true;
+	}
+
+	return false;
+}
+
+
 /* subscr_addr_add_url -- add address(es) for one url to subscription */
 static void subscr_addr_add_url(struct subscription *s, const char *url,
 				size_t url_len)
@@ -332,7 +345,8 @@ static void subscr_addr_add_url(struct subscription *s, const char *url,
 	 * the URL to 700 characters which is around the limit that was
 	 * implicitly enforced for more than 10 years due to a bug in
 	 * generating the event messages. */
-	if (url_len < 7 || os_strncasecmp(url, "http://", 7) || url_len > 700) {
+	if (url_len < 7 || os_strncasecmp(url, "http://", 7) || url_len > 700 ||
+	    invalid_url(url, url_len)) {
 		wpa_printf(MSG_DEBUG, "WPS UPnP: Reject an unacceptable URL");
 		goto fail;
 	}

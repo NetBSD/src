@@ -20,6 +20,7 @@
 #include "wps/wps_defs.h"
 #include "wps/wps_dev_attr.h"
 #include "wps/wps_attr_parse.h"
+#include "crypto/dh_group5.h"
 #include "hostapd.h"
 #include "ap_config.h"
 #include "ap_drv_ops.h"
@@ -177,14 +178,26 @@ static void hostapd_wps_pin_needed_cb(void *ctx, const u8 *uuid_e,
 	char uuid[40], txt[400];
 	int len;
 	char devtype[WPS_DEV_TYPE_BUFSIZE];
+	char *dev_name, *manuf, *model_name, *model_number, *serial;
+
 	if (uuid_bin2str(uuid_e, uuid, sizeof(uuid)))
 		return;
 	wpa_printf(MSG_DEBUG, "WPS: PIN needed for E-UUID %s", uuid);
+
+	dev_name = mask_ctrl_chars(dev->device_name);
+	manuf = mask_ctrl_chars(dev->manufacturer);
+	model_name = mask_ctrl_chars(dev->model_name);
+	model_number = mask_ctrl_chars(dev->model_number);
+	serial = mask_ctrl_chars(dev->serial_number);
+
 	len = os_snprintf(txt, sizeof(txt), WPS_EVENT_PIN_NEEDED
 			  "%s " MACSTR " [%s|%s|%s|%s|%s|%s]",
-			  uuid, MAC2STR(dev->mac_addr), dev->device_name,
-			  dev->manufacturer, dev->model_name,
-			  dev->model_number, dev->serial_number,
+			  uuid, MAC2STR(dev->mac_addr),
+			  dev_name ? dev_name : "",
+			  manuf ? manuf : "",
+			  model_name ? model_name : "",
+			  model_number ? model_number : "",
+			  serial ? serial : "",
 			  wps_dev_type_bin2str(dev->pri_dev_type, devtype,
 					       sizeof(devtype)));
 	if (!os_snprintf_error(sizeof(txt), len))
@@ -199,13 +212,22 @@ static void hostapd_wps_pin_needed_cb(void *ctx, const u8 *uuid_e,
 		os_get_time(&t);
 		fprintf(f, "%ld\t%s\t" MACSTR "\t%s\t%s\t%s\t%s\t%s"
 			"\t%s\n",
-			t.sec, uuid, MAC2STR(dev->mac_addr), dev->device_name,
-			dev->manufacturer, dev->model_name, dev->model_number,
-			dev->serial_number,
+			t.sec, uuid, MAC2STR(dev->mac_addr),
+			dev_name ? dev_name : "",
+			manuf ? manuf : "",
+			model_name ? model_name : "",
+			model_number ? model_number : "",
+			serial ? serial : "",
 			wps_dev_type_bin2str(dev->pri_dev_type, devtype,
 					     sizeof(devtype)));
 		fclose(f);
 	}
+
+	os_free(dev_name);
+	os_free(manuf);
+	os_free(model_name);
+	os_free(model_number);
+	os_free(serial);
 }
 
 
@@ -258,16 +280,21 @@ static void hostapd_wps_enrollee_seen_cb(void *ctx, const u8 *addr,
 	struct hostapd_data *hapd = ctx;
 	char uuid[40];
 	char devtype[WPS_DEV_TYPE_BUFSIZE];
+	char *name;
+
 	if (uuid_bin2str(uuid_e, uuid, sizeof(uuid)))
 		return;
-	if (dev_name == NULL)
-		dev_name = "";
+
+	name = mask_ctrl_chars(dev_name);
+
 	wpa_msg_ctrl(hapd->msg_ctx, MSG_INFO, WPS_EVENT_ENROLLEE_SEEN MACSTR
 		     " %s %s 0x%x %u %u [%s]",
 		     MAC2STR(addr), uuid,
 		     wps_dev_type_bin2str(pri_dev_type, devtype,
 					  sizeof(devtype)),
-		     config_methods, dev_password_id, request_type, dev_name);
+		     config_methods, dev_password_id, request_type,
+		     name ? name : "");
+	os_free(name);
 }
 
 
@@ -1071,6 +1098,7 @@ static void hostapd_free_wps(struct wps_context *wps)
 	wps_device_data_free(&wps->dev);
 	bin_clear_free(wps->network_key, wps->network_key_len);
 	hostapd_wps_nfc_clear(wps);
+	dh5_free(wps->dh_ctx);
 	wpabuf_free(wps->dh_pubkey);
 	wpabuf_free(wps->dh_privkey);
 	forced_memzero(wps->psk, sizeof(wps->psk));

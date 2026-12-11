@@ -101,8 +101,8 @@ static struct wpabuf * eap_leap_process_request(struct eap_sm *sm, void *priv,
 	}
 	challenge = pos;
 	os_memcpy(data->peer_challenge, challenge, LEAP_CHALLENGE_LEN);
-	wpa_hexdump(MSG_MSGDUMP, "EAP-LEAP: Challenge from AP",
-		    challenge, LEAP_CHALLENGE_LEN);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-LEAP: Challenge from AP",
+			challenge, LEAP_CHALLENGE_LEN);
 
 	wpa_printf(MSG_DEBUG, "EAP-LEAP: Generating Challenge Response");
 
@@ -124,8 +124,8 @@ static struct wpabuf * eap_leap_process_request(struct eap_sm *sm, void *priv,
 		return NULL;
 	}
 	os_memcpy(data->peer_response, rpos, LEAP_RESPONSE_LEN);
-	wpa_hexdump(MSG_MSGDUMP, "EAP-LEAP: Response",
-		    rpos, LEAP_RESPONSE_LEN);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-LEAP: Response",
+			rpos, LEAP_RESPONSE_LEN);
 	wpabuf_put_data(resp, identity, identity_len);
 
 	data->state = LEAP_WAIT_SUCCESS;
@@ -174,8 +174,8 @@ static struct wpabuf * eap_leap_process_success(struct eap_sm *sm, void *priv,
 		return NULL;
 	}
 	os_memcpy(data->ap_challenge, pos, LEAP_CHALLENGE_LEN);
-	wpa_hexdump(MSG_MSGDUMP, "EAP-LEAP: Challenge to AP/AS", pos,
-		    LEAP_CHALLENGE_LEN);
+	wpa_hexdump_key(MSG_MSGDUMP, "EAP-LEAP: Challenge to AP/AS", pos,
+			LEAP_CHALLENGE_LEN);
 	wpabuf_put_data(resp, identity, identity_len);
 
 	data->state = LEAP_WAIT_RESPONSE;
@@ -227,8 +227,8 @@ static struct wpabuf * eap_leap_process_response(struct eap_sm *sm, void *priv,
 		return NULL;
 	}
 
-	wpa_hexdump(MSG_DEBUG, "EAP-LEAP: Response from AP",
-		    pos, LEAP_RESPONSE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-LEAP: Response from AP",
+			pos, LEAP_RESPONSE_LEN);
 	os_memcpy(data->ap_response, pos, LEAP_RESPONSE_LEN);
 
 	if (pwhash) {
@@ -254,8 +254,9 @@ static struct wpabuf * eap_leap_process_response(struct eap_sm *sm, void *priv,
 	if (os_memcmp_const(pos, expected, LEAP_RESPONSE_LEN) != 0) {
 		wpa_printf(MSG_WARNING, "EAP-LEAP: AP sent an invalid "
 			   "response - authentication failed");
-		wpa_hexdump(MSG_DEBUG, "EAP-LEAP: Expected response from AP",
-			    expected, LEAP_RESPONSE_LEN);
+		wpa_hexdump_key(MSG_DEBUG,
+				"EAP-LEAP: Expected response from AP",
+				expected, LEAP_RESPONSE_LEN);
 		ret->decision = DECISION_FAIL;
 		return NULL;
 	}
@@ -367,14 +368,14 @@ static u8 * eap_leap_getKey(struct eap_sm *sm, void *priv, size_t *len)
 	}
 	wpa_hexdump_key(MSG_DEBUG, "EAP-LEAP: pw_hash_hash",
 			pw_hash_hash, 16);
-	wpa_hexdump(MSG_DEBUG, "EAP-LEAP: peer_challenge",
-		    data->peer_challenge, LEAP_CHALLENGE_LEN);
-	wpa_hexdump(MSG_DEBUG, "EAP-LEAP: peer_response",
-		    data->peer_response, LEAP_RESPONSE_LEN);
-	wpa_hexdump(MSG_DEBUG, "EAP-LEAP: ap_challenge",
-		    data->ap_challenge, LEAP_CHALLENGE_LEN);
-	wpa_hexdump(MSG_DEBUG, "EAP-LEAP: ap_response",
-		    data->ap_response, LEAP_RESPONSE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-LEAP: peer_challenge",
+			data->peer_challenge, LEAP_CHALLENGE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-LEAP: peer_response",
+			data->peer_response, LEAP_RESPONSE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-LEAP: ap_challenge",
+			data->ap_challenge, LEAP_CHALLENGE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-LEAP: ap_response",
+			data->ap_response, LEAP_RESPONSE_LEN);
 
 	addr[0] = pw_hash_hash;
 	elen[0] = 16;
@@ -386,7 +387,10 @@ static u8 * eap_leap_getKey(struct eap_sm *sm, void *priv, size_t *len)
 	elen[3] = LEAP_CHALLENGE_LEN;
 	addr[4] = data->peer_response;
 	elen[4] = LEAP_RESPONSE_LEN;
-	md5_vector(5, addr, elen, key);
+	if (md5_vector(5, addr, elen, key)) {
+		os_free(key);
+		return NULL;
+	}
 	wpa_hexdump_key(MSG_DEBUG, "EAP-LEAP: master key", key, LEAP_KEY_LEN);
 	*len = LEAP_KEY_LEN;
 

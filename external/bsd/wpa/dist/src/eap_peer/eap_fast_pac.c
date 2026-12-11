@@ -7,6 +7,8 @@
  */
 
 #include "includes.h"
+#include <fcntl.h>
+#include <sys/stat.h>
 
 #include "common.h"
 #include "eap_config.h"
@@ -519,7 +521,11 @@ static void eap_fast_write(char **buf, char **pos, size_t *buf_len,
 			return;
 		*pos += ret;
 		for (i = 0; i < len; i++) {
-			ret = os_snprintf(*pos, end - *pos, "%c", data[i]);
+			char ch = data[i];
+
+			if (ch < 32 || ch >= 127)
+				ch = '_';
+			ret = os_snprintf(*pos, end - *pos, "%c", ch);
 			if (os_snprintf_error(end - *pos, ret))
 				return;
 			*pos += ret;
@@ -531,6 +537,11 @@ static void eap_fast_write(char **buf, char **pos, size_t *buf_len,
 	}
 }
 
+
+#if defined(__linux__) || defined(__FreeBSD__) || defined(__NetBSD__) || \
+	defined(__APPLE__) || defined(__OpenBSD__)
+#define WPAS_CONFIG_USE_OPEN
+#endif
 
 static int eap_fast_write_pac(struct eap_sm *sm, const char *pac_file,
 			      char *buf, size_t len)
@@ -551,7 +562,27 @@ static int eap_fast_write_pac(struct eap_sm *sm, const char *pac_file,
 		eap_set_config_blob(sm, blob);
 	} else {
 		FILE *f;
+#ifdef WPAS_CONFIG_USE_OPEN
+		int fd;
+#else /* WPAS_CONFIG_USE_OPEN */
+		mode_t prev;
+#endif /* WPAS_CONFIG_USE_OPEN */
+
+#ifdef WPAS_CONFIG_USE_OPEN
+		fd = open(pac_file, O_WRONLY | O_CREAT | O_NOFOLLOW,
+			  S_IRUSR | S_IWUSR);
+		if (fd < 0) {
+			wpa_printf(MSG_INFO,
+				   "EAP-FAST: Failed to open PAC file '%s': %s",
+				   pac_file, strerror(errno));
+			return -1;
+		}
+		f = fdopen(fd, "w");
+#else /* WPAS_CONFIG_USE_OPEN */
+		prev = umask(S_IRWXG | S_IRWXO);
 		f = fopen(pac_file, "wb");
+		umask(prev);
+#endif /* WPAS_CONFIG_USE_OPEN */
 		if (f == NULL) {
 			wpa_printf(MSG_INFO, "EAP-FAST: Failed to open PAC "
 				   "file '%s' for writing", pac_file);

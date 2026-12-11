@@ -141,7 +141,7 @@ int eap_sim_derive_keys_reauth(u16 _counter,
 
 	/* XKEY' = SHA1(Identity|counter|NONCE_S|MK) */
 	sha1_vector(4, addr, len, xkey);
-	wpa_hexdump(MSG_DEBUG, "EAP-SIM: XKEY'", xkey, SHA1_MAC_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-SIM: XKEY'", xkey, SHA1_MAC_LEN);
 
 	if (eap_sim_prf(xkey, buf, sizeof(buf)) < 0) {
 		wpa_printf(MSG_ERROR, "EAP-SIM: Failed to derive keys");
@@ -149,12 +149,12 @@ int eap_sim_derive_keys_reauth(u16 _counter,
 	}
 	if (msk) {
 		os_memcpy(msk, buf, EAP_SIM_KEYING_DATA_LEN);
-		wpa_hexdump(MSG_DEBUG, "EAP-SIM: keying material (MSK)",
-			    msk, EAP_SIM_KEYING_DATA_LEN);
+		wpa_hexdump_key(MSG_DEBUG, "EAP-SIM: keying material (MSK)",
+				msk, EAP_SIM_KEYING_DATA_LEN);
 	}
 	if (emsk) {
 		os_memcpy(emsk, buf + EAP_SIM_KEYING_DATA_LEN, EAP_EMSK_LEN);
-		wpa_hexdump(MSG_DEBUG, "EAP-SIM: EMSK", emsk, EAP_EMSK_LEN);
+		wpa_hexdump_key(MSG_DEBUG, "EAP-SIM: EMSK", emsk, EAP_EMSK_LEN);
 	}
 	os_memset(buf, 0, sizeof(buf));
 

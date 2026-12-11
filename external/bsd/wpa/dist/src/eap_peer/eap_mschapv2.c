@@ -436,8 +436,14 @@ static int eap_mschapv2_failure_txt(struct eap_sm *sm,
 
 	if (pos && os_strncmp(pos, "C=", 2) == 0) {
 		int hex_len;
+		const char *pos2;
+
 		pos += 2;
-		hex_len = os_strchr(pos, ' ') - (char *) pos;
+		pos2 = os_strchr(pos, ' ');
+		if (pos2)
+			hex_len = pos2 - pos;
+		else
+			hex_len = os_strlen(pos);
 		if (hex_len == PASSWD_CHANGE_CHAL_LEN * 2) {
 			if (hexstr2bin(pos, data->passwd_change_challenge,
 				       PASSWD_CHANGE_CHAL_LEN)) {
@@ -591,10 +597,10 @@ static struct wpabuf * eap_mschapv2_change_password(
 	os_memset(cp->reserved, 0, 8);
 
 	/* NT-Response */
-	wpa_hexdump(MSG_DEBUG, "EAP-MSCHAPV2: auth_challenge",
-		    data->passwd_change_challenge, PASSWD_CHANGE_CHAL_LEN);
-	wpa_hexdump(MSG_DEBUG, "EAP-MSCHAPV2: peer_challenge",
-		    cp->peer_challenge, MSCHAPV2_CHAL_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-MSCHAPV2: auth_challenge",
+			data->passwd_change_challenge, PASSWD_CHANGE_CHAL_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-MSCHAPV2: peer_challenge",
+			cp->peer_challenge, MSCHAPV2_CHAL_LEN);
 	wpa_hexdump_ascii(MSG_DEBUG, "EAP-MSCHAPV2: username",
 			  username, username_len);
 	wpa_hexdump_ascii_key(MSG_DEBUG, "EAP-MSCHAPV2: new password",
@@ -603,8 +609,8 @@ static struct wpabuf * eap_mschapv2_change_password(
 			     username, username_len,
 			     new_password, new_password_len,
 			     cp->nt_response);
-	wpa_hexdump(MSG_DEBUG, "EAP-MSCHAPV2: NT-Response",
-		    cp->nt_response, MSCHAPV2_NT_RESPONSE_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "EAP-MSCHAPV2: NT-Response",
+			cp->nt_response, MSCHAPV2_NT_RESPONSE_LEN);
 
 	/* Authenticator response is not really needed yet, but calculate it
 	 * here so that challenges need not be saved. */

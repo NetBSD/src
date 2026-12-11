@@ -18,6 +18,7 @@
 #include "includes.h"
 #include <sys/un.h>
 #ifdef CONFIG_SQLITE
+#include <fcntl.h>
 #include <sqlite3.h>
 #endif /* CONFIG_SQLITE */
 
@@ -26,6 +27,17 @@
 #include "eap_common/eap_sim_common.h"
 #include "eap_server/eap_sim_db.h"
 #include "eloop.h"
+
+struct eap_sim_reauth {
+	struct eap_sim_reauth *next;
+	char *permanent; /* Permanent username */
+	char *reauth_id; /* Fast re-authentication username */
+	u16 counter;
+	u8 mk[EAP_SIM_MK_LEN];
+	u8 k_encr[EAP_SIM_K_ENCR_LEN];
+	u8 k_aut[EAP_AKA_PRIME_K_AUT_LEN];
+	u8 k_re[EAP_AKA_PRIME_K_RE_LEN];
+};
 
 struct eap_sim_pseudonym {
 	struct eap_sim_pseudonym *next;
@@ -141,6 +153,15 @@ static int db_table_create_reauth(sqlite3 *db)
 static sqlite3 * db_open(const char *db_file)
 {
 	sqlite3 *db;
+	int fd;
+
+	fd = open(db_file, O_CREAT, S_IRUSR | S_IWUSR);
+	if (fd < 0) {
+		wpa_printf(MSG_ERROR,
+			   "EAP-SIM DB: Failed to create file for database %s: %s",
+			   db_file, strerror(errno));
+	}
+	close(fd);
 
 	if (sqlite3_open(db_file, &db)) {
 		wpa_printf(MSG_ERROR, "EAP-SIM DB: Failed to open database "
@@ -358,15 +379,15 @@ db_get_reauth(struct eap_sim_db_data *data, const char *reauth_id)
 
 
 static void db_remove_reauth(struct eap_sim_db_data *data,
-			     struct eap_sim_reauth *reauth)
+			     const char *permanent)
 {
 	char cmd[256];
 
-	if (!valid_db_string(reauth->permanent))
+	if (!valid_db_string(permanent))
 		return;
 	os_snprintf(cmd, sizeof(cmd),
 		    "DELETE FROM reauth WHERE permanent='%s';",
-		    reauth->permanent);
+		    permanent);
 	sqlite3_exec(data->sqlite_db, cmd, NULL, NULL, NULL);
 }
 
@@ -677,9 +698,16 @@ static int eap_sim_db_open_socket(struct eap_sim_db_data *data)
 {
 	struct sockaddr_un addr;
 	static int counter = 0;
+	u8 suffix[8];
+	char suffix_txt[20];
 
 	if (os_strncmp(data->fname, "unix:", 5) != 0)
 		return -1;
+
+	if (os_get_random(suffix, sizeof(suffix)) < 0)
+		return -1;
+	wpa_snprintf_hex(suffix_txt, sizeof(suffix_txt),
+			 suffix, sizeof(suffix));
 
 	data->sock = socket(PF_UNIX, SOCK_DGRAM, 0);
 	if (data->sock < 0) {
@@ -690,7 +718,8 @@ static int eap_sim_db_open_socket(struct eap_sim_db_data *data)
 	os_memset(&addr, 0, sizeof(addr));
 	addr.sun_family = AF_UNIX;
 	os_snprintf(addr.sun_path, sizeof(addr.sun_path),
-		    "/tmp/eap_sim_db_%d-%d", getpid(), counter++);
+		    "/tmp/eap_sim_db_%d-%d-%s", getpid(), counter++,
+		    suffix_txt);
 	os_free(data->local_sock);
 	data->local_sock = os_strdup(addr.sun_path);
 	if (data->local_sock == NULL) {
@@ -1310,17 +1339,26 @@ eap_sim_db_get_permanent(struct eap_sim_db_data *data, const char *pseudonym)
  * eap_sim_db_get_reauth_entry - EAP-SIM DB: Get re-authentication entry
  * @data: Private data pointer from eap_sim_db_init()
  * @reauth_id: Fast re-authentication username
- * Returns: Pointer to the re-auth entry, or %NULL if not found
+ * @permanent: Pointer for returning an allocated permanent identity
+ * @counter: Pointer for returning counter
+ * @mk: Pointer for returning MK
+ * @k_encr: Pointer for returning k_encr
+ * @k_aut: Pointer for returning k_aut
+ * @k_re: Pointer for returning k_re
+ * Returns: 0 if re-auth entry was found, or -1 if not found
  */
-struct eap_sim_reauth *
-eap_sim_db_get_reauth_entry(struct eap_sim_db_data *data,
-			    const char *reauth_id)
+int eap_sim_db_get_reauth_entry(struct eap_sim_db_data *data,
+				const char *reauth_id,
+				char **permanent, u16 *counter, u8 *mk,
+				u8 *k_encr, u8 *k_aut, u8 *k_re)
 {
 	struct eap_sim_reauth *r;
 
 #ifdef CONFIG_SQLITE
-	if (data->sqlite_db)
-		return db_get_reauth(data, reauth_id);
+	if (data->sqlite_db) {
+		r = db_get_reauth(data, reauth_id);
+		goto cont;
+	}
 #endif /* CONFIG_SQLITE */
 
 	r = data->reauths;
@@ -1330,29 +1368,48 @@ eap_sim_db_get_reauth_entry(struct eap_sim_db_data *data,
 		r = r->next;
 	}
 
-	return r;
+cont:
+	if (!r)
+		return -1;
+
+	if (permanent)
+		*permanent = r->permanent ? os_strdup(r->permanent) : NULL;
+	if (counter)
+		*counter = r->counter;
+	if (mk)
+		os_memcpy(mk, r->mk, EAP_SIM_MK_LEN);
+	if (k_encr)
+		os_memcpy(k_encr, r->k_encr, EAP_SIM_K_ENCR_LEN);
+	if (k_aut)
+		os_memcpy(k_aut, r->k_aut, EAP_AKA_PRIME_K_AUT_LEN);
+	if (k_re)
+		os_memcpy(k_re, r->k_re, EAP_AKA_PRIME_K_RE_LEN);
+	return 0;
 }
 
 
 /**
  * eap_sim_db_remove_reauth - EAP-SIM DB: Remove re-authentication entry
  * @data: Private data pointer from eap_sim_db_init()
- * @reauth: Pointer to re-authentication entry from
- * eap_sim_db_get_reauth_entry()
+ * @permanent: Permanent identity from eap_sim_db_get_reauth_entry()
  */
 void eap_sim_db_remove_reauth(struct eap_sim_db_data *data,
-			      struct eap_sim_reauth *reauth)
+			      const char *permanent)
 {
 	struct eap_sim_reauth *r, *prev = NULL;
+
+	if (!permanent)
+		return;
+
 #ifdef CONFIG_SQLITE
 	if (data->sqlite_db) {
-		db_remove_reauth(data, reauth);
+		db_remove_reauth(data, permanent);
 		return;
 	}
 #endif /* CONFIG_SQLITE */
 	r = data->reauths;
 	while (r) {
-		if (r == reauth) {
+		if (os_strcmp(permanent, r->permanent) == 0) {
 			if (prev)
 				prev->next = r->next;
 			else
