@@ -1,7 +1,7 @@
-$NetBSD: NetBSD-upgrade,v 1.1 2010/08/04 17:12:33 christos Exp $
+$NetBSD: NetBSD-upgrade,v 1.2 2026/12/11 17:38:50 christos Exp $
 
 WPA Supplicant/Hostapd
-	originals can be found at: http://hostap.epitest.fi/releases/
+	originals can be found at: https://w1.fi/releases/
 
 
 For the import files and directories were pruned by:

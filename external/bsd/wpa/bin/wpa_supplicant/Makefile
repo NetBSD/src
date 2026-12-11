@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.14 2025/10/19 00:59:59 riastradh Exp $
+# $NetBSD: Makefile,v 1.15 2026/12/11 17:38:51 christos Exp $
 
 .include "${.CURDIR}/../Makefile.inc"
 
@@ -75,6 +75,7 @@ base64.c \
 bitfield.c \
 common.c \
 config_line.c \
+crc32.c \
 eloop.c \
 os_unix.c \
 wpa_debug.c \
