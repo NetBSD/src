@@ -1,4 +1,4 @@
-/*	$NetBSD: if_ne_pcmcia.c,v 1.161 2019/12/27 08:01:58 msaitoh Exp $	*/
+/*	$NetBSD: if_ne_pcmcia.c,v 1.162 2026/12/11 16:58:09 christos Exp $	*/
 
 /*
  * Copyright (c) 1997 Marc Horowitz.  All rights reserved.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_ne_pcmcia.c,v 1.161 2019/12/27 08:01:58 msaitoh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_ne_pcmcia.c,v 1.162 2026/12/11 16:58:09 christos Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -390,6 +390,10 @@ static const struct ne2000dev {
     { PCMCIA_VENDOR_BUFFALO, PCMCIA_PRODUCT_BUFFALO_LPC3_CLT,
       PCMCIA_CIS_INVALID,
       0, -1, { 0x00, 0x07, 0x40 }, 0 },
+
+    { PCMCIA_VENDOR_BUFFALO, PCMCIA_PRODUCT_BUFFALO_LPC3_CLX,
+      PCMCIA_CIS_INVALID,
+      0, -1, { 0x00, 0x40, 0xfa }, NE2000DVF_AX88190 },
 
     { PCMCIA_VENDOR_BUFFALO, PCMCIA_PRODUCT_BUFFALO_LPC4_CLX,
       PCMCIA_CIS_INVALID,
