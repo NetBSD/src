@@ -1,10 +1,10 @@
-/*	$NetBSD: pcmciadevs_data.h,v 1.236 2025/11/29 22:10:55 andvar Exp $	*/
+/*	$NetBSD: pcmciadevs_data.h,v 1.237 2026/12/11 16:58:35 christos Exp $	*/
 
 /*
  * THIS FILE AUTOMATICALLY GENERATED.  DO NOT EDIT.
  *
  * generated from:
- *	NetBSD: pcmciadevs,v 1.236 2021/10/17 20:33:05 andvar Exp
+ *	NetBSD: pcmciadevs,v 1.238 2026/12/11 16:58:09 christos Exp
  */
 /* $FreeBSD: src/sys/dev/pccard/pccarddevs,v 1.20 2001/11/19 05:02:55 imp Exp $*/
 
@@ -307,6 +307,13 @@ struct pcmcia_knowndev pcmcia_knowndevs[] = {
 	    0,
 	    "BUFFALO (Melco Corporation)",
 	    "BUFFALO LPC-CF-CLT Ethernet Adapter",	}
+	,
+	{
+	    PCMCIA_VENDOR_BUFFALO, PCMCIA_PRODUCT_BUFFALO_LPC3_CLX,
+	    PCMCIA_CIS_BUFFALO_LPC3_CLX,
+	    0,
+	    "BUFFALO (Melco Corporation)",
+	    "BUFFALO LPC3-CLX Ethernet Adapter",	}
 	,
 	{
 	    PCMCIA_VENDOR_BUFFALO, PCMCIA_PRODUCT_BUFFALO_LPC4_CLX,

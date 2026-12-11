@@ -1,10 +1,10 @@
-/*	$NetBSD: pcmciadevs.h,v 1.236 2025/11/29 22:10:55 andvar Exp $	*/
+/*	$NetBSD: pcmciadevs.h,v 1.237 2026/12/11 16:58:35 christos Exp $	*/
 
 /*
  * THIS FILE AUTOMATICALLY GENERATED.  DO NOT EDIT.
  *
  * generated from:
- *	NetBSD: pcmciadevs,v 1.236 2021/10/17 20:33:05 andvar Exp
+ *	NetBSD: pcmciadevs,v 1.238 2026/12/11 16:58:09 christos Exp
  */
 /* $FreeBSD: src/sys/dev/pccard/pccarddevs,v 1.20 2001/11/19 05:02:55 imp Exp $*/
 
@@ -233,6 +233,8 @@
 #define	PCMCIA_PRODUCT_BUFFALO_WLI_PCM_S11	0x0305
 #define	PCMCIA_CIS_BUFFALO_LPC_CF_CLT	{ NULL, NULL, NULL, NULL }
 #define	PCMCIA_PRODUCT_BUFFALO_LPC_CF_CLT	0x0307
+#define	PCMCIA_CIS_BUFFALO_LPC3_CLX	{ NULL, NULL, NULL, NULL }
+#define	PCMCIA_PRODUCT_BUFFALO_LPC3_CLX	0x0301
 #define	PCMCIA_CIS_BUFFALO_LPC4_CLX	{ NULL, NULL, NULL, NULL }
 #define	PCMCIA_PRODUCT_BUFFALO_LPC4_CLX	0x0309
 #define	PCMCIA_CIS_BUFFALO_LPC3_CLT	{ NULL, NULL, NULL, NULL }
