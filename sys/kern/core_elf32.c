@@ -1,4 +1,4 @@
-/*	$NetBSD: core_elf32.c,v 1.71 2026/02/15 21:51:08 christos Exp $	*/
+/*	$NetBSD: core_elf32.c,v 1.72 2026/12/12 15:39:37 alnsn Exp $	*/
 
 /*
  * Copyright (c) 2001 Wasabi Systems, Inc.
@@ -40,7 +40,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(1, "$NetBSD: core_elf32.c,v 1.71 2026/02/15 21:51:08 christos Exp $");
+__KERNEL_RCSID(1, "$NetBSD: core_elf32.c,v 1.72 2026/12/12 15:39:37 alnsn Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_compat_netbsd32.h"
@@ -504,7 +504,7 @@ ELFNAMEEND(coredump_note)(struct lwp *l, struct note_state *ns)
 #endif
 	int error;
 
-	d = kmem_alloc(sizeof(*d), KM_SLEEP);
+	d = kmem_zalloc(sizeof(*d), KM_SLEEP);
 
 	snprintf(d->name, sizeof(d->name), "%s@%d",
 	    ELF_NOTE_NETBSD_CORE_NAME, l->l_lid);
