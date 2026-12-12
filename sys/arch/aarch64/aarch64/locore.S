@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.S,v 1.112 2026/12/01 18:23:30 skrll Exp $	*/
+/*	$NetBSD: locore.S,v 1.113 2026/12/12 15:55:55 skrll Exp $	*/
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -37,7 +37,7 @@
 #include <aarch64/asm.h>
 #include "assym.h"
 
-RCSID("$NetBSD: locore.S,v 1.112 2026/12/01 18:23:30 skrll Exp $")
+RCSID("$NetBSD: locore.S,v 1.113 2026/12/12 15:55:55 skrll Exp $")
 
 #ifdef AARCH64_DEVICE_MEM_NONPOSTED
 #define	MAIR_DEVICE_MEM		MAIR_DEVICE_nGnRnE
@@ -213,14 +213,6 @@ vstart:
 	msr	tpidr_el1, x0
 	DPRINTREG("curlwp           = ", x0);
 
-	/* init HAFDBS if supported */
-	mov	x0, #1
-	bl	aarch64_hafdbs_init
-
-	/* init PAN if supported */
-	mov	x0, #1
-	bl	aarch64_pan_init
-
 	/* init PAC if supported */
 	mov	x0, #1
 	bl	aarch64_pac_init
@@ -234,20 +226,15 @@ vstart:
 
 	adrl	x19, cpu_info_store	/* curcpu (&cpu_info_store[0] */
 
-	mov	x0, x19
-	bl	cpu_setup_id
+	mov	x0, #0
+	bl	cpu_init_processor
 
-	/* set topology information */
-	mov	x0, x19
-	mrs	x1, mpidr_el1
-	mov	x2, #0
-	bl	arm_cpu_topology_set
-
-	/* get and parse the cache configuration */
-	mov	x0, x19
-	bl	aarch64_getcacheinfo
-	mov	x0, x19
-	bl	aarch64_parsecacheinfo
+	/*
+	 * cpu_init_processor does not call aarch64_parsecacheinfo
+	 * as it needs to be updated for concrrent updates.
+	 */
+	mov     x0, x19
+	bl      aarch64_parsecacheinfo
 
 #ifdef KASAN
 	adrl	x0, lwp0uspace
@@ -550,14 +537,6 @@ mp_vstart:
 	ldr	x2, [x1, #L_PCB]	/* x2 = lwp_getpcb(idlelwp) */
 	add	x2, x2, #(UPAGES * PAGE_SIZE)
 	sub	sp, x2, #TF_SIZE	/* sp = pcb + USPACE - TF_SIZE */
-
-	/* init HAFDBS if supported */
-	mov	x0, #0
-	bl	aarch64_hafdbs_init
-
-	/* init PAN if supported */
-	mov	x0, #0
-	bl	aarch64_pan_init
 
 	/* init PAC if supported */
 	mov	x0, #0

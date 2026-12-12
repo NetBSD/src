@@ -1,4 +1,4 @@
-/* $NetBSD: cpu.c,v 1.88 2026/12/07 15:30:05 skrll Exp $ */
+/* $NetBSD: cpu.c,v 1.89 2026/12/12 15:55:55 skrll Exp $ */
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.88 2026/12/07 15:30:05 skrll Exp $");
+__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.89 2026/12/12 15:55:55 skrll Exp $");
 
 #include "locators.h"
 #include "opt_arm_debug.h"
@@ -775,6 +775,29 @@ cpu_setup_chacha(device_t dv, struct cpu_info *ci)
 	}
 }
 
+/*
+ * Initialise a processor.
+ *
+ */
+void __noasan
+cpu_init_processor(int cpuindex)
+{
+	struct cpu_info * ci = &cpu_info_store[cpuindex];
+	struct aarch64_sysctl_cpu_id *id = &ci->ci_id;
+	const bool primary = cpuindex == 0;
+
+	aarch64_setcpufuncs(ci);
+
+	aarch64_hafdbs_init(primary);
+	aarch64_pan_init(primary);
+
+	/* Sets ci->ci_{sctlr,midr,mpidr}, etc */
+	cpu_setup_id(ci);
+
+	arm_cpu_topology_set(ci, id->ac_mpidr);
+	aarch64_getcacheinfo(ci);
+}
+
 #ifdef MULTIPROCESSOR
 /*
  * Initialise a secondary processor.
@@ -785,16 +808,7 @@ cpu_setup_chacha(device_t dv, struct cpu_info *ci)
 void __noasan
 cpu_init_secondary_processor(int cpuindex)
 {
-	struct cpu_info * ci = &cpu_info_store[cpuindex];
-	struct aarch64_sysctl_cpu_id *id = &ci->ci_id;
-
-	aarch64_setcpufuncs(ci);
-
-	/* Sets ci->ci_{sctlr,midr,mpidr}, etc */
-	cpu_setup_id(ci);
-
-	arm_cpu_topology_set(ci, id->ac_mpidr);
-	aarch64_getcacheinfo(ci);
+	cpu_init_processor(cpuindex);
 
 	cpu_set_hatched(cpuindex);
 

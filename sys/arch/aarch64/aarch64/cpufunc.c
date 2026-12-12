@@ -1,4 +1,4 @@
-/*	$NetBSD: cpufunc.c,v 1.40 2026/11/25 15:36:24 skrll Exp $	*/
+/*	$NetBSD: cpufunc.c,v 1.41 2026/12/12 15:55:55 skrll Exp $	*/
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -29,7 +29,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cpufunc.c,v 1.40 2026/11/25 15:36:24 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cpufunc.c,v 1.41 2026/12/12 15:55:55 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -420,14 +420,6 @@ aarch64_earlydevice_va_p(void)
 		return false;
 
 	return true;
-}
-
-int
-set_cpufuncs(void)
-{
-	// This is only called from the BP
-
-	return aarch64_setcpufuncs(&cpu_info_store[0]);
 }
 
 int

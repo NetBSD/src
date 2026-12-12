@@ -1,4 +1,4 @@
-/*	$NetBSD: cpufunc.h,v 1.33 2026/10/07 09:53:05 skrll Exp $	*/
+/*	$NetBSD: cpufunc.h,v 1.34 2026/12/12 15:55:55 skrll Exp $	*/
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -55,7 +55,7 @@ int aarch64_pac_init(int);
 
 void aarch64_cpu_idle_wfi(void);
 
-int set_cpufuncs(void);
+#define set_cpufuncs(x)		(0)
 int aarch64_setcpufuncs(struct cpu_info *);
 bool aarch64_earlydevice_va_p(void);
 void aarch64_getcacheinfo(struct cpu_info *);

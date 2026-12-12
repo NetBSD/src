@@ -1,4 +1,4 @@
-/*	$NetBSD: cpu.h,v 1.125 2023/07/11 11:01:18 riastradh Exp $	*/
+/*	$NetBSD: cpu.h,v 1.126 2026/12/12 15:55:55 skrll Exp $	*/
 
 /*
  * Copyright (c) 1994-1996 Mark Brinicombe.
@@ -57,6 +57,7 @@ typedef unsigned long mpidr_t;
 extern u_int arm_cpu_max;
 extern mpidr_t cpu_mpidr[];
 
+void cpu_init_processor(int);
 void cpu_init_secondary_processor(int);
 void cpu_boot_secondary_processors(void);
 void cpu_mpstart(void);
