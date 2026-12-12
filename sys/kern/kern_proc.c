@@ -1,4 +1,4 @@
-/*	$NetBSD: kern_proc.c,v 1.288 2026/12/12 16:32:35 riastradh Exp $	*/
+/*	$NetBSD: kern_proc.c,v 1.289 2026/12/12 16:33:06 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1999, 2006, 2007, 2008, 2020, 2023
@@ -63,7 +63,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: kern_proc.c,v 1.288 2026/12/12 16:32:35 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: kern_proc.c,v 1.289 2026/12/12 16:33:06 riastradh Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_kstack.h"
@@ -117,7 +117,46 @@ __KERNEL_RCSID(0, "$NetBSD: kern_proc.c,v 1.288 2026/12/12 16:32:35 riastradh Ex
 #include <uvm/uvm_extern.h>
 
 /*
- * Process lists.
+ * Process lists.  Access to lists is protected by proc_lock.
+ *
+ * Lock order:
+ *
+ *	struct proc::p_reflock
+ *	  -> proc_lock
+ *	  -> struct proc::p_lock
+ *	  -> struct proc::p_stmutex
+ *	struct proc::p_auxlock
+ *	  -> struct proc::p_stmutex
+ *
+ * Note: p_reflock functions a little more like a reference count.
+ * General pattern:
+ *
+ *	// exit/exec -- making changes to a process's address space,
+ *	// requires blocking new references via sysctl and waiting
+ *	// until all existing ones have drained
+ *	rw_enter(&p->p_reflock, RW_WRITER);
+ *	...
+ *	mutex_enter(&proc_lock);
+ *	... update things ...
+ *	mutex_exit(&proc_lock);
+ *	...
+ *	// allow references again
+ *	rw_exit(&p->p_reflock);
+ *
+ *	// sysctl -- looking up a process under proc_lock and then
+ *	// reading and copying out information about its address space
+ *	// with p held referenced by having a read lock on p_reflock,
+ *	// blocking concurrent exit or exec
+ *	mutex_enter(&proc_lock);
+ *	p = proc_find(pid);
+ *	if (!rw_tryenter(&p->p_reflock, RW_READER)) {
+ *		error = EBUSY;
+ *		goto out;
+ *	}
+ *	mutex_exit(&proc_lock);
+ *	... uiomove/copyin/copyout while p is referenced ...
+ *	// allow exit/exec again
+ *	rw_exit(&p->p_reflock);
  */
 
 struct proclist		allproc		__cacheline_aligned;
