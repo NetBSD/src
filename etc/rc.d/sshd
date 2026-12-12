@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $NetBSD: sshd,v 1.40 2026/12/12 17:02:22 riastradh Exp $
+# $NetBSD: sshd,v 1.41 2026/12/12 17:02:32 riastradh Exp $
 #
 
 # PROVIDE: sshd
@@ -76,7 +76,7 @@ sshd_keygen()
 		    printf "ssh-keygen: " && "${keygen}" -f "${f}" -l
 		new_key_created=true
 	done << _EOF
-ecdsa	0	ssh_host_ecdsa_key
+ecdsa	384	ssh_host_ecdsa_key
 ed25519	0	ssh_host_ed25519_key
 rsa	0	ssh_host_rsa_key
 _EOF
