@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $NetBSD: sshd,v 1.41 2026/12/12 17:02:32 riastradh Exp $
+# $NetBSD: sshd,v 1.42 2026/12/12 17:02:55 riastradh Exp $
 #
 
 # PROVIDE: sshd
@@ -53,7 +53,7 @@ sshd_keygen()
 	#
 	: "${sshd_keygen_rsa_flags=$ssh_keygen_flags}"
 
-	while read type bits filename;  do
+	while read type var bits filename;  do
 		f="/etc/ssh/$filename"
 		if [ "$1" != "force" ] && [ -f "$f" ]; then
 			continue
@@ -66,19 +66,20 @@ sshd_keygen()
 		esac
 		rm -f "$f"
 		case $bits in
-		0)	eval "bitarg=\"\$sshd_keygen_${type}_flags\"";;
+		0)	eval "bitarg=\"\$sshd_keygen_${var}_flags\"";;
 		*)	bitarg="-b $bits"
 			eval \
-			    "bitarg=\"\${ssh_keygen_${type}_flags=\$bitarg}\""
+			    "bitarg=\"\${ssh_keygen_${var}_flags=\$bitarg}\""
 			;;
 		esac
 		"${keygen}" -t "${type}" ${bitarg} -f "${f}" -N '' -q && \
 		    printf "ssh-keygen: " && "${keygen}" -f "${f}" -l
 		new_key_created=true
 	done << _EOF
-ecdsa	384	ssh_host_ecdsa_key
-ed25519	0	ssh_host_ed25519_key
-rsa	0	ssh_host_rsa_key
+ecdsa		ecdsa		384	ssh_host_ecdsa_key
+ed25519		ed25519		0	ssh_host_ed25519_key
+mldsa44-ed25519	mldsa44_ed25519	0	ssh_host_mldsa44_ed25519_key
+rsa		rsa		0	ssh_host_rsa_key
 _EOF
 	if "${new_key_created}"; then
 		sshd_motd_unsafe_keys_warning
