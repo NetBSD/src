@@ -1,4 +1,4 @@
-/* $NetBSD: acpi_dev.c,v 1.4 2024/11/12 21:49:11 riastradh Exp $ */
+/* $NetBSD: acpi_dev.c,v 1.5 2026/12/12 16:42:42 riastradh Exp $ */
 
 /*-
  * Copyright (c) 2020 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: acpi_dev.c,v 1.4 2024/11/12 21:49:11 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: acpi_dev.c,v 1.5 2026/12/12 16:42:42 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/conf.h>
@@ -101,7 +101,9 @@ acpi_find_table_sdt(ACPI_PHYSICAL_ADDRESS pa,
 	uint32_t table_len;
 
 	table_pa = AcpiOsGetRootPointer();
-	KASSERT(table_pa != 0);
+	if (table_pa == 0) {
+		return false;
+	}
 
 	/*
 	 * Find the XSDT/RSDT using the RSDP.
