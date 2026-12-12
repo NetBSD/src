@@ -1,4 +1,4 @@
-.\"	$NetBSD: creds_msdos.8,v 1.6 2024/05/13 23:10:47 gutteridge Exp $
+.\"	$NetBSD: creds_msdos.8,v 1.7 2026/12/12 12:01:16 jmcneill Exp $
 .\"
 .\" Copyright (c) 2019 Matthew R. Green
 .\" All rights reserved.
@@ -24,20 +24,20 @@
 .\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 .\" SUCH DAMAGE.
 .\"
-.Dd June 10, 2019
+.Dd Dec 12, 2026
 .Dt CREDS_MSDOS 8
 .Os
 .Sh NAME
 .Nm creds_msdos
-.Nd automatically add login credentials from MS-DOS partition
+.Nd automatically add login and network credentials from MS-DOS partition
 .Sh SYNOPSIS
 .Nm
 .Ar start
 .Sh DESCRIPTION
 The
 .Nm
-rc.d script allows automatic addition of login credentials during boot
-using a special file found on the MS-DOS partition of a bootable image.
+rc.d script allows automatic addition of login and network credentials during
+boot using a special file found on the MS-DOS partition of a bootable image.
 This script is not distributed with the normal system and is only
 included with pre-installed bootable images.
 The goal is to allow remote access of the system without having to
@@ -94,6 +94,23 @@ If this method is used then the
 file will be shredded and deleted using
 .Ql rm -P
 after the credentials are updated.
+.\"
+.It Ic wifi Ar ssid Ar psk
+Adds a network block to
+.Pa /etc/wpa_supplicant.conf
+with the specified
+.Ar ssid
+and
+.Ar psk ,
+and starts
+.Xr wpa_supplicant 8
+at boot.
+.Pp
+If this method is used then the
+.Pa creds.txt
+file will be shredded and deleted using
+.Ql rm -P
+after the credentials are updated.
 .El
 .Sh FILES
 .Pa /boot/creds.txt
@@ -104,7 +121,9 @@ after the credentials are updated.
 .Xr ssh_config 5 ,
 .Xr mount_msdos 8 ,
 .Xr sshd 8 ,
-.Xr useradd 8
+.Xr useradd 8 ,
+.Xr wpa_passphrase 8 ,
+.Xr wpa_supplicant 8
 .Sh HISTORY
 The
 .Nm

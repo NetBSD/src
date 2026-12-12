@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $NetBSD: creds_msdos,v 1.6 2024/01/29 05:46:55 mrg Exp $
+# $NetBSD: creds_msdos,v 1.7 2026/12/12 12:01:16 jmcneill Exp $
 #
 # Copyright (c) 2019 Matthew R. Green
 # All rights reserved.
@@ -128,6 +128,28 @@ do_useradd() {
 	do_useraddpwhash "${user}" "${pwhash}"
 }
 
+do_wifi() {
+	local ssid="$1"
+	local psk="$2"
+	local rcconf="/etc/rc.conf.d/wpa_supplicant"
+	local wpaconf="/etc/wpa_supplicant.conf"
+
+	if [ -z "${psk}" ]; then
+		return
+	fi
+
+	if [ -f "${rcconf}" ]; then
+		return
+	fi
+
+	/usr/sbin/wpa_passphrase "${ssid}" "${psk}" >> "${wpaconf}" || fail "WPA setup failed."
+	echo "wpa_supplicant=YES" > "${rcconf}"
+
+	# rcorder won't pick up this change until the next boot, so start
+	# wpa_supplicant now.
+	/etc/rc.d/wpa_supplicant onestart
+}
+
 creds_msdos_start()
 {
 	local fstab_file=/etc/fstab
@@ -173,6 +195,11 @@ creds_msdos_start()
 			useradd)
 				echo "Added user ${user} via password method, shredding credentials file."
 				do_useradd "${user}" "${clean_args}"
+				delete_creds=yes
+				;;
+			wifi)
+				echo "Added Wi-Fi network ${user} via psk method, shredding credentials file."
+				do_wifi "${user}" "${clean_args}"
 				delete_creds=yes
 				;;
 			*)
