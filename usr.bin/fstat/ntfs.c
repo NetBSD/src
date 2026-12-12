@@ -1,4 +1,4 @@
-/*	$NetBSD: ntfs.c,v 1.13 2014/10/18 08:33:30 snj Exp $	*/
+/*	$NetBSD: ntfs.c,v 1.14 2026/12/12 16:29:28 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: ntfs.c,v 1.13 2014/10/18 08:33:30 snj Exp $");
+__RCSID("$NetBSD: ntfs.c,v 1.14 2026/12/12 16:29:28 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/time.h>
@@ -75,6 +75,6 @@ ntfs_filestat(struct vnode *vp, struct filestat *fsp)
 	fsp->fileid = ntnode.i_number;
 	fsp->mode = (mode_t)ntm.ntm_mode | getftype(vp->v_type);
 	fsp->size = fn.f_size;
-	fsp->rdev = 0;  /* XXX */
+	fsp->rdev = VNOVAL;
 	return 1;
 }

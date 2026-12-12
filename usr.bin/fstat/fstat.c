@@ -1,4 +1,4 @@
-/*	$NetBSD: fstat.c,v 1.121 2025/12/24 17:56:52 thorpej Exp $	*/
+/*	$NetBSD: fstat.c,v 1.122 2026/12/12 16:29:28 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1988, 1993
@@ -39,7 +39,7 @@ __COPYRIGHT("@(#) Copyright (c) 1988, 1993\
 #if 0
 static char sccsid[] = "@(#)fstat.c	8.3 (Berkeley) 5/2/95";
 #else
-__RCSID("$NetBSD: fstat.c,v 1.121 2025/12/24 17:56:52 thorpej Exp $");
+__RCSID("$NetBSD: fstat.c,v 1.122 2026/12/12 16:29:28 riastradh Exp $");
 #endif
 #endif /* not lint */
 
@@ -78,6 +78,9 @@ __RCSID("$NetBSD: fstat.c,v 1.121 2025/12/24 17:56:52 thorpej Exp $");
 #undef _KERNEL
 #define	_KERNEL
 #include <miscfs/genfs/layer.h>
+#undef _KERNEL
+#define	_KERNEL
+#include <miscfs/specfs/specdev.h>
 #undef _KERNEL
 
 #include <net/route.h>
@@ -632,6 +635,13 @@ vfilestat(struct vnode *vp, struct filestat *fsp)
 			break;
 		}
 	}
+	if ((vp->v_type == VBLK || vp->v_type == VCHR) &&
+	    fsp->rdev == (dev_t)VNOVAL) {
+		struct specnode sn;
+
+		if (KVM_READ(vp->v_specnode, &sn, sizeof(sn)))
+			fsp->rdev = sn.sn_rdev;
+	}
 	return badtype;
 }
 
@@ -870,7 +880,7 @@ msdosfs_filestat(struct vnode *vp, struct filestat *fsp)
 	fsp->fsid = de.de_dev & 0xffff;
 	fsp->fileid = 0; /* XXX see msdosfs_vptofh() for more info */
 	fsp->size = de.de_FileSize;
-	fsp->rdev = 0;	/* msdosfs doesn't support device files */
+	fsp->rdev = VNOVAL;	/* msdosfs doesn't support device files */
 	fsp->mode = (0777 & mp.pm_mask) | getftype(vp->v_type);
 	return 1;
 }

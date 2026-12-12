@@ -1,4 +1,4 @@
-/*	$NetBSD: fstat.h,v 1.11 2022/06/19 11:31:19 simonb Exp $	*/
+/*	$NetBSD: fstat.h,v 1.12 2026/12/12 16:29:28 riastradh Exp $	*/
 /*-
  * Copyright (c) 1988, 1993
  *	The Regents of the University of California.  All rights reserved.
@@ -46,6 +46,9 @@ struct  filestat {
 	kvm_nlist(kd, (nl))
 #define KVM_GETERR() \
 	kvm_geterr(kd)
+
+/* XXX From vnode.h under #ifdef _KERNEL -- clean me up! */
+#define	VNOVAL			(-1)
 
 extern	kvm_t	*kd;
 extern	int	 vflg;

@@ -1,4 +1,4 @@
-/*	$NetBSD: zfs.c,v 1.1 2022/06/19 11:31:19 simonb Exp $	*/
+/*	$NetBSD: zfs.c,v 1.2 2026/12/12 16:29:28 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2022 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: zfs.c,v 1.1 2022/06/19 11:31:19 simonb Exp $");
+__RCSID("$NetBSD: zfs.c,v 1.2 2026/12/12 16:29:28 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/time.h>
@@ -70,6 +70,6 @@ zfs_filestat(struct vnode *vp, struct filestat *fsp)
 	fsp->fileid = inode.z_id;
 	fsp->mode = inode.z_mode;
 	fsp->size = inode.z_size;
-	fsp->rdev = 0;
+	fsp->rdev = VNOVAL;
 	return 1;
 }

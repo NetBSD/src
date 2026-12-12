@@ -1,4 +1,4 @@
-/*	$NetBSD: tmpfs.c,v 1.11 2017/06/09 00:13:29 chs Exp $	*/
+/*	$NetBSD: tmpfs.c,v 1.12 2026/12/12 16:29:28 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2006 The NetBSD Foundation, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: tmpfs.c,v 1.11 2017/06/09 00:13:29 chs Exp $");
+__RCSID("$NetBSD: tmpfs.c,v 1.12 2026/12/12 16:29:28 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -71,7 +71,7 @@ tmpfs_filestat(struct vnode *vp, struct filestat *fsp)
 		fsp->rdev = tn.tn_spec.tn_dev.tn_rdev;
 		break;
 	default:
-		fsp->rdev = 0;
+		fsp->rdev = VNOVAL;
 		break;
 	}
 
