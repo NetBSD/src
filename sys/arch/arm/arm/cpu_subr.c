@@ -1,4 +1,4 @@
-/*	$NetBSD: cpu_subr.c,v 1.6 2025/09/06 02:53:22 riastradh Exp $	*/
+/*	$NetBSD: cpu_subr.c,v 1.7 2026/12/12 15:01:53 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2020 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cpu_subr.c,v 1.6 2025/09/06 02:53:22 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cpu_subr.c,v 1.7 2026/12/12 15:01:53 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/atomic.h>
@@ -147,7 +147,7 @@ cpu_clr_mbox(int cpuindex)
 
 #endif
 
-#if defined _ARM_ARCH_6 || defined _ARM_ARCH_7 /* see below regarding armv<6 */
+#if defined _ARM_ARCH_6 || defined _ARM_ARCH_7 /* see below regarding < armv6 */
 void
 paravirt_membar_sync(void)
 {
