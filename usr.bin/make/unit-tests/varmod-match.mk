@@ -1,4 +1,4 @@
-# $NetBSD: varmod-match.mk,v 1.33 2026/07/03 15:31:35 sjg Exp $
+# $NetBSD: varmod-match.mk,v 1.34 2026/12/12 23:14:39 sjg Exp $
 #
 # Tests for the ':M' modifier, which keeps only those words that match the
 # given pattern.
@@ -146,20 +146,20 @@ WORDS=		a\b a[\]b ab a\\b
 .  error
 .endif
 
-#	[[-]]	May look like it would match a single '[', '\' or ']', but
+#	[[-\]]	May look like it would match a single '[', '\' or ']', but
 #		the inner ']' has two roles: it is the upper bound of the
 #		character range as well as the closing character of the
 #		character list.  The outer ']' is just a regular character.
 WORDS=		[ ] [] \] ]]
-.if ${WORDS:M[[-]]} != "[] \\] ]]"
-.  error
+.if ${WORDS:M[[-\]]} != "[] \\] ]]"
+.  error 
 .endif
 
-#	[b[-]a]
+#	[b[-\]a]
 #		Same as for '[[-]]': the character list stops at the first
 #		']', and the 'a]' is treated as a literal string.
 WORDS=		[a \a ]a []a \]a ]]a [a] \a] ]a] ba]
-.if ${WORDS:M[b[-]a]} != "[a] \\a] ]a] ba]"
+.if ${WORDS:M[b[-\]a]} != "[a] \\a] ]a] ba]"
 .  error
 .endif
 
