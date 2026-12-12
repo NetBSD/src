@@ -1,4 +1,4 @@
-/* $NetBSD: aarch64_machdep.c,v 1.72 2026/09/09 05:56:04 skrll Exp $ */
+/* $NetBSD: aarch64_machdep.c,v 1.73 2026/12/12 07:22:41 skrll Exp $ */
 
 /*-
  * Copyright (c) 2014 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(1, "$NetBSD: aarch64_machdep.c,v 1.72 2026/09/09 05:56:04 skrll Exp $");
+__KERNEL_RCSID(1, "$NetBSD: aarch64_machdep.c,v 1.73 2026/12/12 07:22:41 skrll Exp $");
 
 #include "opt_arm_debug.h"
 #include "opt_cpuoptions.h"
@@ -574,7 +574,7 @@ machdep_init(void)
 	/* clear cpu reset hook for early boot */
 	cpu_reset_address0 = NULL;
 
-	configure_cpu_traps();
+	cpu_configure_traps();
 }
 
 #ifdef MODULAR

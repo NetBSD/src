@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.h,v 1.19 2024/02/07 04:20:26 msaitoh Exp $	*/
+/*	$NetBSD: machdep.h,v 1.20 2026/12/12 07:22:41 skrll Exp $	*/
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -91,7 +91,7 @@ void data_abort_handler(struct trapframe *, uint32_t);
 
 /* trap.c */
 void lwp_trampoline(void);
-void configure_cpu_traps(void);
+void cpu_configure_traps(void);
 void cpu_dosoftints(void);
 void cpu_switchto_softint(struct lwp *, int);
 void dosoftints(void);
