@@ -1,4 +1,4 @@
-/*	$NetBSD: kern_proc.c,v 1.287 2026/09/27 22:00:33 riastradh Exp $	*/
+/*	$NetBSD: kern_proc.c,v 1.288 2026/12/12 16:32:35 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1999, 2006, 2007, 2008, 2020, 2023
@@ -63,7 +63,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: kern_proc.c,v 1.287 2026/09/27 22:00:33 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: kern_proc.c,v 1.288 2026/12/12 16:32:35 riastradh Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_kstack.h"
@@ -3030,35 +3030,44 @@ out:	KASSERT(error != 0 || pid == -1 || mutex_owned((*p)->p_lock));
  *		pid == -1 || op != RW_READER || rw_read_held(p->p_lock)
  *		pid == -1 || op != RW_WRITER || rw_write_held(p->p_lock)
  *
- *	Caller is responsible for rw_exit(&p->p_reflock) iff pid != -1.
+ *	Caller is responsible for rw_exit(&p->p_reflock) iff pid != -1
+ *	and proc_find_reflocked succeeded.
  */
 int
 proc_find_reflocked(struct lwp *l, struct proc **p, pid_t pid, krw_t op)
 {
+	bool proc_locked = false;
 	int error;
 
 	mutex_enter(&proc_lock);
+	proc_locked = true;
 	if (pid == -1)
 		*p = l->l_proc;
 	else
 		*p = proc_find(pid);
 
 	if (*p == NULL) {
-		mutex_exit(&proc_lock);
 		error = SET_ERROR(ESRCH);
 		goto out;
 	}
 	if (pid != -1) {
-		rw_enter(&(*p)->p_reflock, op);
+		if (!rw_tryenter(&(*p)->p_reflock, op)) {
+			*p = NULL;
+			error = SET_ERROR(EBUSY);
+			goto out;
+		}
 		mutex_enter((*p)->p_lock);
 	}
 	mutex_exit(&proc_lock);
+	proc_locked = false;
 
 	error = kauth_authorize_process(l->l_cred,
 	    KAUTH_PROCESS_CANSEE, *p,
 	    KAUTH_ARG(KAUTH_REQ_PROCESS_CANSEE_ENTRY), NULL, NULL);
 
-out:	if (pid != -1 && *p != NULL) {
+out:	if (proc_locked)
+		mutex_exit(&proc_lock);
+	if (pid != -1 && *p != NULL) {
 		mutex_exit((*p)->p_lock);
 		if (error)
 			rw_exit(&(*p)->p_reflock);
