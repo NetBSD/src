@@ -1,4 +1,4 @@
-/*	$NetBSD: machfb.c,v 1.114 2026/12/03 00:40:01 macallan Exp $	*/
+/*	$NetBSD: machfb.c,v 1.115 2026/12/12 20:52:16 nia Exp $	*/
 
 /*
  * Copyright (c) 2002 Bang Jun-Young
@@ -34,7 +34,7 @@
 
 #include <sys/cdefs.h>
 __KERNEL_RCSID(0,
-	"$NetBSD: machfb.c,v 1.114 2026/12/03 00:40:01 macallan Exp $");
+	"$NetBSD: machfb.c,v 1.115 2026/12/12 20:52:16 nia Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -435,6 +435,8 @@ mach64_attach(device_t parent, device_t self, void *aux)
 	uint32_t reg;
 	const pcireg_t enables = PCI_COMMAND_MEM_ENABLE;
 	int use_mmio = FALSE;
+	int max_hdisplay;
+	int i;
 
 	sc->sc_dev = self;
 	sc->sc_pc = pa->pa_pc;
@@ -651,8 +653,21 @@ mach64_attach(device_t parent, device_t self, void *aux)
 	aprint_normal_dev(sc->sc_dev, "found composite sync %s\n",
 	    sc->sc_gen_cntl ? "enabled" : "disabled");
 
+	/* this logic could probably be smarter. */
+
+	max_hdisplay = 1280;
+
+	for (i = 0; i < __arraycount(mach64_info); i++) {
+		if (mach64_chip_id == mach64_info[i].chip_id) {
+			if (mach64_info[i].ramdac_freq >= 230000) {
+				max_hdisplay = 1920;
+			}
+			break;
+		}
+	}
+
 #define MODE_IS_VALID(m) ((sc->ramdac_freq >= (m)->dot_clock) && \
-			  ((m)->hdisplay <= 1280))
+			  ((m)->hdisplay <= max_hdisplay))
 
 	/* no mode setting support on ancient chips with external clocks */
 	sc->sc_setmode = 0;
