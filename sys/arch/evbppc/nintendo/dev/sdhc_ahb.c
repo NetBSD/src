@@ -1,4 +1,4 @@
-/* $NetBSD: sdhc_ahb.c,v 1.1 2026/01/09 22:54:30 jmcneill Exp $ */
+/* $NetBSD: sdhc_ahb.c,v 1.2 2026/12/12 17:22:24 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2024 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sdhc_ahb.c,v 1.1 2026/01/09 22:54:30 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sdhc_ahb.c,v 1.2 2026/12/12 17:22:24 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -83,6 +83,9 @@ sdhc_ahb_attach(device_t parent, device_t self, void *aux)
 	sc->sc_base.sc_dma_align_mask = 0x1f;
 	if (wiiu_plat) {
 		sc->sc_base.sc_flags |= SDHC_FLAG_NO_PWR0;
+		if (device_unit(self) == 1) {
+			sc->sc_base.sc_flags &= ~SDHC_FLAG_USE_DMA;
+		}
 	}
 
 	bst = aaa->aaa_bst;
