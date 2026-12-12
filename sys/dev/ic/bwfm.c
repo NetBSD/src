@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.44 2026/12/08 00:50:15 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.45 2026/12/12 10:48:29 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -324,6 +324,33 @@ bwfm_firmware_description(unsigned int const which)
 	return bwfm_firmware_filetypes[which].description;
 }
 
+static int
+bwfm_sysctl_txrate(SYSCTLFN_ARGS)
+{
+	struct sysctlnode node = *rnode;
+	struct bwfm_softc *sc = (struct bwfm_softc *)node.sysctl_data;
+	struct ieee80211com *ic = &sc->sc_ic;
+	struct ieee80211_node *ni = ic->ic_bss;
+	struct bwfm_sta_info sta;
+	uint32_t txrate;
+
+	memset(&sta, 0, sizeof(sta));
+	memcpy(&sta, ni->ni_macaddr, sizeof(ni->ni_macaddr));
+
+	if (bwfm_fwvar_var_get_data(sc, "sta_info", &sta, sizeof(sta)) ||
+	    !IEEE80211_ADDR_EQ(ni->ni_macaddr, sta.ea) ||
+	    le16toh(sta.ver) < 3 ||
+	    (le32toh(sta.flags) & BWFM_STA_SCBSTATS) == 0 ||
+	    le32toh(sta.tx_rate) == 0xffffffff) {
+		txrate = 0;
+	} else {
+		txrate = le32toh(sta.tx_rate) / 500;
+	}
+
+	node.sysctl_data = &txrate;
+	return sysctl_lookup(SYSCTLFN_CALL(&node));
+}
+
 static void
 bwfm_sysctl_attach(struct bwfm_softc *sc)
 {
@@ -344,6 +371,16 @@ bwfm_sysctl_attach(struct bwfm_softc *sc)
 	    CTLFLAG_READONLY, CTLTYPE_STRING, "cap",
 	    SYSCTL_DESCR("firmware capabilities"),
 	    NULL, 0, sc->sc_fwcaps, BWFM_DCMD_MEDLEN,
+	    CTL_CREATE, CTL_EOL);
+	if (error) {
+		goto fail;
+	}
+
+	/* hw.bwfm#.txrate */
+	error = sysctl_createv(&sc->sc_sysctllog, 0, &rnode, NULL,
+	    CTLFLAG_READONLY, CTLTYPE_INT, "txrate",
+	    SYSCTL_DESCR("current TX rate"),
+	    bwfm_sysctl_txrate, 0, (void *)sc, 0,
 	    CTL_CREATE, CTL_EOL);
 	if (error) {
 		goto fail;
@@ -2149,6 +2186,7 @@ bwfm_get_sta_info(struct bwfm_softc *sc, struct ifmediareq *ifmr)
 	struct ieee80211_node *ni = ic->ic_bss;
 	struct bwfm_sta_info sta;
 	uint32_t flags, txrate;
+	int8_t rssi;
 
 	memset(&sta, 0, sizeof(sta));
 	memcpy(&sta, ni->ni_macaddr, sizeof(ni->ni_macaddr));
@@ -2165,6 +2203,21 @@ bwfm_get_sta_info(struct bwfm_softc *sc, struct ifmediareq *ifmr)
 	flags = le32toh(sta.flags);
 	if ((flags & BWFM_STA_SCBSTATS) == 0)
 		return;
+
+	if (le16toh(sta.ver) >= 4) {
+		rssi = 0;
+		for (int i = 0; i < BWFM_ANT_MAX; i++) {
+			if (sta.rssi[i] >= 0) {
+				continue;
+			}
+			if (rssi == 0 || sta.rssi[i] > rssi) {
+				rssi = sta.rssi[i];
+			}
+		}
+		if (rssi) {
+			ni->ni_rssi = rssi;
+		}
+	}
 
 	txrate = le32toh(sta.tx_rate);
 	if (txrate == 0xffffffff)
