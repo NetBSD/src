@@ -1,4 +1,4 @@
-/* $NetBSD: jh7110_wdt.c,v 1.1 2026/08/25 20:46:17 riz Exp $ */
+/* $NetBSD: jh7110_wdt.c,v 1.2 2026/12/13 08:00:53 skrll Exp $ */
 
 /*-
  * Copyright (c) 2026 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: jh7110_wdt.c,v 1.1 2026/08/25 20:46:17 riz Exp $");
+__KERNEL_RCSID(0, "$NetBSD: jh7110_wdt.c,v 1.2 2026/12/13 08:00:53 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -44,7 +44,7 @@ __KERNEL_RCSID(0, "$NetBSD: jh7110_wdt.c,v 1.1 2026/08/25 20:46:17 riz Exp $");
 
 /*
  * The JH7110 WDT appears to be a clone of the ARM SP805 watchdog module.
- * 
+ *
  * Register definitions and operating principles were taken from the
  * ARM Watchdog Module (SP805) Technical Reference Manual, retrieved from
  * https://community.arm.com/cfs-file/__key/communityserver-discussions-components-files/468/DDI0270-_2800_4_2900_-2-_2800_1_2900_.pdf
@@ -169,6 +169,7 @@ jh7110_wdt_tickle(struct sysmon_wdog *smw)
 	jh7110_wdt_write(sc, JH7110_WDT_INTCLR, 1);
 
 	jh7110_wdt_write(sc, JH7110_WDT_LOCK, 1);
+
 	return 0;
 }
 
@@ -246,7 +247,7 @@ jh7110_wdt_attach(device_t parent, device_t self, void *aux)
 	}
 
 	sc->sc_rate = jh7110_wdt_clk[JH7110_WDT_CLK_CORE].jwc_rate;
-	
+
 	aprint_naive("\n");
 	aprint_normal(": watchdog\n");
 
