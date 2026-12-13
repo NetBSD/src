@@ -1,11 +1,11 @@
-# $NetBSD: varmod-match.mk,v 1.34 2026/12/12 23:14:39 sjg Exp $
+# $NetBSD: varmod-match.mk,v 1.35 2026/12/13 11:52:35 rillig Exp $
 #
 # Tests for the ':M' modifier, which keeps only those words that match the
 # given pattern.
 #
 # Table of contents
 #
-# 1. Pattern characters '*', '?' and '\'
+# 1. Pattern characters '*', '?' and '\', as well as '{a,b}'
 # 2. Character lists and character ranges
 # 3. Parsing and escaping
 # 4. Interaction with other modifiers
@@ -21,11 +21,12 @@
 #	Str_Match
 
 
-# 1. Pattern characters '*', '?' and '\'
+# 1. Pattern characters '*', '?' and '\', as well as '{a,b}'
 #
 #	*	matches 0 or more characters
 #	?	matches 1 character
 #	\x	matches the character 'x'
+#	{a,b}	matches either a or b; may be nested
 
 # The pattern is anchored both at the beginning and at the end of the word.
 # Since the pattern 'e' does not contain any pattern matching characters, it
@@ -74,6 +75,16 @@
 .endif
 # Ensure that the substring '.cc' doesn't confuse the fast code path for '.c'.
 .if ${:U file.c.cc file.cc.cc file.cc.c :M*.c} != "file.cc.c"
+.  error
+.endif
+
+# The pattern for :M can contain '{a,b}', which are alternatives.
+.if ${/bin/sh ../Makefile.inc cat .../mk/sys.mk:L:M*{Makefile*,.mk}} != "../Makefile.inc .../mk/sys.mk"
+.  error
+.endif
+
+# Literal braces are escaped with a backslash.
+.if ${{a} one and two {o} yes:L:M\{{a,e,i,o,u}\}} != "{a} {o}"
 .  error
 .endif
 
@@ -152,7 +163,7 @@ WORDS=		a\b a[\]b ab a\\b
 #		character list.  The outer ']' is just a regular character.
 WORDS=		[ ] [] \] ]]
 .if ${WORDS:M[[-\]]} != "[] \\] ]]"
-.  error 
+.  error
 .endif
 
 #	[b[-\]a]
@@ -238,7 +249,7 @@ n=	2
 
 # In the :M modifier, '\$' does not escape a dollar.  Instead it is
 # interpreted as a backslash followed by whatever expression the
-# '$' starts.
+# '$' starts, in this case '$*'.
 #
 # This differs from the :S, :C and several other modifiers.
 ${:U*}=		asterisk
@@ -387,14 +398,4 @@ WORDS=		[x- x x- y yyyyy
 # The pattern ':\' never matches.
 .if ${:U:${:UM\\\:\\}}
 .  error
-.endif
-
-# :M supports alternation
-.if ${/bin/sh ../Makefile.inc cat .../mk/sys.mk:L:M*{Makefile*,.mk}} != "../Makefile.inc .../mk/sys.mk"
-. error
-.endif
-
-# :M supports alternation
-.if ${{a} one and two {o} yes:L:M\{{a,e,i,o,u}\}} != "{a} {o}"
-. error
 .endif
