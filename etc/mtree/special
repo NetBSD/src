@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.187 2026/12/13 16:14:59 riastradh Exp $
+#	$NetBSD: special,v 1.188 2026/12/13 16:15:08 riastradh Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -354,6 +354,7 @@
 ./etc/syslog.conf		type=file mode=0644
 ./etc/ttyaction			type=file mode=0644 optional
 ./etc/ttys			type=file mode=0644
+./etc/unbound/unbound.conf	type=file mode=0644 optional
 ./etc/usermgmt.conf		type=file mode=0644 optional
 ./etc/weekly			type=file mode=0644
 ./etc/weekly.conf		type=file mode=0644
