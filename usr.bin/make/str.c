@@ -1,4 +1,4 @@
-/*	$NetBSD: str.c,v 1.109 2026/12/13 11:47:45 rillig Exp $	*/
+/*	$NetBSD: str.c,v 1.110 2026/12/13 20:01:35 sjg Exp $	*/
 
 /*
  * Copyright (c) 1988, 1989, 1990, 1993
@@ -71,7 +71,7 @@
 #include "make.h"
 
 /*	"@(#)str.c	5.8 (Berkeley) 6/1/90"	*/
-MAKE_RCSID("$NetBSD: str.c,v 1.109 2026/12/13 11:47:45 rillig Exp $");
+MAKE_RCSID("$NetBSD: str.c,v 1.110 2026/12/13 20:01:35 sjg Exp $");
 
 
 static HashTable interned_strings;
@@ -339,12 +339,7 @@ match_fixed_length:
 				res.matched = neg;
 				return res;
 			}
-			if (pat[1] == '-' && pat[2] == ']') {
-				/* '-' is just a char to match */
-				if ('-' == *str)
-					goto end_of_char_list;
-				pat++;
-			} else if (pat[1] == '-') {
+			if (pat[1] == '-' && pat[2] != ']') {
 				unsigned char e1 = (unsigned char)pat[0];
 				unsigned char c = (unsigned char)*str;
 				unsigned char e2 = (unsigned char)pat[2];
