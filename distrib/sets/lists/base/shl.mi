@@ -1,4 +1,4 @@
-# $NetBSD: shl.mi,v 1.942.2.19 2026/06/27 19:13:11 martin Exp $
+# $NetBSD: shl.mi,v 1.942.2.20 2026/12/13 14:59:07 martin Exp $
 #
 # Note:	Don't delete entries from here - mark them as "obsolete" instead,
 #	unless otherwise stated below.
@@ -63,7 +63,7 @@
 ./lib/liblzf.so.1.0				base-sys-shlib		dynamicroot
 ./lib/liblzma.so				base-sys-shlib		dynamicroot
 ./lib/liblzma.so.2				base-sys-shlib		dynamicroot
-./lib/liblzma.so.2.0				base-sys-shlib		dynamicroot
+./lib/liblzma.so.2.0.1				base-sys-shlib		dynamicroot
 ./lib/libm.so					base-sys-shlib		dynamicroot
 ./lib/libm.so.0					base-sys-shlib		dynamicroot
 ./lib/libm.so.0.13				base-sys-shlib		dynamicroot
@@ -437,7 +437,7 @@
 ./usr/lib/liblzf.so.1.0				base-sys-shlib		compatfile
 ./usr/lib/liblzma.so				base-sys-shlib		compatfile
 ./usr/lib/liblzma.so.2				base-sys-shlib		compatfile
-./usr/lib/liblzma.so.2.0			base-sys-shlib		compatfile
+./usr/lib/liblzma.so.2.0.1			base-sys-shlib		compatfile
 ./usr/lib/libm.so				base-sys-shlib		compatfile
 ./usr/lib/libm.so.0				base-sys-shlib		compatfile
 ./usr/lib/libm.so.0.13				base-sys-shlib		compatfile
