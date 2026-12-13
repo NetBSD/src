@@ -33,7 +33,7 @@
 __FBSDID("$FreeBSD: src/sbin/gpt/show.c,v 1.14 2006/06/22 22:22:32 marcel Exp $");
 #endif
 #ifdef __RCSID
-__RCSID("$NetBSD: show.c,v 1.50 2026/03/28 20:43:34 palle Exp $");
+__RCSID("$NetBSD: show.c,v 1.51 2026/12/13 10:57:46 jnemeth Exp $");
 #endif
 
 #include <sys/bootblock.h>
@@ -751,6 +751,7 @@ cmd_show(gpt_t gpt, int argc, char *argv[])
 	unsigned int entry = 0;
 	off_t start = 0;
 	map_t m;
+	const char *message = NULL;
 
 	out_width = 0;
 
@@ -827,9 +828,16 @@ cmd_show(gpt_t gpt, int argc, char *argv[])
 	if (argc != optind)
 		return usage();
 
-	if ((map_find(gpt, MAP_TYPE_PRI_GPT_HDR) == NULL) &&
-	    ! (gpt->flags & GPT_QUIET) )
-		printf("GPT not found, displaying data from MBR.\n\n");
+	if (!(gpt->flags & GPT_SEC) &&
+	    (map_find(gpt, MAP_TYPE_PRI_GPT_HDR) != NULL))
+		message = "Displaying data from primary GPT.\n\n";
+	else if ((gpt->flags & GPT_SEC) &&
+	    (map_find(gpt, MAP_TYPE_SEC_GPT_HDR) != NULL))
+		message = "Displaying data from secondary GPT.\n\n";
+	else
+		message = "GPT not found, displaying data from MBR.\n\n";
+	if (!(gpt->flags & GPT_QUIET))
+		printf("%s", message);
 
 	if (xshow & SHOW_ALL)
 		return show_all(gpt, xshow);

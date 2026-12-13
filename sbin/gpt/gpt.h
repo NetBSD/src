@@ -1,4 +1,4 @@
-/*	$NetBSD: gpt.h,v 1.46 2026/02/09 12:49:18 kre Exp $	*/
+/*	$NetBSD: gpt.h,v 1.47 2026/12/13 10:57:46 jnemeth Exp $	*/
 
 /*-
  * Copyright (c) 2002 Marcel Moolenaar
@@ -85,6 +85,7 @@ gpt_t	gpt_open(const char *, int, int, off_t, u_int, time_t);
 #define GPT_TIMESTAMP	0x20
 #define GPT_SYNC	0x40
 #define GPT_HYBRID	0x80
+#define GPT_SEC		0x0100
 #define GPT_OPTGPT	0x4000
 #define GPT_OPTDEV	0x8000
 

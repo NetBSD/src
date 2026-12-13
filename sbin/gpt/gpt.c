@@ -35,7 +35,7 @@
 __FBSDID("$FreeBSD: src/sbin/gpt/gpt.c,v 1.16 2006/07/07 02:44:23 marcel Exp $");
 #endif
 #ifdef __RCSID
-__RCSID("$NetBSD: gpt.c,v 1.101 2026/12/13 08:13:24 jnemeth Exp $");
+__RCSID("$NetBSD: gpt.c,v 1.102 2026/12/13 10:57:46 jnemeth Exp $");
 #endif
 
 #include <sys/types.h>
@@ -444,8 +444,11 @@ gpt_gpt(gpt_t gpt, off_t lba, int found)
 	if (m == NULL)
 		return (-1);
 
-	if (lba != 1)
+	if (lba == 1 && gpt->flags & GPT_SEC) {
 		return (1);
+	} else if (lba != 1 && !(gpt->flags & GPT_SEC)) {
+		return (1);
+	}
 
 	for (i = 0; i < le32toh(hdr->hdr_entries); i++) {
 		ent = (void*)(p + i * le32toh(hdr->hdr_entsz));

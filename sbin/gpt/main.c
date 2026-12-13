@@ -1,4 +1,4 @@
-/*	$NetBSD: main.c,v 1.20 2026/03/28 20:43:34 palle Exp $	*/
+/*	$NetBSD: main.c,v 1.21 2026/12/13 10:57:46 jnemeth Exp $	*/
 
 /*-
  * Copyright (c) 2002 Marcel Moolenaar
@@ -34,7 +34,7 @@
 
 #include <sys/cdefs.h>
 #ifdef __RCSID
-__RCSID("$NetBSD: main.c,v 1.20 2026/03/28 20:43:34 palle Exp $");
+__RCSID("$NetBSD: main.c,v 1.21 2026/12/13 10:57:46 jnemeth Exp $");
 #endif
 
 #include <stdio.h>
@@ -87,7 +87,7 @@ usage(void)
 {
 	const char *p = getprogname();
 	const char *f =
-	    "[-nrqv] [-m mediasize] [-s sectorsize] [-T timestamp]";
+	    "[-bnrqv] [-m mediasize] [-s sectorsize] [-T timestamp]";
 	size_t i;
 
 	if (strcmp(p, "gpt") == 0)
@@ -166,8 +166,11 @@ main(int argc, char *argv[])
 #endif
 
 	/* Get the generic options */
-	while ((ch = getopt(argc, argv, GETOPT_BE_POSIX "Hm:nqrs:T:v")) != -1) {
+	while ((ch = getopt(argc, argv, GETOPT_BE_POSIX "bHm:nqrs:T:v")) != -1) {
 		switch(ch) {
+		case 'b':
+			flags |= GPT_SEC;
+			break;
 		case 'H':
 			flags |= GPT_HYBRID;
 			break;
@@ -279,6 +282,9 @@ main(int argc, char *argv[])
 
 	if (argc == optind)
 		usage();
+
+	if (flags & GPT_SEC)
+		flags |= GPT_READONLY;
 
 	cmd = argv[optind++];
 	for (i = 0; cmdsw[i]->name != NULL && strcmp(cmd, cmdsw[i]->name); i++)

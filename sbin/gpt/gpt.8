@@ -1,4 +1,4 @@
-.\" $NetBSD: gpt.8,v 1.90 2026/12/13 06:40:55 jnemeth Exp $
+.\" $NetBSD: gpt.8,v 1.91 2026/12/13 10:57:46 jnemeth Exp $
 .\"
 .\" Copyright (c) 2002 Marcel Moolenaar
 .\" All rights reserved.
@@ -26,7 +26,7 @@
 .\"
 .\" $FreeBSD: src/sbin/gpt/gpt.8,v 1.17 2006/06/22 22:22:32 marcel Exp $
 .\"
-.Dd December 12, 2026
+.Dd December 13, 2026
 .Dt GPT 8
 .Os
 .Sh NAME
@@ -34,7 +34,7 @@
 .Nd GUID partition table maintenance utility
 .Sh SYNOPSIS
 .Nm
-.Op Fl Hnqrv
+.Op Fl bHnqrv
 .Op Fl m Ar mediasize
 .Op Fl s Ar sectorsize
 .Op Fl T Ar timestamp
@@ -117,6 +117,12 @@ name.
 The same option letter may be used, with different effects,
 as a general and command specific option.
 .Bl -tag -width XXXX
+.It Fl b
+Read data from the backup or secondary GPT.
+This is most useful with the show command to display the
+contents of the secondary GPT.
+The device will be automatically opened in read only mode so
+no changes can be made while using this mode.
 .It Fl H
 Ignore existing MBR (Hybrid MBR/GPT mode).
 .It Fl m Ar mediasize
