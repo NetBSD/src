@@ -1,4 +1,4 @@
-/*	$NetBSD: ptyfs_vfsops.c,v 1.60 2026/12/13 17:11:02 riastradh Exp $	*/
+/*	$NetBSD: ptyfs_vfsops.c,v 1.61 2026/12/13 17:14:01 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1992, 1993, 1995
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.60 2026/12/13 17:11:02 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.61 2026/12/13 17:14:01 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -97,8 +97,8 @@ struct ptm_pty ptm_ptyfspty = {
 static int
 ptyfs__getmp(struct lwp *l, struct mount **mpp)
 {
- 	struct cwdinfo *cwdi = l->l_proc->p_cwdi;
- 	struct mount *mp = NULL;
+	struct cwdinfo *cwdi = l->l_proc->p_cwdi;
+	struct mount *mp = NULL;
 	struct ptyfsmount *pmnt;
 
 	mutex_enter(&ptyfs_lock);
@@ -111,8 +111,8 @@ ptyfs__getmp(struct lwp *l, struct mount **mpp)
 			goto ok;
 	}
 	mutex_exit(&ptyfs_lock);
- 	*mpp = NULL;
- 	return EOPNOTSUPP;
+	*mpp = NULL;
+	return EOPNOTSUPP;
 ok:
 	mutex_exit(&ptyfs_lock);
 	*mpp = mp;
@@ -382,7 +382,7 @@ ptyfs_unmount(struct mount *mp, int mntflags)
 			TAILQ_REMOVE(&ptyfs_head, pmnt, pmnt_le);
 			break;
 		}
- 	}
+	}
 	mutex_exit(&ptyfs_lock);
 
 	/*
@@ -513,11 +513,11 @@ SYSCTL_SETUP(ptyfs_sysctl_setup, "ptyfs sysctl")
 {
 
 	sysctl_createv(clog, 0, NULL, NULL,
-		       CTLFLAG_PERMANENT,
-		       CTLTYPE_NODE, "ptyfs",
-		       SYSCTL_DESCR("Pty file system"),
-		       NULL, 0, NULL, 0,
-		       CTL_VFS, 23, CTL_EOL);
+	    CTLFLAG_PERMANENT,
+	    CTLTYPE_NODE, "ptyfs",
+	    SYSCTL_DESCR("Pty file system"),
+	    NULL, 0, NULL, 0,
+	    CTL_VFS, 23, CTL_EOL);
 	/*
 	 * XXX the "23" above could be dynamic, thereby eliminating
 	 * one more instance of the "number to vfs" mapping problem,
