@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.45 2026/12/12 10:48:29 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.46 2026/12/13 12:40:14 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2369,6 +2369,14 @@ bwfm_rx_event_cb(struct bwfm_softc *sc, struct mbuf *m)
 		/* Link status has changed */
 		sc->sc_link_up = false;
 		ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+		break;
+
+	case BWFM_E_AUTH:
+		if (ntohl(e->msg.status) != BWFM_E_STATUS_SUCCESS &&
+		    ic->ic_state >= IEEE80211_S_AUTH) {
+			sc->sc_link_up = false;
+			ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+		}
 		break;
 
 	default:
