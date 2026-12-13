@@ -1,4 +1,4 @@
-# $NetBSD: varmod-match.mk,v 1.35 2026/12/13 11:52:35 rillig Exp $
+# $NetBSD: varmod-match.mk,v 1.36 2026/12/13 12:08:15 rillig Exp $
 #
 # Tests for the ':M' modifier, which keeps only those words that match the
 # given pattern.
@@ -254,6 +254,21 @@ n=	2
 # This differs from the :S, :C and several other modifiers.
 ${:U*}=		asterisk
 .if ${:Ua \$ sign any-asterisk:M*\$*} != "any-asterisk"
+.  error
+.endif
+
+# In the :M modifier, braces in the pattern can be escaped by either a
+# backslash or a double dollar (which expands to a single dollar).
+.if ${:U \$ \$\$ \$x \${x\} :M$${x}} != "\${x}"
+.  error
+.endif
+
+# XXX: ExpandCurly, when used without a search path, only expands a single
+# level of braces from the :M pattern.
+.if ${:U thirteen fourteen fifteen f{our,if\}teen :M{thir,f{our,if}}teen} != "thirteen f{our,if}teen"
+.  error
+.endif
+.if ${:U x {{{{x {{{x\}\}\} {{{{x\}\}\}\} :M{{{{x}}}}} != "{{{x}}}"
 .  error
 .endif
 
