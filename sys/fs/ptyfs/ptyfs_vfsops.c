@@ -1,4 +1,4 @@
-/*	$NetBSD: ptyfs_vfsops.c,v 1.61 2026/12/13 17:14:01 riastradh Exp $	*/
+/*	$NetBSD: ptyfs_vfsops.c,v 1.62 2026/12/13 17:17:07 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1992, 1993, 1995
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.61 2026/12/13 17:14:01 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.62 2026/12/13 17:17:07 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -173,7 +173,7 @@ ptyfs__makename(struct mount *mp, struct lwp *l, char *tbuf, size_t bufsiz,
 		 * Return it only outside chroot for more security .
 		 */
 		if (l->l_proc->p_cwdi->cwdi_rdir == NULL
-		    && ptyfs_save_ptm != NULL 
+		    && ptyfs_save_ptm != NULL
 		    && ptyfs_next_active(mp, pty) != pty)
 			return (*ptyfs_save_ptm->makename)(mp, l,
 			    tbuf, bufsiz, dev, ms);
