@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.186 2026/12/13 16:14:51 riastradh Exp $
+#	$NetBSD: special,v 1.187 2026/12/13 16:14:59 riastradh Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -437,6 +437,29 @@
 ./var/cron/tabs/root		type=file mode=0600 tags=nodiff
 ./var/db			type=dir  mode=0755
 ./var/db/locate.database	type=file mode=0644 tags=exclude
+./var/games/atc_score		type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/battlestar.log	type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/cfscores		type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/criblog		type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/hackdir/perm	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/hackdir/record	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/larn/llog12.0	type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/larn/lscore12.0	type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/larn/playerids	type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/phantasia/characs	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/phantasia/gold	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/phantasia/lastdead	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/phantasia/mess	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/phantasia/monsters	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/phantasia/motd	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/phantasia/scoreboard	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/phantasia/void	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/robots_roll		type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/rogue.scores	type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/saillog		type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/snake.log		type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/snakerawscores	type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/tetris.scores	type=file mode=0664 uname=games gname=games tags=exclude
 ./var/log			type=dir  mode=0755
 ./var/log/authlog		type=file mode=0600 optional tags=exclude
 ./var/log/cron			type=file mode=0600 optional tags=exclude
