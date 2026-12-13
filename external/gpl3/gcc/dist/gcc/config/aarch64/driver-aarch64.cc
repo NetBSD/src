@@ -477,8 +477,14 @@ host_detect_local_cpu (int argc, const char **argv)
           if (__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_CRC32) == ID_AA64ISAR0_EL1_CRC32_CRC32X)
 	    exts += "crc32 ";
 #ifdef ID_AA64ISAR0_EL1_ATOMIC
+#ifdef ID_AA64ISAR0_EL1_ATOMIC_SWP
+          if (__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_ATOMIC) >= ID_AA64ISAR0_EL1_ATOMIC_SWP)
+	    exts += "atomics ";
+#endif
+#ifdef ID_AA64ISAR0_EL1_ATOMIC_LSE
           if (__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_ATOMIC) >= ID_AA64ISAR0_EL1_ATOMIC_LSE)
 	    exts += "atomics ";
+#endif
 #endif
           if ((__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_SHA1) & ID_AA64ISAR0_EL1_SHA1_SHA1CPMHSU) != 0)
 	    exts += "sha1 ";
