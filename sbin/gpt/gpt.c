@@ -35,7 +35,7 @@
 __FBSDID("$FreeBSD: src/sbin/gpt/gpt.c,v 1.16 2006/07/07 02:44:23 marcel Exp $");
 #endif
 #ifdef __RCSID
-__RCSID("$NetBSD: gpt.c,v 1.100 2026/02/09 12:49:18 kre Exp $");
+__RCSID("$NetBSD: gpt.c,v 1.101 2026/12/13 08:13:24 jnemeth Exp $");
 #endif
 
 #include <sys/types.h>
@@ -631,12 +631,15 @@ gpt_open(const char *dev, int flags, int verbose, off_t mediasz, u_int secsz,
 		 */
 		map = map_find(gpt, MAP_TYPE_PRI_GPT_HDR);
 		hdr = map ? map->map_data : NULL;
-		lba = le64toh(hdr->hdr_lba_alt);
-		if (hdr && lba > 0 && lba < (uint64_t)devsz) {
-			if (gpt_gpt(gpt, (off_t)lba, found) == -1)
-				goto eclose;
+		if (hdr) {
+			lba = le64toh(hdr->hdr_lba_alt);
+			if (lba > 0 && lba < (uint64_t)devsz) {
+				if (gpt_gpt(gpt, (off_t)lba, found) == -1)
+					found = 0;
+			}
 		}
-	} else {
+	}
+	if (!found) {
 		if (gpt_gpt(gpt, devsz - 1LL, found) == -1)
 			goto eclose;
 	}
