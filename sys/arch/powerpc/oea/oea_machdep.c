@@ -1,4 +1,4 @@
-/*	$NetBSD: oea_machdep.c,v 1.89 2026/10/31 19:00:23 jmcneill Exp $	*/
+/*	$NetBSD: oea_machdep.c,v 1.90 2026/12/13 13:48:29 jmcneill Exp $	*/
 
 /*
  * Copyright (C) 2002 Matt Thomas
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: oea_machdep.c,v 1.89 2026/10/31 19:00:23 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: oea_machdep.c,v 1.90 2026/12/13 13:48:29 jmcneill Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_altivec.h"
@@ -444,7 +444,7 @@ oea_init(void (*handler)(void))
 	}
 #endif /* PPC_OEA601 */
 
-        /*
+	/*
 	 * Configure a PSL user mask matching this processor.
 	 * Don't allow to set PSL_FP/PSL_VEC, since that will affect PCU.
  	 */
@@ -1073,24 +1073,24 @@ cpu_dump(void)
 			      : "r" (addr));
 		addr += 1 << ADDR_SR_SHFT;
 	}
-        asm volatile ("mfibatu %0,0" : "=r"(cpuhdrp->ibatu[0]));
-        asm volatile ("mfibatl %0,0" : "=r"(cpuhdrp->ibatl[0]));
-        asm volatile ("mfibatu %0,1" : "=r"(cpuhdrp->ibatu[1]));
-        asm volatile ("mfibatl %0,1" : "=r"(cpuhdrp->ibatl[1]));
-        asm volatile ("mfibatu %0,2" : "=r"(cpuhdrp->ibatu[2]));
-        asm volatile ("mfibatl %0,2" : "=r"(cpuhdrp->ibatl[2]));
-        asm volatile ("mfibatu %0,3" : "=r"(cpuhdrp->ibatu[3]));
-        asm volatile ("mfibatl %0,3" : "=r"(cpuhdrp->ibatl[3]));
-        if ((cpuhdrp->pvr >> 16) != MPC601) {
-                asm volatile ("mfdbatu %0,0" : "=r"(cpuhdrp->dbatu[0]));
-                asm volatile ("mfdbatl %0,0" : "=r"(cpuhdrp->dbatl[0]));
-                asm volatile ("mfdbatu %0,1" : "=r"(cpuhdrp->dbatu[1]));
-                asm volatile ("mfdbatl %0,1" : "=r"(cpuhdrp->dbatl[1]));
-                asm volatile ("mfdbatu %0,2" : "=r"(cpuhdrp->dbatu[2]));
-                asm volatile ("mfdbatl %0,2" : "=r"(cpuhdrp->dbatl[2]));
-                asm volatile ("mfdbatu %0,3" : "=r"(cpuhdrp->dbatu[3]));
-                asm volatile ("mfdbatl %0,3" : "=r"(cpuhdrp->dbatl[3]));
-        } else {
+	asm volatile ("mfibatu %0,0" : "=r"(cpuhdrp->ibatu[0]));
+	asm volatile ("mfibatl %0,0" : "=r"(cpuhdrp->ibatl[0]));
+	asm volatile ("mfibatu %0,1" : "=r"(cpuhdrp->ibatu[1]));
+	asm volatile ("mfibatl %0,1" : "=r"(cpuhdrp->ibatl[1]));
+	asm volatile ("mfibatu %0,2" : "=r"(cpuhdrp->ibatu[2]));
+	asm volatile ("mfibatl %0,2" : "=r"(cpuhdrp->ibatl[2]));
+	asm volatile ("mfibatu %0,3" : "=r"(cpuhdrp->ibatu[3]));
+	asm volatile ("mfibatl %0,3" : "=r"(cpuhdrp->ibatl[3]));
+	if ((cpuhdrp->pvr >> 16) != MPC601) {
+		asm volatile ("mfdbatu %0,0" : "=r"(cpuhdrp->dbatu[0]));
+		asm volatile ("mfdbatl %0,0" : "=r"(cpuhdrp->dbatl[0]));
+		asm volatile ("mfdbatu %0,1" : "=r"(cpuhdrp->dbatu[1]));
+		asm volatile ("mfdbatl %0,1" : "=r"(cpuhdrp->dbatl[1]));
+		asm volatile ("mfdbatu %0,2" : "=r"(cpuhdrp->dbatu[2]));
+		asm volatile ("mfdbatl %0,2" : "=r"(cpuhdrp->dbatl[2]));
+		asm volatile ("mfdbatu %0,3" : "=r"(cpuhdrp->dbatu[3]));
+		asm volatile ("mfdbatl %0,3" : "=r"(cpuhdrp->dbatl[3]));
+	} else {
 		memset(cpuhdrp->dbatl, 0, sizeof(cpuhdrp->dbatl));
 		memset(cpuhdrp->dbatu, 0, sizeof(cpuhdrp->dbatu));
 		memset(cpuhdrp->ibatl, 0, sizeof(cpuhdrp->ibatl));
