@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.185 2026/12/13 16:14:42 riastradh Exp $
+#	$NetBSD: special,v 1.186 2026/12/13 16:14:51 riastradh Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -402,7 +402,8 @@
 ./var				type=dir  mode=0755
 ./var/account			type=dir  mode=0755
 ./var/account/acct		type=file mode=0644 optional tags=exclude
-./var/at			type=dir  mode=0755 ignore
+./var/at			type=dir  mode=0755
+./var/at/at.deny		type=file mode=0600 tags=exclude
 ./var/backups			type=dir  mode=0755 ignore
 ./var/chroot			type=dir  mode=0755
 ./var/chroot/ftp-proxy		type=dir  mode=0755
