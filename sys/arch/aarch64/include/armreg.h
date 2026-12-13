@@ -1,4 +1,4 @@
-/* $NetBSD: armreg.h,v 1.94 2026/12/12 06:50:59 skrll Exp $ */
+/* $NetBSD: armreg.h,v 1.95 2026/12/13 07:29:11 skrll Exp $ */
 
 /*-
  * Copyright (c) 2014 The NetBSD Foundation, Inc.
@@ -313,7 +313,8 @@ AARCH64REG_READ_INLINE(id_aa64isar0_el1)
 #define	 ID_AA64ISAR0_EL1_RDM_SQRDML	 1
 #define	ID_AA64ISAR0_EL1_ATOMIC		__BITS(23,20)
 #define	 ID_AA64ISAR0_EL1_ATOMIC_NONE	 0
-#define	 ID_AA64ISAR0_EL1_ATOMIC_SWP	 2
+#define	 ID_AA64ISAR0_EL1_ATOMIC_LSE	 2
+#define	 ID_AA64ISAR0_EL1_ATOMIC_LSE128	 3
 #define	ID_AA64ISAR0_EL1_CRC32		__BITS(19,16)
 #define	 ID_AA64ISAR0_EL1_CRC32_NONE	 0
 #define	 ID_AA64ISAR0_EL1_CRC32_CRC32X	 1

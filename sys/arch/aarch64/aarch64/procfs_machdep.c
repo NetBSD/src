@@ -1,4 +1,4 @@
-/* $NetBSD: procfs_machdep.c,v 1.6 2024/02/07 04:20:26 msaitoh Exp $ */
+/* $NetBSD: procfs_machdep.c,v 1.7 2026/12/13 07:29:11 skrll Exp $ */
 
 /*-
  * Copyright (c) 2020 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: procfs_machdep.c,v 1.6 2024/02/07 04:20:26 msaitoh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: procfs_machdep.c,v 1.7 2026/12/13 07:29:11 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/cpu.h>
@@ -94,7 +94,7 @@ procfs_cpuinfo_features(struct cpu_info *ci, char *buf, int buflen)
 		OUTPUT_BUF(" sha2");
 	if (SO_EQ(isar0, ID_AA64ISAR0_EL1_CRC32, ID_AA64ISAR0_EL1_CRC32_CRC32X))
 		OUTPUT_BUF(" crc32");
-	if (SO_EQ(isar0, ID_AA64ISAR0_EL1_ATOMIC, ID_AA64ISAR0_EL1_ATOMIC_SWP))
+	if (SO_EQ(isar0, ID_AA64ISAR0_EL1_ATOMIC, ID_AA64ISAR0_EL1_ATOMIC_LSE))
 		OUTPUT_BUF(" atomics");
 	if (SO_EQ(pfr0, ID_AA64PFR0_EL1_FP, ID_AA64PFR0_EL1_FP_HP))
 		OUTPUT_BUF(" fphp");
