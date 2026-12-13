@@ -458,9 +458,9 @@ host_detect_local_cpu (int argc, const char **argv)
           std::string exts;
 
 	  /* These are all the extensions from aarch64-option-extensions.def.  */
-          if (__SHIFTOUT(id.ac_aa64pfr0, ID_AA64PFR0_EL1_FP) == ID_AA64PFR0_EL1_FP_IMPL)
+          if (__SHIFTOUT(id.ac_aa64pfr0, ID_AA64PFR0_EL1_FP) != ID_AA64PFR0_EL1_FP_NONE)
 	    exts += "fp ";
-          if (__SHIFTOUT(id.ac_aa64pfr0, ID_AA64PFR0_EL1_ADVSIMD) == ID_AA64PFR0_EL1_ADV_SIMD_IMPL)
+          if (__SHIFTOUT(id.ac_aa64pfr0, ID_AA64PFR0_EL1_ADVSIMD) != ID_AA64PFR0_EL1_ADV_SIMD_NONE)
 	    exts += "asimd ";
 #ifdef ID_AA64ISAR0_EL1_RDM
           if (__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_RDM) == ID_AA64ISAR0_EL1_RDM_SQRDML)
@@ -477,7 +477,7 @@ host_detect_local_cpu (int argc, const char **argv)
           if (__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_CRC32) == ID_AA64ISAR0_EL1_CRC32_CRC32X)
 	    exts += "crc32 ";
 #ifdef ID_AA64ISAR0_EL1_ATOMIC
-          if (__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_ATOMIC) == ID_AA64ISAR0_EL1_ATOMIC_LSE)
+          if (__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_ATOMIC) >= ID_AA64ISAR0_EL1_ATOMIC_LSE)
 	    exts += "atomics ";
 #endif
           if ((__SHIFTOUT(id.ac_aa64isar0, ID_AA64ISAR0_EL1_SHA1) & ID_AA64ISAR0_EL1_SHA1_SHA1CPMHSU) != 0)
@@ -495,7 +495,7 @@ host_detect_local_cpu (int argc, const char **argv)
 	    exts += "sm4 ";
           if (__SHIFTOUT(id.ac_aa64pfr0, ID_AA64PFR0_EL1_SVE) == ID_AA64PFR0_EL1_SVE_IMPL)
 	    exts += "sve ";
-          if (__SHIFTOUT(id.ac_aa64isar1, ID_AA64ISAR1_EL1_LRCPC) == ID_AA64ISAR1_EL1_LRCPC_PR)
+          if (__SHIFTOUT(id.ac_aa64isar1, ID_AA64ISAR1_EL1_LRCPC) >= ID_AA64ISAR1_EL1_LRCPC_PR)
 	    exts += "lrcpc ";
 #endif
 
