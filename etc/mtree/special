@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.182 2026/12/13 16:14:11 riastradh Exp $
+#	$NetBSD: special,v 1.183 2026/12/13 16:14:21 riastradh Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -435,6 +435,7 @@
 ./var/cron/tabs			type=dir  mode=0700
 ./var/cron/tabs/root		type=file mode=0600 tags=nodiff
 ./var/db			type=dir  mode=0755
+./var/db/locate.database	type=file mode=0644 tags=exclude
 ./var/log			type=dir  mode=0755
 ./var/log/authlog		type=file mode=0600 optional tags=exclude
 ./var/log/lastlog		type=file mode=0664 gname=utmp tags=exclude
