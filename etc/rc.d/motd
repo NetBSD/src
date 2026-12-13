@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $NetBSD: motd,v 1.11 2020/09/11 12:50:14 kim Exp $
+# $NetBSD: motd,v 1.12 2026/12/13 16:13:05 riastradh Exp $
 #
 
 # PROVIDE: motd
@@ -24,7 +24,7 @@ motd_start()
 	if [ ! -f /etc/motd ]; then
 		install -c -o root -g wheel -m 664 /dev/null /etc/motd
 	fi
-	( umask 022
+	( umask 002
 	T=/etc/_motd
 	sysctl -n kern.version | while read i; do echo "$i"; break; done > $T
 	if checkyesno update_motd_release; then
