@@ -33,7 +33,7 @@
 __FBSDID("$FreeBSD: src/sbin/gpt/remove.c,v 1.10 2006/10/04 18:20:25 marcel Exp $");
 #endif
 #ifdef __RCSID
-__RCSID("$NetBSD: uuid.c,v 1.4 2025/02/23 20:47:19 christos Exp $");
+__RCSID("$NetBSD: uuid.c,v 1.5 2026/12/13 06:40:55 jnemeth Exp $");
 #endif
 
 #include <sys/types.h>
@@ -135,6 +135,9 @@ cmd_uuid(gpt_t gpt, int argc, char *argv[])
 	}
 
 	if (argc != optind)
+		return usage();
+
+	if (find.all && ctx.uuid)
 		return usage();
 
 	rc = gpt_change_ent(gpt, &find, change_ent, &ctx);
