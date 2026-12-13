@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.183 2026/12/13 16:14:21 riastradh Exp $
+#	$NetBSD: special,v 1.184 2026/12/13 16:14:32 riastradh Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -438,10 +438,16 @@
 ./var/db/locate.database	type=file mode=0644 tags=exclude
 ./var/log			type=dir  mode=0755
 ./var/log/authlog		type=file mode=0600 optional tags=exclude
+./var/log/cron			type=file mode=0600 optional tags=exclude
 ./var/log/lastlog		type=file mode=0664 gname=utmp tags=exclude
 ./var/log/lastlogx		type=file mode=0664 gname=utmp tags=exclude
+./var/log/lpd-errs		type=file mode=0640 tags=exclude
+./var/log/maillog		type=file mode=0600 tags=exclude
+./var/log/messages		type=file mode=0644 tags=exclude
+./var/log/secure		type=file mode=0600 tags=exclude
 ./var/log/wtmp			type=file mode=0664 gname=utmp tags=exclude
 ./var/log/wtmpx			type=file mode=0664 gname=utmp tags=exclude
+./var/log/xferlog		type=file mode=0600 tags=exclude
 ./var/mail			type=dir  mode=1777 ignore
 ./var/preserve			type=dir  mode=0755 ignore
 ./var/run			type=dir  mode=0755
