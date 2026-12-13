@@ -410,7 +410,7 @@ host_detect_local_cpu (int argc, const char **argv)
   int mib[2], ncpu;
 
   mib[0] = CTL_HW;
-  mib[1] = HW_NCPU; 
+  mib[1] = HW_NCPU;
   len = sizeof(ncpu);
   if (sysctl(mib, 2, &ncpu, &len, NULL, 0) == -1)
     goto not_found;
@@ -434,24 +434,24 @@ host_detect_local_cpu (int argc, const char **argv)
 	/* FIXME: BIG.little implementers are always equal. */
       else if (imp != cimp)
         goto not_found;
-  
+
       unsigned cvariant = __SHIFTOUT(id.ac_midr, MIDR_EL1_VARIANT);
       if (!contains_core_p (variants, cvariant))
         {
           if (n_variants == 2)
             goto not_found;
-  
+
           variants[n_variants++] = cvariant;
-  	}
+	}
 
       unsigned ccore = __SHIFTOUT(id.ac_midr, MIDR_EL1_PARTNUM);
       if (!contains_core_p (cores, ccore))
-  	{
-  	  if (n_cores == 2)
-  	    goto not_found;
-  
-  	  cores[n_cores++] = ccore;
-  	}
+	{
+	  if (n_cores == 2)
+	    goto not_found;
+
+	  cores[n_cores++] = ccore;
+	}
 
       if (!tune && !processed_exts)
         {
