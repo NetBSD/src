@@ -1,4 +1,4 @@
-/*	$NetBSD: str.c,v 1.108 2026/12/12 23:14:39 sjg Exp $	*/
+/*	$NetBSD: str.c,v 1.109 2026/12/13 11:47:45 rillig Exp $	*/
 
 /*
  * Copyright (c) 1988, 1989, 1990, 1993
@@ -71,7 +71,7 @@
 #include "make.h"
 
 /*	"@(#)str.c	5.8 (Berkeley) 6/1/90"	*/
-MAKE_RCSID("$NetBSD: str.c,v 1.108 2026/12/12 23:14:39 sjg Exp $");
+MAKE_RCSID("$NetBSD: str.c,v 1.109 2026/12/13 11:47:45 rillig Exp $");
 
 
 static HashTable interned_strings;
@@ -349,7 +349,7 @@ match_fixed_length:
 				unsigned char c = (unsigned char)*str;
 				unsigned char e2 = (unsigned char)pat[2];
 				int n = 2;
-				
+
 				if (e2 == '\\') {
 					n++;
 					e2 = (unsigned char)pat[3];
