@@ -1,4 +1,4 @@
-/*	$NetBSD: ptyfs_vfsops.c,v 1.59 2026/12/13 17:10:48 riastradh Exp $	*/
+/*	$NetBSD: ptyfs_vfsops.c,v 1.60 2026/12/13 17:11:02 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1992, 1993, 1995
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.59 2026/12/13 17:10:48 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.60 2026/12/13 17:11:02 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -77,6 +77,8 @@ static int ptyfs__makename(struct mount *, struct lwp *, char *, size_t,
 static void ptyfs__getvattr(struct mount *, struct lwp *, struct vattr *);
 static int ptyfs__getmp(struct lwp *, struct mount **);
 
+static kmutex_t ptyfs_lock;
+
 /*
  * ptm glue: When we mount, we make ptm point to us.
  */
@@ -96,9 +98,10 @@ static int
 ptyfs__getmp(struct lwp *l, struct mount **mpp)
 {
  	struct cwdinfo *cwdi = l->l_proc->p_cwdi;
- 	struct mount *mp;
+ 	struct mount *mp = NULL;
 	struct ptyfsmount *pmnt;
- 
+
+	mutex_enter(&ptyfs_lock);
 	TAILQ_FOREACH(pmnt, &ptyfs_head, pmnt_le) {
 		mp = pmnt->pmnt_mp;
 		if (cwdi->cwdi_rdir == NULL)
@@ -107,9 +110,11 @@ ptyfs__getmp(struct lwp *l, struct mount **mpp)
 		if (vn_isunder(mp->mnt_vnodecovered, cwdi->cwdi_rdir, l))
 			goto ok;
 	}
+	mutex_exit(&ptyfs_lock);
  	*mpp = NULL;
  	return EOPNOTSUPP;
 ok:
+	mutex_exit(&ptyfs_lock);
 	*mpp = mp;
 	return 0;
 }
@@ -237,6 +242,7 @@ void
 ptyfs_init(void)
 {
 
+	mutex_init(&ptyfs_lock, MUTEX_DEFAULT, IPL_NONE);
 	TAILQ_INIT(&ptyfs_head);
 	malloc_type_attach(M_PTYFSMNT);
 	malloc_type_attach(M_PTYFSTMP);
@@ -256,6 +262,8 @@ ptyfs_done(void)
 	ptyfs_hashdone();
 	malloc_type_detach(M_PTYFSTMP);
 	malloc_type_detach(M_PTYFSMNT);
+	KASSERT(!TAILQ_EMPTY(&ptyfs_head));
+	mutex_destroy(&ptyfs_lock);
 }
 
 #define OSIZE sizeof(struct { int f; gid_t g; mode_t m; })
@@ -331,11 +339,13 @@ ptyfs_mount(struct mount *mp, const char *path, void *data, size_t *data_len)
 	}
 
 	pmnt->pmnt_mp = mp;
+	mutex_enter(&ptyfs_lock);
 	TAILQ_INSERT_TAIL(&ptyfs_head, pmnt, pmnt_le);
 	if (ptyfs_count++ == 0) {
 		/* Point pty access to us */
 		ptyfs_save_ptm = pty_sethandler(&ptm_ptyfspty);
 	}
+	mutex_exit(&ptyfs_lock);
 	return 0;
 }
 
@@ -360,6 +370,7 @@ ptyfs_unmount(struct mount *mp, int mntflags)
 	if ((error = vflush(mp, 0, flags)) != 0)
 		return error;
 
+	mutex_enter(&ptyfs_lock);
 	ptyfs_count--;
 	if (ptyfs_count == 0) {
 		/* Restore where pty access was pointing */
@@ -372,6 +383,7 @@ ptyfs_unmount(struct mount *mp, int mntflags)
 			break;
 		}
  	}
+	mutex_exit(&ptyfs_lock);
 
 	/*
 	 * Finally, throw away the ptyfsmount structure
