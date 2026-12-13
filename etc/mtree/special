@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.184 2026/12/13 16:14:32 riastradh Exp $
+#	$NetBSD: special,v 1.185 2026/12/13 16:14:42 riastradh Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -449,6 +449,7 @@
 ./var/log/wtmpx			type=file mode=0664 gname=utmp tags=exclude
 ./var/log/xferlog		type=file mode=0600 tags=exclude
 ./var/mail			type=dir  mode=1777 ignore
+./var/msgs/bounds		type=file mode=0664 uname=daemon gname=staff tags=exclude
 ./var/preserve			type=dir  mode=0755 ignore
 ./var/run			type=dir  mode=0755
 ./var/run/mdnsd			type=dir  mode=0755 gname=_mdnsd uname=_mdnsd optional
