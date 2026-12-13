@@ -1,4 +1,4 @@
-#	$NetBSD: files.starfive,v 1.14 2026/09/08 05:10:46 skrll Exp $
+#	$NetBSD: files.starfive,v 1.15 2026/12/13 08:03:19 skrll Exp $
 #
 # Configuration info for StarFive SoCs
 #
@@ -66,6 +66,6 @@ attach	jh7110trng at fdt with jh7110_trng
 file	arch/riscv/starfive/jh7110_trng.c		jh7110_trng
 
 # JH7110 WDT
-device	jh7110wdt: sysmon_wdog
+device	jh7110wdt: fdt_reset, sysmon_wdog
 attach	jh7110wdt at fdt with jh7110_wdt
 file	arch/riscv/starfive/jh7110_wdt.c		jh7110_wdt
