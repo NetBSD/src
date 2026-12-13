@@ -1,4 +1,4 @@
-/*	$NetBSD: tty_bsdpty.c,v 1.20 2014/04/04 18:11:58 christos Exp $	*/
+/*	$NetBSD: tty_bsdpty.c,v 1.21 2026/12/13 17:10:48 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2004 The NetBSD Foundation, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: tty_bsdpty.c,v 1.20 2014/04/04 18:11:58 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: tty_bsdpty.c,v 1.21 2026/12/13 17:10:48 riastradh Exp $");
 
 #include "opt_ptm.h"
 
@@ -77,10 +77,10 @@ static void pty_getvattr(struct mount *, struct lwp *, struct vattr *);
 static int pty__getmp(struct lwp *, struct mount **);
 
 struct ptm_pty ptm_bsdpty = {
-	pty_allocvp,
-	pty_makename,
-	pty_getvattr,
-	pty__getmp,
+	.allocvp = pty_allocvp,
+	.makename = pty_makename,
+	.getvattr = pty_getvattr,
+	.getmp = pty__getmp,
 };
 
 static int

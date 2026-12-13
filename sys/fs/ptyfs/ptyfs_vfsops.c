@@ -1,4 +1,4 @@
-/*	$NetBSD: ptyfs_vfsops.c,v 1.58 2020/03/16 21:20:10 pgoyette Exp $	*/
+/*	$NetBSD: ptyfs_vfsops.c,v 1.59 2026/12/13 17:10:48 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1992, 1993, 1995
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.58 2020/03/16 21:20:10 pgoyette Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.59 2026/12/13 17:10:48 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -86,10 +86,10 @@ static int ptyfs_count;
 static TAILQ_HEAD(, ptyfsmount) ptyfs_head;
 
 struct ptm_pty ptm_ptyfspty = {
-	ptyfs__allocvp,
-	ptyfs__makename,
-	ptyfs__getvattr,
-	ptyfs__getmp,
+	.allocvp = ptyfs__allocvp,
+	.makename = ptyfs__makename,
+	.getvattr = ptyfs__getvattr,
+	.getmp = ptyfs__getmp,
 };
 
 static int
