@@ -1,4 +1,4 @@
-/* $NetBSD: cpu.c,v 1.89 2026/12/12 15:55:55 skrll Exp $ */
+/* $NetBSD: cpu.c,v 1.90 2026/12/13 16:00:19 skrll Exp $ */
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.89 2026/12/12 15:55:55 skrll Exp $");
+__KERNEL_RCSID(1, "$NetBSD: cpu.c,v 1.90 2026/12/13 16:00:19 skrll Exp $");
 
 #include "locators.h"
 #include "opt_arm_debug.h"
@@ -585,6 +585,9 @@ cpu_setup_id(struct cpu_info *ci)
 	id->ac_aa64mmfr0 = reg_id_aa64mmfr0_el1_read();
 	id->ac_aa64mmfr1 = reg_id_aa64mmfr1_el1_read();
 	id->ac_aa64mmfr2 = reg_id_aa64mmfr2_el1_read();
+
+	id->ac_aa64pfr0  = reg_id_aa64pfr0_el1_read();
+	id->ac_aa64pfr1  = reg_id_aa64pfr1_el1_read();
 
 	id->ac_mvfr0     = reg_mvfr0_el1_read();
 	id->ac_mvfr1     = reg_mvfr1_el1_read();
