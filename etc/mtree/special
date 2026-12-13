@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.180 2026/12/13 16:13:05 riastradh Exp $
+#	$NetBSD: special,v 1.181 2026/12/13 16:14:04 riastradh Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -358,7 +358,7 @@
 ./etc/weekly			type=file mode=0644
 ./etc/weekly.conf		type=file mode=0644
 ./etc/weekly.local		type=file mode=0644 optional
-./etc/wpa_supplicant.conf	type=file mode=0644 optional
+./etc/wpa_supplicant.conf	type=file mode=0600 optional
 ./etc/wscons.conf		type=file mode=0644
 ./etc/zfs			type=dir  mode=0755
 
