@@ -1,4 +1,4 @@
-/*	$NetBSD: mii_physubr.c,v 1.103 2023/05/22 02:12:13 msaitoh Exp $	*/
+/*	$NetBSD: mii_physubr.c,v 1.104 2026/12/14 15:41:00 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 1998, 1999, 2000, 2001 The NetBSD Foundation, Inc.
@@ -35,7 +35,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: mii_physubr.c,v 1.103 2023/05/22 02:12:13 msaitoh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: mii_physubr.c,v 1.104 2026/12/14 15:41:00 msaitoh Exp $");
 
 #include <sys/param.h>
 #include <sys/device.h>
@@ -58,6 +58,10 @@ __KERNEL_RCSID(0, "$NetBSD: mii_physubr.c,v 1.103 2023/05/22 02:12:13 msaitoh Ex
 #include <dev/mii/miivar.h>
 
 DEV_VERBOSE_DEFINE(mii);
+
+static void	mii_phy_auto_timeout_locked(struct mii_softc *);
+static void	mii_phy_auto_timeout(void *);
+static void	mii_phy_statusmsg(struct mii_softc *);
 
 const char *
 mii_get_descr(char *descr, size_t len, uint32_t oui, uint32_t model)
@@ -82,8 +86,6 @@ mii_get_descr(char *descr, size_t len, uint32_t oui, uint32_t model)
 	snprintf(descr, len, "OUI 0x%06x model 0x%04x", oui, model);
 	return NULL;
 }
-
-static void mii_phy_statusmsg(struct mii_softc *);
 
 /*
  * Media to register setting conversion table.  Order matters.
@@ -129,9 +131,6 @@ static const struct mii_media mii_media_table[MII_NMEDIA] = {
 	{ BMCR_S1000,		ANAR_CSMA,
 	  GTCR_ADV_1000TFDX },
 };
-
-static void	mii_phy_auto_timeout(void *);
-static void	mii_phy_auto_timeout_locked(struct mii_softc *);
 
 void
 mii_phy_setmedia(struct mii_softc *sc)
