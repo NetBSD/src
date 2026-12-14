@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.131.4.1 2025/11/22 14:16:42 martin Exp $	*/
+/*	$NetBSD: locore.s,v 1.131.4.2 2026/12/14 10:01:13 martin Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -649,7 +649,6 @@ Lenab3:
  * later on.
  */
 	jbsr	_C_LABEL(mvme68k_init)	| additional pre-main initialization
-	movw	#PSL_LOWIPL,%sr		| lower SPL
 	clrw	%sp@-			| vector offset/frame type
 	clrl	%sp@-			| PC - filled in by "execve"
 	movw	#PSL_USER,%sp@-		| in user mode
