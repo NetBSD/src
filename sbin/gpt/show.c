@@ -33,7 +33,7 @@
 __FBSDID("$FreeBSD: src/sbin/gpt/show.c,v 1.14 2006/06/22 22:22:32 marcel Exp $");
 #endif
 #ifdef __RCSID
-__RCSID("$NetBSD: show.c,v 1.51 2026/12/13 10:57:46 jnemeth Exp $");
+__RCSID("$NetBSD: show.c,v 1.52 2026/12/14 00:55:13 kre Exp $");
 #endif
 
 #include <sys/bootblock.h>
@@ -830,7 +830,7 @@ cmd_show(gpt_t gpt, int argc, char *argv[])
 
 	if (!(gpt->flags & GPT_SEC) &&
 	    (map_find(gpt, MAP_TYPE_PRI_GPT_HDR) != NULL))
-		message = "Displaying data from primary GPT.\n\n";
+		message = "";
 	else if ((gpt->flags & GPT_SEC) &&
 	    (map_find(gpt, MAP_TYPE_SEC_GPT_HDR) != NULL))
 		message = "Displaying data from secondary GPT.\n\n";
