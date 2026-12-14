@@ -1,4 +1,4 @@
-/*	$NetBSD: tmpfs_mem.c,v 1.13 2020/06/11 19:20:46 ad Exp $	*/
+/*	$NetBSD: tmpfs_mem.c,v 1.13.20.1 2026/12/14 09:36:01 martin Exp $	*/
 
 /*
  * Copyright (c) 2010, 2011, 2020 The NetBSD Foundation, Inc.
@@ -35,7 +35,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: tmpfs_mem.c,v 1.13 2020/06/11 19:20:46 ad Exp $");
+__KERNEL_RCSID(0, "$NetBSD: tmpfs_mem.c,v 1.13.20.1 2026/12/14 09:36:01 martin Exp $");
 
 #include <sys/param.h>
 #include <sys/atomic.h>
@@ -123,7 +123,8 @@ tmpfs_bytes_max(struct tmpfs_mount *mp)
 	} else {
 		freepages -= freetarg;
 	}
-	avail_mem = round_page(mp->tm_bytes_used) + (freepages << PAGE_SHIFT);
+	avail_mem = round_page(mp->tm_bytes_used) +
+		((uint64_t)freepages << PAGE_SHIFT);
 	return MIN(mp->tm_mem_limit, avail_mem);
 }
 
