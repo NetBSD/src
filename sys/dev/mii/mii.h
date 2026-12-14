@@ -1,4 +1,4 @@
-/*	$NetBSD: mii.h,v 1.28 2025/02/28 09:07:12 andvar Exp $	*/
+/*	$NetBSD: mii.h,v 1.29 2026/12/14 15:37:24 msaitoh Exp $	*/
 
 /*
  * Copyright (c) 1997 Manuel Bouyer.  All rights reserved.
@@ -108,7 +108,7 @@
 
 #define	MII_ANAR	0x04	/* Autonegotiation advertisement (rw) */
 		/* section 28.2.4.1 and 37.2.6.1 */
-#define ANAR_NP		0x8000	/* Next page (ro) */
+#define ANAR_NP		0x8000	/* Next page (rw) */
 #define	ANAR_ACK	0x4000	/* link partner abilities acknowledged (ro) */
 #define ANAR_RF		0x2000	/* remote fault (ro) */
 #define ANAR_XNP	0x1000	/* Extended Next Page */
@@ -141,7 +141,7 @@
 #define ANAR_X_RF_LINKFAIL	(2 << 12)
 #define ANAR_X_RF_ANEGERR	(3 << 12)
 
-#define	MII_ANLPAR	0x05	/* ANEG Link Partner Base Page abilities (rw)*/
+#define	MII_ANLPAR	0x05	/* ANEG Link Partner Base Page abilities (ro)*/
 		/* section 28.2.4.1 and 37.2.6.1 */
 #define ANLPAR_NP	0x8000	/* Next page (ro) */
 #define	ANLPAR_ACK	0x4000	/* link partner accepted ACK (ro) */
