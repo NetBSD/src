@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-10.3,v 1.1.2.37 2026/12/13 15:01:22 martin Exp $
+# $NetBSD: CHANGES-10.3,v 1.1.2.38 2026/12/14 10:34:23 martin Exp $
 
 A complete list of changes from the NetBSD 10.2 release on 2026-09-15
 until the 10.3 release:
@@ -2122,4 +2122,24 @@ doc/3RDPARTY					1.2286
 
 	xz: import 5.8.5
 	[christos, ticket #1438]
+
+sys/fs/tmpfs/tmpfs_mem.c			1.15
+
+	tmpfs: PR 60601: fix 32-bit arithmetic overflow on LP32
+	platforms when the amount of physical RAM exceeds 4 GiB,
+	as can happen on, e.g., i386PAE systems.
+	[riastradh, ticket #1439]
+
+sys/dev/pci/if_re_pci.c				1.56
+sys/dev/pci/pcidevs				1.1549
+sys/dev/pci/pcidevs.h				(regen)
+sys/dev/pci/pcidevs_data.h			(regen)
+
+	re(4): teach this driver about Killer E2500V2 devices.
+	[nia, ticket #1440]
+
+sys/dev/pckbport/synaptics.c			1.86
+
+	PR 59875: fix typo.
+	[tsutsui, ticket #1441]
 
