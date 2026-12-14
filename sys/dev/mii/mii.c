@@ -1,4 +1,4 @@
-/*	$NetBSD: mii.c,v 1.59 2024/02/08 20:11:55 andvar Exp $	*/
+/*	$NetBSD: mii.c,v 1.60 2026/12/14 15:38:31 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 1998, 2000, 2020 The NetBSD Foundation, Inc.
@@ -36,7 +36,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: mii.c,v 1.59 2024/02/08 20:11:55 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: mii.c,v 1.60 2026/12/14 15:38:31 msaitoh Exp $");
 
 #define	__IFMEDIA_PRIVATE
 
@@ -54,6 +54,7 @@ __KERNEL_RCSID(0, "$NetBSD: mii.c,v 1.59 2024/02/08 20:11:55 andvar Exp $");
 #include "locators.h"
 
 static int	mii_print(void *, const char *);
+static unsigned char mii_bitreverse(unsigned char);
 
 /*
  * Helper function used by network interface drivers, attaches PHYs
@@ -387,7 +388,7 @@ mii_down(struct mii_data *mii)
 }
 
 static unsigned char
-bitreverse(unsigned char x)
+mii_bitreverse(unsigned char x)
 {
 	static const unsigned char nibbletab[16] = {
 		0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15
@@ -403,7 +404,7 @@ mii_oui(uint16_t id1, uint16_t id2)
 
 	h = (id1 << 6) | (id2 >> 10);
 
-	return ((bitreverse(h >> 16) << 16) |
-		(bitreverse((h >> 8) & 255) << 8) |
-		bitreverse(h & 255));
+	return ((mii_bitreverse(h >> 16) << 16) |
+		(mii_bitreverse((h >> 8) & 255) << 8) |
+		mii_bitreverse(h & 255));
 }
