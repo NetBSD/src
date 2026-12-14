@@ -1,4 +1,4 @@
-/*	$NetBSD: nfs_bootparam.c,v 1.40 2024/07/05 04:31:54 rin Exp $	*/
+/*	$NetBSD: nfs_bootparam.c,v 1.40.2.1 2026/12/14 10:29:38 martin Exp $	*/
 
 /*-
  * Copyright (c) 1995, 1997 The NetBSD Foundation, Inc.
@@ -34,7 +34,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: nfs_bootparam.c,v 1.40 2024/07/05 04:31:54 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: nfs_bootparam.c,v 1.40.2.1 2026/12/14 10:29:38 martin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_nfs_boot.h"
@@ -334,10 +334,8 @@ bp_whoami(struct sockaddr_in *bpsin, struct in_addr *my_ip,
 	bpsin->sin_port = htons(PMAPPORT);
 	error = krpc_call(bpsin, PMAPPROG, PMAPVERS,
 			PMAPPROC_CALLIT, &m, &from, l);
-	if (error) {
-		m_freem(m);
+	if (error)
 		return error;
-	}
 
 	/*
 	 * Parse result message.
