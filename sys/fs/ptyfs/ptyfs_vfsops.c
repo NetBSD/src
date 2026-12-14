@@ -1,4 +1,4 @@
-/*	$NetBSD: ptyfs_vfsops.c,v 1.62 2026/12/13 17:17:07 riastradh Exp $	*/
+/*	$NetBSD: ptyfs_vfsops.c,v 1.63 2026/12/14 13:38:53 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1992, 1993, 1995
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.62 2026/12/13 17:17:07 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ptyfs_vfsops.c,v 1.63 2026/12/14 13:38:53 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -334,6 +334,7 @@ ptyfs_mount(struct mount *mp, const char *path, void *data, size_t *data_len)
 
 	if ((error = set_statvfs_info(path, UIO_USERSPACE, "ptyfs",
 	    UIO_SYSSPACE, mp->mnt_op->vfs_name, mp, l)) != 0) {
+		mutex_destroy(&pmnt->pmnt_lock);
 		free(pmnt, M_PTYFSMNT);
 		return error;
 	}
