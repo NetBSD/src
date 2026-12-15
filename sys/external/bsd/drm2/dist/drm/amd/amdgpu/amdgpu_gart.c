@@ -1,4 +1,4 @@
-/*	$NetBSD: amdgpu_gart.c,v 1.12 2024/07/01 13:27:55 riastradh Exp $	*/
+/*	$NetBSD: amdgpu_gart.c,v 1.13 2026/12/15 03:42:05 riastradh Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amdgpu_gart.c,v 1.12 2024/07/01 13:27:55 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amdgpu_gart.c,v 1.13 2026/12/15 03:42:05 riastradh Exp $");
 
 #include <linux/pci.h>
 #include <linux/vmalloc.h>
@@ -306,17 +306,17 @@ amdgpu_gart_post_update(struct amdgpu_device *adev, unsigned gpu_pgstart,
 #ifdef __NetBSD__
 int
 amdgpu_gart_unbind(struct amdgpu_device *adev, uint64_t gpu_start,
-    unsigned npages)
+    int npages)
 {
 	const unsigned gpu_per_cpu = AMDGPU_GPU_PAGES_IN_CPU_PAGE;
 	const unsigned gpu_npages = (npages * gpu_per_cpu);
 	const uint64_t gpu_pgstart = (gpu_start / AMDGPU_GPU_PAGE_SIZE);
 	const uint64_t pgstart __diagused = (gpu_pgstart / gpu_per_cpu);
-	uint64_t pgno, gpu_pgno;
-	uint32_t flags = AMDGPU_PTE_SYSTEM;
+	int pgno, gpu_pgno;
+	uint64_t flags = AMDGPU_PTE_SYSTEM;
 
 	KASSERT(pgstart == (gpu_start / PAGE_SIZE));
-	KASSERT(npages <= adev->gart.num_cpu_pages);
+	KASSERT((unsigned)npages <= adev->gart.num_cpu_pages);
 	KASSERT(gpu_npages <= adev->gart.num_cpu_pages);
 
 	if (!adev->gart.ready) {
@@ -409,7 +409,7 @@ int amdgpu_gart_unbind(struct amdgpu_device *adev, uint64_t offset,
  */
 #ifdef __NetBSD__
 int amdgpu_gart_map(struct amdgpu_device *adev, uint64_t gpu_start,
-    unsigned npages, bus_size_t map_start, bus_dmamap_t dmamap, uint32_t flags,
+    int npages, bus_size_t map_start, bus_dmamap_t dmamap, uint64_t flags,
     void *dst)
 {
 	bus_size_t seg_off = 0;
@@ -419,6 +419,7 @@ int amdgpu_gart_map(struct amdgpu_device *adev, uint64_t gpu_start,
 	CTASSERT((PAGE_SIZE % AMDGPU_GPU_PAGE_SIZE) == 0);
 
 	KASSERT((gpu_start & (PAGE_SIZE - 1)) == 0);
+	KASSERT(npages >= 0);
 
 	if (!adev->gart.ready) {
 		WARN(1, "trying to bind memory to uninitialized GART !\n");
@@ -484,16 +485,16 @@ int amdgpu_gart_map(struct amdgpu_device *adev, uint64_t offset,
 #ifdef __NetBSD__
 int
 amdgpu_gart_bind(struct amdgpu_device *adev, uint64_t gpu_start,
-    unsigned npages, struct page **pages, bus_dmamap_t dmamap, uint32_t flags)
+    int npages, struct page **pages, bus_dmamap_t dmamap, uint64_t flags)
 {
 	const unsigned gpu_per_cpu = AMDGPU_GPU_PAGES_IN_CPU_PAGE;
 	const unsigned gpu_npages = (npages * gpu_per_cpu);
 	const uint64_t gpu_pgstart = (gpu_start / AMDGPU_GPU_PAGE_SIZE);
 	const uint64_t pgstart __diagused = (gpu_pgstart / gpu_per_cpu);
-	uint64_t pgno, gpu_pgno;
+	int pgno, gpu_pgno;
 
 	KASSERT(pgstart == (gpu_start / PAGE_SIZE));
-	KASSERT(npages == dmamap->dm_nsegs);
+	KASSERT((unsigned)npages == dmamap->dm_nsegs);
 	KASSERT(npages <= adev->gart.num_cpu_pages);
 	KASSERT(gpu_npages <= adev->gart.num_cpu_pages);
 
