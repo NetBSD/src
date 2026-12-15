@@ -1,4 +1,4 @@
-/*	$NetBSD: inet_net_pton.c,v 1.8 2026/12/15 18:02:46 riastradh Exp $	*/
+/*	$NetBSD: inet_net_pton.c,v 1.9 2026/12/15 18:03:50 riastradh Exp $	*/
 /*	$OpenBSD: inet_net_pton.c,v 1.14 2022/12/27 17:10:06 jmc Exp $	*/
 
 /*
@@ -22,7 +22,7 @@
 #include "namespace.h"
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: inet_net_pton.c,v 1.8 2026/12/15 18:02:46 riastradh Exp $");
+__RCSID("$NetBSD: inet_net_pton.c,v 1.9 2026/12/15 18:03:50 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -195,7 +195,7 @@ inet_net_pton_ipv6(const char *src, u_char *dst, size_t size)
 	int		 ret;
 	long		 bits;
 	size_t		 bytes;
-	char		 buf[INET6_ADDRSTRLEN + sizeof("/128")];
+	char		 buf[INET6_ADDRSTRLEN-1 + sizeof("/128")-1 + 1];
 	char		*sep;
 
 	if (strlcpy(buf, src, sizeof buf) >= sizeof buf) {

@@ -1,4 +1,4 @@
-/*	$NetBSD: t_inet_net.c,v 1.6 2026/12/15 18:03:31 riastradh Exp $	*/
+/*	$NetBSD: t_inet_net.c,v 1.7 2026/12/15 18:03:50 riastradh Exp $	*/
 
 /*
  * SPDX-License-Identifier: ISC
@@ -26,7 +26,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_inet_net.c,v 1.6 2026/12/15 18:03:31 riastradh Exp $");
+__RCSID("$NetBSD: t_inet_net.c,v 1.7 2026/12/15 18:03:50 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -621,7 +621,7 @@ ATF_TC_BODY(inet_net_pton_invalid, tc)
 		// One byte longer than longest possible input
 		[10] = { "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255/0128",
 		    EMSGSIZE,
-		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		    NULL },
 	};
 
 	for (i = 0; i < __arraycount(invalid6); i++) {
