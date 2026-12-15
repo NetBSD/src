@@ -1,4 +1,4 @@
-/*	$NetBSD: t_inet_net.c,v 1.1 2026/12/15 01:04:00 riastradh Exp $	*/
+/*	$NetBSD: t_inet_net.c,v 1.2 2026/12/15 18:02:33 riastradh Exp $	*/
 
 /*
  * SPDX-License-Identifier: ISC
@@ -26,7 +26,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_inet_net.c,v 1.1 2026/12/15 01:04:00 riastradh Exp $");
+__RCSID("$NetBSD: t_inet_net.c,v 1.2 2026/12/15 18:02:33 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -74,6 +74,9 @@ ATF_TC_BODY(inet_net_inet4, tc)
 
 		// An overlong prefix with bits that aren't part of the prefix.
 		[8] = { "10.0.0.1/8",	8,	"10/8",		NULL },
+		[9] = { "10.0.0.1/16",	16,	"10.0/16",	NULL },
+		[10] = { "10.0.0.1/24",	24,	"10.0.0/24",	NULL },
+		[11] = { "10.0.0.1/32",	32,	"10.0.0.1/32",	NULL },
 	};
 	unsigned i;
 
@@ -233,6 +236,31 @@ ATF_TC_BODY(inet_net_inet6, tc)
 		[16] = { "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", 128,
 		    "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128",
 		    NULL },
+
+		[17] = { "::1:2:3:4:5:6:7/16", 16, "::/16", NULL },
+		[18] = { "::1:2:3:4:5:6/16", 16, "::/16", NULL },
+		[19] = { "::1:2:3:4:5/16", 16, "::/16", NULL },
+		[20] = { "::1:2:3:4/16", 16, "::/16", NULL },
+		[21] = { "::1:2:3/16", 16, "::/16", NULL },
+		[22] = { "::1:2/16", 16, "::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[23] = { "::1/16", 16, "::/16", NULL },
+		[24] = { "::/16", 16, "::/16", NULL },
+		[25] = { "1:2:3:4:5:6:7:8/16", 16, "1::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[26] = { "1::1:2:3:4:5:6/16", 16, "1::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[27] = { "1::1:2:3:4:5/16", 16, "1::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[28] = { "1::1:2:3:4/16", 16, "1::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[29] = { "1::1:2:3/16", 16, "1::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[30] = { "1::1:2/16", 16, "1::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[31] = { "1::1/16", 16, "1::/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
+		[32] = { "1::/16", 16, "1::/16", NULL },
 	};
 	unsigned i;
 
@@ -362,6 +390,13 @@ ATF_TC_BODY(inet_net_pton_invalid, tc)
 		[2] = { "2001:db8::/foo", NULL },
 		// Input is not a network prefix
 		[3] = { "this is not an IP address", NULL },
+		// :: is one or more group of zeroes, not zero or more
+		[4] = { "1::2:3:4:5:6:7:8/16",
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton"},
+		// Too many groups
+		[5] = { "1:2:3:4:5:6:7:8:9/16", NULL },
+		[6] = { ":2:3:4:5:6:7:8:9/16", NULL },
+		[7] = { "1:2:3:4:5:6:7:8:/16", NULL },
 	};
 
 	for (i = 0; i < __arraycount(invalid6); i++) {
