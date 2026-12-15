@@ -1,4 +1,4 @@
-/*	$NetBSD: mipsNN.h,v 1.15 2025/12/12 07:08:57 andvar Exp $	*/
+/*	$NetBSD: mipsNN.h,v 1.16 2026/12/15 18:29:01 andvar Exp $	*/
 
 /*
  * Copyright 2000, 2001
@@ -583,7 +583,7 @@
  * Values in Configuration Register 6 (CP0 Register 16, Select 6)
  * for the MTI 74K and 1074K cores.
  */
-/* "SPCD" (R/W): Sleep state Perforance Counter Disable. */
+/* "SPCD" (R/W): Sleep state Performance Counter Disable. */
 #define	MIPSNN_MTI_CFG6_SPCD		__BIT(14)
 
 /* "SYND" (R/W): SYNonym tag update Disable. */
