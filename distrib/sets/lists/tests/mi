@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.1437 2026/12/11 23:15:46 riastradh Exp $
+# $NetBSD: mi,v 1.1438 2026/12/15 01:04:00 riastradh Exp $
 #
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 ./etc/mtree/set.tests					tests-sys-root
@@ -3236,6 +3236,7 @@
 ./usr/tests/lib/libc/net/t_getprotoent			tests-lib-tests		compattestfile,atf
 ./usr/tests/lib/libc/net/t_hostent			tests-lib-tests		compattestfile,atf
 ./usr/tests/lib/libc/net/t_if_nametoindex		tests-lib-tests		compattestfile,atf
+./usr/tests/lib/libc/net/t_inet_net			tests-lib-tests		compattestfile,atf
 ./usr/tests/lib/libc/net/t_nsdispatch			tests-lib-tests		compattestfile,atf
 ./usr/tests/lib/libc/net/t_protoent			tests-lib-tests		compattestfile,atf
 ./usr/tests/lib/libc/net/t_servent			tests-lib-tests		compattestfile,atf

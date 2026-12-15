@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.14 2020/06/01 01:03:21 kamil Exp $
+# $NetBSD: Makefile,v 1.15 2026/12/15 01:04:00 riastradh Exp $
 
 .include <bsd.own.mk>
 
@@ -12,6 +12,7 @@ TESTSDIR=	${TESTSBASE}/lib/libc/net
 TESTS_C+=	t_getprotoent
 TESTS_C+=	t_ether_aton
 TESTS_C+=	t_if_nametoindex
+TESTS_C+=	t_inet_net
 
 SRCS.t_ether_aton=	aton_ether_subr.c t_ether_aton.c
 
