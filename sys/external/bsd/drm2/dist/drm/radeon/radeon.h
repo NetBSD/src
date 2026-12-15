@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon.h,v 1.12 2024/04/16 14:34:02 riastradh Exp $	*/
+/*	$NetBSD: radeon.h,v 1.13 2026/12/15 03:49:43 riastradh Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -692,19 +692,16 @@ int radeon_gart_table_vram_pin(struct radeon_device *rdev);
 void radeon_gart_table_vram_unpin(struct radeon_device *rdev);
 int radeon_gart_init(struct radeon_device *rdev);
 void radeon_gart_fini(struct radeon_device *rdev);
-#ifdef __NetBSD__
-void radeon_gart_unbind(struct radeon_device *rdev, unsigned gpu_start,
-			unsigned npages);
-int radeon_gart_bind(struct radeon_device *rdev, unsigned gpu_start,
-		     unsigned npages, struct page **pages,
-		     bus_dmamap_t dmamap, uint32_t flags);
-#else
 void radeon_gart_unbind(struct radeon_device *rdev, unsigned offset,
 			int pages);
-int radeon_gart_bind(struct radeon_device *rdev, unsigned offset,
+int radeon_gart_bind(struct radeon_device *rdev, unsigned gpu_start,
 		     int pages, struct page **pagelist,
-		     dma_addr_t *dma_addr, uint32_t flags);
+#ifdef __NetBSD__
+		     bus_dmamap_t dmamap,
+#else
+		     dma_addr_t *dma_addr,
 #endif
+		     uint32_t flags);
 
 
 /*

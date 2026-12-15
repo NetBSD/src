@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_gart.c,v 1.14 2021/12/19 11:26:26 riastradh Exp $	*/
+/*	$NetBSD: radeon_gart.c,v 1.15 2026/12/15 03:49:43 riastradh Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_gart.c,v 1.14 2021/12/19 11:26:26 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_gart.c,v 1.15 2026/12/15 03:49:43 riastradh Exp $");
 
 #include <linux/pci.h>
 #include <linux/vmalloc.h>
@@ -326,7 +326,7 @@ radeon_gart_post_update(struct radeon_device *rdev, unsigned gpu_pgstart,
 #ifdef __NetBSD__
 void
 radeon_gart_unbind(struct radeon_device *rdev, unsigned gpu_start,
-    unsigned npages)
+    int npages)
 {
 	const unsigned gpu_per_cpu = (PAGE_SIZE / RADEON_GPU_PAGE_SIZE);
 	const unsigned gpu_npages = (npages * gpu_per_cpu);
@@ -335,6 +335,7 @@ radeon_gart_unbind(struct radeon_device *rdev, unsigned gpu_start,
 	unsigned pgno, gpu_pgno;
 
 	KASSERT(pgstart == (gpu_start / PAGE_SIZE));
+	KASSERT(npages >= 0);
 	KASSERT(npages <= rdev->gart.num_cpu_pages);
 	KASSERT(gpu_npages <= rdev->gart.num_cpu_pages);
 
@@ -405,7 +406,7 @@ void radeon_gart_unbind(struct radeon_device *rdev, unsigned offset,
 #ifdef __NetBSD__
 int
 radeon_gart_bind(struct radeon_device *rdev, unsigned gpu_start,
-    unsigned npages, struct page **pages, bus_dmamap_t dmamap, uint32_t flags)
+    int npages, struct page **pages, bus_dmamap_t dmamap, uint32_t flags)
 {
 	const unsigned gpu_per_cpu = (PAGE_SIZE / RADEON_GPU_PAGE_SIZE);
 	const unsigned gpu_npages = (npages * gpu_per_cpu);
@@ -415,6 +416,7 @@ radeon_gart_bind(struct radeon_device *rdev, unsigned gpu_start,
 	uint64_t page_entry;
 
 	KASSERT(pgstart == (gpu_start / PAGE_SIZE));
+	KASSERT(npages >= 0);
 	KASSERT(npages == dmamap->dm_nsegs);
 	KASSERT(npages <= rdev->gart.num_cpu_pages);
 	KASSERT(gpu_npages <= rdev->gart.num_cpu_pages);
