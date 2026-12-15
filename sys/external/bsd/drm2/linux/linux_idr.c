@@ -1,4 +1,4 @@
-/*	$NetBSD: linux_idr.c,v 1.15 2021/12/19 12:21:02 riastradh Exp $	*/
+/*	$NetBSD: linux_idr.c,v 1.16 2026/12/15 03:50:19 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: linux_idr.c,v 1.15 2021/12/19 12:21:02 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: linux_idr.c,v 1.16 2026/12/15 03:50:19 riastradh Exp $");
 
 #include <sys/param.h>
 #include <sys/atomic.h>
@@ -276,7 +276,8 @@ idr_remove(struct idr *idr, int id)
 	}
 	mutex_spin_exit(&idr->idr_lock);
 
-	kmem_free(node, sizeof(*node));
+	if (node)
+		kmem_free(node, sizeof(*node));
 
 	return data;
 }
