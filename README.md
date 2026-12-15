@@ -37,6 +37,15 @@ Troubleshooting
   The [netbsd-users](https://www.NetBSD.org/mailinglists/#netbsd-users) list is a good choice for many problems; watch [current-users](https://www.NetBSD.org/mailinglists/#current-users) if you follow the bleeding edge of NetBSD-current.
 - Join the community IRC channel [#netbsd @ libera.chat](https://web.libera.chat/#netbsd).
 
+Note: **We generally cannot accepted AI/LLM-generated contributions.**
+Please do not send us AI/LLM-generated patches.  You are welcome to use
+AI/LLMs yourself to study the code and symptoms, but please do not send
+AI/LLM-generated code or bug reports; if you want to report a bug,
+describe the symptoms you actually observed and put at least a summary
+of any analysis in your own words.  (If you need help translating from
+your native language, you can use an LLM for that, but please say so
+and put your original language in too.)
+
 Latest sources
 --------------
 
