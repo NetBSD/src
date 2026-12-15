@@ -1,4 +1,4 @@
-/*	$NetBSD: amdgpu_gart.h,v 1.5 2026/12/15 03:42:05 riastradh Exp $	*/
+/*	$NetBSD: amdgpu_gart.h,v 1.6 2026/12/15 03:42:43 riastradh Exp $	*/
 
 /*
  * Copyright 2017 Advanced Micro Devices, Inc.
@@ -42,10 +42,6 @@ struct amdgpu_bo;
 #define AMDGPU_GPU_PAGES_IN_CPU_PAGE (PAGE_SIZE / AMDGPU_GPU_PAGE_SIZE)
 
 struct amdgpu_gart {
-#ifdef __NetBSD__
-	bus_dma_segment_t		ag_table_seg;
-	bus_dmamap_t			ag_table_map;
-#endif
 	struct amdgpu_bo		*bo;
 	/* CPU kmapped address of gart table */
 	void				*ptr;
@@ -81,7 +77,7 @@ int amdgpu_gart_map(struct amdgpu_device *adev, uint64_t offset,
 int amdgpu_gart_bind(struct amdgpu_device *adev, uint64_t offset,
 		     int pages, struct page **pagelist,
 #ifdef __NetBSD__
-		     bus_dmamap_t dmamap,
+		     bus_size_t map_start, bus_dmamap_t dmamap,
 #else
 		     dma_addr_t *dma_addr,
 #endif

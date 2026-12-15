@@ -1,4 +1,4 @@
-/*	$NetBSD: amdgpu_ttm.c,v 1.12 2022/07/29 12:43:15 riastradh Exp $	*/
+/*	$NetBSD: amdgpu_ttm.c,v 1.13 2026/12/15 03:42:43 riastradh Exp $	*/
 
 /*
  * Copyright 2009 Jerome Glisse.
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amdgpu_ttm.c,v 1.12 2022/07/29 12:43:15 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amdgpu_ttm.c,v 1.13 2026/12/15 03:42:43 riastradh Exp $");
 
 #include <linux/dma-mapping.h>
 #include <linux/iommu.h>
@@ -1076,7 +1076,11 @@ int amdgpu_ttm_gart_bind(struct amdgpu_device *adev,
 		uint64_t page_idx = 1;
 
 		r = amdgpu_gart_bind(adev, gtt->offset, page_idx,
-				ttm->pages, gtt->ttm.dma_address, flags);
+				ttm->pages,
+#ifdef __NetBSD__
+				/*map_start*/0,
+#endif
+				gtt->ttm.dma_address, flags);
 		if (r)
 			goto gart_bind_fail;
 
@@ -1088,10 +1092,19 @@ int amdgpu_ttm_gart_bind(struct amdgpu_device *adev,
 				gtt->offset + (page_idx << PAGE_SHIFT),
 				ttm->num_pages - page_idx,
 				&ttm->pages[page_idx],
-				&(gtt->ttm.dma_address[page_idx]), flags);
+#ifdef __NetBSD__
+				page_idx << PAGE_SHIFT, gtt->ttm.dma_address,
+#else
+				&(gtt->ttm.dma_address[page_idx]),
+#endif
+				flags);
 	} else {
 		r = amdgpu_gart_bind(adev, gtt->offset, ttm->num_pages,
-				     ttm->pages, gtt->ttm.dma_address, flags);
+				     ttm->pages,
+#ifdef __NetBSD__
+				     /*map_start*/0,
+#endif
+				     gtt->ttm.dma_address, flags);
 	}
 
 gart_bind_fail:
@@ -1144,7 +1157,11 @@ static int amdgpu_ttm_backend_bind(struct ttm_tt *ttm,
 	/* bind pages into GART page tables */
 	gtt->offset = (u64)bo_mem->start << PAGE_SHIFT;
 	r = amdgpu_gart_bind(adev, gtt->offset, ttm->num_pages,
-		ttm->pages, gtt->ttm.dma_address, flags);
+		ttm->pages,
+#ifdef __NetBSD__
+		/*map_start*/0,
+#endif
+		gtt->ttm.dma_address, flags);
 
 	if (r)
 		DRM_ERROR("failed to bind %lu pages at 0x%08"PRIX64"\n",
