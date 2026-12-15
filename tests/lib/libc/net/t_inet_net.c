@@ -1,4 +1,4 @@
-/*	$NetBSD: t_inet_net.c,v 1.5 2026/12/15 18:03:16 riastradh Exp $	*/
+/*	$NetBSD: t_inet_net.c,v 1.6 2026/12/15 18:03:31 riastradh Exp $	*/
 
 /*
  * SPDX-License-Identifier: ISC
@@ -26,7 +26,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_inet_net.c,v 1.5 2026/12/15 18:03:16 riastradh Exp $");
+__RCSID("$NetBSD: t_inet_net.c,v 1.6 2026/12/15 18:03:31 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -469,6 +469,11 @@ ATF_TC_BODY(inet_net_inet6, tc)
 		    NULL },
 		[116] = { "1::1/128", 128, "1::1/128",
 		    NULL },
+
+		/* Longest possible input */
+		[117] = { "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255/128",
+		    128, "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128",
+		    NULL },
 	};
 	unsigned i;
 
@@ -561,61 +566,73 @@ ATF_TC_BODY(inet_net_pton_invalid, tc)
 	/* Test some generally invalid addresses. */
 	static const struct {
 		const char *input;
+		int error;
 		const char *xfail;
 	} invalid4[] = {
 		// Prefix length too big
-		[0] = { "10.0.0.0/33", NULL },
+		[0] = { "10.0.0.0/33", EMSGSIZE, NULL },
 		// Prefix length is negative
-		[1] = { "10.0.0.0/-1", NULL },
+		[1] = { "10.0.0.0/-1", ENOENT, NULL },
 		// Prefix length is not a number
-		[2] = { "10.0.0.0/foo", NULL },
+		[2] = { "10.0.0.0/foo", ENOENT, NULL },
 		// Input is not a network prefix
-		[3] = { "this is not an IP address", NULL },
+		[3] = { "this is not an IP address", ENOENT, NULL },
+		// Too many groups
+		[4] = { "1.2.3.4.5", EMSGSIZE, NULL },
 	};
 
 	for (i = 0; i < __arraycount(invalid4); i++) {
-		fprintf(stderr, "invalid4[%u]: %s\n", i, invalid4[i].input);
+		fprintf(stderr, "invalid4[%u]: %s, expecting error %d (%s)\n",
+		    i, invalid4[i].input, invalid4[i].error,
+		    strerror(invalid4[i].error));
 		if (invalid4[i].xfail)
 			atf_tc_expect_fail("%s", invalid4[i].xfail);
-		ret = inet_net_pton(AF_INET, invalid4[i].input, &addr4,
-		    sizeof(addr4));
-		ATF_CHECK_EQ_MSG(ret, -1,
-		    "inet_net_pton failed to fail on invalid4[i] = %s",
-		    invalid4[i].input);
+		ATF_CHECK_ERRNO(invalid4[i].error,
+		    inet_net_pton(AF_INET, invalid4[i].input, &addr4,
+			sizeof(addr4)) == -1);
 		if (invalid4[i].xfail)
 			atf_tc_expect_pass();
 	}
 
 	static const struct {
 		const char *input;
+		int error;
 		const char *xfail;
 	} invalid6[] = {
 		// Prefix length too big
-		[0] = { "2001:db8::/129", NULL },
+		[0] = { "2001:db8::/129", EMSGSIZE, NULL },
 		// Prefix length is negative
-		[1] = { "2001:db8::/-1", NULL },
+		[1] = { "2001:db8::/-1", ENOENT, NULL },
 		// Prefix length is not a number
-		[2] = { "2001:db8::/foo", NULL },
+		[2] = { "2001:db8::/foo", ENOENT, NULL },
 		// Input is not a network prefix
-		[3] = { "this is not an IP address", NULL },
+		[3] = { "this is not an IP address", ENOENT, NULL },
 		// :: is one or more group of zeroes, not zero or more
-		[4] = { "1::2:3:4:5:6:7:8/16",
-		    NULL },
+		[4] = { "1::2:3:4:5:6:7:8/16", ENOENT, NULL },
 		// Too many groups
-		[5] = { "1:2:3:4:5:6:7:8:9/16", NULL },
-		[6] = { ":2:3:4:5:6:7:8:9/16", NULL },
-		[7] = { "1:2:3:4:5:6:7:8:/16", NULL },
+		[5] = { "1:2:3:4:5:6:7:8:9/16", ENOENT, NULL },
+		[6] = { ":2:3:4:5:6:7:8:9/16", ENOENT, NULL },
+		[7] = { "1:2:3:4:5:6:7:8:/16", ENOENT, NULL },
+		// Too many digits in a group
+		[8] = { "00000::1/64", ENOENT, NULL },
+		// Leading zeroes in prefix length
+		[9] = { "::/01", ENOENT,
+		    NULL },
+		// One byte longer than longest possible input
+		[10] = { "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255/0128",
+		    EMSGSIZE,
+		    "PR lib/59741: issues in inet_cidr_ntop/pton, inet_net_ntop/pton" },
 	};
 
 	for (i = 0; i < __arraycount(invalid6); i++) {
-		fprintf(stderr, "invalid6[%u]: %s\n", i, invalid6[i].input);
+		fprintf(stderr, "invalid6[%u]: %s, expecting error %d (%s)\n",
+		    i, invalid6[i].input, invalid6[i].error,
+		    strerror(invalid6[i].error));
 		if (invalid6[i].xfail)
 			atf_tc_expect_fail("%s", invalid6[i].xfail);
-		ret = inet_net_pton(AF_INET6, invalid6[i].input, &addr6,
-		    sizeof(addr6));
-		ATF_CHECK_EQ_MSG(ret, -1,
-		    "inet_net_pton failed to fail on invalid6[i] = %s",
-		    invalid6[i].input);
+		ATF_CHECK_ERRNO(invalid6[i].error,
+		    inet_net_pton(AF_INET6, invalid6[i].input, &addr6,
+			sizeof(addr6)) == -1);
 		if (invalid6[i].xfail)
 			atf_tc_expect_pass();
 	}
