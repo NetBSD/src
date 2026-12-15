@@ -1,4 +1,8 @@
+/*	$NetBSD: inet_net_pton.c,v 1.8 2026/12/15 18:02:46 riastradh Exp $	*/
+/*	$OpenBSD: inet_net_pton.c,v 1.14 2022/12/27 17:10:06 jmc Exp $	*/
+
 /*
+ * Copyright (c) 2012 by Gilles Chehade <gilles@openbsd.org>
  * Copyright (c) 1996,1999 by Internet Software Consortium.
  *
  * Permission to use, copy, modify, and distribute this software for any
@@ -15,37 +19,33 @@
  * SOFTWARE.
  */
 
-#include <sys/cdefs.h>
-#if defined(LIBC_SCCS) && !defined(lint)
-#if 0
-static const char rcsid[] = "Id: inet_net_pton.c,v 1.4.2.1 2002/08/02 02:17:21 marka Exp ";
-#else
-__RCSID("$NetBSD: inet_net_pton.c,v 1.7 2024/05/12 23:58:18 msaitoh Exp $");
-#endif
-#endif
-
-#include "port_before.h"
-
 #include "namespace.h"
+
+#include <sys/cdefs.h>
+__RCSID("$NetBSD: inet_net_pton.c,v 1.8 2026/12/15 18:02:46 riastradh Exp $");
+
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
-#include <arpa/nameser.h>
 #include <arpa/inet.h>
 
-#include <isc/assertions.h>
-#include <stddef.h>
+#include <assert.h>
 #include <ctype.h>
 #include <errno.h>
+#include <stddef.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
-#include "port_after.h"
+#undef assert
+#define	assert	_DIAGASSERT
 
 #ifdef __weak_alias
 __weak_alias(inet_net_pton,_inet_net_pton)
 #endif
+
+static int	inet_net_pton_ipv4(const char *, u_char *, size_t);
+static int	inet_net_pton_ipv6(const char *, u_char *, size_t);
 
 /*
  * static int
@@ -54,7 +54,7 @@ __weak_alias(inet_net_pton,_inet_net_pton)
  *	accepts hex octets, hex strings, decimal octets, and /CIDR.
  *	"size" is in bytes and describes "dst".
  * return:
- *	number of bits, either inputed classfully or specified with /CIDR,
+ *	number of bits, either imputed classfully or specified with /CIDR,
  *	or -1 if some failure occurred (check errno).  ENOENT means it was
  *	not an IPv4 network specification.
  * note:
@@ -66,28 +66,26 @@ __weak_alias(inet_net_pton,_inet_net_pton)
 static int
 inet_net_pton_ipv4(const char *src, u_char *dst, size_t size)
 {
-	static const char xdigits[] = "0123456789abcdef";
-	static const char digits[] = "0123456789";
-	int ch, dirty, bits;
-	ptrdiff_t n, tmp;
+	static const char
+		xdigits[] = "0123456789abcdef",
+		digits[] = "0123456789";
+	int n, ch, tmp, dirty, bits;
 	const u_char *odst = dst;
 
-	tmp = 0;
-	ch = *src++;
+	ch = (unsigned char)*src++;
 	if (ch == '0' && (src[0] == 'x' || src[0] == 'X')
-	    && isascii((u_char)(src[1]))
-	    && isxdigit((u_char)(src[1]))) {
+	    && isascii((unsigned char)src[1]) && isxdigit((unsigned char)src[1])) {
 		/* Hexadecimal: Eat nybble string. */
 		if (size == 0)
 			goto emsgsize;
-		dirty = 0;
+		tmp = 0, dirty = 0;
 		src++;	/* skip x or X. */
-		while ((ch = *src++) != '\0' && isascii((u_char)ch)
-		    && isxdigit((u_char)ch)) {
-			if (isupper((u_char)ch))
-				ch = tolower((u_char)ch);
+		while ((ch = (unsigned char)*src++) != '\0' &&
+		    isascii(ch) && isxdigit(ch)) {
+			if (isupper(ch))
+				ch = tolower(ch);
 			n = strchr(xdigits, ch) - xdigits;
-			INSIST(n >= 0 && n <= 15);
+			assert(n >= 0 && n <= 15);
 			if (dirty == 0)
 				tmp = n;
 			else
@@ -104,19 +102,19 @@ inet_net_pton_ipv4(const char *src, u_char *dst, size_t size)
 				goto emsgsize;
 			*dst++ = (u_char) (tmp << 4);
 		}
-	} else if (isascii((u_char)ch) && isdigit((u_char)ch)) {
+	} else if (isascii(ch) && isdigit(ch)) {
 		/* Decimal: eat dotted digit string. */
 		for (;;) {
 			tmp = 0;
 			do {
 				n = strchr(digits, ch) - digits;
-				INSIST(n >= 0 && n <= 9);
+				assert(n >= 0 && n <= 9);
 				tmp *= 10;
 				tmp += n;
 				if (tmp > 255)
 					goto enoent;
-			} while ((ch = *src++) != '\0' &&
-				 isascii((u_char)ch) && isdigit((u_char)ch));
+			} while ((ch = (unsigned char)*src++) != '\0' &&
+				 isascii(ch) && isdigit(ch));
 			if (size-- == 0)
 				goto emsgsize;
 			*dst++ = (u_char) tmp;
@@ -124,28 +122,28 @@ inet_net_pton_ipv4(const char *src, u_char *dst, size_t size)
 				break;
 			if (ch != '.')
 				goto enoent;
-			ch = *src++;
-			if (!isascii((u_char)ch) || !isdigit((u_char)ch))
+			ch = (unsigned char)*src++;
+			if (!isascii(ch) || !isdigit(ch))
 				goto enoent;
 		}
 	} else
 		goto enoent;
 
 	bits = -1;
-	if (ch == '/' && isascii((u_char)(src[0])) &&
-	    isdigit((u_char)(src[0])) && dst > odst) {
+	if (ch == '/' && isascii((unsigned char)src[0]) &&
+	    isdigit((unsigned char)src[0]) && dst > odst) {
 		/* CIDR width specifier.  Nothing can follow it. */
-		ch = *src++;	/* Skip over the /. */
+		ch = (unsigned char)*src++;	/* Skip over the /. */
 		bits = 0;
 		do {
 			n = strchr(digits, ch) - digits;
-			INSIST(n >= 0 && n <= 9);
+			assert(n >= 0 && n <= 9);
 			bits *= 10;
-			bits += (int)n;
+			bits += n;
 			if (bits > 32)
 				goto emsgsize;
-		} while ((ch = *src++) != '\0' && isascii((u_char)ch)
-		    && isdigit((u_char)ch));
+		} while ((ch = (unsigned char)*src++) != '\0' &&
+			 isascii(ch) && isdigit(ch));
 		if (ch != '\0')
 			goto enoent;
 	}
@@ -169,9 +167,9 @@ inet_net_pton_ipv4(const char *src, u_char *dst, size_t size)
 			bits = 16;
 		else			/* Class A */
 			bits = 8;
-		/* If inputed mask is narrower than specified octets, widen. */
-		if (bits >= 8 && bits < ((dst - odst) * 8))
-			bits = (int)(dst - odst) * 8;
+		/* If imputed mask is narrower than specified octets, widen. */
+		if (bits < ((dst - odst) * 8))
+			bits = (dst - odst) * 8;
 	}
 	/* Extend network to cover the actual mask. */
 	while (bits > ((dst - odst) * 8)) {
@@ -191,198 +189,61 @@ inet_net_pton_ipv4(const char *src, u_char *dst, size_t size)
 }
 
 static int
-getbits(const char *src, int *bitsp)
-{
-	static const char digits[] = "0123456789";
-	int n;
-	int val;
-	char ch;
-
-	val = 0;
-	n = 0;
-	while ((ch = *src++) != '\0') {
-		const char *pch;
-
-		pch = strchr(digits, ch);
-		if (pch != NULL) {
-			if (n++ != 0 && val == 0)	/* no leading zeros */
-				return (0);
-			val *= 10;
-			val += (int)(pch - digits);
-			if (val > 128)			/* range */
-				return (0);
-			continue;
-		}
-		return (0);
-	}
-	if (n == 0)
-		return (0);
-	*bitsp = val;
-	return (1);
-}
-
-static int
-getv4(const char *src, u_char *dst, int *bitsp)
-{
-	static const char digits[] = "0123456789";
-	u_char *odst = dst;
-	int n;
-	u_int val;
-	char ch;
-
-	val = 0;
-	n = 0;
-	while ((ch = *src++) != '\0') {
-		const char *pch;
-
-		pch = strchr(digits, ch);
-		if (pch != NULL) {
-			if (n++ != 0 && val == 0)	/* no leading zeros */
-				return (0);
-			val *= 10;
-			val += (int)(pch - digits);
-			if (val > 255)			/* range */
-				return (0);
-			continue;
-		}
-		if (ch == '.' || ch == '/') {
-			if (dst - odst > 3)		/* too many octets? */
-				return (0);
-			*dst++ = val;
-			if (ch == '/')
-				return (getbits(src, bitsp));
-			val = 0;
-			n = 0;
-			continue;
-		}
-		return (0);
-	}
-	if (n == 0)
-		return (0);
-	if (dst - odst > 3)		/* too many octets? */
-		return (0);
-	*dst++ = val;
-	return (1);
-}
-
-static int
 inet_net_pton_ipv6(const char *src, u_char *dst, size_t size)
 {
-	static const char xdigits_l[] = "0123456789abcdef",
-			  xdigits_u[] = "0123456789ABCDEF";
-	u_char tmp[NS_IN6ADDRSZ], *tp, *endp, *colonp;
-	const char *xdigits, *curtok;
-	int ch, saw_xdigit;
-	u_int val;
-	int digits;
-	int bits;
-	size_t bytes;
-	int words;
-	int ipv4;
+	struct in6_addr	 in6;
+	int		 ret;
+	long		 bits;
+	size_t		 bytes;
+	char		 buf[INET6_ADDRSTRLEN + sizeof("/128")];
+	char		*sep;
 
-	memset((tp = tmp), '\0', NS_IN6ADDRSZ);
-	endp = tp + NS_IN6ADDRSZ;
-	colonp = NULL;
-	/* Leading :: requires some special handling. */
-	if (*src == ':')
-		if (*++src != ':')
-			goto enoent;
-	curtok = src;
-	saw_xdigit = 0;
-	val = 0;
-	digits = 0;
-	bits = -1;
-	ipv4 = 0;
-	while ((ch = *src++) != '\0') {
-		const char *pch;
+	if (strlcpy(buf, src, sizeof buf) >= sizeof buf) {
+		errno = EMSGSIZE;
+		return (-1);
+	}
 
-		if ((pch = strchr((xdigits = xdigits_l), ch)) == NULL)
-			pch = strchr((xdigits = xdigits_u), ch);
-		if (pch != NULL) {
-			val <<= 4;
-			val |= (int)(pch - xdigits);
-			if (++digits > 4)
-				goto enoent;
-			saw_xdigit = 1;
-			continue;
+	sep = strchr(buf, '/');
+	if (sep != NULL)
+		*sep++ = '\0';
+
+	ret = inet_pton(AF_INET6, buf, &in6);
+	if (ret != 1) {
+		if (ret != -1) {
+			/* inet_pton has not set errno */
+			errno = ENOENT;
 		}
-		if (ch == ':') {
-			curtok = src;
-			if (!saw_xdigit) {
-				if (colonp)
-					goto enoent;
-				colonp = tp;
-				continue;
-			} else if (*src == '\0')
-				goto enoent;
-			if (tp + NS_INT16SZ > endp)
-				return (0);
-			*tp++ = (u_char) (val >> 8) & 0xff;
-			*tp++ = (u_char) val & 0xff;
-			saw_xdigit = 0;
-			digits = 0;
-			val = 0;
-			continue;
-		}
-		if (ch == '.' && ((tp + NS_INADDRSZ) <= endp) &&
-		     getv4(curtok, tp, &bits) > 0) {
-			tp += NS_INADDRSZ;
-			saw_xdigit = 0;
-			ipv4 = 1;
-			break;	/* '\0' was seen by inet_pton4(). */
-		}
-		if (ch == '/' && getbits(src, &bits) > 0)
-			break;
-		goto enoent;
+		return (-1);
 	}
-	if (saw_xdigit) {
-		if (tp + NS_INT16SZ > endp)
-			goto enoent;
-		*tp++ = (u_char) (val >> 8) & 0xff;
-		*tp++ = (u_char) val & 0xff;
-	}
-	if (bits == -1)
+
+	if (sep == NULL)
 		bits = 128;
+	else {
+		char *end;
 
-	words = (bits + 15) / 16;
-	if (words < 2)
-		words = 2;
-	if (ipv4)
-		words = 8;
-	endp =  tmp + 2 * words;
-
-	if (colonp != NULL) {
-		/*
-		 * Since some memmove()'s erroneously fail to handle
-		 * overlapping regions, we'll do the shift by hand.
-		 */
-		const ptrdiff_t n = tp - colonp;
-		int i;
-
-		if (tp == endp)
-			goto enoent;
-		for (i = 1; i <= n; i++) {
-			endp[- i] = colonp[n - i];
-			colonp[n - i] = 0;
+		bits = strtol(sep, &end, 10);
+		if (end == sep || *end != '\0' || bits < 0) {
+			errno = ENOENT;
+			return (-1);
 		}
-		tp = endp;
+		if (sep[0] == '0' && bits != 0) {
+			errno = ENOENT;
+			return (-1);
+		}
+		if (bits > 128) {
+			errno = EMSGSIZE;
+			return (-1);
+		}
 	}
-	if (tp != endp)
-		goto enoent;
+	assert(bits >= 0 && bits <= 128);
 
 	bytes = (bits + 7) / 8;
-	if (bytes > size)
-		goto emsgsize;
-	memcpy(dst, tmp, bytes);
+	if (bytes > size) {
+		errno = EMSGSIZE;
+		return (-1);
+	}
+	memcpy(dst, &in6.s6_addr, bytes);
 	return (bits);
-
- enoent:
-	errno = ENOENT;
-	return (-1);
-
- emsgsize:
-	errno = EMSGSIZE;
-	return (-1);
 }
 
 /*
@@ -392,7 +253,7 @@ inet_net_pton_ipv6(const char *src, u_char *dst, size_t size)
  *	accepts hex octets, hex strings, decimal octets, and /CIDR.
  *	"size" is in bytes and describes "dst".
  * return:
- *	number of bits, either inputed classfully or specified with /CIDR,
+ *	number of bits, either imputed classfully or specified with /CIDR,
  *	or -1 if some failure occurred (check errno).  ENOENT means it was
  *	not a valid network specification.
  * author:

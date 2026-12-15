@@ -1,4 +1,8 @@
+/*	$NetBSD: inet_net_ntop.c,v 1.6 2026/12/15 18:02:46 riastradh Exp $	*/
+/*	$OpenBSD: inet_net_ntop.c,v 1.9 2019/07/03 03:24:04 deraadt Exp $	*/
+
 /*
+ * Copyright (c) 2012 by Gilles Chehade <gilles@openbsd.org>
  * Copyright (c) 1996,1999 by Internet Software Consortium.
  *
  * Permission to use, copy, modify, and distribute this software for any
@@ -15,38 +19,31 @@
  * SOFTWARE.
  */
 
-#include <sys/cdefs.h>
-#if defined(LIBC_SCCS) && !defined(lint)
-#ifdef notdef
-static const char rcsid[] = "Id: inet_net_ntop.c,v 1.1.2.1 2002/08/02 02:17:21 marka Exp ";
-#else
-__RCSID("$NetBSD: inet_net_ntop.c,v 1.5 2026/04/08 14:12:06 christos Exp $");
-#endif
-#endif
-
-#include "port_before.h"
-
 #include "namespace.h"
+
+#include <sys/cdefs.h>
+__RCSID("$NetBSD: inet_net_ntop.c,v 1.6 2026/12/15 18:02:46 riastradh Exp $");
+
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
+#include <assert.h>
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
-#include "port_after.h"
+#undef assert
+#define	assert	_DIAGASSERT
 
 #ifdef __weak_alias
 __weak_alias(inet_net_ntop,_inet_net_ntop)
 #endif
 
-static char *	inet_net_ntop_ipv4(const u_char *src, int bits,
-					char *dst, size_t size);
-static char *	inet_net_ntop_ipv6(const u_char *src, int bits,
-					char *dst, size_t size);
+static char *inet_net_ntop_ipv4(const u_char *, int, char *, size_t);
+static char *inet_net_ntop_ipv6(const u_char *, int, char *, size_t);
 
 /*
  * char *
@@ -88,164 +85,95 @@ inet_net_ntop(int af, const void *src, int bits, char *dst, size_t size)
 static char *
 inet_net_ntop_ipv4(const u_char *src, int bits, char *dst, size_t size)
 {
-	size_t t;
+	char *odst = dst;
 	u_int m;
-	int b, l;
+	int b;
+	char *ep;
+	int advance;
+
+	ep = dst + size;
+	if (ep <= dst)
+		goto emsgsize;
 
 	if (bits < 0 || bits > 32) {
 		errno = EINVAL;
 		return (NULL);
 	}
-
-
-	t = 0;
-	if (bits == 0)
-		ADDC('0');
+	if (bits == 0) {
+		assert(ep >= dst);
+		if ((size_t)(ep - dst) < sizeof "0")
+			goto emsgsize;
+		*dst++ = '0';
+		*dst = '\0';
+	}
 
 	/* Format whole octets. */
-	t = 0;
 	for (b = bits / 8; b > 0; b--) {
-		ADDS(snprintf(dst + t, size - t, "%u", *src++));
-		if (b > 1)
-			ADDC('.');
+		assert(ep >= dst);
+		if ((size_t)(ep - dst) < sizeof "255.")
+			goto emsgsize;
+		advance = snprintf(dst, (size_t)(ep - dst), "%u", *src++);
+		if (advance <= 0 || advance >= ep - dst)
+			goto emsgsize;
+		dst += advance;
+		if (b > 1) {
+			if (dst + 1 >= ep)
+				goto emsgsize;
+			*dst++ = '.';
+			*dst = '\0';
+		}
 	}
 
 	/* Format partial octet. */
 	b = bits % 8;
 	if (b > 0) {
-		if (t)
-			ADDC('.');
+		if ((size_t)(ep - dst) < sizeof ".255")
+			goto emsgsize;
+		if (dst != odst)
+			*dst++ = '.';
 		m = ((1 << b) - 1) << (8 - b);
-		ADDS(snprintf(dst + t, size - t, "%u", *src & m));
+		advance = snprintf(dst, (size_t)(ep - dst), "%u", *src & m);
+		if (advance <= 0 || advance >= ep - dst)
+			goto emsgsize;
+		dst += advance;
 	}
 
 	/* Format CIDR /width. */
-	ADDS(snprintf(dst + t, size - t, "/%u", bits));
-	return dst;
+	if ((size_t)(ep - dst) < sizeof "/32")
+		goto emsgsize;
+	advance = snprintf(dst, (size_t)(ep - dst), "/%u", bits);
+	if (advance <= 0 || advance >= ep - dst)
+		goto emsgsize;
+	dst += advance;
+	return (odst);
 
  emsgsize:
 	errno = EMSGSIZE;
 	return (NULL);
 }
 
-/*
- * static char *
- * inet_net_ntop_ipv6(src, bits, fakebits, dst, size)
- *	convert IPv6 network number from network to presentation format.
- *	generates CIDR style result always. Picks the shortest representation
- *	unless the IP is really IPv4.
- *	always prints specified number of bits (bits).
- * return:
- *	pointer to dst, or NULL if an error occurred (check errno).
- * note:
- *	network byte order assumed.  this means 192.5.5.240/28 has
- *	0x11110000 in its fourth octet.
- * author:
- *	Vadim Kogan (UCB), June 2001
- *  Original version (IPv4) by Paul Vixie (ISC), July 1996
- */
-
 static char *
 inet_net_ntop_ipv6(const u_char *src, int bits, char *dst, size_t size)
 {
-	u_int	m;
-	int	b, t, l;
-	size_t	p;
-	size_t	zero_s, zero_l, tmp_zero_s, tmp_zero_l;
-	size_t	i;
-	int	is_ipv4 = 0;
-	unsigned char inbuf[16];
-	size_t	words;
-	u_char	*s;
+	int	ret;
+	char	buf[sizeof("xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:255:255:255:255/128")];
 
 	if (bits < 0 || bits > 128) {
 		errno = EINVAL;
 		return (NULL);
 	}
 
-	t = 0;
-	if (bits == 0) {
-		ADDC(':');
-		ADDC(':');
-	} else {
-		/* Copy src to private buffer.  Zero host part. */	
-		p = (bits + 7) / 8;
-		memcpy(inbuf, src, p);
-		memset(inbuf + p, 0, 16 - p);
-		b = bits % 8;
-		if (b != 0) {
-			m = ~0u << (8 - b);
-			inbuf[p-1] &= m;
-		}
-
-		s = inbuf;
-
-		/* how many words need to be displayed in output */
-		words = (bits + 15) / 16;
-		if (words == 1)
-			words = 2;
-		
-		/* Find the longest substring of zero's */
-		zero_s = zero_l = tmp_zero_s = tmp_zero_l = 0;
-		for (i = 0; i < (words * 2); i += 2) {
-			if ((s[i] | s[i+1]) == 0) {
-				if (tmp_zero_l == 0)
-					tmp_zero_s = i / 2;
-				tmp_zero_l++;
-			} else {
-				if (tmp_zero_l && zero_l < tmp_zero_l) {
-					zero_s = tmp_zero_s;
-					zero_l = tmp_zero_l;
-					tmp_zero_l = 0;
-				}
-			}
-		}
-
-		if (tmp_zero_l && zero_l < tmp_zero_l) {
-			zero_s = tmp_zero_s;
-			zero_l = tmp_zero_l;
-		}
-
-		if (zero_l != words && zero_s == 0 && ((zero_l == 6) ||
-		    ((zero_l == 5 && s[10] == 0xff && s[11] == 0xff) ||
-		    ((zero_l == 7 && s[14] != 0 && s[15] != 1)))))
-			is_ipv4 = 1;
-
-		/* Format whole words. */
-		for (p = 0; p < words; p++) {
-			if (zero_l != 0 && p >= zero_s && p < zero_s + zero_l) {
-				/* Time to skip some zeros */
-				if (p == zero_s)
-					ADDC(':');
-				if (p == words - 1)
-					ADDC(':');
-				s++;
-				s++;
-				continue;
-			}
-
-			if (is_ipv4 && p > 5 ) {
-				ADDS(snprintf(dst + t, size - t, "%c%u",
-				    (p == 6) ? ':' : '.', *s++));
-				/* we can potentially drop the last octet */
-				if (p != 7 || bits > 120) {
-					ADDS(snprintf(dst + t, size - t, ".%u",
-					    *s++));
-				}
-			} else {
-				if (t)
-					ADDC(':');
-				ADDS(snprintf(dst + t, size - t, "%x",
-				    *s * 256 + s[1]));
-				s += 2;
-			}
-		}
+	if (inet_ntop(AF_INET6, src, buf, size) == NULL) {
+		if (errno == ENOSPC)
+			errno = EMSGSIZE;
+		return (NULL);
 	}
-	/* Format CIDR /width. */
-	ADDS(snprintf(dst + t, size - t, "/%u", bits));
-	return (dst);
 
-emsgsize:
-	errno = EMSGSIZE;
-	return (NULL);
+	ret = snprintf(dst, size, "%s/%d", buf, bits);
+	if ((size_t)ret >= size) {
+		errno = EMSGSIZE;
+		return (NULL);
+	}
+
+	return (dst);
 }
