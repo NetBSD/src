@@ -1,4 +1,4 @@
-/*	$NetBSD: subr_thmap.c,v 1.17 2026/01/04 03:21:04 riastradh Exp $	*/
+/*	$NetBSD: subr_thmap.c,v 1.18 2026/12/15 04:17:57 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2018 Mindaugas Rasiukevicius <rmind at noxt eu>
@@ -122,7 +122,7 @@
 
 #endif
 
-THMAP_RCSID("$NetBSD: subr_thmap.c,v 1.17 2026/01/04 03:21:04 riastradh Exp $");
+THMAP_RCSID("$NetBSD: subr_thmap.c,v 1.18 2026/12/15 04:17:57 riastradh Exp $");
 
 #include <crypto/blake2/blake2s.h>
 
@@ -1016,7 +1016,6 @@ thmap_t *
 thmap_create(uintptr_t baseptr, const thmap_ops_t *ops, unsigned flags)
 {
 	thmap_t *thmap;
-	uintptr_t root;
 
 	/*
 	 * Setup the map object.
@@ -1031,12 +1030,7 @@ thmap_create(uintptr_t baseptr, const thmap_ops_t *ops, unsigned flags)
 
 	if ((thmap->flags & THMAP_SETROOT) == 0) {
 		/* Allocate the root level. */
-		root = gc_alloc(thmap, THMAP_ROOT_LEN);
-		if (!root) {
-			kmem_free(thmap, sizeof(thmap_t));
-			return NULL;
-		}
-		thmap->root = THMAP_GETPTR(thmap, root);
+		thmap->root = kmem_zalloc(THMAP_ROOT_LEN, KM_SLEEP);
 		memset(thmap->root, 0, THMAP_ROOT_LEN);
 	}
 
@@ -1064,14 +1058,13 @@ thmap_getroot(const thmap_t *thmap)
 void
 thmap_destroy(thmap_t *thmap)
 {
-	uintptr_t root = THMAP_GETOFF(thmap, thmap->root);
 	void *ref;
 
 	ref = thmap_stage_gc(thmap);
 	thmap_gc(thmap, ref);
 
 	if ((thmap->flags & THMAP_SETROOT) == 0) {
-		gc_free(thmap, root, THMAP_ROOT_LEN);
+		kmem_free(thmap->root, THMAP_ROOT_LEN);
 	}
 	kmem_free(thmap, sizeof(thmap_t));
 }
