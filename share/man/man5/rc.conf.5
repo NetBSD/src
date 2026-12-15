@@ -1,4 +1,4 @@
-.\"	$NetBSD: rc.conf.5,v 1.195 2026/07/01 03:56:27 riastradh Exp $
+.\"	$NetBSD: rc.conf.5,v 1.196 2026/12/15 19:03:46 riastradh Exp $
 .\"
 .\" Copyright (c) 1996 Matthew R. Green
 .\" All rights reserved.
@@ -1220,6 +1220,31 @@ Runs
 .Xr sshd 8
 and passes
 .Sy sshd_flags .
+.Pp
+On startup, will automatically generate any missing host keys with
+.Xr ssh-keygen 1
+of types
+.Va sshd_keygen_types
+according to
+.Va sshd_keygen_ Ns Em ${type} Ns Va _flags ,
+and save them in
+.Pa /etc/ssh .
+.It Sy sshd_keygen_types
+A string.
+Space-separated list of
+.Xr ssh-keygen 1
+host key types to generate automatically for
+.Xr sshd 8 ,
+with flags
+.Va sshd_keygen_ Ns Em ${type} Ns Va _flags ,
+or a reasonable default if omitted, for each type.
+Types:
+.Bl -column "mldsa44-ed25519" "sshd_keygen_mldsa44_ed25519_flags"
+.It Sy Type Ta Sy Flags variable
+.It ecdsa Ta Va sshd_keygen_ecdsa_flags
+.It ed25519 Ta Va sshd_keygen_ed25519_flags
+.It rsa Ta Va sshd_keygen_rsa_flags
+.El
 .It Sy syslogd
 Boolean value.
 Runs
