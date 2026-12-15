@@ -1,4 +1,4 @@
-/*	$NetBSD: inet_net_ntop.c,v 1.6 2026/12/15 18:02:46 riastradh Exp $	*/
+/*	$NetBSD: inet_net_ntop.c,v 1.7 2026/12/15 18:03:16 riastradh Exp $	*/
 /*	$OpenBSD: inet_net_ntop.c,v 1.9 2019/07/03 03:24:04 deraadt Exp $	*/
 
 /*
@@ -22,7 +22,7 @@
 #include "namespace.h"
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: inet_net_ntop.c,v 1.6 2026/12/15 18:02:46 riastradh Exp $");
+__RCSID("$NetBSD: inet_net_ntop.c,v 1.7 2026/12/15 18:03:16 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -155,6 +155,7 @@ inet_net_ntop_ipv4(const u_char *src, int bits, char *dst, size_t size)
 static char *
 inet_net_ntop_ipv6(const u_char *src, int bits, char *dst, size_t size)
 {
+	struct in6_addr in6;
 	int	ret;
 	char	buf[sizeof("xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:255:255:255:255/128")];
 
@@ -163,7 +164,28 @@ inet_net_ntop_ipv6(const u_char *src, int bits, char *dst, size_t size)
 		return (NULL);
 	}
 
-	if (inet_ntop(AF_INET6, src, buf, size) == NULL) {
+	/*
+	 * Zero the host part of the address.
+	 */
+	memcpy(&in6, src, sizeof(in6));
+	if (bits % 8)
+		in6.s6_addr[bits/8] &= __BITS(7, 8 - (bits % 8));
+	if (bits/8 < 15)
+		memset(&in6.s6_addr[bits/8 + 1], 0, 16 - bits/8 - 1);
+
+	/*
+	 * Format the address normally.
+	 *
+	 * Note that for embedded IPv4 networks, e.g. with IPv4-mapped
+	 * addresses like ::ffff:192.0.2.1, this does _not_ compact the
+	 * network part the way that inet_net_ntop(AF_INET, ...) would:
+	 * where 192.0.0.0/16 is compacted to 192.0/16,
+	 * ::ffff:192.0.0.0/112 is written as such, not as
+	 * `::ffff:192.0/112'.  If we tried to do that, we might have
+	 * trouble with, e.g., 1.0.0.0/8, which would become
+	 * `::ffff:1/104' which means something different!
+	 */
+	if (inet_ntop(AF_INET6, &in6, buf, size) == NULL) {
 		if (errno == ENOSPC)
 			errno = EMSGSIZE;
 		return (NULL);
