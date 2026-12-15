@@ -1,4 +1,4 @@
-/*	$NetBSD: amdgpu_kms.c,v 1.6 2021/12/19 12:02:39 riastradh Exp $	*/
+/*	$NetBSD: amdgpu_kms.c,v 1.7 2026/12/15 03:41:45 riastradh Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amdgpu_kms.c,v 1.6 2021/12/19 12:02:39 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amdgpu_kms.c,v 1.7 2026/12/15 03:41:45 riastradh Exp $");
 
 #include "amdgpu.h"
 #include <drm/drm_debugfs.h>
@@ -1083,7 +1083,9 @@ void amdgpu_driver_postclose_kms(struct drm_device *dev,
 
 	if (amdgpu_mcbp || amdgpu_sriov_vf(adev)) {
 		/* TODO: how to handle reserve failure */
-		BUG_ON(amdgpu_bo_reserve(adev->virt.csa_obj, true));
+		int error __diagused =
+		    amdgpu_bo_reserve(adev->virt.csa_obj, true);
+		BUG_ON(error);
 		amdgpu_vm_bo_rmv(adev, fpriv->csa_va);
 		fpriv->csa_va = NULL;
 		amdgpu_bo_unreserve(adev->virt.csa_obj);
