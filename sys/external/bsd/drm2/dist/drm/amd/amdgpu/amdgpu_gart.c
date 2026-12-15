@@ -1,4 +1,4 @@
-/*	$NetBSD: amdgpu_gart.c,v 1.13 2026/12/15 03:42:05 riastradh Exp $	*/
+/*	$NetBSD: amdgpu_gart.c,v 1.14 2026/12/15 03:42:23 riastradh Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amdgpu_gart.c,v 1.13 2026/12/15 03:42:05 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amdgpu_gart.c,v 1.14 2026/12/15 03:42:23 riastradh Exp $");
 
 #include <linux/pci.h>
 #include <linux/vmalloc.h>
@@ -313,7 +313,7 @@ amdgpu_gart_unbind(struct amdgpu_device *adev, uint64_t gpu_start,
 	const uint64_t gpu_pgstart = (gpu_start / AMDGPU_GPU_PAGE_SIZE);
 	const uint64_t pgstart __diagused = (gpu_pgstart / gpu_per_cpu);
 	int pgno, gpu_pgno;
-	uint64_t flags = AMDGPU_PTE_SYSTEM;
+	uint64_t flags = 0;
 
 	KASSERT(pgstart == (gpu_start / PAGE_SIZE));
 	KASSERT((unsigned)npages <= adev->gart.num_cpu_pages);
