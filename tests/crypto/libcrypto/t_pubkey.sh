@@ -1,4 +1,4 @@
-# $NetBSD: t_pubkey.sh,v 1.8.2.1 2026/07/04 15:30:04 martin Exp $
+# $NetBSD: t_pubkey.sh,v 1.8.2.2 2026/12/16 14:13:03 martin Exp $
 #
 # Copyright (c) 2008, 2009, 2010 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -106,6 +106,6 @@ atf_init_test_cases()
 	atf_add_test_case rsa
 	atf_add_test_case ec
 #	atf_add_test_case ecdh
-#	atf_add_test_case ecdsa
+	atf_add_test_case ecdsa
 	atf_add_test_case srp
 }

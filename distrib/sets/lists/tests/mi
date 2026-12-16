@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.1387.2.16 2026/10/25 11:52:39 martin Exp $
+# $NetBSD: mi,v 1.1387.2.17 2026/12/16 14:13:02 martin Exp $
 #
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 ./etc/mtree/set.tests					tests-sys-root
@@ -1520,9 +1520,7 @@
 ./usr/tests/crypto/libcrypto/h_ecdhtest			tests-crypto-tests	compattestfile,atf,openssl=11
 ./usr/tests/crypto/libcrypto/h_ecdhtest			tests-obsolete		obsolete,openssl=30
 ./usr/tests/crypto/libcrypto/h_ecdhtest			tests-obsolete		obsolete,openssl=35
-./usr/tests/crypto/libcrypto/h_ecdsatest		tests-crypto-tests	compattestfile,atf,openssl=11
-./usr/tests/crypto/libcrypto/h_ecdsatest		tests-obsolete		obsolete,openssl=30
-./usr/tests/crypto/libcrypto/h_ecdsatest		tests-obsolete		obsolete,openssl=35
+./usr/tests/crypto/libcrypto/h_ecdsatest		tests-crypto-tests	compattestfile,atf
 ./usr/tests/crypto/libcrypto/h_ectest			tests-crypto-tests	compattestfile,atf
 ./usr/tests/crypto/libcrypto/h_enginetest		tests-crypto-tests	compattestfile,atf
 ./usr/tests/crypto/libcrypto/h_evp_test			tests-crypto-tests	compattestfile,atf
