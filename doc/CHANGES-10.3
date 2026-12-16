@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-10.3,v 1.1.2.38 2026/12/14 10:34:23 martin Exp $
+# $NetBSD: CHANGES-10.3,v 1.1.2.39 2026/12/16 13:50:12 martin Exp $
 
 A complete list of changes from the NetBSD 10.2 release on 2026-09-15
 until the 10.3 release:
@@ -2142,4 +2142,22 @@ sys/dev/pckbport/synaptics.c			1.86
 
 	PR 59875: fix typo.
 	[tsutsui, ticket #1441]
+
+sys/nfs/krpc_subr.c				1.45
+sys/nfs/nfs_bootparam.c				1.41
+
+	nfs: PR 61081: fix double free on RPC bootparam failure during
+	mountroot on nfs.
+	[tsutsui, ticket #1442]
+
+sys/arch/i386/stand/lib/exec_multiboot2.c	1.11
+
+	x86: PR 60992: multiboot2: fix module information passed to the kernel.
+	[andvar, ticket #1443]
+
+etc/defaults/rc.conf				1.171-1.173
+etc/rc.d/sshd					1.40-1.42
+
+	/etc/rc.d/sshd: PR 61101: update keygen defaults.
+	[riastradh, ticket #1444]
 
