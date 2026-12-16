@@ -1,4 +1,4 @@
-/* $NetBSD: ixgbe.c,v 1.355 2025/11/11 14:17:47 martin Exp $ */
+/* $NetBSD: ixgbe.c,v 1.356 2026/12/16 19:52:33 tls Exp $ */
 
 /******************************************************************************
 
@@ -64,7 +64,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ixgbe.c,v 1.355 2025/11/11 14:17:47 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ixgbe.c,v 1.356 2026/12/16 19:52:33 tls Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -1573,10 +1573,9 @@ ixgbe_config_link(struct ixgbe_softc *sc)
 	sfp = ixgbe_is_sfp(hw);
 
 	if (sfp) {
-		if (hw->phy.multispeed_fiber) {
-			ixgbe_enable_tx_laser(hw);
+		ixgbe_enable_tx_laser(hw);
+		if (hw->phy.multispeed_fiber)
 			task_requests |= IXGBE_REQUEST_TASK_MSF_WOI;
-		}
 		task_requests |= IXGBE_REQUEST_TASK_MOD_WOI;
 
 		mutex_enter(&sc->admin_mtx);
@@ -4795,12 +4794,14 @@ ixgbe_handle_mod(void *context, bool int_en)
 	struct ixgbe_hw *hw = &sc->hw;
 	device_t	dev = sc->dev;
 	enum ixgbe_sfp_type last_sfp_type;
-	u32		err;
+	u32		err, new_phy_layer;
+	bool		last_multispeed_fiber;
 	bool		last_unsupported_sfp_recovery;
 
 	KASSERT(mutex_owned(&sc->core_mtx));
 
 	last_sfp_type = hw->phy.sfp_type;
+	last_multispeed_fiber = hw->phy.multispeed_fiber;
 	last_unsupported_sfp_recovery = hw->need_unsupported_sfp_recovery;
 	IXGBE_EVC_ADD(&sc->mod_workev, 1);
 	if (sc->hw.need_crosstalk_fix) {
@@ -4828,15 +4829,16 @@ ixgbe_handle_mod(void *context, bool int_en)
 		 */
 		ixgbe_init_locked(sc);
 	} else if ((hw->phy.sfp_type != ixgbe_sfp_type_not_present) &&
-	    (hw->phy.sfp_type != last_sfp_type)) {
-		/* A module is inserted and changed. */
+	    ((hw->phy.sfp_type != last_sfp_type) ||
+	     (hw->phy.multispeed_fiber != last_multispeed_fiber) ||
+	     hw->phy.sfp_setup_needed)) {
+		/* A module is inserted or requires setup. */
 
 		if (hw->mac.type == ixgbe_mac_82598EB)
 			err = hw->phy.ops.reset(hw);
-		else {
+		else
 			err = hw->mac.ops.setup_sfp(hw);
-			hw->phy.sfp_setup_needed = FALSE;
-		}
+		hw->phy.sfp_setup_needed = FALSE;
 		if (err == IXGBE_ERR_SFP_NOT_SUPPORTED) {
 			device_printf(dev,
 			    "Setup failure - unsupported SFP+ module type.\n");
@@ -4846,14 +4848,23 @@ ixgbe_handle_mod(void *context, bool int_en)
 
 out:
 	/* get_supported_phy_layer will call hw->phy.ops.identify_sfp() */
-	sc->phy_layer = ixgbe_get_supported_physical_layer(hw);
+	new_phy_layer = ixgbe_get_supported_physical_layer(hw);
 
-	/* Adjust media types shown in ifconfig */
-	IXGBE_CORE_UNLOCK(sc);
-	ifmedia_removeall(&sc->media);
-	ixgbe_add_media_types(sc);
-	ifmedia_set(&sc->media, IFM_ETHER | IFM_AUTO);
-	IXGBE_CORE_LOCK(sc);
+	if ((hw->phy.sfp_type != last_sfp_type) ||
+	    (new_phy_layer != sc->phy_layer) ||
+	    (hw->phy.multispeed_fiber != last_multispeed_fiber)) {
+		sc->phy_layer = new_phy_layer;
+		hw->phy.autoneg_advertised = 0;
+		sc->advertise = (hw->phy.sfp_type != ixgbe_sfp_type_not_present)
+		    ? ixgbe_get_default_advertise(sc) : 0;
+
+		/* Adjust media types shown in ifconfig */
+		IXGBE_CORE_UNLOCK(sc);
+		ifmedia_removeall(&sc->media);
+		ixgbe_add_media_types(sc);
+		ifmedia_set(&sc->media, IFM_ETHER | IFM_AUTO);
+		IXGBE_CORE_LOCK(sc);
+	}
 
 	/*
 	 * Don't schedule MSF event if the chip is 82598. 82598 doesn't support
