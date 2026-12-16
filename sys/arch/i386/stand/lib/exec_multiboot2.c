@@ -1,4 +1,4 @@
-/* $NetBSD: exec_multiboot2.c,v 1.8 2025/06/28 18:52:04 joe Exp $ */
+/* $NetBSD: exec_multiboot2.c,v 1.8.2.1 2026/12/16 13:40:51 martin Exp $ */
 
 /*
  * Copyright (c) 2019 The NetBSD Foundation, Inc.
@@ -514,7 +514,7 @@ mbi_modules(struct multiboot_package *mbp, void *buf)
 	len = 0;
 
 	bim = (struct bi_modulelist_entry *)(btinfo_modulelist + 1);
-	for (i = 0; i < btinfo_modulelist->num; i++) {
+	for (i = 0; i < btinfo_modulelist->num; i++, bim++) {
 		size_t pathlen = strlen(bim->path) + 1;
 		size_t mbt_len = sizeof(*mbt) + pathlen;
 		size_t mbt_len_align = roundup(mbt_len, MULTIBOOT_TAG_ALIGN);
