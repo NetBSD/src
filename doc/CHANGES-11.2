@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-11.2,v 1.1.2.9 2026/12/14 10:30:45 martin Exp $
+# $NetBSD: CHANGES-11.2,v 1.1.2.10 2026/12/16 14:23:28 martin Exp $
 
 A complete list of changes between the 11.1 release on 2026-11-02
 until the 11.2 release:
@@ -520,4 +520,61 @@ sys/nfs/nfs_bootparam.c				1.41
 	nfs: PR 61081: fix double free on RPC bootparam failure during
 	mountroot on nfs.
 	[tsutsui, ticket #613]
+
+sys/arch/i386/stand/lib/exec_multiboot2.c	1.11
+
+	x86: PR 60992: multiboot2: fix module information passed to the kernel.
+	[andvar, ticket #614]
+
+etc/defaults/rc.conf				1.171-1.173
+etc/rc.d/sshd					1.40-1.42
+
+	/etc/rc.d/sshd: PR 61101: update keygen defaults.
+	[riastradh, ticket #615]
+
+crypto/external/apache2/openssl/include/openssl/configuration.h 1.3
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/Makefile 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/aes.inc 1.3
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/ec.inc 1.6,1.7
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/md5-aarch64.S 1.1
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/md5.inc 1.1
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/poly1305.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/sha.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/sha256-armv8.S 1.1
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/sha512-armv8.S 1.3
+crypto/external/apache2/openssl/lib/libcrypto/arch/aarch64/sm3.inc 1.1
+crypto/external/apache2/openssl/lib/libcrypto/arch/alpha/ec.inc 1.3
+crypto/external/apache2/openssl/lib/libcrypto/arch/arm/ec.inc 1.4
+crypto/external/apache2/openssl/lib/libcrypto/arch/hppa/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/i386/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/i386/poly1305.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/ia64/ec.inc 1.3
+crypto/external/apache2/openssl/lib/libcrypto/arch/m68k/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/mips/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/mips/poly1305.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/powerpc/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/powerpc/poly1305.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/powerpc64/ec.inc 1.3
+crypto/external/apache2/openssl/lib/libcrypto/arch/powerpc64/poly1305.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/riscv32/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/riscv64/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/riscv64/sm3.inc 1.1
+crypto/external/apache2/openssl/lib/libcrypto/arch/sh3/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/sparc/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/sparc/poly1305.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/sparc64/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/sparc64/poly1305.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/vax/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/arch/x86_64/ec.inc 1.2 (patch)
+crypto/external/apache2/openssl/lib/libcrypto/arch/x86_64/poly1305.inc
+crypto/external/apache2/openssl/lib/libcrypto/ec.inc 1.2
+crypto/external/apache2/openssl/lib/libcrypto/poly1305.inc 1.2
+distrib/sets/lists/debug/mi			1.527 (patch)
+distrib/sets/lists/tests/mi			1.1437 (patch)
+tests/crypto/libcrypto/Makefile			1.19 (patch)
+tests/crypto/libcrypto/t_pubkey.sh		1.11 (patch)
+
+	openssl: PR 61073, 61138: fix optimized poly1305, nistp384,
+	and nistp521 build
+	[riastradh, ticket #616]
 
