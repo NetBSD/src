@@ -1,0 +1,9 @@
+#	$NetBSD$
+#
+# Broadcom iProc FDT drivers
+#
+
+# iProc I2C (SMBus) controller
+device	iproci2c: i2cbus, i2cexec
+attach	iproci2c at fdt
+file	arch/arm/broadcom/iproc_i2c.c		iproci2c

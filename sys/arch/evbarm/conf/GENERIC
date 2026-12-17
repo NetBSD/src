@@ -370,6 +370,7 @@ bsciic* 	at fdt?			# Broadcom BCM283x Serial Control
 cdnsiic*	at fdt? pass 4		# Cadence I2C
 exyoi2c* 	at fdt?			# Samsung Exynos I2C
 imxi2c* 	at fdt? pass 4		# i.MX I2C
+iproci2c*	at fdt?			# Broadcom iProc I2C
 rkiic*		at fdt? pass 4		# Rockchip I2C
 sunxirsb* 	at fdt? pass 4		# Allwinner RSB
 sunxitwi* 	at fdt?			# Allwinner TWI
