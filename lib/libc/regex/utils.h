@@ -1,4 +1,4 @@
-/*	$NetBSD: utils.h,v 1.9 2021/04/22 19:20:24 christos Exp $	*/
+/*	$NetBSD: utils.h,v 1.10 2026/12/17 01:39:07 riastradh Exp $	*/
 
 /*-
  * SPDX-License-Identifier: BSD-3-Clause
@@ -69,13 +69,13 @@ extern int __regex_iswctype(wint_t, wctype_t);
 #define	NC		((MB_CUR_MAX) == 1 ? (NC_MAX) : (128))
 typedef unsigned char uch;
 
-/* switch off assertions (if not already off) if no REDEBUG */
-#ifndef REDEBUG
-#ifndef NDEBUG
-#define	NDEBUG	/* no assertions please */
-#endif
-#endif
+/* respect LIBC_DIAGASSERT if _DIAGNOSTIC */
 #include <assert.h>
+#undef assert
+#define	assert	_DIAGASSERT
+#ifdef _DIAGNOSTIC
+#define	REDEBUG
+#endif
 
 /* for old systems with bcopy() but no memmove() */
 #ifdef USEBCOPY
