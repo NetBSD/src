@@ -1,4 +1,4 @@
-/*	$NetBSD: regcomp.c,v 1.50 2026/11/14 14:57:33 christos Exp $	*/
+/*	$NetBSD: regcomp.c,v 1.51 2026/12/17 01:38:58 riastradh Exp $	*/
 
 /*-
  * SPDX-License-Identifier: BSD-3-Clause
@@ -51,7 +51,7 @@
 static char sccsid[] = "@(#)regcomp.c	8.5 (Berkeley) 3/20/94";
 __FBSDID("$FreeBSD: head/lib/libc/regex/regcomp.c 368359 2020-12-05 03:18:48Z kevans $");
 #endif
-__RCSID("$NetBSD: regcomp.c,v 1.50 2026/11/14 14:57:33 christos Exp $");
+__RCSID("$NetBSD: regcomp.c,v 1.51 2026/12/17 01:38:58 riastradh Exp $");
 
 #ifndef LIBHACK
 #define REGEX_GNU_EXTENSIONS
@@ -1619,7 +1619,7 @@ repeat(struct parse *p,
 		AHEAD(THERE());			/* ...so fix it */
 		ASTERN(O_CH, THERETHERE());
 		copy = dupl(p, start+1, finish+1);
-		assert(copy == finish+4);
+		assert(copy == finish+4 || p->error != 0);
 		repeat(p, copy, 1, to-1);
 		break;
 	case REP(1, INF):		/* as x+ */

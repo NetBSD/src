@@ -1,4 +1,4 @@
-/*	$NetBSD: regex2.h,v 1.16 2025/01/01 18:19:50 christos Exp $	*/
+/*	$NetBSD: regex2.h,v 1.17 2026/12/17 01:38:58 riastradh Exp $	*/
 
 /*-
  * SPDX-License-Identifier: BSD-3-Clause
@@ -78,6 +78,8 @@
  */
 typedef uint32_t sop;	/* strip operator */
 typedef uint32_t sopno;
+#define	PRIuSOP	PRIu32
+#define	PRIuSOPNO PRIu32
 #define	OPRMASK	0xf8000000U
 #define	OPDMASK	0x07ffffffU
 #define	OPSHIFT	(27U)
