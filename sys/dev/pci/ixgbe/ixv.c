@@ -1,4 +1,4 @@
-/* $NetBSD: ixv.c,v 1.200 2026/10/15 13:36:47 joe Exp $ */
+/* $NetBSD: ixv.c,v 1.201 2026/12/17 05:46:12 tls Exp $ */
 
 /******************************************************************************
 
@@ -35,7 +35,7 @@
 /*$FreeBSD: head/sys/dev/ixgbe/if_ixv.c 331224 2018-03-19 20:55:05Z erj $*/
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ixv.c,v 1.200 2026/10/15 13:36:47 joe Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ixv.c,v 1.201 2026/12/17 05:46:12 tls Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -3155,11 +3155,7 @@ ixv_ioctl(struct ifnet *ifp, u_long command, void *data)
 {
 	struct ixgbe_softc *sc = ifp->if_softc;
 	struct ixgbe_hw *hw = &sc->hw;
-	struct ifcapreq *ifcr = data;
 	int		error;
-	int l4csum_en;
-	const int l4csum = IFCAP_CSUM_TCPv4_Rx | IFCAP_CSUM_UDPv4_Rx |
-	     IFCAP_CSUM_TCPv6_Rx | IFCAP_CSUM_UDPv6_Rx;
 
 	switch (command) {
 	case SIOCSIFFLAGS:
@@ -3243,13 +3239,6 @@ ixv_ioctl(struct ifnet *ifp, u_long command, void *data)
 
 	switch (command) {
 	case SIOCSIFCAP:
-		/* Layer-4 Rx checksum offload has to be turned on and
-		 * off as a unit.
-		 */
-		l4csum_en = ifcr->ifcr_capenable & l4csum;
-		if (l4csum_en != l4csum && l4csum_en != 0)
-			return EINVAL;
-		/*FALLTHROUGH*/
 	case SIOCADDMULTI:
 	case SIOCDELMULTI:
 	case SIOCSIFFLAGS:
