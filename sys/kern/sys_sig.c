@@ -1,4 +1,4 @@
-/*	$NetBSD: sys_sig.c,v 1.62 2026/02/01 19:41:46 christos Exp $	*/
+/*	$NetBSD: sys_sig.c,v 1.63 2026/12/17 20:02:45 christos Exp $	*/
 
 /*-
  * Copyright (c) 2006, 2007, 2008 The NetBSD Foundation, Inc.
@@ -66,7 +66,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sys_sig.c,v 1.62 2026/02/01 19:41:46 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sys_sig.c,v 1.63 2026/12/17 20:02:45 christos Exp $");
 
 #include "opt_dtrace.h"
 
@@ -285,9 +285,10 @@ sys_sigqueueinfo(struct lwp *l, const struct sys_sigqueueinfo_args *uap,
     register_t *retval)
 {
 	/* {
-		syscallarg(pid_t int)	pid;
+		syscallarg(pid_t)	pid;
 		syscallarg(const siginfo_t *)	info;
 	} */
+	pid_t pid;
 	ksiginfo_t	ksi;
 	int error;
 
@@ -297,7 +298,10 @@ sys_sigqueueinfo(struct lwp *l, const struct sys_sigqueueinfo_args *uap,
 	    sizeof(ksi.ksi_info))) != 0)
 		return error;
 
-	return kill1(l, SCARG(uap, pid), &ksi, retval);
+	if ((pid = SCARG(uap, pid)) <= 0)
+		return ESRCH;
+
+	return kill1(l, pid, &ksi, retval);
 }
 
 int

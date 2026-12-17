@@ -1,4 +1,4 @@
-/* $NetBSD: t_sigqueue.c,v 1.7 2017/01/13 20:44:10 christos Exp $ */
+/* $NetBSD: t_sigqueue.c,v 1.8 2026/12/17 20:02:45 christos Exp $ */
 
 /*-
  * Copyright (c) 2011 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_sigqueue.c,v 1.7 2017/01/13 20:44:10 christos Exp $");
+__RCSID("$NetBSD: t_sigqueue.c,v 1.8 2026/12/17 20:02:45 christos Exp $");
 
 #include <atf-c.h>
 #include <err.h>
@@ -73,7 +73,7 @@ ATF_TC_BODY(sigqueue_basic, tc)
 
 	sv.sival_int = VALUE;
 
-	if (sigqueue(0, SIGUSR1, sv) != 0)
+	if (sigqueue(getpid(), SIGUSR1, sv) != 0)
 		atf_tc_fail("sigqueue failed");
 
 	sched_yield();
@@ -92,6 +92,8 @@ ATF_TC_BODY(sigqueue_err, tc)
 
 	errno = 0;
 	ATF_REQUIRE_ERRNO(EINVAL, sigqueue(getpid(), -1, sv) == -1);
+	errno = 0;
+	ATF_REQUIRE_ERRNO(ESRCH, sigqueue(0, SIGINFO, sv) == -1);
 }
 
 static int signals[] = {
