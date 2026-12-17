@@ -1,4 +1,4 @@
-#	$NetBSD: srcs.inc,v 1.1 2025/07/17 14:25:26 christos Exp $
+#	$NetBSD: srcs.inc,v 1.2 2026/12/17 21:53:08 christos Exp $
 
 CRYPTOINCS= \
 aes.inc \
@@ -55,6 +55,7 @@ poly1305.inc \
 property.inc \
 providers.inc \
 rand.inc \
+rbtree.inc \
 rc2.inc \
 rc4.inc \
 ripemd.inc \

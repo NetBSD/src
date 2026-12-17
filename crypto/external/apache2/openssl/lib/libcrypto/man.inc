@@ -1,4 +1,4 @@
-#	$NetBSD: man.inc,v 1.7 2026/06/09 19:20:32 christos Exp $
+#	$NetBSD: man.inc,v 1.8 2026/12/17 21:53:08 christos Exp $
 
 .PATH:	${.CURDIR}/man
 
@@ -351,6 +351,7 @@ EVP_sm4_cbc.3 \
 EVP_whirlpool.3 \
 GENERAL_NAME.3 \
 MDC2_Init.3 \
+NAME_CONSTRAINTS_check.3 \
 NCONF_new_ex.3 \
 OBJ_nid2obj.3 \
 OCSP_REQUEST_new.3 \
@@ -363,6 +364,7 @@ OPENSSL_Applink.3 \
 OPENSSL_FILE.3 \
 OPENSSL_LH_COMPFUNC.3 \
 OPENSSL_LH_stats.3 \
+OPENSSL_armcap.3 \
 OPENSSL_config.3 \
 OPENSSL_fork_prepare.3 \
 OPENSSL_gmtime.3 \
@@ -704,6 +706,7 @@ UI_UTIL_read_pw.3 \
 UI_create_method.3 \
 UI_new.3 \
 X25519.7 \
+X509V3_EXT_nconf_nid.3 \
 X509V3_EXT_print.3 \
 X509V3_get_d2i.3 \
 X509V3_set_ctx.3 \

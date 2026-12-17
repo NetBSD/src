@@ -1,4 +1,4 @@
-#	$NetBSD: quic.inc,v 1.1 2025/07/17 14:26:12 christos Exp $
+#	$NetBSD: quic.inc,v 1.2 2026/12/17 21:53:10 christos Exp $
 #
 #	@(#) Copyright (c) 1995 Simon J. Gerraty
 #
@@ -35,9 +35,9 @@ quic_record_tx.c \
 quic_record_util.c \
 quic_rstream.c \
 quic_rx_depack.c \
-quic_sf_list.c \
 quic_srt_gen.c \
 quic_srtm.c \
+quic_strm_reas.c \
 quic_sstream.c \
 quic_statm.c \
 quic_stream_map.c \

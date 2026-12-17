@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.1 2025/07/17 14:25:23 christos Exp $
+#	$NetBSD: Makefile,v 1.2 2026/12/17 21:53:07 christos Exp $
 
 # RCSid:
 #	Id: Makefile,v 1.33 1998/11/11 11:53:53 sjg Exp
@@ -31,6 +31,7 @@ CPPFLAGS+= -I${OPENSSLSRC}/crypto/asn1 -I${OPENSSLSRC}/crypto/evp
 CPPFLAGS+= -I${OPENSSLSRC}/crypto/modes
 CPPFLAGS+= -I${OPENSSLSRC}/../include
 CPPFLAGS+= -I${OPENSSLSRC}/providers/common/include
+CPPFLAGS+= -I${OPENSSLSRC}/providers/fips/include
 CPPFLAGS+= -I${OPENSSLSRC}/providers/implementations/include
 CPPFLAGS+= -I${.CURDIR}/../libdefault
 
