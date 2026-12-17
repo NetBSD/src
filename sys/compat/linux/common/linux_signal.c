@@ -1,4 +1,4 @@
-/*	$NetBSD: linux_signal.c,v 1.93 2026/11/15 22:37:33 christos Exp $	*/
+/*	$NetBSD: linux_signal.c,v 1.94 2026/12/17 20:08:19 christos Exp $	*/
 
 /*-
  * Copyright (c) 1995, 1998 The NetBSD Foundation, Inc.
@@ -48,7 +48,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: linux_signal.c,v 1.93 2026/11/15 22:37:33 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: linux_signal.c,v 1.94 2026/12/17 20:08:19 christos Exp $");
 
 #define COMPAT_LINUX 1
 
@@ -157,6 +157,41 @@ native_to_linux_sigset(linux_sigset_t *lss, const sigset_t *bss)
 				linux_sigaddset(lss, newsig);
 		}
 	}
+}
+
+int
+native_to_linux_si_code(int code)
+{
+	int si_codes[] = {
+	    LINUX_SI_USER, LINUX_SI_QUEUE, LINUX_SI_TIMER, LINUX_SI_ASYNCIO,
+	    LINUX_SI_MESGQ, LINUX_SI_TKILL /* SI_LWP */
+	};
+
+	if (code <= 0 && -code < __arraycount(si_codes))
+		return si_codes[-code];
+
+	return code;
+}
+
+static int
+linux_to_native_si_code(int code)
+{
+	switch (code) {
+	case LINUX_SI_USER:
+		return SI_USER;
+	case LINUX_SI_QUEUE:
+		return SI_QUEUE;
+	case LINUX_SI_TIMER:
+		return SI_TIMER;
+	case LINUX_SI_ASYNCIO:
+		return SI_ASYNCIO;
+	case LINUX_SI_MESGQ:
+		return SI_MESGQ;
+	case LINUX_SI_TKILL:
+		return SI_LWP;
+	default:
+		return code;
+	};
 }
 
 void
@@ -631,10 +666,6 @@ linux_sys_rt_sigtimedwait(struct lwp *l,
 }
 
 #if !defined(__aarch64__)
-/*
- * Once more: only a signal conversion is needed.
- * Note: also used as sys_rt_queueinfo.  The info field is ignored.
- */
 int
 linux_sys_rt_queueinfo(struct lwp *l, const struct linux_sys_rt_queueinfo_args *uap, register_t *retval)
 {
@@ -643,8 +674,9 @@ linux_sys_rt_queueinfo(struct lwp *l, const struct linux_sys_rt_queueinfo_args *
 		syscallarg(int) signum;
 		syscallarg(linix_siginfo_t *) uinfo;
 	*/
-	int error;
+	int error, sig;
 	linux_siginfo_t info;
+	ksiginfo_t ksi;
 
 	int pid = SCARG(uap, pid);
 
@@ -656,12 +688,22 @@ linux_sys_rt_queueinfo(struct lwp *l, const struct linux_sys_rt_queueinfo_args *
 	error = copyin(SCARG(uap, uinfo), &info, sizeof(info));
 	if (error)
 		return error;
-	if (info.lsi_code >= 0)
+	if (l->l_proc->p_pid != pid &&
+	    (info.lsi_code >= 0 || info.lsi_code == LINUX_SI_TKILL))
 		return EPERM;
 
-	/* XXX To really implement this we need to	*/
-	/* XXX keep a list of queued signals somewhere.	*/
-	return linux_sys_kill(l, (const void *)uap, retval);
+	sig = SCARG(uap, signum);
+	if ((unsigned)sig >= LINUX__NSIG)
+		return EINVAL;
+
+	KSI_INIT(&ksi);
+	ksi.ksi_signo = linux_to_native_signo[sig];
+	ksi.ksi_code = linux_to_native_si_code(info.lsi_code);
+	ksi.ksi_pid = info.lsi_pid;
+	ksi.ksi_uid = info.lsi_uid;
+	ksi.ksi_value.sival_ptr = info.lsi_value.sival_ptr;
+
+	return kill1(l, pid, &ksi, retval);
 }
 #endif
 
@@ -827,20 +869,6 @@ linux_sys_tgkill(struct lwp *l, const struct linux_sys_tgkill_args *uap, registe
 		return EINVAL;
 
 	return linux_do_tkill(l, SCARG(uap, tgid), SCARG(uap, tid), SCARG(uap, sig));
-}
-
-int
-native_to_linux_si_code(int code)
-{
-	int si_codes[] = {
-	    LINUX_SI_USER, LINUX_SI_QUEUE, LINUX_SI_TIMER, LINUX_SI_ASYNCIO,
-	    LINUX_SI_MESGQ, LINUX_SI_TKILL /* SI_LWP */
-	};
-
-	if (code <= 0 && -code < __arraycount(si_codes))
-		return si_codes[-code];
-
-	return code;
 }
 
 int
