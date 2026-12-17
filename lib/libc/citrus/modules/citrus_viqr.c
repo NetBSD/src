@@ -1,4 +1,4 @@
-/* $NetBSD: citrus_viqr.c,v 1.10 2026/07/05 20:40:04 riastradh Exp $ */
+/* $NetBSD: citrus_viqr.c,v 1.11 2026/12/17 01:41:31 riastradh Exp $ */
 
 /*-
  * Copyright (c)2006 Citrus Project,
@@ -29,7 +29,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: citrus_viqr.c,v 1.10 2026/07/05 20:40:04 riastradh Exp $");
+__RCSID("$NetBSD: citrus_viqr.c,v 1.11 2026/12/17 01:41:31 riastradh Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/queue.h>
@@ -342,14 +342,14 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 			psenc->ch[psenc->chlen++] = *s0++;
 		}
 		ch = (unsigned char)psenc->ch[i++];
+		if (escape != 0)
+			break;
 		if (ch == ESCAPE) {
 			if (m != ei->mroot)
 				break;
 			escape = 1;
 			continue;
 		}
-		if (escape != 0)
-			break;
 		m0 = mnemonic_list_find(&m->child, ch);
 		if (m0 == NULL)
 			break;

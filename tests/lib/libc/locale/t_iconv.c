@@ -1,4 +1,4 @@
-/*	$NetBSD: t_iconv.c,v 1.10 2026/12/17 01:41:22 riastradh Exp $	*/
+/*	$NetBSD: t_iconv.c,v 1.11 2026/12/17 01:41:32 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2025 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_iconv.c,v 1.10 2026/12/17 01:41:22 riastradh Exp $");
+__RCSID("$NetBSD: t_iconv.c,v 1.11 2026/12/17 01:41:32 riastradh Exp $");
 
 #include <atf-c.h>
 #include <errno.h>
@@ -190,14 +190,13 @@ static const struct sample {
 	 * composition character, backslash, \, 0x5c
 	 */
 	[35] = { "VIQR", 2, "\\\\", "UTF-8", 1, "\\", 0, 0,
-		"PR lib/61129: iconv(3): VIQR bugs" },
+		NULL },
 	[36] = { "VIQR", 4, "\\\\\\\\", "UTF-8", 2, "\\\\", 0, 0,
-		"PR lib/61129: iconv(3): VIQR bugs" },
+		NULL },
 	[37] = { "VIQR", 3, "a\\\\", "UTF-8", 2, "a\\", 0, 0,
 		"PR lib/61129: iconv(3): VIQR bugs" },
 	[38] = { "VIQR", 3, "a\\\\\\\\", "UTF-8", 3, "a\\\\", 0, 0,
 		"PR lib/61129: iconv(3): VIQR bugs" },
-#if 0				/* triggers buffer overrun */
 	[39] = { "VIQR", 64, "\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
 		"UTF-8", 32, "\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
 		0, 0,
@@ -210,7 +209,6 @@ static const struct sample {
 		"UTF-8", 34, "\xc3\xa2\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
 		0, 0,
 		"PR lib/61129: iconv(3): VIQR bugs" },
-#endif
 };
 
 #define	MIN(x, y)	((x) < (y) ? (x) : (y))
