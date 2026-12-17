@@ -1,4 +1,4 @@
-/*	$NetBSD: main.c,v 1.4 2021/02/23 17:13:44 christos Exp $	*/
+/*	$NetBSD: main.c,v 1.5 2026/12/17 01:38:49 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1993 The NetBSD Foundation, Inc.
@@ -280,7 +280,6 @@ try(char *f0, char *f1, char *f2, char *f3, char *f4, int opts)
 	}
 
 	if (err != 0) {
-		regfree(&re);
 		return;
 	}
 
@@ -318,7 +317,10 @@ try(char *f0, char *f1, char *f2, char *f3, char *f4, int opts)
 		err = 1;
 	}
 
-	if (err != 0 || f4 == NULL) {
+	if (err != 0) {
+		return;
+	}
+	if (f4 == NULL) {
 		regfree(&re);
 		return;
 	}
