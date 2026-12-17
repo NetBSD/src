@@ -1,4 +1,4 @@
-/* $NetBSD: ixgbe.c,v 1.356 2026/12/16 19:52:33 tls Exp $ */
+/* $NetBSD: ixgbe.c,v 1.357 2026/12/17 00:18:07 tls Exp $ */
 
 /******************************************************************************
 
@@ -64,7 +64,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ixgbe.c,v 1.356 2026/12/16 19:52:33 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ixgbe.c,v 1.357 2026/12/17 00:18:07 tls Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -265,7 +265,7 @@ static int	ixgbe_sysctl_wufc(SYSCTLFN_PROTO);
 /* Interrupt functions */
 static int	ixgbe_msix_que(void *);
 static int	ixgbe_msix_admin(void *);
-static void	ixgbe_intr_admin_common(struct ixgbe_softc *, u32, u32 *);
+static u32	ixgbe_intr_admin_common(struct ixgbe_softc *, u32, u32 *);
 static int	ixgbe_legacy_irq(void *);
 
 /* Event handlers running on workqueue */
@@ -828,8 +828,9 @@ ixgbe_attach(device_t parent, device_t dev, void *aux)
 	aprint_normal(": %s, Version - %s\n",
 	    ixgbe_strings[ent->index], ixgbe_driver_version);
 
-	/* Core Lock Init */
+	/* Core and Admin Lock Init */
 	IXGBE_CORE_LOCK_INIT(sc, device_xname(dev));
+	mutex_init(&sc->admin_mtx, MUTEX_DEFAULT, IPL_NET);
 
 	/* Set up the timer callout and workqueue */
 	callout_init(&sc->timer, CALLOUT_MPSAFE);
@@ -1162,7 +1163,6 @@ ixgbe_attach(device_t parent, device_t dev, void *aux)
 		goto err_late;
 
 	/* Tasklets for Link, SFP, Multispeed Fiber and Flow Director */
-	mutex_init(&(sc)->admin_mtx, MUTEX_DEFAULT, IPL_NET);
 	snprintf(wqname, sizeof(wqname), "%s-admin", device_xname(dev));
 	error = workqueue_create(&sc->admin_wq, wqname,
 	    ixgbe_handle_admin, sc, IXGBE_WORKQUEUE_PRI, IPL_NET, WQ_MPSAFE);
@@ -3154,12 +3154,15 @@ ixgbe_msix_admin(void *arg)
 	u32		eicr;
 	u32		eims_orig;
 	u32		eims_disable = 0;
+	u32		task_requests;
 
 	IXGBE_EVC_ADD(&sc->admin_irqev, 1);
 
+	mutex_enter(&sc->admin_mtx);
 	eims_orig = IXGBE_READ_REG(hw, IXGBE_EIMS);
 	/* Pause other interrupts */
 	IXGBE_WRITE_REG(hw, IXGBE_EIMC, IXGBE_MSIX_OTHER_CLEAR_MASK);
+	mutex_exit(&sc->admin_mtx);
 
 	/*
 	 * First get the cause.
@@ -3175,15 +3178,25 @@ ixgbe_msix_admin(void *arg)
 	/* Clear all OTHER interrupts with write */
 	IXGBE_WRITE_REG(hw, IXGBE_EICR, eicr);
 
-	ixgbe_intr_admin_common(sc, eicr, &eims_disable);
+	task_requests = ixgbe_intr_admin_common(sc, eicr, &eims_disable);
 
-	/* Re-enable some OTHER interrupts */
-	IXGBE_WRITE_REG(hw, IXGBE_EIMS, eims_orig & ~eims_disable);
+	/* Re-enable some OTHER interrupts and schedule any admin tasks */
+	mutex_enter(&sc->admin_mtx);
+	if (sc->schedule_wqs_ok) {
+		if (eims_disable != 0)
+			IXGBE_WRITE_REG(hw, IXGBE_EIMC, eims_disable);
+		IXGBE_WRITE_REG(hw, IXGBE_EIMS, eims_orig & ~eims_disable);
+		if (task_requests != 0) {
+			sc->task_requests |= task_requests;
+			ixgbe_schedule_admin_tasklet(sc);
+		}
+	}
+	mutex_exit(&sc->admin_mtx);
 
 	return 1;
 } /* ixgbe_msix_admin */
 
-static void
+static u32
 ixgbe_intr_admin_common(struct ixgbe_softc *sc, u32 eicr, u32 *eims_disable)
 {
 	struct ixgbe_hw *hw = &sc->hw;
@@ -3299,12 +3312,7 @@ ixgbe_intr_admin_common(struct ixgbe_softc *sc, u32 eicr, u32 *eims_disable)
 		*eims_disable |= IXGBE_EICR_GPI_SDP0_X540;
 	}
 
-	if (task_requests != 0) {
-		mutex_enter(&sc->admin_mtx);
-		sc->task_requests |= task_requests;
-		ixgbe_schedule_admin_tasklet(sc);
-		mutex_exit(&sc->admin_mtx);
-	}
+	return task_requests;
 }
 
 static void
@@ -4064,6 +4072,9 @@ ixgbe_init_locked(struct ixgbe_softc *sc)
 	INIT_DEBUGOUT("ixgbe_init_locked: begin");
 
 	hw->need_unsupported_sfp_recovery = false;
+	mutex_enter(&sc->admin_mtx);
+	sc->schedule_wqs_ok = false;
+	mutex_exit(&sc->admin_mtx);
 	hw->adapter_stopped = FALSE;
 	ixgbe_stop_adapter(hw);
 	callout_stop(&sc->timer);
@@ -4123,7 +4134,9 @@ ixgbe_init_locked(struct ixgbe_softc *sc)
 	ixgbe_initialize_receive_units(sc);
 
 	/* Initialize variable holding task enqueue requests interrupts */
+	mutex_enter(&sc->admin_mtx);
 	sc->task_requests = 0;
+	mutex_exit(&sc->admin_mtx);
 
 	/* Enable SDP & MSI-X interrupts based on adapter */
 	ixgbe_config_gpie(sc);
@@ -4284,7 +4297,9 @@ ixgbe_init_locked(struct ixgbe_softc *sc)
 	ixgbe_config_dmac(sc);
 
 	/* OK to schedule workqueues. */
+	mutex_enter(&sc->admin_mtx);
 	sc->schedule_wqs_ok = true;
+	mutex_exit(&sc->admin_mtx);
 
 	/* Enable the use of the MBX by the VF's */
 	if (sc->feat_en & IXGBE_FEATURE_SRIOV) {
@@ -4941,12 +4956,6 @@ ixgbe_handle_admin(struct work *wk, void *context)
 	u32		task_requests;
 	u32		eims_enable = 0;
 
-	mutex_enter(&sc->admin_mtx);
-	sc->admin_pending = 0;
-	task_requests = sc->task_requests;
-	sc->task_requests = 0;
-	mutex_exit(&sc->admin_mtx);
-
 	/*
 	 * Hold the IFNET_LOCK across this entire call.  This will
 	 * prevent additional changes to sc->phy_layer
@@ -4956,14 +4965,29 @@ ixgbe_handle_admin(struct work *wk, void *context)
 	 */
 	IFNET_LOCK(ifp);
 	IXGBE_CORE_LOCK(sc);
+
+	mutex_enter(&sc->admin_mtx);
+	sc->admin_pending = 0;
+	task_requests = sc->task_requests;
+	sc->task_requests = 0;
+	mutex_exit(&sc->admin_mtx);
+
+	if ((ifp->if_flags & IFF_RUNNING) == 0 || task_requests == 0)
+		goto out;
+
 	if ((task_requests & IXGBE_REQUEST_TASK_LSC) != 0) {
 		ixgbe_handle_link(sc);
 		eims_enable |= IXGBE_EIMS_LSC;
 	}
-	if ((task_requests & IXGBE_REQUEST_TASK_MOD_WOI) != 0)
+	if ((task_requests & IXGBE_REQUEST_TASK_MOD_WOI) != 0) {
 		ixgbe_handle_mod(sc, false);
+		if ((ifp->if_flags & IFF_RUNNING) == 0)
+			goto out;
+	}
 	if ((task_requests & IXGBE_REQUEST_TASK_MOD) != 0) {
 		ixgbe_handle_mod(sc, true);
+		if ((ifp->if_flags & IFF_RUNNING) == 0)
+			goto out;
 		if (hw->mac.type >= ixgbe_mac_X540)
 			eims_enable |= IXGBE_EICR_GPI_SDP0_X540;
 		else
@@ -4990,8 +5014,14 @@ ixgbe_handle_admin(struct work *wk, void *context)
 		eims_enable |= IXGBE_EIMS_MAILBOX;
 	}
 #endif
-	IXGBE_WRITE_REG(hw, IXGBE_EIMS, eims_enable);
+	if (eims_enable != 0) {
+		mutex_enter(&sc->admin_mtx);
+		if (sc->schedule_wqs_ok)
+			IXGBE_WRITE_REG(hw, IXGBE_EIMS, eims_enable);
+		mutex_exit(&sc->admin_mtx);
+	}
 
+out:
 	IXGBE_CORE_UNLOCK(sc);
 	IFNET_UNLOCK(ifp);
 } /* ixgbe_handle_admin */
@@ -5027,11 +5057,14 @@ ixgbe_stop_locked(void *arg)
 	KASSERT(mutex_owned(&sc->core_mtx));
 
 	INIT_DEBUGOUT("ixgbe_stop_locked: begin\n");
+	/* Don't schedule workqueues or re-enable admin interrupts. */
+	mutex_enter(&sc->admin_mtx);
+	sc->schedule_wqs_ok = false;
+	sc->task_requests = 0;
+	mutex_exit(&sc->admin_mtx);
+
 	ixgbe_disable_intr(sc);
 	callout_stop(&sc->timer);
-
-	/* Don't schedule workqueues. */
-	sc->schedule_wqs_ok = false;
 
 	/* Let the stack know...*/
 	ifp->if_flags &= ~IFF_RUNNING;
@@ -5233,7 +5266,9 @@ ixgbe_enable_intr(struct ixgbe_softc *sc)
 	if (sc->feat_en & IXGBE_FEATURE_FDIR)
 		mask |= IXGBE_EIMS_FLOW_DIR;
 
+	mutex_enter(&sc->admin_mtx);
 	IXGBE_WRITE_REG(hw, IXGBE_EIMS, mask);
+	mutex_exit(&sc->admin_mtx);
 
 	/* With MSI-X we use auto clear */
 	if ((sc->feat_en & IXGBE_FEATURE_MSIX) != 0) {
@@ -5266,7 +5301,9 @@ ixgbe_disable_intr_internal(struct ixgbe_softc *sc, bool nestok)
 	struct ix_queue	*que = sc->queues;
 
 	/* disable interrupts other than queues */
+	mutex_enter(&sc->admin_mtx);
 	IXGBE_WRITE_REG(&sc->hw, IXGBE_EIMC, ~IXGBE_EIMC_RTX_QUEUE);
+	mutex_exit(&sc->admin_mtx);
 
 	if ((sc->feat_en & IXGBE_FEATURE_MSIX) != 0)
 		IXGBE_WRITE_REG(&sc->hw, IXGBE_EIAC, 0);
@@ -5313,20 +5350,26 @@ ixgbe_legacy_irq(void *arg)
 	u32		eims_orig;
 	u32		eims_enable = 0;
 	u32		eims_disable = 0;
+	u32		task_requests;
 
+	mutex_enter(&sc->admin_mtx);
 	eims_orig = IXGBE_READ_REG(hw, IXGBE_EIMS);
 	/*
 	 * Silicon errata #26 on 82598. Disable all interrupts before reading
 	 * EICR.
 	 */
 	IXGBE_WRITE_REG(hw, IXGBE_EIMC, IXGBE_IRQ_CLEAR_MASK);
+	mutex_exit(&sc->admin_mtx);
 
 	/* Read and clear EICR */
 	eicr = IXGBE_READ_REG(hw, IXGBE_EICR);
 
 	if (eicr == 0) {
 		IXGBE_EVC_ADD(&sc->stats.pf.intzero, 1);
-		IXGBE_WRITE_REG(hw, IXGBE_EIMS, eims_orig);
+		mutex_enter(&sc->admin_mtx);
+		if (sc->schedule_wqs_ok)
+			IXGBE_WRITE_REG(hw, IXGBE_EIMS, eims_orig);
+		mutex_exit(&sc->admin_mtx);
 		return 0;
 	}
 	IXGBE_EVC_ADD(&sc->stats.pf.legint, 1);
@@ -5357,11 +5400,22 @@ ixgbe_legacy_irq(void *arg)
 	} else
 		eims_enable |= eims_orig & IXGBE_EIMC_RTX_QUEUE;
 
-	ixgbe_intr_admin_common(sc, eicr, &eims_disable);
+	task_requests = ixgbe_intr_admin_common(sc, eicr, &eims_disable);
 
-	/* Re-enable some interrupts */
-	IXGBE_WRITE_REG(hw, IXGBE_EIMS,
-	    (eims_orig & ~eims_disable) | eims_enable);
+	/* Re-enable some interrupts and schedule any admin tasks */
+	mutex_enter(&sc->admin_mtx);
+	if (sc->schedule_wqs_ok) {
+		if ((eims_disable & IXGBE_MSIX_OTHER_CLEAR_MASK) != 0)
+			IXGBE_WRITE_REG(hw, IXGBE_EIMC,
+			    eims_disable & IXGBE_MSIX_OTHER_CLEAR_MASK);
+		IXGBE_WRITE_REG(hw, IXGBE_EIMS,
+		    (eims_orig & ~eims_disable) | eims_enable);
+		if (task_requests != 0) {
+			sc->task_requests |= task_requests;
+			ixgbe_schedule_admin_tasklet(sc);
+		}
+	}
+	mutex_exit(&sc->admin_mtx);
 
 	return 1;
 } /* ixgbe_legacy_irq */
@@ -7184,9 +7238,6 @@ ixgbe_handle_link(void *context)
 	IXGBE_EVC_ADD(&sc->link_workev, 1);
 	ixgbe_check_link(hw, &sc->link_speed, &sc->link_up, 0);
 	ixgbe_update_link_status(sc);
-
-	/* Re-enable link interrupts */
-	IXGBE_WRITE_REG(hw, IXGBE_EIMS, IXGBE_EIMS_LSC);
 } /* ixgbe_handle_link */
 
 #if 0
