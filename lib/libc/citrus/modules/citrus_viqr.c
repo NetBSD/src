@@ -1,4 +1,4 @@
-/* $NetBSD: citrus_viqr.c,v 1.12 2026/12/17 01:41:43 riastradh Exp $ */
+/* $NetBSD: citrus_viqr.c,v 1.13 2026/12/17 01:41:53 riastradh Exp $ */
 
 /*-
  * Copyright (c)2006 Citrus Project,
@@ -29,7 +29,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: citrus_viqr.c,v 1.12 2026/12/17 01:41:43 riastradh Exp $");
+__RCSID("$NetBSD: citrus_viqr.c,v 1.13 2026/12/17 01:41:53 riastradh Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/queue.h>
@@ -393,45 +393,102 @@ _citrus_VIQR_wcrtomb_priv(_VIQREncodingInfo * __restrict ei,
 	_VIQRState * __restrict psenc, size_t * __restrict nresult)
 {
 	mnemonic_t *m;
-	int ch;
+	int ch, r1, r2, escape;
 	const char *p;
+	char outbuf[3];
+	unsigned i, nout;
 
 	_DIAGASSERT(ei != NULL);
 	_DIAGASSERT(s != NULL);
 	_DIAGASSERT(psenc != NULL);
 	_DIAGASSERT(nresult != NULL);
 
-	switch (psenc->chlen) {
-	case 0:
-		break;
-	case 1:
-		if (n-- < 1)
-			goto e2big;
-		break;
-	default:
-		return EINVAL;
-	}
-	m = NULL;
+	/*
+	 * Consider encoding the sequence of characters
+	 *
+	 *	a	^
+	 *
+	 * successively.  This must yield the bytes "a\^" because "a^"
+	 * would represent `â' (LATIN SMALL LETTER A WITH CIRCUMFLEX),
+	 * so we have to escape the last byte of output.
+	 *
+	 * Similarly, encoding the sequence of characters
+	 *
+	 *	â	'
+	 *
+	 * successively must yield the bytes "a^\'" because "a^'" would
+	 * represent `ấ' (LATIN SMALL LETTER A WITH CIRCUMFLEX AND
+	 * ACUTE), so we have to escape the last byte of output.
+	 *
+	 * To implement this, we record a buffer of the last output
+	 * bytes that could be extended to inadvertently form a
+	 * mnemonic, so that we can decide whether to escape the next
+	 * byte.
+	 *
+	 * So we have as input:
+	 *
+	 * - A buffer of recent output bytes psenc->ch[0,psenc->chlen)
+	 *   which could inadvertently form a mnemonic if we append the
+	 *   wrong byte to it without an escape.
+	 *
+	 * - A character to output, which might need to be represented
+	 *   by a mnemonic itself.
+	 *
+	 * We assume that the maximum mnemonic length is 3, so we only
+	 * need to record the last two bytes.
+	 */
+	_DIAGASSERT(psenc->chlen <= 2);
+	__CTASSERT(2 <= __arraycount(psenc->ch));
+
 	if ((uint32_t)wc <= 0xFF) {
 		p = mnemonic_rfc1456[wc & 0xFF];
 		if (p != NULL)
 			goto mnemonic_found;
-		if (n-- < 1)
-			goto e2big;
+
 		ch = (unsigned int)wc;
-		m = ei->mroot;
-		if (psenc->chlen > 0) {
-			m = mnemonic_list_find(&m->child, psenc->ch[0]);
-			if (m == NULL)
-				return EINVAL;
-			psenc->ch[0] = ESCAPE;
-		}
-		if (mnemonic_list_find(&m->child, ch) == NULL) {
-			psenc->chlen = 0;
+		if (psenc->chlen == 0) {
+			/*
+			 * Nothing buffered to worry about.
+			 */
 			m = NULL;
+		} else {
+			/*
+			 * We have a prefix buffered that could combine
+			 * with the next byte to inadvertently form a
+			 * mnemonic.  See whether it actually does.
+			 */
+			m = ei->mroot;
+			for (i = 0; i < psenc->chlen; i++) {
+				m = mnemonic_list_find(&m->child,
+				    psenc->ch[i]);
+				_DIAGASSERT(m != NULL);
+				if (m == NULL)
+					return EINVAL;
+			}
+			_DIAGASSERT(m != NULL);
+			_DIAGASSERT(m != ei->mroot);
+			m = mnemonic_list_find(&m->child, ch);
 		}
-		_DIAGASSERT(psenc->chlen < __arraycount(psenc->ch));
-		psenc->ch[psenc->chlen++] = ch;
+		if (m != NULL) {
+			/*
+			 * Previous output would combine with this
+			 * character to inadvertently form a mnemonic,
+			 * so we have to escape this character.
+			 */
+			escape = 1;
+			outbuf[0] = ESCAPE;
+			outbuf[1] = ch;
+			nout = 2;
+		} else {
+			/*
+			 * No mnemonic can be formed by this character,
+			 * so no need to escape. it
+			 */
+			escape = 0;
+			outbuf[0] = ch;
+			nout = 1;
+		}
+		p = outbuf;
 	} else {
 		p = mnemonic_ext_find(wc, &mnemonic_ext[0], mnemonic_ext_size);
 		if (p == NULL) {
@@ -439,26 +496,73 @@ _citrus_VIQR_wcrtomb_priv(_VIQREncodingInfo * __restrict ei,
 			return EILSEQ;
 		} else {
 mnemonic_found:
-			psenc->chlen = 0;
-			while (*p != '\0') {
-				if (n-- < 1)
-					goto e2big;
-				_DIAGASSERT(psenc->chlen <
-				    __arraycount(psenc->ch));
-				psenc->ch[psenc->chlen++] = *p++;
-			}
+			escape = 0;
+			nout = strlen(p);
 		}
 	}
-	_DIAGASSERT(psenc->chlen <= sizeof(psenc->ch));
-	memcpy(s, psenc->ch, psenc->chlen);
-	*nresult = psenc->chlen;
-	if (m == ei->mroot) {
-		psenc->ch[0] = ch;
-		psenc->chlen = 1;
-	} else {
+
+	/*
+	 * If the caller didn't provide enough space, bail.  If they
+	 * did, copy out the new bytes, possibly including an escape.
+	 */
+	if (n < nout)
+		goto e2big;
+	memcpy(s, p, nout);
+	*nresult = nout;
+
+	/*
+	 * If we just produced an escape, it can't be extended into a
+	 * mnemonic with the next byte no matter what the next byte is,
+	 * so don't buffer anything.  Consider, e.g., encoding two D's
+	 * in a row, giving "D\D", followed by a third D; in isolation,
+	 * DD encodes Đ (LATIN CAPITAL LETTER D WITH STROKE), but in
+	 * context, "D\DD" is correct, with no need (though it wouldn't
+	 * hurt) to escape the third D because the second one is
+	 * already in an escape and so cannot start a mnemonic.
+	 */
+	if (escape) {
 		psenc->chlen = 0;
+		return 0;
 	}
 
+	/*
+	 * If the last byte of output could be extended into a mnemonic
+	 * with the next byte, buffer it -- unless it was preceded by
+	 * an escape.  In this case, with the mnemonics in VIQR, it is
+	 * not possible for the last two bytes to _also_ be extensible,
+	 * so we don't have to worry about both cases.
+	 */
+	r1 = p[nout - 1];
+	if ((m = mnemonic_list_find(&ei->mroot->child, r1)) != NULL &&
+	    !TAILQ_EMPTY(&m->child)) {
+		psenc->ch[0] = r1;
+		psenc->chlen = 1;
+		return 0;
+	}
+
+	/*
+	 * If the last two bytes of output could be extended into a
+	 * mnemonic with the next byte, buffer them.  All mnemonics are
+	 * at most three bytes long, so there is no need to test
+	 * further.
+	 */
+	if (nout >= 2 || psenc->chlen >= 1) {
+		r2 = nout >= 2 ? p[nout - 2] : psenc->ch[psenc->chlen - 1];
+		if ((m = mnemonic_list_find(&ei->mroot->child, r2)) != NULL &&
+		    (m = mnemonic_list_find(&m->child, r1)) != NULL &&
+		    !TAILQ_EMPTY(&m->child)) {
+			psenc->ch[0] = r2;
+			psenc->ch[1] = r1;
+			psenc->chlen = 2;
+			return 0;
+		}
+	}
+
+	/*
+	 * Next byte can't extend any preceding bytes into a mnemonic,
+	 * so no need to record them.
+	 */
+	psenc->chlen = 0;
 	return 0;
 
 e2big:

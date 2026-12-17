@@ -1,4 +1,4 @@
-/*	$NetBSD: t_iconv.c,v 1.12 2026/12/17 01:41:43 riastradh Exp $	*/
+/*	$NetBSD: t_iconv.c,v 1.13 2026/12/17 01:41:53 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2025 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_iconv.c,v 1.12 2026/12/17 01:41:43 riastradh Exp $");
+__RCSID("$NetBSD: t_iconv.c,v 1.13 2026/12/17 01:41:53 riastradh Exp $");
 
 #include <atf-c.h>
 #include <errno.h>
@@ -169,10 +169,10 @@ static const struct sample {
 	/* same but interrupted by escape */
 	[25] = { "VIQR", 4, "a\\^'", "UTF-8", 3, "a^'", 0, 0, NULL },
 	[26] = { "VIQR", 4, "a^\\'", "UTF-8", 3, "\xc3\xa2'", 0, 0,
-		"PR lib/61129: iconv(3): VIQR bugs" },
+		NULL },
 	[27] = { "VIQR", 5, "a\\^'x", "UTF-8", 4, "a^'x", 0, 0, NULL },
 	[28] = { "VIQR", 5, "a^\\'x", "UTF-8", 4, "\xc3\xa2'x", 0, 0,
-		"PR lib/61129: iconv(3): VIQR bugs" },
+		NULL },
 	/* VIQR with intermediate NUL bytes */
 	[29] = { "VIQR", 2, "\x00x", "UTF-8", 2, "\x00x", 0, 0, NULL },
 	[30] = { "VIQR", 3, "a\x00x", "UTF-8", 3, "a\x00x", 0, 0, NULL },
@@ -184,7 +184,7 @@ static const struct sample {
 	[33] = { "VIQR", 3, "D\\D", "UTF-8", 2, "DD", 0, 0,
 		NULL },
 	[34] = { "VIQR", 5, "D\\DDx", "UTF-8", 4, "DDDx", 0, 0,
-		"PR lib/61129: iconv(3): VIQR bugs" },
+		NULL },
 	/*
 	 * cat sat on your keyboard and rested its nose on <COM>,
 	 * composition character, backslash, \, 0x5c
