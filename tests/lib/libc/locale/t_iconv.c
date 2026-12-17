@@ -1,4 +1,4 @@
-/*	$NetBSD: t_iconv.c,v 1.9 2026/12/17 01:41:10 riastradh Exp $	*/
+/*	$NetBSD: t_iconv.c,v 1.10 2026/12/17 01:41:22 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2025 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_iconv.c,v 1.9 2026/12/17 01:41:10 riastradh Exp $");
+__RCSID("$NetBSD: t_iconv.c,v 1.10 2026/12/17 01:41:22 riastradh Exp $");
 
 #include <atf-c.h>
 #include <errno.h>
@@ -137,6 +137,80 @@ static const struct sample {
 			0x0f,	   /* GL is G0 from now on */
 		},
 		0, 0, "PR lib/59019: various iconv issues ([case 10: ISO-2022-CN to UTF-8 14/6] iconv: Illegal byte sequence (85))" },
+	/* VIQR closure char <CLS>, ^A, \x01 */
+	[11] = { "VIQR", 1, "\x01", "UTF-8", 0, "", 0, IRREVERSIBLE,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[12] = { "VIQR", 2, "\\\x01", "UTF-8", 1, "\x01", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[13] = { "VIQR", 2, "a\x01", "UTF-8", 1, "a", 0, IRREVERSIBLE,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[14] = { "VIQR", 3, "a\\\x01", "UTF-8", 2, "a\x01", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	/* LATIN SMALL LETTER A WITH CIRCUMFLEX, â (plus completion) */
+	[15] = { "VIQR", 3, "a^\x01", "UTF-8", 2, "\xc3\xa2", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[16] = { "VIQR", 3, "a^x", "UTF-8", 3, "\xc3\xa2x", 0, 0, NULL },
+	[17] = { "VIQR", 4, "a^\\\x01", "UTF-8", 3, "\xc3\xa2\x01",
+		0, IRREVERSIBLE,
+		NULL },
+	[18] = { "VIQR", 4, "a^\\x", "UTF-8", 3, "\xc3\xa2x",
+		0, IRREVERSIBLE, NULL },
+	[19] = { "VIQR", 4, "a^\\\\", "UTF-8", 3, "\xc3\xa2\\", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	/* same but interrupted by escape */
+	[20] = { "VIQR", 3, "a\\^", "UTF-8", 2, "a^", 0, 0, NULL },
+	[21] = { "VIQR", 4, "a\\^x", "UTF-8", 3, "a^x", 0, 0, NULL },
+	/* LATIN SMALL LETTER A WITH CIRCUMFLEX AND ACUTE, ấ */
+	[22] = { "VIQR", 3, "a^'", "UTF-8", 3, "\xe1\xba\xa5", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[23] = { "VIQR", 4, "a^'x", "UTF-8", 4, "\xe1\xba\xa5x", 0, 0, NULL },
+	[24] = { "VIQR", 5, "a^'\\\\", "UTF-8", 4, "\xe1\xba\xa5\\", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	/* same but interrupted by escape */
+	[25] = { "VIQR", 4, "a\\^'", "UTF-8", 3, "a^'", 0, 0, NULL },
+	[26] = { "VIQR", 4, "a^\\'", "UTF-8", 3, "\xc3\xa2'", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[27] = { "VIQR", 5, "a\\^'x", "UTF-8", 4, "a^'x", 0, 0, NULL },
+	[28] = { "VIQR", 5, "a^\\'x", "UTF-8", 4, "\xc3\xa2'x", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	/* VIQR with intermediate NUL bytes */
+	[29] = { "VIQR", 2, "\x00x", "UTF-8", 2, "\x00x", 0, 0, NULL },
+	[30] = { "VIQR", 3, "a\x00x", "UTF-8", 3, "a\x00x", 0, 0, NULL },
+	/* VIQR with potentially overlapping mnemonics */
+	[31] = { "VIQR", 2, "DD", "UTF-8", 2, "\xc4\x90", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[32] = { "VIQR", 4, "DDDD", "UTF-8", 4, "\xc4\x90\xc4\x90", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[33] = { "VIQR", 3, "D\\D", "UTF-8", 2, "DD", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[34] = { "VIQR", 5, "D\\DDx", "UTF-8", 4, "DDDx", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	/*
+	 * cat sat on your keyboard and rested its nose on <COM>,
+	 * composition character, backslash, \, 0x5c
+	 */
+	[35] = { "VIQR", 2, "\\\\", "UTF-8", 1, "\\", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[36] = { "VIQR", 4, "\\\\\\\\", "UTF-8", 2, "\\\\", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[37] = { "VIQR", 3, "a\\\\", "UTF-8", 2, "a\\", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[38] = { "VIQR", 3, "a\\\\\\\\", "UTF-8", 3, "a\\\\", 0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+#if 0				/* triggers buffer overrun */
+	[39] = { "VIQR", 64, "\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+		"UTF-8", 32, "\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+		0, 0,
+		NULL },
+	[40] = { "VIQR", 65, "a\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+		"UTF-8", 33, "a\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+		0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+	[41] = { "VIQR", 66, "a^\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+		"UTF-8", 34, "\xc3\xa2\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+		0, 0,
+		"PR lib/61129: iconv(3): VIQR bugs" },
+#endif
 };
 
 #define	MIN(x, y)	((x) < (y) ? (x) : (y))
