@@ -478,7 +478,7 @@ when trapping rubouts via
 .Fn erase "" \(dg
 .De
 Erases the window to blanks without setting the clear flag.
-This is analagous to
+This is analogous to
 .Fn clear ,
 except that it never causes a clear-screen sequence to be generated
 on a

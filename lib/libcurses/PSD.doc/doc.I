@@ -1,4 +1,4 @@
-.\"	$NetBSD: doc.I,v 1.5 2003/08/07 16:44:27 agc Exp $
+.\"	$NetBSD: doc.I,v 1.6 2026/12/17 21:09:20 andvar Exp $
 .\"
 .\" Copyright (c) 1980, 1993
 .\"	The Regents of the University of California.  All rights reserved.
@@ -168,7 +168,7 @@ The current \*y will remain unchanged.
 WINDOW	*win;
 .De
 Erases the window to blanks without setting the clear flag.
-This is analagous to
+This is analogous to
 .Fn clear ,
 except that it never causes a clear-screen sequence to be generated
 on a
