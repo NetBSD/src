@@ -1,4 +1,4 @@
-/*	$NetBSD: print.c,v 1.59 2024/12/11 12:56:31 simonb Exp $	*/
+/*	$NetBSD: print.c,v 1.60 2026/12/17 01:34:45 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1989, 1993, 1994
@@ -37,7 +37,7 @@
 #if 0
 static char sccsid[] = "@(#)print.c	8.5 (Berkeley) 7/28/94";
 #else
-__RCSID("$NetBSD: print.c,v 1.59 2024/12/11 12:56:31 simonb Exp $");
+__RCSID("$NetBSD: print.c,v 1.60 2026/12/17 01:34:45 riastradh Exp $");
 #endif
 #endif /* not lint */
 
@@ -547,7 +547,7 @@ aclmode(char *buf, const FTSENT *p)
 			type = ACL_TYPE_NFS4;
 			supports_acls = 1;
 		} else if (ret < 0 && errno != EINVAL) {
-			warn("%s", name);
+			warn("lpathconf(_PC_ACL_NFS4): %s", name);
 			return;
 		}
 		if (supports_acls == 0) {
@@ -556,7 +556,7 @@ aclmode(char *buf, const FTSENT *p)
 				type = ACL_TYPE_ACCESS;
 				supports_acls = 1;
 			} else if (ret < 0 && errno != EINVAL) {
-				warn("%s", name);
+				warn("lpathconf(_PC_ACL_EXTENDED): %s", name);
 				return;
 			}
 		}
@@ -565,12 +565,12 @@ aclmode(char *buf, const FTSENT *p)
 		return;
 	facl = acl_get_link_np(name, type);
 	if (facl == NULL) {
-		warn("%s", name);
+		warn("acl_get_link_np: %s", name);
 		return;
 	}
 	if (acl_is_trivial_np(facl, &trivial)) {
 		acl_free(facl);
-		warn("%s", name);
+		warn("acl_is_trivial_np: %s", name);
 		return;
 	}
 	if (!trivial)
