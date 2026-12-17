@@ -1,4 +1,4 @@
-/*	$NetBSD: regex2.h,v 1.17 2026/12/17 01:38:58 riastradh Exp $	*/
+/*	$NetBSD: regex2.h,v 1.18 2026/12/17 01:39:49 riastradh Exp $	*/
 
 /*-
  * SPDX-License-Identifier: BSD-3-Clause
@@ -78,6 +78,7 @@
  */
 typedef uint32_t sop;	/* strip operator */
 typedef uint32_t sopno;
+#define	SOPNO_MAX	INT32_MAX
 #define	PRIuSOP	PRIu32
 #define	PRIuSOPNO PRIu32
 #define	OPRMASK	0xf8000000U
