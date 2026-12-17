@@ -474,3 +474,8 @@ file	dev/i2c/nxp75a.c			nxp75a
 device	adt7462sm: sysmon_envsys
 attach	adt7462sm at iic
 file	dev/i2c/adt7462.c			adt7462sm
+
+# SMSC/Microchip EMC1412/EMC1413/EMC1414 temperature sensors
+device	emctemp: sysmon_envsys
+attach	emctemp at iic
+file	dev/i2c/emctemp.c			emctemp

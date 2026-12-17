@@ -390,6 +390,7 @@ axppmic* 	at iic?			# X-Powers AXP Power Management IC
 axpreg* 	at axppmic?
 dsrtc*		at iic?			# Dallas Semiconductor RTCs
 em3027rtc* 	at iic?
+emctemp*	at iic?			# SMSC/Microchip EMC1412/1413/1414
 lmtemp*		at iic?			# National Semiconductor LM7x
 max77620pmic* 	at iic?
 pcaiicmux*	at iic?			# PCA954x / PCA984x I2C switch / mux
