@@ -1,4 +1,4 @@
-/* $NetBSD: engine.c,v 1.33 2026/12/17 01:39:37 riastradh Exp $ */
+/* $NetBSD: engine.c,v 1.34 2026/12/17 01:40:01 riastradh Exp $ */
 
 /*-
  * SPDX-License-Identifier: BSD-3-Clause
@@ -41,7 +41,7 @@
 #ifdef __FBSDID
 __FBSDID("$FreeBSD: head/lib/libc/regex/engine.c 368358 2020-12-05 03:16:05Z kevans $");
 #endif
-__RCSID("$NetBSD: engine.c,v 1.33 2026/12/17 01:39:37 riastradh Exp $");
+__RCSID("$NetBSD: engine.c,v 1.34 2026/12/17 01:40:01 riastradh Exp $");
 
 #include <inttypes.h>
 #include <stdbool.h>
@@ -524,6 +524,7 @@ dissect(
 			assert(nope);
 			break;
 		case OCHAR:
+			assert(sp < stop);
 			sp += XMBRTOWC(NULL, sp, (size_t)(stop - start),
 			    &m->mbs, 0);
 			break;
@@ -538,6 +539,7 @@ dissect(
 			break;
 		case OANY:
 		case OANYOF:
+			assert(sp < stop);
 			sp += XMBRTOWC(NULL, sp, (size_t)(stop - start),
 			    &m->mbs, 0);
 			break;
@@ -720,7 +722,8 @@ backref(
 	for (ss = startst; !hard && ss < stopst; ss++)
 		switch (OP(s = m->g->strip[ss])) {
 		case OCHAR:
-			if (sp == stop)
+			assert(sp <= stop);
+			if (sp >= stop)
 				return(NULL);
 			sp += XMBRTOWC(&wc, sp, (size_t)(stop - sp),
 			    &m->mbs, BADCHAR);
@@ -728,7 +731,8 @@ backref(
 				return(NULL);
 			break;
 		case OANY:
-			if (sp == stop)
+			assert(sp <= stop);
+			if (sp >= stop)
 				return(NULL);
 			sp += XMBRTOWC(&wc, sp, (size_t)(stop - sp),
 			    &m->mbs, BADCHAR);
@@ -736,7 +740,8 @@ backref(
 				return (NULL);
 			break;
 		case OANYOF:
-			if (sp == stop)
+			assert(sp <= stop);
+			if (sp >= stop)
 				return (NULL);
 			cs = &m->g->sets[OPND(s)];
 			sp += XMBRTOWC(&wc, sp, (size_t)(stop - sp),
@@ -958,7 +963,8 @@ walk(struct match *m, const char *start, const char *stop, sopno startst,
 		/* next character */
 		lastc = c;
 		sflags = 0;
-		if (p == m->endp) {
+		assert(p <= m->endp);
+		if (p >= m->endp) {
 			c = OUT;
 			clen = 0;
 		} else
@@ -1050,10 +1056,11 @@ walk(struct match *m, const char *start, const char *stop, sopno startst,
 	if (fast) {
 		assert(matchp != NULL);
 		m->coldp = matchp;
-		if (ISSET(st, stopst))
+		if (ISSET(st, stopst)) {
+			assert(p <= stop);
 			return (p + XMBRTOWC(NULL, p, (size_t)(stop - p),
 			    &m->mbs, 0));
-		else
+		} else
 			return (NULL);
 	} else
 		return (matchp);
