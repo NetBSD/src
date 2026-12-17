@@ -1,4 +1,4 @@
-# $NetBSD: t_regex.sh,v 1.2 2026/11/16 17:33:45 christos Exp $
+# $NetBSD: t_regex.sh,v 1.3 2026/12/17 01:38:39 riastradh Exp $
 #
 # Copyright (c) 2008 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -37,14 +37,23 @@ check()
 	atf_check -x "${prog} -er <${data}"
 }
 
+cleanup()
+{
+
+	if [ -f h_regex.core ]; then
+		gdb -batch -ex bt "$(atf_get_srcdir)"/h_regex h_regex.core
+	fi
+}
+
 create_tc()
 {
 	local name="${1}"; shift
 	local descr="${1}"; shift
 
-	atf_test_case "${name}"
+	atf_test_case "${name}" cleanup
 	eval "${name}_head() { atf_set 'descr' '${descr}'; }"
 	eval "${name}_body() { check '${name}'; }"
+	eval "${name}_cleanup() { cleanup '${name}'; }"
 
 	atf_add_test_case "${name}"
 }
