@@ -1,10 +1,11 @@
-#	$NetBSD: Makefile,v 1.1 2011/03/10 20:02:27 pooka Exp $
+#	$NetBSD: Makefile,v 1.2 2026/12/17 01:34:04 riastradh Exp $
 #
 
 .include <bsd.own.mk>
 
 TESTSDIR=	${TESTSBASE}/fs/zfs
 
-TESTS_SH=	t_zpool
+TESTS_SH+=	t_snapshot
+TESTS_SH+=	t_zpool
 
 .include <bsd.test.mk>

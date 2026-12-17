@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.1438 2026/12/15 01:04:00 riastradh Exp $
+# $NetBSD: mi,v 1.1439 2026/12/17 01:34:04 riastradh Exp $
 #
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 ./etc/mtree/set.tests					tests-sys-root
@@ -1711,6 +1711,7 @@
 ./usr/tests/fs/zfs					tests-fs-tests		compattestfile,atf
 ./usr/tests/fs/zfs/Atffile				tests-fs-tests		atf,zfs,rump
 ./usr/tests/fs/zfs/Kyuafile				tests-fs-tests		atf,zfs,rump,kyua
+./usr/tests/fs/zfs/t_snapshot				tests-fs-tests		atf,zfs,rump
 ./usr/tests/fs/zfs/t_zpool				tests-fs-tests		atf,zfs,rump
 ./usr/tests/games					tests-games-tests	compattestfile,atf
 ./usr/tests/games/Atffile				tests-games-tests	compattestfile,atf
