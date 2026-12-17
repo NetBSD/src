@@ -1,4 +1,4 @@
-/*	$NetBSD: amrctl.c,v 1.13 2024/11/03 10:43:26 rillig Exp $	*/
+/*	$NetBSD: amrctl.c,v 1.14 2026/12/17 21:38:42 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2002, Pierre David <Pierre.David@crc.u-strasbg.fr>
@@ -29,7 +29,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: amrctl.c,v 1.13 2024/11/03 10:43:26 rillig Exp $");
+__RCSID("$NetBSD: amrctl.c,v 1.14 2026/12/17 21:38:42 andvar Exp $");
 #endif
 
 #include <stdio.h>
@@ -200,7 +200,7 @@ usage(const char *prog)
 		"-g\t\tprint global parameters\n\t"
 		"-l vol\t\tlogical volume ID\n\t"
 		"-p drive\tphysical drive ID\n\t"
-		"-s bus[:target]\tSCSI bus (and optinal target)\n\t"
+		"-s bus[:target]\tSCSI bus (and optional target)\n\t"
 		"-t usec\t\tsleep time between retries\n\t"
 		"-v\t\tverbose output\n",
 		prog);

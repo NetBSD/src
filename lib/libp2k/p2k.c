@@ -1,4 +1,4 @@
-/*	$NetBSD: p2k.c,v 1.75 2022/05/24 20:50:17 andvar Exp $	*/
+/*	$NetBSD: p2k.c,v 1.76 2026/12/17 21:38:42 andvar Exp $	*/
 
 /*
  * Copyright (c) 2007, 2008, 2009  Antti Kantee.  All Rights Reserved.
@@ -190,7 +190,7 @@ gethash(struct p2k_mount *p2m, struct vnode *vp)
  * releases one reference to vnode based on the fact that we just
  * performed a lookup for it.
  *
- * If the optinal p2n_storage parameter is passed, it is used instead
+ * If the optional p2n_storage parameter is passed, it is used instead
  * of allocating more memory.  This allows for easier error recovery.
  */
 static struct p2k_node *
