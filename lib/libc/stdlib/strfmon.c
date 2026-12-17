@@ -1,4 +1,4 @@
-/*	$NetBSD: strfmon.c,v 1.27 2026/11/23 18:30:05 kre Exp $	*/
+/*	$NetBSD: strfmon.c,v 1.28 2026/12/17 21:02:32 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2001 Alexey Zelkin <phantom@FreeBSD.org>
@@ -32,7 +32,7 @@
 #if 0
 __FBSDID("$FreeBSD: src/lib/libc/stdlib/strfmon.c,v 1.14 2003/03/20 08:18:55 ache Exp $");
 #else
-__RCSID("$NetBSD: strfmon.c,v 1.27 2026/11/23 18:30:05 kre Exp $");
+__RCSID("$NetBSD: strfmon.c,v 1.28 2026/12/17 21:02:32 andvar Exp $");
 #endif
 #endif /* LIBC_SCCS and not lint */
 
@@ -384,7 +384,7 @@ vstrfmon_l(char * __restrict s, size_t maxsize, locale_t loc,
 		/* First a couple for the other sign */
 		__setup_vars(flags ^ IS_NEGATIVE, &cs_precedes,
 		    &sep_by_space, &osp, &othersign, lc);
-		/* And then the the actual data to use */
+		/* And then the actual data to use */
 		__setup_vars(flags, &cs_precedes,
 		    &sep_by_space, &sign_posn, &signstr, lc);
 

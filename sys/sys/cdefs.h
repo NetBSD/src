@@ -1,4 +1,4 @@
-/*	$NetBSD: cdefs.h,v 1.166 2025/04/06 22:43:08 rillig Exp $	*/
+/*	$NetBSD: cdefs.h,v 1.167 2026/12/17 21:02:33 andvar Exp $	*/
 
 /* * Copyright (c) 1991, 1993
  *	The Regents of the University of California.  All rights reserved.
@@ -202,7 +202,7 @@
 #define __UNVOLATILE(a)	((void *)(unsigned long)(volatile void *)(a))
 
 /*
- * The following macro is used to remove the the function type cast warnings
+ * The following macro is used to remove the function type cast warnings
  * from gcc -Wcast-function-type and as above should be used with caution.
  */
 #define __FPTRCAST(t, f)	((t)(void *)(f))

@@ -1,4 +1,4 @@
-$NetBSD: ngle_manual.txt,v 1.7 2026/04/07 22:22:11 andvar Exp $
+$NetBSD: ngle_manual.txt,v 1.8 2026/12/17 21:02:32 andvar Exp $
 
 The Unofficial NGLE Manual
 
@@ -360,7 +360,7 @@ IBOvals(RopSrc, 0, 0, 0, DataDynamic, MaskOtc, 0, 0)
 set BINC_DST to 0, then poke the mask into NGLE_BINC_DATA_R and
 NGLE_BINC_DATA_DL - write 32bit, move right, write the rest of the line, move
 down/left to the next line etc.
-No LUTBLT analog here, for the the cursor bitmap use BINcursor.
+No LUTBLT analog here, for the cursor bitmap use BINcursor.
 
 7. Miscellaneous
 #define	NGLE_EG_MISCVID		0x200218	/* Artist misc video */

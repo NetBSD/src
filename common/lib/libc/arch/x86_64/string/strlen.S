@@ -1,4 +1,4 @@
-/*	$NetBSD: strlen.S,v 1.8 2024/03/30 22:03:39 andvar Exp $	*/
+/*	$NetBSD: strlen.S,v 1.9 2026/12/17 21:02:32 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2009 The NetBSD Foundation, Inc.
@@ -37,7 +37,7 @@
 #include <machine/asm.h>
 
 #if defined(LIBC_SCCS)
-	RCSID("$NetBSD: strlen.S,v 1.8 2024/03/30 22:03:39 andvar Exp $")
+	RCSID("$NetBSD: strlen.S,v 1.9 2026/12/17 21:02:32 andvar Exp $")
 #endif
 
 /*
@@ -100,7 +100,7 @@
  * presented above, code that uses it will be faster as long as
  * the rate of false positives is low.
  *
- * This is likely, because the the false positive can only occur
+ * This is likely, because the false positive can only occur
  * if the most siginificant bit of a byte within the word is set.
  * The expression will never fail for typical 7-bit ASCII strings.
  *

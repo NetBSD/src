@@ -1,4 +1,4 @@
-/* $NetBSD: t_mkfifo.c,v 1.9 2026/10/01 22:45:45 riastradh Exp $ */
+/* $NetBSD: t_mkfifo.c,v 1.10 2026/12/17 21:02:33 andvar Exp $ */
 
 /*-
  * Copyright (c) 2011 The NetBSD Foundation, Inc.
@@ -29,7 +29,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_mkfifo.c,v 1.9 2026/10/01 22:45:45 riastradh Exp $");
+__RCSID("$NetBSD: t_mkfifo.c,v 1.10 2026/12/17 21:02:33 andvar Exp $");
 
 #include <sys/stat.h>
 #include <sys/time.h>
@@ -517,7 +517,7 @@ test_sigopen_race(int parent_flags, int child_flags)
 
 		/*
 		 * Parent and child successfully handed off a matching
-		 * pair of fifo opens.  Wait for the the child and make
+		 * pair of fifo opens.  Wait for the child and make
 		 * sure it didn't crash.
 		 */
 		RL(waitpid(child, &status, 0));

@@ -1,4 +1,4 @@
-/*	$NetBSD: t_stack.c,v 1.6 2023/11/28 02:54:33 riastradh Exp $	*/
+/*	$NetBSD: t_stack.c,v 1.7 2026/12/17 21:02:33 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2023 The NetBSD Foundation, Inc.
@@ -29,7 +29,7 @@
 #define	_KMEMUSER		/* __MACHINE_STACK_GROWS_UP */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_stack.c,v 1.6 2023/11/28 02:54:33 riastradh Exp $");
+__RCSID("$NetBSD: t_stack.c,v 1.7 2026/12/17 21:02:33 andvar Exp $");
 
 #include <sys/mman.h>
 #include <sys/param.h>
@@ -283,7 +283,7 @@ checkguardaccessthread(void *cookie)
 	size_t size, guardsize;
 
 	/*
-	 * Get the the stack and stack guard parameters.
+	 * Get the stack and stack guard parameters.
 	 */
 	RZ(pthread_getattr_np(t, &attr));
 	RZ(pthread_attr_getstack(&attr, &addr, &size));
