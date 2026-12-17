@@ -1,4 +1,4 @@
-/* $NetBSD: citrus_viqr.c,v 1.13 2026/12/17 01:41:53 riastradh Exp $ */
+/* $NetBSD: citrus_viqr.c,v 1.14 2026/12/17 01:42:02 riastradh Exp $ */
 
 /*-
  * Copyright (c)2006 Citrus Project,
@@ -29,7 +29,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: citrus_viqr.c,v 1.13 2026/12/17 01:41:53 riastradh Exp $");
+__RCSID("$NetBSD: citrus_viqr.c,v 1.14 2026/12/17 01:42:02 riastradh Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/queue.h>
@@ -150,6 +150,8 @@ static mnemonic_t *
 mnemonic_create_internal(mnemonic_t *parent, int ascii, wchar_t value)
 {
 	mnemonic_t *m;
+
+	_DIAGASSERT((unsigned char)ascii != (unsigned char)ESCAPE);
 
 	m = malloc(sizeof(*m));
 	if (m != NULL) {
@@ -327,6 +329,33 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 	}
 	s0 = *s;
 
+	_DIAGASSERT(psenc->chlen <= sizeof(psenc->ch));
+
+	/*
+	 * Consider input formed by concatenating the buffer at
+	 * psenc->ch of psenc->chlen bytes with the caller's additional
+	 * n bytes.  Pull input from the caller byte by byte into
+	 * psenc->ch.  At what point can we determine an unambiguous
+	 * output to produce?
+	 *
+	 * Examples (read backslash literally):
+	 *
+	 * - "a" -- ambiguous, could be extended to "a'", "a^", "a^'",
+	 *   or any of various others
+	 * - "a^" -- ambiguous, could be extended to "a^'", "a^`", or
+	 *   any of various others
+	 * - "\" -- ambiguous, could be extended into any escaped char
+	 *
+	 * - "a\" -- unambiguously "a" (LATIN SMALL LETTER A) followed
+	 *   by a partial escape
+	 * - "a^'" -- unambiguously "ấ" (LATIN SMALL LETTER A WITH
+	 *   CIRCUMFLEX AND ACUTE)
+	 * - "\\" -- unambiguously "\" (an escaped backslash)
+	 *
+	 * Invariant: psenc->ch[0,psenc->chlen) contains an ambiguous
+	 * sequence that can only be determined by at least one more
+	 * byte.
+	 */
 	i = 0;
 	m = ei->mroot;
 	for (escape = 0;;) {
@@ -334,7 +363,14 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 		_DIAGASSERT(i == 1 || !escape);
 		_DIAGASSERT(psenc->chlen < __arraycount(psenc->ch));
 		_DIAGASSERT(i <= psenc->chlen);
-		if (psenc->chlen == i) {
+
+		/*
+		 * When we've exhausted the internal buffer, fetch a
+		 * byte of the caller's additional input.  If we've
+		 * exhausted that, bail (but keep the state updates so
+		 * far).
+		 */
+		if (i == psenc->chlen) {
 			if (n-- < 1) {
 				*s = s0;
 				*nresult = (size_t)-2;
@@ -343,10 +379,32 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 			_DIAGASSERT(psenc->chlen < __arraycount(psenc->ch));
 			psenc->ch[psenc->chlen++] = *s0++;
 		}
+		_DIAGASSERT(i < psenc->chlen);
 		ch = (unsigned char)psenc->ch[i++];
-		if (escape != 0)
+
+		/*
+		 * Check whether we have to escape this character, or
+		 * whether this is the start of an escape sequence.
+		 * (Mnemonics cannot involve the escape character.)
+		 */
+		if (escape != 0) {
+			/*
+			 * We had just "\" before and now we have the
+			 * character to escape, so stop here.
+			 */
+			_DIAGASSERT(i == 2);
 			break;
+		}
 		if (ch == ESCAPE) {
+			/*
+			 * This is the start of an escape sequence.
+			 *
+			 * => If we had anything in the buffer already,
+			 *    push it out but keep the backslash in.
+			 *
+			 * => Otherwise, move on to the next byte of
+			 *    input -- the character to escape.
+			 */
 			if (m != ei->mroot) {
 				_DIAGASSERT(i >= 2);
 				i--;
@@ -357,8 +415,22 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 			escape = 1;
 			continue;
 		}
+
+		/*
+		 * Not an escape sequence.  Look for a possible
+		 * extension of the prefix we had so far toward a
+		 * longer mnemonic.
+		 */
 		m0 = mnemonic_list_find(&m->child, ch);
 		if (m0 == NULL) {
+			/*
+			 * The prefix we had before ch cannot be
+			 * extended by ch toward a mnemonic.  If it had
+			 * anything in it (m != ei->mroot), leave ch in
+			 * the buffer and back up to the position
+			 * before it.  Otherwise (m == ei->mroot), just
+			 * yield ch itself as the next character.
+			 */
 			_DIAGASSERT(i >= 1);
 			if (m != ei->mroot) {
 				_DIAGASSERT(i >= 2);
@@ -367,20 +439,52 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 			break;
 		}
 
+		/*
+		 * The prefix we had so far can be extended by ch
+		 * toward a longer mnemonic.  (All prefixes of the
+		 * mnemonics as defined in VIQR are also valid
+		 * mnemonics, so there is no chance we need to back up
+		 * -- if not, the assertion below could fail.)  But can
+		 * it be extended any further to an even longer one?
+		 */
 		_DIAGASSERT(m0->value != ei->invalid);
 		m = m0;
 		if (TAILQ_EMPTY(&m->child)) {
+			/*
+			 * What we have cannot be extended by _any_
+			 * byte toward a mnemonic.  Stop here and
+			 * eagerly yield what we have -- don't wait for
+			 * additional input; it can't change the next
+			 * result.
+			 */
 			break;
 		}
 	}
 
+	/*
+	 * Consume bytes [0,i) of the buffer and leave the rest.
+	 */
 	_DIAGASSERT(i <= psenc->chlen);
 	_DIAGASSERT(psenc->chlen <= sizeof(psenc->ch));
 	psenc->chlen -= i;
 	memmove(&psenc->ch[0], &psenc->ch[i], psenc->chlen);
+
+	/*
+	 * If we didn't find any matching mnemonic, yield the last
+	 * (only) byte of input so far.  Otherwise, yield the
+	 * mnemonic's value.
+	 */
+	_DIAGASSERT(m == ei->mroot || m->value != ei->invalid);
 	wc = (m == ei->mroot) ? (wchar_t)ch : m->value;
 	if (pwc != NULL)
 		*pwc = wc;
+
+	/*
+	 * Report the number of bytes consumed, or zero if we returned
+	 * the null character (silly mbrtowc(3) API), and advance the
+	 * caller's pointer (so they can actually find the number of
+	 * bytes consumed).
+	 */
 	*nresult = (size_t)(wc == 0 ? 0 : s0 - *s);
 	*s = s0;
 
