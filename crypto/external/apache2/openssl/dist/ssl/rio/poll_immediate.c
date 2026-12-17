@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2025 The OpenSSL Project Authors. All Rights Reserved.
+ * Copyright 2024-2026 The OpenSSL Project Authors. All Rights Reserved.
  *
  * Licensed under the Apache License 2.0 (the "License").  You may not use
  * this file except in compliance with the License.  You can obtain a copy
@@ -49,6 +49,13 @@
     } while (0)
 
 #ifndef OPENSSL_NO_QUIC
+/*
+ * Test instrumentation only; see poll_builder.h. Always NULL in production
+ * use.
+ */
+void (*ossl_quic_poll_translate_test_step_cb)(size_t idx, void *arg) = NULL;
+void *ossl_quic_poll_translate_test_step_cb_arg = NULL;
+
 static int poll_translate_ssl_quic(SSL *ssl,
     QUIC_REACTOR_WAIT_CTX *wctx,
     RIO_POLL_BUILDER *rpb,
@@ -135,15 +142,16 @@ static int poll_translate_ssl_quic(SSL *ssl,
          * it is possible the object became ready after our initial
          * poll_readout() call (before we determined that nothing was ready and
          * we needed to block). We now need to do another readout, in which case
-         * blocking is to be aborted.
+         * blocking is to be aborted. do_tick is 0 because ticking here would
+         * block on the notifier condvar while still registered.
          */
         if (!ossl_quic_conn_poll_events(ssl, events, /*do_tick = */ 0, &revents)) {
-            ossl_quic_leave_blocking_section(ssl, wctx);
+            ossl_quic_deregister_blocking_section(ssl, wctx);
             return 0;
         }
 
         if (revents != 0) {
-            ossl_quic_leave_blocking_section(ssl, wctx);
+            ossl_quic_deregister_blocking_section(ssl, wctx);
             *abort_blocking = 1;
             return 1;
         }
@@ -152,11 +160,11 @@ static int poll_translate_ssl_quic(SSL *ssl,
     return 1;
 }
 
-static void postpoll_translation_cleanup_ssl_quic(SSL *ssl,
+static void postpoll_translation_deregister_ssl_quic(SSL *ssl,
     QUIC_REACTOR_WAIT_CTX *wctx)
 {
     if (ossl_quic_get_notifier_fd(ssl) != -1)
-        ossl_quic_leave_blocking_section(ssl, wctx);
+        ossl_quic_deregister_blocking_section(ssl, wctx);
 }
 
 static void postpoll_translation_cleanup(SSL_POLL_ITEM *items,
@@ -168,6 +176,11 @@ static void postpoll_translation_cleanup(SSL_POLL_ITEM *items,
     SSL *ssl;
     size_t i;
 
+    /*
+     * QUIC cleanup uses two phases: deregister each QUIC item here without
+     * waiting for its notifier, then drain the recorded cycles below. See
+     * quic_reactor.h for the QUIC leave-ordering invariant.
+     */
     for (i = 0; i < num_items; ++i) {
         item = &ITEM_N(items, stride, i);
 
@@ -182,7 +195,7 @@ static void postpoll_translation_cleanup(SSL_POLL_ITEM *items,
             case SSL_TYPE_QUIC_LISTENER:
             case SSL_TYPE_QUIC_CONNECTION:
             case SSL_TYPE_QUIC_XSO:
-                postpoll_translation_cleanup_ssl_quic(ssl, wctx);
+                postpoll_translation_deregister_ssl_quic(ssl, wctx);
                 break;
 #endif
             default:
@@ -193,6 +206,14 @@ static void postpoll_translation_cleanup(SSL_POLL_ITEM *items,
             break;
         }
     }
+
+    /*
+     * Phase 2 also prevents the retry loop from re-registering before the
+     * signal cycle observed by this blocking attempt has been drained.
+     */
+#ifndef OPENSSL_NO_QUIC
+    ossl_quic_reactor_wait_ctx_drain(wctx);
+#endif
 }
 
 static int poll_translate(SSL_POLL_ITEM *items,
@@ -216,6 +237,10 @@ static int poll_translate(SSL_POLL_ITEM *items,
     for (i = 0; i < num_items; ++i) {
         item = &ITEM_N(items, stride, i);
 
+        if (ossl_quic_poll_translate_test_step_cb != NULL)
+            ossl_quic_poll_translate_test_step_cb(i,
+                ossl_quic_poll_translate_test_step_cb_arg);
+
         switch (item->desc.type) {
         case BIO_POLL_DESCRIPTOR_TYPE_SSL:
             ssl = item->desc.value.ssl;
@@ -233,7 +258,7 @@ static int poll_translate(SSL_POLL_ITEM *items,
                     FAIL_ITEM(i);
 
                 if (*abort_blocking)
-                    return 1;
+                    goto out;
 
                 if (!SSL_get_event_timeout(ssl, &timeout, &is_infinite))
                     FAIL_ITEM(i++); /* need to clean up this item too */
@@ -271,7 +296,14 @@ static int poll_translate(SSL_POLL_ITEM *items,
     }
 
 out:
-    if (!ok)
+    /*
+     * poll_translate_ssl_quic() either leaves the triggering item unregistered
+     * or deregisters it before returning. SSL_get_event_timeout() failures
+     * increment i so the registered triggering item is included in the cleanup
+     * prefix. Phase 2 drains every reactor recorded in wctx, including one
+     * already deregistered by the triggering item.
+     */
+    if (!ok || *abort_blocking)
         postpoll_translation_cleanup(items, i, stride, wctx);
 
     *p_earliest_wakeup_deadline = earliest_wakeup_deadline;
@@ -320,8 +352,15 @@ static int poll_block(SSL_POLL_ITEM *items,
             p_result_count))
         goto out;
 
-    if (abort_blocking)
+    if (abort_blocking) {
+        /*
+         * Nothing actually failed; we just shouldn't block because an item
+         * may have become ready while we were setting up. The caller's
+         * retry loop will call poll_readout() again to pick this up.
+         */
+        ok = 1;
         goto out;
+    }
 
     earliest_wakeup_deadline = ossl_time_min(earliest_wakeup_deadline,
         user_deadline);

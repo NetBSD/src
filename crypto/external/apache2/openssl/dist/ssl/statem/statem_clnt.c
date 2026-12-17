@@ -2620,8 +2620,11 @@ MSG_PROCESS_RETURN tls_process_certificate_request(SSL_CONNECTION *s,
             /*
              * We already sent close_notify. This can only happen in TLSv1.3
              * post-handshake messages. We can't reasonably respond to this, so
-             * we just ignore it
+             * we just ignore it. The read transition already moved us to
+             * SSL_PHA_REQUESTED; undo that so that the write transition does
+             * not go on to send a Certificate.
              */
+            s->post_handshake_auth = SSL_PHA_EXT_SENT;
             return MSG_PROCESS_FINISHED_READING;
         }
 
@@ -2813,6 +2816,14 @@ MSG_PROCESS_RETURN tls_process_new_session_ticket(SSL_CONNECTION *s,
 
     if (SSL_CONNECTION_IS_TLS13(s)) {
         PACKET extpkt;
+
+        /*
+         * Fulfilling RFC8446:4.6.1 requirement: Clients MUST NOT cache
+         * tickets for longer than 7 days.
+         */
+        if (ticket_lifetime_hint > 604800) {
+            s->session->ext.tick_lifetime_hint = 604800;
+        }
 
         if (!PACKET_as_length_prefixed_2(pkt, &extpkt)
             || PACKET_remaining(pkt) != 0) {

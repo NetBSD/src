@@ -1,5 +1,5 @@
 /*
- * Copyright 2022-2025 The OpenSSL Project Authors. All Rights Reserved.
+ * Copyright 2022-2026 The OpenSSL Project Authors. All Rights Reserved.
  *
  * Licensed under the Apache License 2.0 (the "License").  You may not use
  * this file except in compliance with the License.  You can obtain a copy
@@ -11,6 +11,7 @@
 #include <openssl/ssl.h>
 #include "internal/quic_ackm.h"
 #include "internal/quic_cc.h"
+#include "internal/quic_vlint.h"
 
 static OSSL_TIME fake_time = { 0 };
 
@@ -147,13 +148,26 @@ struct tx_ack_test_case {
     const OSSL_QUIC_ACK_RANGE *ack_ranges;
     size_t num_ack_ranges;
     const char *expect_ack; /* 1=ack, 2=lost, 4=discarded */
+    int expect_reject; /* if nonzero the ACK must be rejected (returns 0) */
 };
 
 #define DEFINE_TX_ACK_CASE(n, pntable)                       \
     static const struct tx_ack_test_case tx_ack_case_##n = { \
         (pntable), OSSL_NELEM(pntable),                      \
         tx_ack_range_##n, OSSL_NELEM(tx_ack_range_##n),      \
-        tx_ack_expect_##n                                    \
+        tx_ack_expect_##n, 0                                 \
+    }
+
+/*
+ * As DEFINE_TX_ACK_CASE, but the ACK acknowledges a packet number that was
+ * never sent and so must be rejected by ossl_ackm_on_rx_ack_frame()
+ * (RFC 9000 s. 13.1).
+ */
+#define DEFINE_TX_ACK_CASE_REJECT(n, pntable)                \
+    static const struct tx_ack_test_case tx_ack_case_##n = { \
+        (pntable), OSSL_NELEM(pntable),                      \
+        tx_ack_range_##n, OSSL_NELEM(tx_ack_range_##n),      \
+        tx_ack_expect_##n, 1                                 \
     }
 
 /* One range, partial coverage of space */
@@ -207,32 +221,32 @@ static const char tx_ack_expect_5[] = {
 };
 DEFINE_TX_ACK_CASE(5, linear_20);
 
-/* One range, covering entire space */
+/* One range covering the whole space (0..19, highest sent PN is 19): all acked */
 static const OSSL_QUIC_ACK_RANGE tx_ack_range_6[] = {
-    { 0, 20 },
+    { 0, 19 },
 };
 static const char tx_ack_expect_6[] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 };
 DEFINE_TX_ACK_CASE(6, linear_20);
 
-/* One range, covering more space than exists */
+/* One range above the highest sent PN (30 > 19): ACK rejected */
 static const OSSL_QUIC_ACK_RANGE tx_ack_range_7[] = {
     { 0, 30 },
 };
 static const char tx_ack_expect_7[] = {
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
-DEFINE_TX_ACK_CASE(7, linear_20);
+DEFINE_TX_ACK_CASE_REJECT(7, linear_20);
 
-/* One range, covering nothing (too high) */
+/* One range entirely above the sent PNs (21..30): ACK rejected */
 static const OSSL_QUIC_ACK_RANGE tx_ack_range_8[] = {
     { 21, 30 },
 };
 static const char tx_ack_expect_8[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
-DEFINE_TX_ACK_CASE(8, linear_20);
+DEFINE_TX_ACK_CASE_REJECT(8, linear_20);
 
 /* One range, covering nothing (too low) */
 static const OSSL_QUIC_ACK_RANGE tx_ack_range_9[] = {
@@ -289,6 +303,20 @@ static const char tx_ack_expect_13[] = {
 };
 DEFINE_TX_ACK_CASE(13, high_linear_20);
 
+/*
+ * Largest range claims the maximum PN (2**62 - 1, never sent) plus a second
+ * range over real packets so loss detection would otherwise run. ACK rejected;
+ * otherwise largest_acked_pkt pins at the maximum and every in-flight packet is
+ * declared lost.
+ */
+static const OSSL_QUIC_ACK_RANGE tx_ack_range_14[] = {
+    { OSSL_QUIC_VLINT_MAX, OSSL_QUIC_VLINT_MAX }, { 15, 19 }
+};
+static const char tx_ack_expect_14[] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
+DEFINE_TX_ACK_CASE_REJECT(14, linear_20);
+
 static const struct tx_ack_test_case *const tx_ack_cases[] = {
     &tx_ack_case_1,
     &tx_ack_case_2,
@@ -303,6 +331,7 @@ static const struct tx_ack_test_case *const tx_ack_cases[] = {
     &tx_ack_case_11,
     &tx_ack_case_12,
     &tx_ack_case_13,
+    &tx_ack_case_14,
 };
 
 enum {
@@ -402,6 +431,25 @@ static int test_tx_ack_case_actual(int tidx, int space, int mode)
         /* Try acknowledging. */
         ack.ack_ranges = (OSSL_QUIC_ACK_RANGE *)c->ack_ranges;
         ack.num_ack_ranges = c->num_ack_ranges;
+
+        if (c->expect_reject) {
+            /* ACK of an unsent PN: rejected without touching loss detection. */
+            if (!TEST_int_eq(ossl_ackm_on_rx_ack_frame(h.ackm, &ack, space,
+                                 fake_time),
+                    0))
+                goto err;
+
+            for (i = 0; i < c->pn_table_len; ++i) {
+                if (!TEST_int_eq(h.pkts[i].acked, 0)
+                    || !TEST_int_eq(h.pkts[i].lost, 0)
+                    || !TEST_int_eq(h.pkts[i].discarded, 0))
+                    goto err;
+            }
+
+            testresult = 1;
+            goto err;
+        }
+
         if (!TEST_int_eq(ossl_ackm_on_rx_ack_frame(h.ackm, &ack, space, fake_time), 1))
             goto err;
 
@@ -577,7 +625,7 @@ static int test_tx_ack_time_script(int tidx)
             ack.num_ack_ranges = 1;
 
             ack_range.start = s->pn;
-            ack_range.end = s->pn + s->num_pn;
+            ack_range.end = s->pn + s->num_pn - 1;
 
             fake_time = ossl_time_add(fake_time,
                 ossl_ticks2time(s->time_advance));
@@ -1089,6 +1137,101 @@ err:
 }
 
 /*
+ * Pseudo-loss
+ * ******************************************************************
+ */
+
+/*
+ * Pseudo-lost packets (e.g. the Initial packets of a ClientHello sent before a
+ * Retry) are no longer in flight, so the congestion controller must stop
+ * counting them. They were not lost on the network, so the congestion window
+ * must not shrink.
+ */
+static int test_tx_pseudo_loss(void)
+{
+    int testresult = 0, have_statm = 0;
+    OSSL_STATM statm;
+    OSSL_CC_DATA *ccdata = NULL;
+    OSSL_ACKM *ackm = NULL;
+    OSSL_ACKM_TX_PKT *tx[2] = { NULL, NULL };
+    struct pkt_info info[2] = { { 0 } };
+    OSSL_PARAM params[3], *p = params;
+    uint64_t cwnd = 0, bytes_in_flight = 0, init_cwnd;
+    size_t i;
+
+    fake_time = TIME_BASE;
+
+    if (!TEST_int_eq(ossl_statm_init(&statm), 1))
+        goto err;
+
+    have_statm = 1;
+
+    *p++ = OSSL_PARAM_construct_uint64(OSSL_CC_OPTION_CUR_BYTES_IN_FLIGHT,
+        &bytes_in_flight);
+    *p++ = OSSL_PARAM_construct_uint64(OSSL_CC_OPTION_CUR_CWND_SIZE,
+        &cwnd);
+    *p++ = OSSL_PARAM_construct_end();
+
+    ccdata = ossl_cc_newreno_method.new(fake_now, NULL);
+    if (!TEST_ptr(ccdata)
+        || !TEST_true(ossl_cc_newreno_method.bind_diagnostics(ccdata, params)))
+        goto err;
+
+    ackm = ossl_ackm_new(fake_now, NULL, &statm,
+        &ossl_cc_newreno_method, ccdata,
+        /* is_server */ 0);
+    if (!TEST_ptr(ackm))
+        goto err;
+
+    init_cwnd = cwnd;
+
+    for (i = 0; i < OSSL_NELEM(tx); ++i) {
+        if (!TEST_ptr(tx[i] = OPENSSL_zalloc(sizeof(*tx[i]))))
+            goto err;
+
+        tx[i]->pkt_num = i;
+        tx[i]->pkt_space = QUIC_PN_SPACE_INITIAL;
+        tx[i]->is_inflight = 1;
+        tx[i]->is_ack_eliciting = 1;
+        tx[i]->num_bytes = 1200;
+        tx[i]->largest_acked = QUIC_PN_INVALID;
+        tx[i]->on_lost = on_lost;
+        tx[i]->on_acked = on_acked;
+        tx[i]->on_discarded = on_discarded;
+        tx[i]->cb_arg = &info[i];
+        tx[i]->time = fake_time;
+
+        if (!TEST_int_eq(ossl_ackm_on_tx_packet(ackm, tx[i]), 1))
+            goto err;
+    }
+
+    if (!TEST_uint64_t_eq(bytes_in_flight, 2400))
+        goto err;
+
+    if (!TEST_true(ossl_ackm_mark_packet_pseudo_lost(ackm,
+            QUIC_PN_SPACE_INITIAL, 0))
+        || !TEST_uint64_t_eq(bytes_in_flight, 1200)
+        || !TEST_true(ossl_ackm_mark_packet_pseudo_lost(ackm,
+            QUIC_PN_SPACE_INITIAL, 1))
+        || !TEST_uint64_t_eq(bytes_in_flight, 0)
+        || !TEST_int_eq(info[0].lost, 1)
+        || !TEST_int_eq(info[1].lost, 1)
+        || !TEST_uint64_t_eq(cwnd, init_cwnd))
+        goto err;
+
+    testresult = 1;
+err:
+    ossl_ackm_free(ackm);
+    if (ccdata != NULL)
+        ossl_cc_newreno_method.free(ccdata);
+    if (have_statm)
+        ossl_statm_destroy(&statm);
+    for (i = 0; i < OSSL_NELEM(tx); ++i)
+        OPENSSL_free(tx[i]);
+    return testresult;
+}
+
+/*
  * Driver
  * ******************************************************************
  */
@@ -1121,5 +1264,6 @@ int setup_tests(void)
         OSSL_NELEM(tx_ack_cases) * MODE_NUM * QUIC_PN_SPACE_NUM);
     ADD_ALL_TESTS(test_tx_ack_time_script, OSSL_NELEM(tx_ack_time_scripts));
     ADD_ALL_TESTS(test_rx_ack, OSSL_NELEM(rx_test_scripts) * QUIC_PN_SPACE_NUM);
+    ADD_TEST(test_tx_pseudo_loss);
     return 1;
 }
