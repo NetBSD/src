@@ -1,4 +1,4 @@
-/*	$NetBSD: cd.c,v 1.56 2025/08/18 18:58:59 kre Exp $	*/
+/*	$NetBSD: cd.c,v 1.57 2026/12/17 20:53:15 andvar Exp $	*/
 
 /*-
  * Copyright (c) 1991, 1993
@@ -37,7 +37,7 @@
 #if 0
 static char sccsid[] = "@(#)cd.c	8.2 (Berkeley) 5/4/95";
 #else
-__RCSID("$NetBSD: cd.c,v 1.56 2025/08/18 18:58:59 kre Exp $");
+__RCSID("$NetBSD: cd.c,v 1.57 2026/12/17 20:53:15 andvar Exp $");
 #endif
 #endif /* not lint */
 
@@ -346,7 +346,7 @@ updatepwd(const char *dir)
 }
 
 /*
- * Test whether we are currently in the direcory given
+ * Test whether we are currently in the directory given
  * (provided it is given, and is absolute)
  * ie: determine if path is fully qualified pathname of "."
  */

@@ -1,4 +1,4 @@
-/*	$NetBSD: nfs_subs.c,v 1.242 2022/02/09 21:50:24 andvar Exp $	*/
+/*	$NetBSD: nfs_subs.c,v 1.243 2026/12/17 20:53:15 andvar Exp $	*/
 
 /*
  * Copyright (c) 1989, 1993
@@ -70,7 +70,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: nfs_subs.c,v 1.242 2022/02/09 21:50:24 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: nfs_subs.c,v 1.243 2026/12/17 20:53:15 andvar Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_nfs.h"
@@ -1131,7 +1131,7 @@ nfsm_strtmbuf(struct mbuf **mb, char **bpos, const char *cp, long siz)
  * - 32 bit cookies are uniquely created by combining the hash table
  *   entry value, and one generation count per hash table entry,
  *   incremented each time an entry is appended to the chain.
- * - the cache is invalidated each time a direcory is modified
+ * - the cache is invalidated each time a directory is modified
  * - sanity checks are also done; if an entry in a block turns
  *   out not to have a matching cookie, the cache is invalidated
  *   and a new block starting from the wanted offset is fetched from
