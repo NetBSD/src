@@ -1,4 +1,4 @@
-/* $NetBSD: ixgbe.c,v 1.357 2026/12/17 00:18:07 tls Exp $ */
+/* $NetBSD: ixgbe.c,v 1.358 2026/12/17 03:15:40 tls Exp $ */
 
 /******************************************************************************
 
@@ -64,7 +64,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ixgbe.c,v 1.357 2026/12/17 00:18:07 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ixgbe.c,v 1.358 2026/12/17 03:15:40 tls Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -272,7 +272,7 @@ static int	ixgbe_legacy_irq(void *);
 static void	ixgbe_handle_que(void *);
 static void	ixgbe_handle_link(void *);
 static void	ixgbe_handle_msf(void *);
-static void	ixgbe_handle_mod(void *, bool);
+static u32	ixgbe_handle_mod(struct ixgbe_softc *);
 static void	ixgbe_handle_phy(void *);
 
 /* Deferred workqueue handlers */
@@ -1545,6 +1545,24 @@ ixgbe_is_sfp(struct ixgbe_hw *hw)
 	}
 } /* ixgbe_is_sfp */
 
+static inline u32
+ixgbe_sfp_gpi_mask(struct ixgbe_hw *hw)
+{
+	switch (hw->mac.type) {
+	case ixgbe_mac_82599EB:
+		return IXGBE_EICR_GPI_SDP2_BY_MAC(hw);
+	case ixgbe_mac_X550EM_x:
+	case ixgbe_mac_X550EM_a:
+		if (hw->device_id == IXGBE_DEV_ID_X550EM_X_SFP ||
+		    hw->device_id == IXGBE_DEV_ID_X550EM_A_SFP ||
+		    hw->device_id == IXGBE_DEV_ID_X550EM_A_SFP_N)
+			return IXGBE_EICR_GPI_SDP0_X540;
+		return 0;
+	default:
+		return 0;
+	}
+} /* ixgbe_sfp_gpi_mask */
+
 static void
 ixgbe_schedule_admin_tasklet(struct ixgbe_softc *sc)
 {
@@ -1567,19 +1585,15 @@ ixgbe_config_link(struct ixgbe_softc *sc)
 {
 	struct ixgbe_hw *hw = &sc->hw;
 	u32		autoneg, err = 0;
-	u32		task_requests = 0;
 	bool		sfp, negotiate = false;
 
 	sfp = ixgbe_is_sfp(hw);
 
 	if (sfp) {
 		ixgbe_enable_tx_laser(hw);
-		if (hw->phy.multispeed_fiber)
-			task_requests |= IXGBE_REQUEST_TASK_MSF_WOI;
-		task_requests |= IXGBE_REQUEST_TASK_MOD_WOI;
 
 		mutex_enter(&sc->admin_mtx);
-		sc->task_requests |= task_requests;
+		sc->task_requests |= IXGBE_REQUEST_TASK_MOD_WOI;
 		ixgbe_schedule_admin_tasklet(sc);
 		mutex_exit(&sc->admin_mtx);
 	} else {
@@ -3210,25 +3224,19 @@ ixgbe_intr_admin_common(struct ixgbe_softc *sc, u32 eicr, u32 *eims_disable)
 	}
 
 	if (ixgbe_is_sfp(hw)) {
-		u32 eicr_mask;
-
-		/* Pluggable optics-related interrupt */
-		if (hw->mac.type >= ixgbe_mac_X540)
-			eicr_mask = IXGBE_EICR_GPI_SDP0_X540;
-		else
-			eicr_mask = IXGBE_EICR_GPI_SDP2_BY_MAC(hw);
+		u32 eicr_mask = ixgbe_sfp_gpi_mask(hw);
 
 		/*
 		 *  An interrupt might not arrive when a module is inserted.
-		 * When an link status change interrupt occurred and the driver
-		 * still regard SFP as unplugged, issue the module softint
-		 * and then issue LSC interrupt.
+		 * When a link status change interrupt occurred and the driver
+		 * still regards SFP as unplugged, issue the module task
+		 * and then issue LSC check.
 		 */
-		if ((eicr & eicr_mask)
-		    || ((hw->phy.sfp_type == ixgbe_sfp_type_not_present)
-			&& (eicr & IXGBE_EICR_LSC))) {
+		if ((eicr & eicr_mask) != 0 ||
+		    ((hw->phy.sfp_type == ixgbe_sfp_type_not_present) &&
+		     (eicr & IXGBE_EICR_LSC) != 0)) {
 			task_requests |= IXGBE_REQUEST_TASK_MOD;
-			*eims_disable |= IXGBE_EIMS_LSC;
+			*eims_disable |= eicr_mask | IXGBE_EIMS_LSC;
 		}
 
 		if ((hw->mac.type == ixgbe_mac_82599EB) &&
@@ -4799,17 +4807,17 @@ ixgbe_handle_recovery_mode_timer(struct work *wk, void *context)
 } /* ixgbe_handle_recovery_mode_timer */
 
 /************************************************************************
- * ixgbe_handle_mod - Tasklet for SFP module interrupts
- * bool int_en: true if it's called when the interrupt is enabled.
+ * ixgbe_handle_mod - Tasklet for SFP module events
+ *
+ * Returns chained IXGBE_REQUEST_TASK_* flags for ixgbe_handle_admin().
  ************************************************************************/
-static void
-ixgbe_handle_mod(void *context, bool int_en)
+static u32
+ixgbe_handle_mod(struct ixgbe_softc *sc)
 {
-	struct ixgbe_softc *sc = context;
 	struct ixgbe_hw *hw = &sc->hw;
 	device_t	dev = sc->dev;
 	enum ixgbe_sfp_type last_sfp_type;
-	u32		err, new_phy_layer;
+	u32		err = 0, new_phy_layer;
 	bool		last_multispeed_fiber;
 	bool		last_unsupported_sfp_recovery;
 
@@ -4882,23 +4890,17 @@ out:
 	}
 
 	/*
-	 * Don't schedule MSF event if the chip is 82598. 82598 doesn't support
-	 * MSF. At least, calling ixgbe_handle_msf on 82598 DA makes the link
-	 * flap because the function calls setup_link().
+	 * Chain MSF link setup when a supported module is present on
+	 * non-82598 controllers (calling setup_link() on 82598 DA makes
+	 * the link flap), and always chain LSC so link state is refreshed.
 	 */
-	if (hw->mac.type != ixgbe_mac_82598EB) {
-		mutex_enter(&sc->admin_mtx);
-		if (int_en)
-			sc->task_requests |= IXGBE_REQUEST_TASK_MSF;
-		else
-			sc->task_requests |= IXGBE_REQUEST_TASK_MSF_WOI;
-		mutex_exit(&sc->admin_mtx);
-	}
+	if ((hw->mac.type != ixgbe_mac_82598EB) &&
+	    (hw->phy.sfp_type != ixgbe_sfp_type_not_present) &&
+	    (hw->phy.type != ixgbe_phy_sfp_unsupported) &&
+	    (err != IXGBE_ERR_SFP_NOT_SUPPORTED))
+		return (IXGBE_REQUEST_TASK_MSF_WOI | IXGBE_REQUEST_TASK_LSC);
 
-	/*
-	 * Don't call ixgbe_schedule_admin_tasklet() because we are on
-	 * the workqueue now.
-	 */
+	return IXGBE_REQUEST_TASK_LSC;
 } /* ixgbe_handle_mod */
 
 
@@ -4975,30 +4977,28 @@ ixgbe_handle_admin(struct work *wk, void *context)
 	if ((ifp->if_flags & IFF_RUNNING) == 0 || task_requests == 0)
 		goto out;
 
+	if ((task_requests &
+	    (IXGBE_REQUEST_TASK_MOD | IXGBE_REQUEST_TASK_MOD_WOI)) != 0) {
+		task_requests |= ixgbe_handle_mod(sc);
+		if ((ifp->if_flags & IFF_RUNNING) == 0)
+			goto out;
+		if ((task_requests & IXGBE_REQUEST_TASK_MOD) != 0)
+			eims_enable |= ixgbe_sfp_gpi_mask(hw) | IXGBE_EIMS_LSC;
+	}
+	if ((task_requests &
+	    (IXGBE_REQUEST_TASK_MSF | IXGBE_REQUEST_TASK_MSF_WOI)) != 0) {
+		if ((!ixgbe_is_sfp(hw)) ||
+		    ((hw->phy.sfp_type != ixgbe_sfp_type_not_present) &&
+		     (hw->phy.type != ixgbe_phy_sfp_unsupported)))
+			ixgbe_handle_msf(sc);
+		task_requests |= IXGBE_REQUEST_TASK_LSC;
+		if (((task_requests & IXGBE_REQUEST_TASK_MSF) != 0) &&
+		    (hw->mac.type == ixgbe_mac_82599EB))
+			eims_enable |= IXGBE_EIMS_GPI_SDP1_BY_MAC(hw);
+	}
 	if ((task_requests & IXGBE_REQUEST_TASK_LSC) != 0) {
 		ixgbe_handle_link(sc);
 		eims_enable |= IXGBE_EIMS_LSC;
-	}
-	if ((task_requests & IXGBE_REQUEST_TASK_MOD_WOI) != 0) {
-		ixgbe_handle_mod(sc, false);
-		if ((ifp->if_flags & IFF_RUNNING) == 0)
-			goto out;
-	}
-	if ((task_requests & IXGBE_REQUEST_TASK_MOD) != 0) {
-		ixgbe_handle_mod(sc, true);
-		if ((ifp->if_flags & IFF_RUNNING) == 0)
-			goto out;
-		if (hw->mac.type >= ixgbe_mac_X540)
-			eims_enable |= IXGBE_EICR_GPI_SDP0_X540;
-		else
-			eims_enable |= IXGBE_EICR_GPI_SDP2_BY_MAC(hw);
-	}
-	if ((task_requests
-	    & (IXGBE_REQUEST_TASK_MSF_WOI | IXGBE_REQUEST_TASK_MSF)) != 0) {
-		ixgbe_handle_msf(sc);
-		if (((task_requests & IXGBE_REQUEST_TASK_MSF) != 0) &&
-		    (hw->mac.type == ixgbe_mac_82599EB))
-		    eims_enable |= IXGBE_EIMS_GPI_SDP1_BY_MAC(hw);
 	}
 	if ((task_requests & IXGBE_REQUEST_TASK_PHY) != 0) {
 		ixgbe_handle_phy(sc);
