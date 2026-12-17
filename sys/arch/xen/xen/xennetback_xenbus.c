@@ -1,4 +1,4 @@
-/*      $NetBSD: xennetback_xenbus.c,v 1.126 2024/07/05 04:31:50 rin Exp $      */
+/*      $NetBSD: xennetback_xenbus.c,v 1.127 2026/12/17 21:20:26 wiz Exp $      */
 
 /*
  * Copyright (c) 2006 Manuel Bouyer.
@@ -25,7 +25,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: xennetback_xenbus.c,v 1.126 2024/07/05 04:31:50 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: xennetback_xenbus.c,v 1.127 2026/12/17 21:20:26 wiz Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -620,7 +620,7 @@ xennetback_tx_check_packet(const netif_tx_request_t *txreq, bool first)
 		return "crossing page boundary";
 
 	if (__predict_false(txreq->size > ETHER_MAX_LEN_JUMBO))
-		return "bigger then jumbo";
+		return "bigger than jumbo";
 
 	if (first &&
 	    __predict_false(txreq->size < ETHER_HDR_LEN))
