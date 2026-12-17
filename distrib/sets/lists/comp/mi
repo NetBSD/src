@@ -1,4 +1,4 @@
-#	$NetBSD: mi,v 1.2532 2026/11/07 16:14:32 wiz Exp $
+#	$NetBSD: mi,v 1.2533 2026/12/17 21:53:36 christos Exp $
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 ./etc/mtree/set.comp				comp-sys-root
 ./usr/bin/addr2line				comp-debug-bin		binutils
@@ -5626,6 +5626,7 @@
 ./usr/share/man/cat3/MD5_Init.0			comp-obsolete		obsolete
 ./usr/share/man/cat3/MDC2_Init.0		comp-c-catman		.cat
 ./usr/share/man/cat3/MIN.0			comp-c-catman		.cat
+./usr/share/man/cat3/NAME_CONSTRAINTS_check.0	comp-c-catman	.cat
 ./usr/share/man/cat3/NCONF_new_ex.0		comp-c-catman		.cat
 ./usr/share/man/cat3/OBJ_nid2obj.0		comp-c-catman		.cat
 ./usr/share/man/cat3/OCSP_REQUEST_new.0		comp-c-catman		.cat
@@ -5640,6 +5641,7 @@
 ./usr/share/man/cat3/OPENSSL_LH_COMPFUNC.0	comp-c-catman		.cat
 ./usr/share/man/cat3/OPENSSL_LH_stats.0		comp-c-catman		.cat
 ./usr/share/man/cat3/OPENSSL_VERSION_NUMBER.0	comp-obsolete		obsolete
+./usr/share/man/cat3/OPENSSL_armcap.0	comp-c-catman	.cat
 ./usr/share/man/cat3/OPENSSL_config.0		comp-c-man		.cat
 ./usr/share/man/cat3/OPENSSL_fork_prepare.0	comp-c-catman	.cat
 ./usr/share/man/cat3/OPENSSL_gmtime.0		comp-c-catman		.cat
@@ -6288,6 +6290,7 @@
 ./usr/share/man/cat3/UI_UTIL_read_pw.0	comp-c-catman	.cat
 ./usr/share/man/cat3/UI_create_method.0	comp-c-catman	.cat
 ./usr/share/man/cat3/UI_new.0	comp-c-catman	.cat
+./usr/share/man/cat3/X509V3_EXT_nconf_nid.0	comp-c-catman	.cat
 ./usr/share/man/cat3/X509V3_EXT_print.0	comp-c-catman	.cat
 ./usr/share/man/cat3/X509V3_get_d2i.0	comp-c-catman	.cat
 ./usr/share/man/cat3/X509V3_set_ctx.0		comp-c-catman		.cat
@@ -14481,6 +14484,7 @@
 ./usr/share/man/html3/MD5Update.html		comp-c-htmlman		html
 ./usr/share/man/html3/MDC2_Init.html		comp-c-htmlman		html
 ./usr/share/man/html3/MIN.html			comp-c-htmlman		html
+./usr/share/man/html3/NAME_CONSTRAINTS_check.html	comp-c-htmlman	html
 ./usr/share/man/html3/NCONF_new_ex.html		comp-c-htmlman		html
 ./usr/share/man/html3/OBJ_nid2obj.html		comp-c-htmlman		html
 ./usr/share/man/html3/OCSP_REQUEST_new.html	comp-c-htmlman		html
@@ -14495,6 +14499,7 @@
 ./usr/share/man/html3/OPENSSL_LH_COMPFUNC.html	comp-c-htmlman		html
 ./usr/share/man/html3/OPENSSL_LH_stats.html	comp-c-htmlman		html
 ./usr/share/man/html3/OPENSSL_VERSION_NUMBER.html	comp-obsolete		obsolete
+./usr/share/man/html3/OPENSSL_armcap.html	comp-c-htmlman	html
 ./usr/share/man/html3/OPENSSL_config.html	comp-c-htmlman		html
 ./usr/share/man/html3/OPENSSL_fork_prepare.html	comp-htmlman		html
 ./usr/share/man/html3/OPENSSL_gmtime.html	comp-c-htmlman		html
@@ -15149,6 +15154,7 @@
 ./usr/share/man/html3/UI_UTIL_read_pw.html	comp-htmlman	html
 ./usr/share/man/html3/UI_create_method.html	comp-c-htmlman	html
 ./usr/share/man/html3/UI_new.html	comp-c-htmlman	html
+./usr/share/man/html3/X509V3_EXT_nconf_nid.html	comp-c-htmlman	html
 ./usr/share/man/html3/X509V3_EXT_print.html	comp-c-htmlman	html
 ./usr/share/man/html3/X509V3_get_d2i.html	comp-c-htmlman	html
 ./usr/share/man/html3/X509V3_set_ctx.html	comp-c-htmlman		html
@@ -23181,6 +23187,7 @@
 ./usr/share/man/man3/MD5_Init.3			comp-obsolete		obsolete
 ./usr/share/man/man3/MDC2_Init.3	comp-c-man	.man
 ./usr/share/man/man3/MIN.3			comp-c-man		.man
+./usr/share/man/man3/NAME_CONSTRAINTS_check.3		comp-c-man		.man
 ./usr/share/man/man3/NCONF_new_ex.3		comp-c-man		.man
 ./usr/share/man/man3/OBJ_nid2obj.3		comp-c-man		.man
 ./usr/share/man/man3/OCSP_REQUEST_new.3	comp-c-man	.man
@@ -23195,6 +23202,7 @@
 ./usr/share/man/man3/OPENSSL_LH_COMPFUNC.3	comp-c-man	.man
 ./usr/share/man/man3/OPENSSL_LH_stats.3	comp-c-man	.man
 ./usr/share/man/man3/OPENSSL_VERSION_NUMBER.3	comp-obsolete		obsolete
+./usr/share/man/man3/OPENSSL_armcap.3		comp-c-man		.man
 ./usr/share/man/man3/OPENSSL_config.3		comp-c-man		.man
 ./usr/share/man/man3/OPENSSL_fork_prepare.3	comp-c-man	.man
 ./usr/share/man/man3/OPENSSL_gmtime.3		comp-c-man		.man
@@ -23850,6 +23858,7 @@
 ./usr/share/man/man3/UI_UTIL_read_pw.3	comp-c-man	.man
 ./usr/share/man/man3/UI_create_method.3	comp-c-man	.man
 ./usr/share/man/man3/UI_new.3	comp-c-man	.man
+./usr/share/man/man3/X509V3_EXT_nconf_nid.3		comp-c-man		.man
 ./usr/share/man/man3/X509V3_EXT_print.3	comp-c-man	.man
 ./usr/share/man/man3/X509V3_get_d2i.3	comp-c-man	.man
 ./usr/share/man/man3/X509V3_set_ctx.3		comp-c-man		.man
