@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-10.3,v 1.1.2.39 2026/12/16 13:50:12 martin Exp $
+# $NetBSD: CHANGES-10.3,v 1.1.2.40 2026/12/17 16:49:35 martin Exp $
 
 A complete list of changes from the NetBSD 10.2 release on 2026-09-15
 until the 10.3 release:
@@ -2160,4 +2160,17 @@ etc/rc.d/sshd					1.40-1.42
 
 	/etc/rc.d/sshd: PR 61101: update keygen defaults.
 	[riastradh, ticket #1444]
+
+sys/dev/pci/if_vioif.c				1.116,1.117
+sys/net/if_bridge.c				1.201
+sys/net/if_loop.c				1.120
+sys/netinet/ip_input.c				1.408
+
+	net: fix various networking issues
+	bridge(4): handle M_HASFCS to avoid forwarding too large frames
+	lo(4): add missing idrops statistics increment
+	vioif(4): fix TX queue handling
+	inet: do not treat reject/blackhole routes as error,
+	causing eroneous ICMP replies
+	[ozaki-r, ticket #1445]
 
