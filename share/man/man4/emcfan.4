@@ -1,4 +1,4 @@
-.\" $NetBSD: emcfan.4,v 1.4 2025/03/12 14:13:57 brad Exp $
+.\" $NetBSD: emcfan.4,v 1.5 2026/12/17 21:34:22 andvar Exp $
 .\"
 .\" Copyright (c) 2025 Brad Spencer <brad@anduin.eldar.org>
 .\"
@@ -14,7 +14,7 @@
 .\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 .\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 .\"
-.Dd Feburary 19, 2025
+.Dd February 19, 2025
 .Dt EMCFAN 4
 .Os
 .Sh NAME
@@ -106,7 +106,7 @@ If the driver is compiled with
 this node will appear and can be used to set the debugging level.
 .It Li hw.emcfan0.poles<n>
 For a number of the chips in the two chip families, the tachometer
-calcuation algorithm needs to know the number of poles that the
+calculation algorithm needs to know the number of poles that the
 tachometer has in order to calculate the RPM correctly.
 Usually this will be 2, but if the situation is otherwise, set this
 node to the number of poles that the particular fan has.
@@ -115,7 +115,7 @@ The number of edges is set with the
 .Xr emcfanctl 8
 command.
 .It Li hw.emcfan0.ftach
-Many of the chips in the two famlies have a pin that can be used to
+Many of the chips in the two families have a pin that can be used to
 drive an alternative 32.767\~kHz clock for the tachometers.
 The EMC2103-1, EMC2103-2 and EMC2103-4 does not have this alternative
 clock pin, and while it is likely that the chip is running at the
