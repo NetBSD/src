@@ -1,4 +1,4 @@
-/* $NetBSD: ix_txrx.c,v 1.117 2024/06/29 12:11:12 riastradh Exp $ */
+/* $NetBSD: ix_txrx.c,v 1.118 2026/12/17 13:11:49 tls Exp $ */
 
 /******************************************************************************
 
@@ -64,7 +64,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ix_txrx.c,v 1.117 2024/06/29 12:11:12 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ix_txrx.c,v 1.118 2026/12/17 13:11:49 tls Exp $");
 
 #include "opt_inet.h"
 #include "opt_inet6.h"
@@ -111,7 +111,7 @@ static void          ixgbe_setup_transmit_ring(struct tx_ring *);
 static void          ixgbe_free_transmit_buffers(struct tx_ring *);
 static int           ixgbe_setup_receive_ring(struct rx_ring *);
 static void          ixgbe_free_receive_buffers(struct rx_ring *);
-static void          ixgbe_rx_checksum(u32, struct mbuf *, u32,
+static void          ixgbe_rx_checksum(struct ifnet *, u32, struct mbuf *, u32,
                                        struct ixgbe_hw_stats *);
 static void          ixgbe_refresh_mbufs(struct rx_ring *, int);
 static void          ixgbe_drain(struct ifnet *, struct tx_ring *);
@@ -2102,8 +2102,8 @@ ixgbe_rxeof(struct ix_queue *que)
 			if (vtag) {
 				vlan_set_tag(sendmp, vtag);
 			}
-			if ((ifp->if_capenable & IFCAP_RXCSUM) != 0) {
-				ixgbe_rx_checksum(staterr, sendmp, ptype,
+			if (ifp->if_csum_flags_rx != 0) {
+				ixgbe_rx_checksum(ifp, staterr, sendmp, ptype,
 				   &sc->stats.pf);
 			}
 
@@ -2221,39 +2221,92 @@ next_desc:
  *   doesn't spend time verifying the checksum.
  ************************************************************************/
 static void
-ixgbe_rx_checksum(u32 staterr, struct mbuf * mp, u32 ptype,
+ixgbe_rx_checksum(struct ifnet *ifp, u32 staterr, struct mbuf *mp, u32 ptype,
     struct ixgbe_hw_stats *stats)
 {
+	int  csum_flags_rx = ifp->if_csum_flags_rx;
 	u16  status = (u16)staterr;
 	u8   errors = (u8)(staterr >> 24);
-#if 0
-	bool sctp = false;
+	bool ptype_known = ((ptype & IXGBE_RXDADV_PKTTYPE_ETQF) == 0);
+	bool sctp = ptype_known &&
+	    ((ptype & IXGBE_RXDADV_PKTTYPE_SCTP) != 0);
 
-	if ((ptype & IXGBE_RXDADV_PKTTYPE_ETQF) == 0 &&
-	    (ptype & IXGBE_RXDADV_PKTTYPE_SCTP) != 0)
-		sctp = true;
-#endif
-
-	/* IPv4 checksum */
-	if (status & IXGBE_RXD_STAT_IPCS) {
-		IXGBE_EVC_ADD(&stats->ipcs, 1);
-		if (!(errors & IXGBE_RXD_ERR_IPE)) {
+	/* IPv4 header checksum */
+	if ((status & IXGBE_RXD_STAT_IPCS) != 0 &&
+	    (csum_flags_rx & M_CSUM_IPv4) != 0) {
+		if (__predict_true((errors & IXGBE_RXD_ERR_IPE) == 0)) {
 			/* IP Checksum Good */
-			mp->m_pkthdr.csum_flags = M_CSUM_IPv4;
-		} else {
+			IXGBE_EVC_ADD(&stats->ipcs, 1);
+			mp->m_pkthdr.csum_flags |= M_CSUM_IPv4;
+		} else if ((status & IXGBE_RXD_STAT_L4CS) != 0) {
+			/*
+			 * 82599 Erratum #66: IPE might be falsely reported on
+			 * fragmented IPv4 packets (where L4CS is clear). Only
+			 * flag M_CSUM_IPv4_BAD directly when L4CS is set;
+			 * otherwise leave M_CSUM_IPv4 unset so the stack
+			 * re-verifies the header checksum in software.
+			 */
+			IXGBE_EVC_ADD(&stats->ipcs, 1);
 			IXGBE_EVC_ADD(&stats->ipcs_bad, 1);
-			mp->m_pkthdr.csum_flags = M_CSUM_IPv4|M_CSUM_IPv4_BAD;
+			mp->m_pkthdr.csum_flags |=
+			    M_CSUM_IPv4 | M_CSUM_IPv4_BAD;
 		}
 	}
-	/* TCP/UDP/SCTP checksum */
-	if (status & IXGBE_RXD_STAT_L4CS) {
-		IXGBE_EVC_ADD(&stats->l4cs, 1);
-		int type = M_CSUM_TCPv4|M_CSUM_TCPv6|M_CSUM_UDPv4|M_CSUM_UDPv6;
-		if (!(errors & IXGBE_RXD_ERR_TCPE)) {
+
+	/* TCP/UDP checksum */
+	if ((status & IXGBE_RXD_STAT_L4CS) != 0 && !sctp) {
+		int l4_mask = M_CSUM_TCPv4 | M_CSUM_TCPv6 |
+		    M_CSUM_UDPv4 | M_CSUM_UDPv6;
+
+		if (ptype_known) {
+			if ((ptype & IXGBE_RXDADV_PKTTYPE_TCP) != 0)
+				l4_mask &= M_CSUM_TCPv4 | M_CSUM_TCPv6;
+			else if ((ptype & IXGBE_RXDADV_PKTTYPE_UDP) != 0)
+				l4_mask &= M_CSUM_UDPv4 | M_CSUM_UDPv6;
+
+			if ((ptype & (IXGBE_RXDADV_PKTTYPE_IPV6 |
+			    IXGBE_RXDADV_PKTTYPE_IPV6_EX)) == 0 &&
+			    (ptype & (IXGBE_RXDADV_PKTTYPE_IPV4 |
+			    IXGBE_RXDADV_PKTTYPE_IPV4_EX)) != 0)
+				l4_mask &= M_CSUM_TCPv4 | M_CSUM_UDPv4;
+			else if ((ptype & (IXGBE_RXDADV_PKTTYPE_IPV4 |
+			    IXGBE_RXDADV_PKTTYPE_IPV4_EX)) == 0 &&
+			    (ptype & (IXGBE_RXDADV_PKTTYPE_IPV6 |
+			    IXGBE_RXDADV_PKTTYPE_IPV6_EX)) != 0)
+				l4_mask &= M_CSUM_TCPv6 | M_CSUM_UDPv6;
+		} else if ((status & IXGBE_RXD_STAT_UDPCS) != 0) {
+			l4_mask &= M_CSUM_UDPv4 | M_CSUM_UDPv6;
+		}
+
+		int type = csum_flags_rx & l4_mask;
+		if (type == 0)
+			return;
+
+		if (__predict_true((errors & IXGBE_RXD_ERR_TCPE) == 0)) {
+			IXGBE_EVC_ADD(&stats->l4cs, 1);
 			mp->m_pkthdr.csum_flags |= type;
 		} else {
-			IXGBE_EVC_ADD(&stats->l4cs_bad, 1);
-			mp->m_pkthdr.csum_flags |= type | M_CSUM_TCP_UDP_BAD;
+			/*
+			 * 82599 Erratum #43: L4E (TCPE) is reported on
+			 * received IPv4/UDP packets with a zero UDP checksum.
+			 * Leave M_CSUM_UDPv4 unset on IPv4/UDP L4E frames so
+			 * the stack/packet-filter checks uh_sum == 0 or
+			 * verifies the checksum in software.
+			 */
+			bool ipv4_udp =
+			    ((status & IXGBE_RXD_STAT_UDPCS) != 0 ||
+			     (ptype_known &&
+			      (ptype & IXGBE_RXDADV_PKTTYPE_UDP) != 0)) &&
+			    ((status & IXGBE_RXD_STAT_IPCS) != 0 ||
+			     (ptype_known &&
+			      (ptype & (IXGBE_RXDADV_PKTTYPE_IPV4 |
+			       IXGBE_RXDADV_PKTTYPE_IPV4_EX)) != 0));
+			if (!ipv4_udp) {
+				IXGBE_EVC_ADD(&stats->l4cs, 1);
+				IXGBE_EVC_ADD(&stats->l4cs_bad, 1);
+				mp->m_pkthdr.csum_flags |=
+				    type | M_CSUM_TCP_UDP_BAD;
+			}
 		}
 	}
 } /* ixgbe_rx_checksum */
