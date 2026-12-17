@@ -1,4 +1,4 @@
-/*	$NetBSD: if_bridge.c,v 1.189.4.3 2025/05/15 17:58:18 martin Exp $	*/
+/*	$NetBSD: if_bridge.c,v 1.189.4.4 2026/12/17 16:48:32 martin Exp $	*/
 
 /*
  * Copyright 2001 Wasabi Systems, Inc.
@@ -80,7 +80,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_bridge.c,v 1.189.4.3 2025/05/15 17:58:18 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_bridge.c,v 1.189.4.4 2026/12/17 16:48:32 martin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -2049,6 +2049,12 @@ bridge_input(struct ifnet *ifp, struct mbuf *m)
 			m->m_flags |= M_BCAST;
 		else
 			m->m_flags |= M_MCAST;
+	}
+
+	/* If the CRC is still on the packet, trim it off. */
+	if (m->m_flags & M_HASFCS) {
+		m_adj(m, -ETHER_CRC_LEN);
+		m->m_flags &= ~M_HASFCS;
 	}
 
 	/*

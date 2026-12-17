@@ -1,4 +1,4 @@
-/*	$NetBSD: ip_input.c,v 1.402.4.2 2025/07/29 09:35:28 martin Exp $	*/
+/*	$NetBSD: ip_input.c,v 1.402.4.3 2026/12/17 16:48:32 martin Exp $	*/
 
 /*
  * Copyright (C) 1995, 1996, 1997, and 1998 WIDE Project.
@@ -91,7 +91,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ip_input.c,v 1.402.4.2 2025/07/29 09:35:28 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ip_input.c,v 1.402.4.3 2026/12/17 16:48:32 martin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -1388,7 +1388,8 @@ ip_forward(struct mbuf *m, int srcrt, struct ifnet *rcvif)
 	 * XXX workaround an inconsistency issue between address and route on
 	 * address initialization to avoid packet looping.  See doc/TODO.smpnet.
 	 */
-	if (__predict_false(rt->rt_ifp->if_type == IFT_LOOP)) {
+	if (__predict_false(rt->rt_ifp->if_type == IFT_LOOP) &&
+	    !(rt->rt_flags & (RTF_REJECT|RTF_BLACKHOLE))) {
 		rtcache_unref(rt, ro);
 		rtcache_percpu_putref(ipforward_rt_percpu);
 		icmp_error(m, ICMP_UNREACH, ICMP_UNREACH_HOST, 0, 0);
