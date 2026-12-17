@@ -1,4 +1,4 @@
-/* $NetBSD: citrus_viqr.c,v 1.11 2026/12/17 01:41:31 riastradh Exp $ */
+/* $NetBSD: citrus_viqr.c,v 1.12 2026/12/17 01:41:43 riastradh Exp $ */
 
 /*-
  * Copyright (c)2006 Citrus Project,
@@ -29,7 +29,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: citrus_viqr.c,v 1.11 2026/12/17 01:41:31 riastradh Exp $");
+__RCSID("$NetBSD: citrus_viqr.c,v 1.12 2026/12/17 01:41:43 riastradh Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/queue.h>
@@ -330,6 +330,8 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 	i = 0;
 	m = ei->mroot;
 	for (escape = 0;;) {
+		_DIAGASSERT(i > 0 || m == ei->mroot);
+		_DIAGASSERT(i == 1 || !escape);
 		_DIAGASSERT(psenc->chlen < __arraycount(psenc->ch));
 		_DIAGASSERT(i <= psenc->chlen);
 		if (psenc->chlen == i) {
@@ -345,24 +347,33 @@ _citrus_VIQR_mbrtowc_priv(_VIQREncodingInfo * __restrict ei,
 		if (escape != 0)
 			break;
 		if (ch == ESCAPE) {
-			if (m != ei->mroot)
+			if (m != ei->mroot) {
+				_DIAGASSERT(i >= 2);
+				i--;
 				break;
+			} else {
+				_DIAGASSERT(i == 1);
+			}
 			escape = 1;
 			continue;
 		}
 		m0 = mnemonic_list_find(&m->child, ch);
-		if (m0 == NULL)
+		if (m0 == NULL) {
+			_DIAGASSERT(i >= 1);
+			if (m != ei->mroot) {
+				_DIAGASSERT(i >= 2);
+				i--;
+			}
 			break;
+		}
+
+		_DIAGASSERT(m0->value != ei->invalid);
 		m = m0;
-	}
-	while (m != ei->mroot) {
-		--i;
-		if (m->value != ei->invalid)
+		if (TAILQ_EMPTY(&m->child)) {
 			break;
-		m = m->parent;
+		}
 	}
-	if (ch == ESCAPE && m != ei->mroot)
-		++i;
+
 	_DIAGASSERT(i <= psenc->chlen);
 	_DIAGASSERT(psenc->chlen <= sizeof(psenc->ch));
 	psenc->chlen -= i;
