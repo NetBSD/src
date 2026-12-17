@@ -1,4 +1,4 @@
-/*	$NetBSD: crypto-des-common.c,v 1.6 2023/06/19 21:41:44 christos Exp $	*/
+/*	$NetBSD: crypto-des-common.c,v 1.7 2026/12/17 03:27:41 riastradh Exp $	*/
 
 /*
  * Copyright (c) 1997 - 2008 Kungliga Tekniska Högskolan
@@ -79,7 +79,7 @@ _krb5_des_checksum(krb5_context context,
     EVP_DigestUpdate(m, data, len);
     EVP_DigestFinal_ex (m, p + 8, NULL);
     EVP_MD_CTX_destroy(m);
-    memset_s (&ivec, sizeof(ivec), 0, sizeof(ivec));
+    memset_s(&ivec, sizeof(ivec), 0, sizeof(ivec));
 
 #if OPENSSL_VERSION_NUMBER < 0x10100000UL
     ctx->ectx = malloc(sizeof(*ctx->ectx));
@@ -114,7 +114,7 @@ _krb5_des_verify(krb5_context context,
     if (m == NULL)
 	return krb5_enomem(context);
 
-    memset_s (&ivec, sizeof(ivec), 0, sizeof(ivec));
+    memset_s(&ivec, sizeof(ivec), 0, sizeof(ivec));
 #if OPENSSL_VERSION_NUMBER < 0x10100000UL
     ctx->dctx = malloc(sizeof(*ctx->dctx));
     EVP_CIPHER_CTX_init(ctx->dctx);
@@ -134,8 +134,8 @@ _krb5_des_verify(krb5_context context,
 	krb5_clear_error_message (context);
 	ret = KRB5KRB_AP_ERR_BAD_INTEGRITY;
     }
-    memset_s (tmp, sizeof(tmp), 0, sizeof(tmp));
-    memset_s (res, sizeof(res), 0, sizeof(res));
+    memset_s(tmp, sizeof(tmp), 0, sizeof(tmp));
+    memset_s(res, sizeof(res), 0, sizeof(res));
     return ret;
 }
 
