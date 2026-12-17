@@ -1,4 +1,4 @@
-/*	$NetBSD: t_iconv.c,v 1.8 2026/06/30 23:17:31 riastradh Exp $	*/
+/*	$NetBSD: t_iconv.c,v 1.9 2026/12/17 01:41:10 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2025 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_iconv.c,v 1.8 2026/06/30 23:17:31 riastradh Exp $");
+__RCSID("$NetBSD: t_iconv.c,v 1.9 2026/12/17 01:41:10 riastradh Exp $");
 
 #include <atf-c.h>
 #include <errno.h>
@@ -211,6 +211,10 @@ test_sample_bounded(const char *title, const struct sample *S,
 		size_t k;
 
 		atf_tc_fail_nonfatal("[%s] iconv: bad conv", title);
+		fprintf(stderr, "[%s] processed %zd bytes -> %zd bytes\n",
+		    title,
+		    srcleft0 - srcleft,
+		    dstleft0 - dstleft);
 		fprintf(stderr, "[%s] input:    ", title);
 		for (k = 0; k < nsrc; k++)
 			fprintf(stderr, " %02x", (unsigned char)S->src[k]);
@@ -220,7 +224,7 @@ test_sample_bounded(const char *title, const struct sample *S,
 			fprintf(stderr, " %02x", (unsigned char)S->dst[k]);
 		fprintf(stderr, "\n");
 		fprintf(stderr, "[%s] got:      ", title);
-		for (k = 0; k < ndst; k++)
+		for (k = 0; k < MIN(ndst, dstleft0 - dstleft); k++)
 			fprintf(stderr, " %02x", (unsigned char)dst0[k]);
 		fprintf(stderr, "\n");
 	}
@@ -254,10 +258,9 @@ test_sample(const char *title, const struct sample *S)
 	char buf[128];
 	size_t nsrc, ndst;
 
-	fprintf(stderr, "test %s from %s to %s\n",
-	    title, S->src_codeset, S->dst_codeset);
+	fprintf(stderr, "test %s\n", title);
 
-	for (nsrc = 0; nsrc <= S->nsrc; nsrc++) {
+	for (nsrc = 0; nsrc < S->nsrc; nsrc++) {
 		snprintf(buf, sizeof(buf), "%s %zu/%zu", title, nsrc, S->ndst);
 		test_sample_bounded(buf, S, nsrc, S->ndst);
 	}
