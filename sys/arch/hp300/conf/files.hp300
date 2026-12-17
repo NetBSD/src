@@ -1,4 +1,4 @@
-#	$NetBSD: files.hp300,v 1.118 2026/07/06 16:21:47 thorpej Exp $
+#	$NetBSD: files.hp300,v 1.119 2026/12/17 21:11:08 andvar Exp $
 #
 # hp300-specific configuration info
 
@@ -216,7 +216,7 @@ file	arch/hp300/dev/spc.c		spc needs-flag
 attach	sti at sgc with sti_sgc
 file	arch/hp300/dev/sti_sgc.c	sti_sgc needs-flag
 
-# Common sti stuff betweeen DIO and SGC
+# Common sti stuff between DIO and SGC
 file	arch/hp300/dev/sti_machdep.c	sti
 
 # Memory Disk for ramdisk
