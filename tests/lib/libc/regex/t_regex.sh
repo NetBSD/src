@@ -1,4 +1,4 @@
-# $NetBSD: t_regex.sh,v 1.4 2026/12/17 01:39:27 riastradh Exp $
+# $NetBSD: t_regex.sh,v 1.5 2026/12/17 01:39:37 riastradh Exp $
 #
 # Copyright (c) 2008 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -31,12 +31,6 @@ check()
 
 	prog="$(atf_get_srcdir)/h_regex"
 	data="$(atf_get_srcdir)/data/${dataname}.in"
-
-	case $dataname in
-	backref)
-		atf_expect_fail "PR lib/61152: regexec buffer overread"
-		;;
-	esac
 
 	atf_check -x "${prog} <${data}"
 	atf_check -x "${prog} -el <${data}"

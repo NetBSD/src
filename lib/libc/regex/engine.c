@@ -1,4 +1,4 @@
-/* $NetBSD: engine.c,v 1.32 2026/12/17 01:38:58 riastradh Exp $ */
+/* $NetBSD: engine.c,v 1.33 2026/12/17 01:39:37 riastradh Exp $ */
 
 /*-
  * SPDX-License-Identifier: BSD-3-Clause
@@ -41,7 +41,7 @@
 #ifdef __FBSDID
 __FBSDID("$FreeBSD: head/lib/libc/regex/engine.c 368358 2020-12-05 03:16:05Z kevans $");
 #endif
-__RCSID("$NetBSD: engine.c,v 1.32 2026/12/17 01:38:58 riastradh Exp $");
+__RCSID("$NetBSD: engine.c,v 1.33 2026/12/17 01:39:37 riastradh Exp $");
 
 #include <inttypes.h>
 #include <stdbool.h>
@@ -428,6 +428,12 @@ matcher(struct re_guts *g,
 
 		/* despite initial appearances, there is no match here */
 		NOTE("false alarm");
+		/* shouldn't be _past_ the stop, but if we're _at_ it, bail */
+		assert(m->coldp <= stop);
+		if (m->coldp >= stop) {
+			error = REG_NOMATCH;
+			goto done;
+		}
 		/* recycle starting later */
 		start = m->coldp + XMBRTOWC(NULL, m->coldp,
 		    (size_t)(stop - m->coldp), &m->mbs, 0);
