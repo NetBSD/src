@@ -19,3 +19,4 @@ a\(\(b\)*\2\)*d		b	abbbd	abbbd
 \(a\)\1bc*d	b	aabcccd	aabcccd
 \(a\)\1bc*[ce]d	b	aabcccd	aabcccd
 ^\(a\)\1b\(c\)*cd$	b	aabcccd	aabcccd
+\(a\(b*\)\)*\2		b	""
