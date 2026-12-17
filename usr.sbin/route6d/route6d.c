@@ -1,4 +1,4 @@
-/*	$NetBSD: route6d.c,v 1.75 2026/01/29 01:39:46 gutteridge Exp $	*/
+/*	$NetBSD: route6d.c,v 1.76 2026/12/17 05:09:40 andvar Exp $	*/
 /*	$KAME: route6d.c,v 1.94 2002/10/26 20:08:55 itojun Exp $	*/
 
 /*
@@ -32,7 +32,7 @@
 
 #include <sys/cdefs.h>
 #ifndef	lint
-__RCSID("$NetBSD: route6d.c,v 1.75 2026/01/29 01:39:46 gutteridge Exp $");
+__RCSID("$NetBSD: route6d.c,v 1.76 2026/12/17 05:09:40 andvar Exp $");
 #endif
 
 #include <stdbool.h>
@@ -149,7 +149,7 @@ static struct	rip6 *ripbuf;	/* packet buffer for sending */
  * One of the major drawbacks of the linear linked list is the difficulty
  * of representing the relationship between a couple of routes.  This may
  * be a significant problem when we have to support route aggregation with
- * suppressing the specifices covered by the aggregate.
+ * suppressing the specifics covered by the aggregate.
  */
 
 struct	riprt {
