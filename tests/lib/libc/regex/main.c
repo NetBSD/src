@@ -1,4 +1,4 @@
-/*	$NetBSD: main.c,v 1.5 2026/12/17 01:38:49 riastradh Exp $	*/
+/*	$NetBSD: main.c,v 1.6 2026/12/17 01:39:17 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 1993 The NetBSD Foundation, Inc.
@@ -26,14 +26,17 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <sys/mman.h>
+#include <sys/types.h>
+
 #include <assert.h>
+#include <errno.h>
+#include <limits.h>
 #include <regex.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
-#include <sys/types.h>
 
 #include "test_regex.h"
 
@@ -62,12 +65,115 @@ static int efind(char *);
 #define REG_LARGE 0
 #endif
 
+enum guarddir {
+	GUARD_LO,
+	GUARD_HI,
+};
+
+static size_t
+roundup(size_t x, size_t n)
+{
+
+	assert(x <= SIZE_MAX - n);
+	assert(n >= 1);
+	return n*((x + (n - 1))/n);
+}
+
+/*
+ * guardalloc(input, len, dir, &page, &maplen)
+ *
+ *	Allocate a copy of the len-byte buffer input with a guard page
+ *	just before it, if dir is GUARD_LO, or a guard page just after
+ *	it, if dir is GUARD_HI.
+ *
+ *	Save the start and size of the allocation for later use with
+ *	guardfree(page, maplen).
+ */
+static void *
+guardalloc(const void *input, size_t len, enum guarddir dir,
+    void **pagep, size_t *maplenp)
+{
+	const size_t PAGE_SIZE = sysconf(_SC_PAGESIZE);
+	size_t maplen;
+	void *page, *ptr;
+
+	assert(len <= (SIZE_MAX - PAGE_SIZE)/PAGE_SIZE);
+	maplen = roundup(len, PAGE_SIZE) + PAGE_SIZE;
+	page = mmap(NULL, maplen, PROT_READ|PROT_WRITE, MAP_ANON|MAP_PRIVATE,
+	    /*fd*/-1, /*offset*/0);
+	if (page == MAP_FAILED) {
+		fprintf(stderr, "mmap: %s\n", strerror(errno));
+		exit(3);
+	}
+
+	*pagep = page;
+	*maplenp = maplen;
+
+	switch (dir) {
+	case GUARD_LO:
+		if (mprotect(page, PAGE_SIZE, PROT_NONE) == -1) {
+			fprintf(stderr, "mprotect: %s\n", strerror(errno));
+			exit(3);
+		}
+		ptr = (char *)page + PAGE_SIZE;
+		break;
+	case GUARD_HI:
+		if (mprotect((char *)page + maplen - PAGE_SIZE, PAGE_SIZE,
+			PROT_NONE)
+		    == -1) {
+			fprintf(stderr, "mprotect: %s\n", strerror(errno));
+			exit(3);
+		}
+		ptr = (char *)page + maplen - PAGE_SIZE - len;
+		break;
+	default:
+		__unreachable();
+	}
+
+	memcpy(ptr, input, len);
+	return ptr;
+}
+
+/*
+ * guardallocstr(s, dir, &page, &maplen)
+ *
+ *	Allocate a copy of the NUL-terminated string s with a guard
+ *	page just before it, if dir is GUARD_LO, or a guard page after
+ *	it, if dir is GUARD_HI.
+ *
+ *	Save the start and size of the allocation for later use with
+ *	guardfree(page, maplen).
+ */
+static char *
+guardallocstr(const char *s, enum guarddir dir, void **pagep, size_t *maplenp)
+{
+
+	return guardalloc(s, strlen(s) + 1, dir, pagep, maplenp);
+}
+
+/*
+ * guardfree(page, maplen)
+ *
+ *	Free a guarded allocation previously returned by guardalloc or
+ *	guardallocstr.
+ */
+static void
+guardfree(void *page, size_t maplen)
+{
+
+	if (munmap(page, maplen) == -1) {
+		fprintf(stderr, "munmap: %s\n", strerror(errno));
+		exit(3);
+	}
+}
+
 /*
  * main - do the simple case, hand off to regress() for regression
  */
 int
 main(int argc, char *argv[])
 {
+	const char *re_str, *in_str;
 	regex_t re;
 #	define	NS	10
 	regmatch_t subs[NS];
@@ -79,6 +185,8 @@ main(int argc, char *argv[])
 	int i;
 	extern int optind;
 	extern char *optarg;
+	void *page;
+	size_t maplen;
 
 	progname = argv[0];
 
@@ -115,46 +223,98 @@ main(int argc, char *argv[])
 		exit(status);
 	}
 
-	err = regcomp(&re, argv[optind++], copts);
+
+	re_str = argv[optind++];
+
+	/*
+	 * Compile the regex with a guard page before it to catch
+	 * negative buffer overreads; then free it so we can redo it
+	 * with a guard page after.
+	 */
+	err = regcomp(&re, guardallocstr(re_str, GUARD_LO, &page, &maplen),
+	    copts);
 	if (err) {
 		len = regerror(err, &re, erbuf, sizeof(erbuf));
 		fprintf(stderr, "error %s, %zd/%zd `%s'\n",
 			eprint(err), len, (size_t)sizeof(erbuf), erbuf);
 		exit(status);
 	}
-	regprint(&re, stdout);	
+	regfree(&re);
+	guardfree(page, maplen);
+
+	/*
+	 * Compile the regex with a guard page after it to catch buffer
+	 * overreads; then print it and, if we have an input, execute
+	 * it.
+	 */
+	err = regcomp(&re, guardallocstr(re_str, GUARD_HI, &page, &maplen),
+	    copts);
+	if (err) {
+		len = regerror(err, &re, erbuf, sizeof(erbuf));
+		fprintf(stderr, "error %s, %zd/%zd `%s'\n",
+			eprint(err), len, (size_t)sizeof(erbuf), erbuf);
+		exit(status);
+	}
+	guardfree(page, maplen);
+	regprint(&re, stdout);
 
 	if (optind >= argc) {
 		regfree(&re);
 		exit(status);
 	}
 
+	in_str = argv[optind++];
+
+	/*
+	 * Execute the regex with a guard page before the input to
+	 * catch negative buffer overreads.
+	 */
 	if (eopts&REG_STARTEND) {
 		subs[0].rm_so = startoff;
-		subs[0].rm_eo = strlen(argv[optind]) - endoff;
+		subs[0].rm_eo = strlen(in_str) - endoff;
 	}
-	err = regexec(&re, argv[optind], (size_t)NS, subs, eopts);
+	err = regexec(&re, guardallocstr(in_str, GUARD_LO, &page, &maplen),
+	    (size_t)NS, subs, eopts);
 	if (err) {
 		len = regerror(err, &re, erbuf, sizeof(erbuf));
 		fprintf(stderr, "error %s, %zd/%zd `%s'\n",
 			eprint(err), len, (size_t)sizeof(erbuf), erbuf);
 		exit(status);
 	}
+	guardfree(page, maplen);
+
+	/*
+	 * Execute the regex with a guard page after the input to catch
+	 * buffer overreads; then print the results.
+	 */
+	if (eopts&REG_STARTEND) {
+		subs[0].rm_so = startoff;
+		subs[0].rm_eo = strlen(in_str) - endoff;
+	}
+	err = regexec(&re, guardallocstr(in_str, GUARD_HI, &page, &maplen),
+	    (size_t)NS, subs, eopts);
+	if (err) {
+		len = regerror(err, &re, erbuf, sizeof(erbuf));
+		fprintf(stderr, "error %s, %zd/%zd `%s'\n",
+			eprint(err), len, (size_t)sizeof(erbuf), erbuf);
+		exit(status);
+	}
+	guardfree(page, maplen);
 	if (!(copts&REG_NOSUB)) {
 		len = (int)(subs[0].rm_eo - subs[0].rm_so);
 		if (subs[0].rm_so != -1) {
 			if (len != 0)
 				printf("match `%.*s'\n", (int)len,
-					argv[optind] + subs[0].rm_so);
+					in_str + subs[0].rm_so);
 			else
 				printf("match `'@%.1s\n",
-					argv[optind] + subs[0].rm_so);
+					in_str + subs[0].rm_so);
 		}
 		for (i = 1; i < NS; i++)
 			if (subs[i].rm_so != -1)
 				printf("(%d) `%.*s'\n", i,
 					(int)(subs[i].rm_eo - subs[i].rm_so),
-					argv[optind] + subs[i].rm_so);
+					in_str + subs[i].rm_so);
 	}
 	exit(status);
 }
@@ -256,14 +416,61 @@ try(char *f0, char *f1, char *f2, char *f3, char *f4, int opts)
 	int i;
 	char *grump;
 	char f0copy[1000];
+	char *f0guarded;
+	size_t f0len;
 	char f2copy[1000];
+	char *f2guarded;
+	size_t f2len;
+	void *page;
+	size_t maplen;
 
-	strcpy(f0copy, f0);
-#if REG_ATOI
-	re.re_endp = (opts&REG_PEND) ? f0copy + strlen(f0copy) : NULL;
-#endif
+	/*
+	 * Make a local copy of the regex, save its length, and decode
+	 * the magic characters (which may include NUL once decoded,
+	 * but will preserve length because this is a hokey notation
+	 * used only for these tests).
+	 */
+	if (strlcpy(f0copy, f0, sizeof(f0copy)) >= sizeof(f0copy)) {
+		fprintf(stderr, "regex too long: %s\n", f0);
+		return;
+	}
+	f0len = strlen(f0copy);
 	fixstr(f0copy);
-	err = regcomp(&re, f0copy, opts);
+
+	/*
+	 * If we're not going to set the boundary in re.re_endp with
+	 * REG_PEND, include a trailing NUL byte in the length of the
+	 * string,
+	 */
+	if ((opts&REG_PEND) == 0)
+		f0len++;	/* include NUL byte */
+
+	/*
+	 * Compile the regex with a guard page before it to catch
+	 * negative buffer overreads; then free it so we can redo it
+	 * with a guard page after.
+	 */
+	f0guarded = guardalloc(f0copy, f0len, GUARD_LO, &page, &maplen);
+	assert(memcmp(f0guarded, f0copy, f0len) == 0);
+#if REG_ATOI
+	re.re_endp = (opts&REG_PEND) ? f0guarded + f0len : NULL;
+#endif
+	err = regcomp(&re, f0guarded, opts);
+	guardfree(page, maplen);
+	if (!err)
+		regfree(&re);
+
+	/*
+	 * Compile the regex with a guard page after it to catch
+	 * buffer overreads.
+	 */
+	f0guarded = guardalloc(f0copy, f0len, GUARD_HI, &page, &maplen);
+	assert(memcmp(f0guarded, f0copy, f0len) == 0);
+#if REG_ATOI
+	re.re_endp = (opts&REG_PEND) ? f0guarded + f0len : NULL;
+#endif
+	err = regcomp(&re, f0guarded, opts);
+	guardfree(page, maplen);
 	if (err != 0 && (!opt('C', f1) || err != efind(f2))) {
 		/* unexpected error or wrong error */
 		len = regerror(err, &re, erbuf, sizeof(erbuf));
@@ -283,16 +490,63 @@ try(char *f0, char *f1, char *f2, char *f3, char *f4, int opts)
 		return;
 	}
 
-	strcpy(f2copy, f2);
+	/*
+	 * Make a local copy of the input, save its length, and decode
+	 * the magic characters (which may include NUL once decoded,
+	 * but will preserve length because this is a hokey notation
+	 * used only for these tests).
+	 */
+	if (strlcpy(f2copy, f2, sizeof(f2copy)) >= sizeof(f2copy)) {
+		fprintf(stderr, "input too long: %s\n", f2);
+		regfree(&re);
+		return;
+	}
+	f2len = strlen(f2copy);
 	fixstr(f2copy);
 
+	/*
+	 * If we're setting the boundary of the input with
+	 * REG_STARTEND, do so.  Otherwise, include a trailing NUL byte
+	 * in the length of the string.
+	 */
+	memset(subs, 0, sizeof(subs));
+	if (options('e', f1)&REG_STARTEND) {
+		if (strchr(f2, '(') == NULL || strchr(f2, ')') == NULL)
+			fprintf(stderr, "%d: bad STARTEND syntax\n", line);
+		subs[0].rm_so = strchr(f2, '(') - f2 + 1;
+		subs[0].rm_eo = strchr(f2, ')') - f2;
+	} else {
+		f2len++;
+	}
+
+	/*
+	 * Execute the regex with a guard page before the input to
+	 * catch negative buffer overreads.
+	 */
+	f2guarded = guardalloc(f2copy, f2len, GUARD_LO, &page, &maplen);
+	(void)regexec(&re, f2guarded, NSUBS, subs, options('e', f1));
+	guardfree(page, maplen);
+
+	/*
+	 * If we're setting the boundary of the input with
+	 * REG_STARTEND, do so again -- regexec may have overwritten it
+	 * in subs.
+	 */
+	memset(subs, 0, sizeof(subs));
 	if (options('e', f1)&REG_STARTEND) {
 		if (strchr(f2, '(') == NULL || strchr(f2, ')') == NULL)
 			fprintf(stderr, "%d: bad STARTEND syntax\n", line);
 		subs[0].rm_so = strchr(f2, '(') - f2 + 1;
 		subs[0].rm_eo = strchr(f2, ')') - f2;
 	}
-	err = regexec(&re, f2copy, NSUBS, subs, options('e', f1));
+
+	/*
+	 * Execute the regex with a guard page after the input to catch
+	 * buffer overreads.
+	 */
+	f2guarded = guardalloc(f2copy, f2len, GUARD_HI, &page, &maplen);
+	err = regexec(&re, f2guarded, NSUBS, subs, options('e', f1));
+	guardfree(page, maplen);
 
 	if (err != 0 && (f3 != NULL || err != REG_NOMATCH)) {
 		/* unexpected error or wrong error */
