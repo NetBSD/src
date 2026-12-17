@@ -1,4 +1,4 @@
-/*      $NetBSD: hijack.c,v 1.141 2024/11/12 03:06:58 kre Exp $	*/
+/*      $NetBSD: hijack.c,v 1.142 2026/12/17 01:37:05 riastradh Exp $	*/
 
 /*-
  * Copyright (c) 2011 Antti Kantee.  All Rights Reserved.
@@ -34,7 +34,7 @@
 #include <rump/rumpuser_port.h>
 
 #if !defined(lint)
-__RCSID("$NetBSD: hijack.c,v 1.141 2024/11/12 03:06:58 kre Exp $");
+__RCSID("$NetBSD: hijack.c,v 1.142 2026/12/17 01:37:05 riastradh Exp $");
 #endif
 
 #include <sys/param.h>
@@ -116,6 +116,7 @@ enum dualcall {
 	DUALCALL_UNLINK, DUALCALL_SYMLINK, DUALCALL_READLINK,
 	DUALCALL_LINK, DUALCALL_RENAME,
 	DUALCALL_MKDIR, DUALCALL_RMDIR,
+	DUALCALL_MKFIFO,
 	DUALCALL_UTIMES, DUALCALL_LUTIMES, DUALCALL_FUTIMES,
 	DUALCALL_UTIMENSAT, DUALCALL_FUTIMENS,
 	DUALCALL_TRUNCATE, DUALCALL_FTRUNCATE,
@@ -358,6 +359,7 @@ struct sysnames {
 	{ DUALCALL_RENAME,	"rename",	RSYS_NAME(RENAME)	},
 	{ DUALCALL_MKDIR,	"mkdir",	RSYS_NAME(MKDIR)	},
 	{ DUALCALL_RMDIR,	"rmdir",	RSYS_NAME(RMDIR)	},
+	{ DUALCALL_MKFIFO,	"mkfifo",	RSYS_NAME(MKFIFO)	},
 	{ DUALCALL_TRUNCATE,	"truncate",	RSYS_NAME(TRUNCATE)	},
 	{ DUALCALL_FTRUNCATE,	"ftruncate",	RSYS_NAME(FTRUNCATE)	},
 	{ DUALCALL_FSYNC,	"fsync",	RSYS_NAME(FSYNC)	},
@@ -2750,6 +2752,11 @@ PATHCALL(int, rmdir, DUALCALL_RMDIR,					\
 	(const char *path),						\
 	(const char *),							\
 	(path))
+
+PATHCALL(int, mkfifo, DUALCALL_MKFIFO,					\
+	(const char *path, mode_t mode),				\
+	(const char *, mode_t),						\
+	(path, mode))
 
 PATHCALL(int, utimes, DUALCALL_UTIMES,					\
 	(const char *path, const struct timeval tv[2]),			\
