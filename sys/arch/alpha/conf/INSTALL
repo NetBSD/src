@@ -1,4 +1,4 @@
-# $NetBSD: INSTALL,v 1.123 2026/06/18 07:12:10 jdc Exp $
+# $NetBSD: INSTALL,v 1.124 2026/12/17 22:07:39 christos Exp $
 #
 # Alpha INSTALL kernel.
 
@@ -15,7 +15,7 @@ no options 	MULTIPROCESSOR		# disable MP to save space
 # Enable the hooks used for initializing the ram-disk.
 options 	MEMORY_DISK_HOOKS
 options 	MEMORY_DISK_IS_ROOT	# Force root on ram-disk
-options 	MEMORY_DISK_ROOT_SIZE=9320	# 4660k
+options 	MEMORY_DISK_ROOT_SIZE=9400	# 4660k
 options 	MEMORY_DISK_RBFLAGS=RB_SINGLE	# boot in single-user mode
 
 # CPU Support
