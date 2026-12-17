@@ -1,4 +1,4 @@
-/*	$NetBSD: if_vioif.c,v 1.115 2025/07/15 05:09:28 ozaki-r Exp $	*/
+/*	$NetBSD: if_vioif.c,v 1.115.2.1 2026/12/17 16:47:16 martin Exp $	*/
 
 /*
  * Copyright (c) 2020 The NetBSD Foundation, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_vioif.c,v 1.115 2025/07/15 05:09:28 ozaki-r Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_vioif.c,v 1.115.2.1 2026/12/17 16:47:16 martin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_net_mpsafe.h"
@@ -1451,7 +1451,7 @@ vioif_netqueue_init(struct vioif_softc *sc, struct virtio_softc *vsc,
 		[VIOIF_NETQ_TX] = {
 			.dirname	= "tx",
 			.segsize	= ETHER_MAX_LEN - ETHER_HDR_LEN,
-			.nsegs		= 2,
+			.nsegs		= VIRTIO_NET_TX_MAXNSEGS + 1,
 			.intrhand	= vioif_tx_intr,
 			.sihand		= vioif_tx_handle,
 		}
@@ -1939,6 +1939,7 @@ vioif_rx_intr(void *arg)
 
 	limit = sc->sc_rx_intr_process_limit;
 	virtio_stop_vq_intr(vsc, vq);
+	netq->netq_workqueue = sc->sc_txrx_workqueue_sysctl;
 	vioif_rx_handle_locked(netq, limit);
 
 done:
