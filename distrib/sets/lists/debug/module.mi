@@ -1,4 +1,4 @@
-# $NetBSD: module.mi,v 1.37 2026/12/18 19:59:50 martin Exp $
+# $NetBSD: module.mi,v 1.38 2026/12/18 20:43:27 martin Exp $
 #
 ./usr/libdata/debug/@MODULEDIR@					modules-base-kernel	kmod,debug
 ./usr/libdata/debug/@MODULEDIR@/accf_dataready			modules-base-kernel	kmod,debug
@@ -16,7 +16,7 @@
 ./usr/libdata/debug/@MODULEDIR@/am2315temp			modules-base-kernel	kmod,debug
 ./usr/libdata/debug/@MODULEDIR@/am2315temp/am2315temp.kmod.debug	modules-base-kernel	kmod,debug
 ./usr/libdata/debug/@MODULEDIR@/amigapfs			modules-base-kernel	kmod,debug
-./usr/libdata/debug/@MODULEDIR@/amigapfs/amigapfs/amigapfs.kmod.debug	modules-base-kernel	kmod,debug
+./usr/libdata/debug/@MODULEDIR@/amigapfs/amigapfs.kmod.debug	modules-base-kernel	kmod,debug
 ./usr/libdata/debug/@MODULEDIR@/audio				modules-base-kernel	kmod,debug
 ./usr/libdata/debug/@MODULEDIR@/audio/audio.kmod.debug			modules-base-kernel	kmod,debug
 ./usr/libdata/debug/@MODULEDIR@/autofs				modules-base-kernel	kmod,debug
