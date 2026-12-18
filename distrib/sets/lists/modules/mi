@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.169 2026/11/18 18:04:25 brad Exp $
+# $NetBSD: mi,v 1.170 2026/12/18 06:00:44 thorpej Exp $
 #
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 #
@@ -19,6 +19,8 @@
 ./@MODULEDIR@/aio/aio.kmod			modules-base-kernel	kmod
 ./@MODULEDIR@/am2315temp			modules-base-kernel	kmod
 ./@MODULEDIR@/am2315temp/am2315temp.kmod	modules-base-kernel	kmod
+./@MODULEDIR@/amigapfs				modules-base-kernel	kmod
+./@MODULEDIR@/amigapfs/amigapfs.kmod		modules-base-kernel	kmod
 ./@MODULEDIR@/amr				base-obsolete		obsolete
 ./@MODULEDIR@/amr/amr.kmod			base-obsolete		obsolete
 ./@MODULEDIR@/ataraid				base-obsolete		obsolete
