@@ -1,4 +1,4 @@
-/*	$NetBSD: linux_signal.c,v 1.94 2026/12/17 20:08:19 christos Exp $	*/
+/*	$NetBSD: linux_signal.c,v 1.95 2026/12/18 16:57:45 christos Exp $	*/
 
 /*-
  * Copyright (c) 1995, 1998 The NetBSD Foundation, Inc.
@@ -48,7 +48,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: linux_signal.c,v 1.94 2026/12/17 20:08:19 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: linux_signal.c,v 1.95 2026/12/18 16:57:45 christos Exp $");
 
 #define COMPAT_LINUX 1
 
@@ -173,6 +173,7 @@ native_to_linux_si_code(int code)
 	return code;
 }
 
+#if !defined(__aarch64__)
 static int
 linux_to_native_si_code(int code)
 {
@@ -193,6 +194,7 @@ linux_to_native_si_code(int code)
 		return code;
 	};
 }
+#endif
 
 void
 native_to_linux_siginfo(linux_siginfo_t *lsi, const struct _ksiginfo *ksi)
