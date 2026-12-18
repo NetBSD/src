@@ -1,4 +1,4 @@
-/* $NetBSD: ix_txrx.c,v 1.119 2026/12/17 23:51:41 tls Exp $ */
+/* $NetBSD: ix_txrx.c,v 1.120 2026/12/18 01:37:39 tls Exp $ */
 
 /******************************************************************************
 
@@ -64,7 +64,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ix_txrx.c,v 1.119 2026/12/17 23:51:41 tls Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ix_txrx.c,v 1.120 2026/12/18 01:37:39 tls Exp $");
 
 #include "opt_inet.h"
 #include "opt_inet6.h"
@@ -948,6 +948,10 @@ ixgbe_tx_ctx_setup(struct tx_ring *txr, struct mbuf *mp,
 		}
 	}
 
+	if (__predict_false(ip_hlen < 0 || ip_hlen > 511 ||
+	    ehdrlen + ip_hlen > mp->m_pkthdr.len))
+		return (EINVAL);
+
 	vlan_macip_lens |= ip_hlen;
 
 no_offloads:
@@ -967,7 +971,9 @@ no_offloads:
 		ctxd = 0;
 	txr->next_avail_desc = ctxd;
 	--txr->tx_avail;
-	*olinfo_status |= IXGBE_ADVTXD_CC;
+	/* 82598 has a 4-bit IDX field (MSB reserved 0) and no CC bit */
+	if (sc->hw.mac.type != ixgbe_mac_82598EB)
+		*olinfo_status |= IXGBE_ADVTXD_CC;
 
 	return (0);
 } /* ixgbe_tx_ctx_setup */
@@ -982,9 +988,11 @@ static int
 ixgbe_tso_setup(struct tx_ring *txr, struct mbuf *mp, u32 *cmd_type_len,
     u32 *olinfo_status)
 {
+	struct ixgbe_softc               *sc = txr->sc;
 	struct ixgbe_adv_tx_context_desc *TXD;
 	struct tcphdr                    *th;
 	int                              ctxd, ehdrlen, hlen, ip_hlen, tcp_hlen;
+	int                              max_hlen, wire_hlen;
 	u32                              vlan_macip_lens = 0;
 	u32                              type_tucmd_mlhl = 0;
 	u32                              mss_l4len_idx = 0, paylen;
@@ -1083,8 +1091,16 @@ ixgbe_tso_setup(struct tx_ring *txr, struct mbuf *mp, u32 *cmd_type_len,
 		return (EINVAL);
 	}
 
-	if (__predict_false(tcp_hlen < (int)sizeof(struct tcphdr) ||
-	    hlen + tcp_hlen > 512 ||
+	/*
+	 * 82598 fetches TSO prototype headers into a 240-byte on-chip buffer;
+	 * 82599 and later allow up to 512 bytes (including hardware VLAN tag).
+	 */
+	max_hlen = (sc->hw.mac.type == ixgbe_mac_82598EB) ? 240 : 512;
+	wire_hlen = hlen + tcp_hlen +
+	    (vlan_has_tag(mp) ? ETHER_VLAN_ENCAP_LEN : 0);
+	if (__predict_false(ip_hlen < 0 ||
+	    tcp_hlen < (int)sizeof(struct tcphdr) ||
+	    wire_hlen > max_hlen ||
 	    mp->m_pkthdr.len < hlen + tcp_hlen))
 		return (EINVAL);
 
@@ -1122,7 +1138,9 @@ ixgbe_tso_setup(struct tx_ring *txr, struct mbuf *mp, u32 *cmd_type_len,
 	txr->tx_avail--;
 	txr->next_avail_desc = ctxd;
 	*cmd_type_len |= IXGBE_ADVTXD_DCMD_TSE;
-	*olinfo_status |= IXGBE_ADVTXD_CC | IXGBE_ADVTXD_POPTS_TXSM;
+	if (sc->hw.mac.type != ixgbe_mac_82598EB)
+		*olinfo_status |= IXGBE_ADVTXD_CC;
+	*olinfo_status |= IXGBE_ADVTXD_POPTS_TXSM;
 	*olinfo_status |= paylen << IXGBE_ADVTXD_PAYLEN_SHIFT;
 	IXGBE_EVC_ADD(&txr->tso_tx, 1);
 
@@ -1954,7 +1972,8 @@ ixgbe_rxeof(struct ix_queue *que)
 
 		len = le16toh(cur->wb.upper.length);
 		ptype = le32toh(cur->wb.lower.lo_dword.data) &
-		    IXGBE_RXDADV_PKTTYPE_MASK;
+		    ((sc->hw.mac.type >= ixgbe_mac_X550) ?
+		     IXGBE_RXDADV_PKTTYPE_MASK_EX : IXGBE_RXDADV_PKTTYPE_MASK);
 		eop = ((staterr & IXGBE_RXD_STAT_EOP) != 0);
 
 		/* Make sure bad packets are discarded */
@@ -2260,6 +2279,28 @@ ixgbe_rx_checksum(struct ifnet *ifp, u32 staterr, struct mbuf *mp, u32 ptype,
 	bool ptype_known = ((ptype & IXGBE_RXDADV_PKTTYPE_ETQF) == 0);
 	bool sctp = ptype_known &&
 	    ((ptype & IXGBE_RXDADV_PKTTYPE_SCTP) != 0);
+
+	if (__predict_false(ptype_known &&
+	    (ptype & IXGBE_RXDADV_PKTTYPE_TUNNEL) != 0)) {
+		/*
+		 * On X550, PKTTYPE, IPCS/IPE, and L4CS/TCPE describe the
+		 * inner headers of NVGRE/VXLAN frames; only OUTERIPCS /
+		 * OUTERIPER applies to the outer IPv4 header seen by ip_input.
+		 */
+		if ((status & IXGBE_RXD_STAT_OUTERIPCS) != 0 &&
+		    (csum_flags_rx & M_CSUM_IPv4) != 0) {
+			IXGBE_EVC_ADD(&stats->ipcs, 1);
+			if (__predict_true((staterr &
+			    IXGBE_RXDADV_ERR_OUTERIPER) == 0)) {
+				mp->m_pkthdr.csum_flags |= M_CSUM_IPv4;
+			} else {
+				IXGBE_EVC_ADD(&stats->ipcs_bad, 1);
+				mp->m_pkthdr.csum_flags |=
+				    M_CSUM_IPv4 | M_CSUM_IPv4_BAD;
+			}
+		}
+		return;
+	}
 
 	/* IPv4 header checksum */
 	if ((status & IXGBE_RXD_STAT_IPCS) != 0 &&
