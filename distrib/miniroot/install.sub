@@ -1,5 +1,5 @@
 #!/bin/sh
-#	$NetBSD: install.sub,v 1.66 2024/05/11 06:31:59 andvar Exp $
+#	$NetBSD: install.sub,v 1.67 2026/12/18 06:02:36 thorpej Exp $
 #
 # Copyright (c) 1996 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -1017,8 +1017,10 @@ mount_a_disk() {
 	local _fstype
 	local _fsopts
 	local _directory
+	local _md_fstypes
 	local _md_fstype
 	local _md_fsopts
+	local _n
 
 	getresp "abort"
 	case "$resp" in
@@ -1064,13 +1066,15 @@ The following filesystem types are supported:
 	1) ffs
 	2) cd9660
 __mount_a_disk_2
-	_md_fstype=$(md_native_fstype)
-	_md_fsopts=$(md_native_fsopts)
-	if [ -n "$_md_fstype" ]; then
-		echo "	3) $_md_fstype"
-	else
-		_md_fstype="_undefined_"
+	_n=3
+	for _md_fstype in ${_md_fstypes}; do
+		echo "	${_n}) $_md_fstype"
+		_n=$(($_n + 1))
+	done
+	if [ -z "$_md_fstypes" ]; then
+		_md_fstypes="_undefined_"
 	fi
+	_md_fsopts=$(md_native_fsopts)		# XXX
 	resp=""		# force one iteration
 	while [ -z "${resp}" ]; do
 		echo -n "Which filesystem type? [ffs] "
@@ -1080,13 +1084,19 @@ __mount_a_disk_2
 				_fstype=$resp
 				_fsopts="ro"
 				;;
-			$_md_fstype)
-				_fstype=$resp
-				_fsopts=$_md_fsopts
-				;;
 			*)
-				echo "Invalid response: $resp"
-				resp=""		# force loop to repeat
+				_fstype=$resp
+				resp=""
+				for _md_fstype in ${_md_fstypes}; do
+					if [ "$_fstype" = "$_md_fstype" ]; then
+						resp=$_fstype
+						_fsopts=$_md_fsopts
+					fi
+				done
+				if [ -z "$resp" ]; then
+					echo "Invalid response: $_fstype"
+					_fstype=""
+				fi
 				;;
 		esac
 	done
