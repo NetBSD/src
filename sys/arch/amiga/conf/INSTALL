@@ -1,11 +1,9 @@
--n # $
-NetBSD$
+# $NetBSD: INSTALL,v 1.147 2026/12/18 06:07:28 thorpej Exp $
 #
 # This file was automatically created.
 # Changes will be lost when make is run in this directory.
 #
--n # Created from: 
-# NetBSD: GENERIC.in,v 1.155 2026/12/18 05:37:59 thorpej Exp $
+# Created from: # NetBSD: GENERIC.in,v 1.155 2026/12/18 05:37:59 thorpej Exp $
 #
 ##
 # GENERIC machine description file
@@ -31,7 +29,7 @@ include "arch/amiga/conf/std.amiga"
 
 options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"GENERIC-$Revision: 1.146 $"
+#ident 		"GENERIC-$Revision: 1.147 $"
 
 makeoptions	COPTS="-Os"
 
