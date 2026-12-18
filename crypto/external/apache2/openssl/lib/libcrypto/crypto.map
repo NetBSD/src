@@ -5911,5 +5911,24 @@ OPENSSL_3.5.0 {
         i2d_OSSL_TIME_SPEC_TIME;
         i2d_OSSL_TIME_SPEC_WEEKS;
         i2d_OSSL_TIME_SPEC_X_DAY_OF;
-    local: *;
 } OPENSSL_3.4.0;
+OPENSSL_3.5.10 {
+    global:
+	ossl_rbt_insert;
+	ossl_rbt_remove;
+	ossl_rbt_find;
+	ossl_rbt_nfind;
+	ossl_rbt_root;
+	ossl_rbt_min;
+	ossl_rbt_max;
+	ossl_rbt_next;
+	ossl_rbt_prev;
+	ossl_rbt_left;
+	ossl_rbt_right;
+	ossl_rbt_parent;
+	ossl_rbt_set_left;
+	ossl_rbt_set_right;
+	ossl_rbt_set_parent;
+	ossl_rbt_init_rbe;
+    local: *;
+} OPENSSL_3.5.0;
