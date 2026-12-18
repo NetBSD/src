@@ -1,4 +1,4 @@
-/*	$NetBSD: sys_memfd.c,v 1.13 2025/11/15 19:02:26 gutteridge Exp $	*/
+/*	$NetBSD: sys_memfd.c,v 1.14 2026/12/18 22:28:13 christos Exp $	*/
 
 /*-
  * Copyright (c) 2023 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sys_memfd.c,v 1.13 2025/11/15 19:02:26 gutteridge Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sys_memfd.c,v 1.14 2026/12/18 22:28:13 christos Exp $");
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -337,6 +337,7 @@ memfd_mmap(file_t *fp, off_t *offp, size_t size, int prot, int *flagsp,
 {
 	struct memfd *mfd = fp->f_memfd;
 	int error = 0;
+	size_t maxoff;
 
 	/* uvm_mmap guarantees page-aligned offset and size.  */
 	KASSERT(*offp == round_page(*offp));
@@ -349,7 +350,9 @@ memfd_mmap(file_t *fp, off_t *offp, size_t size, int prot, int *flagsp,
 		error = EINVAL;
 		goto leave;
 	}
-	if (*offp + size > mfd->mfd_size) {
+
+	maxoff = round_page(mfd->mfd_size);
+	if (*offp > maxoff || size > maxoff - *offp) {
 		error = EINVAL;
 		goto leave;
 	}
@@ -358,6 +361,12 @@ memfd_mmap(file_t *fp, off_t *offp, size_t size, int prot, int *flagsp,
 	    (prot & VM_PROT_WRITE) && (*flagsp & MAP_PRIVATE) == 0) {
 		error = EPERM;
 		goto leave;
+	}
+
+	/* Zero fill end of partial page */
+	if (mfd->mfd_size > *offp && size > mfd->mfd_size - *offp) {
+		ubc_zerorange(mfd->mfd_uobj, mfd->mfd_size,
+		    *offp + size - mfd->mfd_size, 0);
 	}
 
 	uao_reference(fp->f_memfd->mfd_uobj);
