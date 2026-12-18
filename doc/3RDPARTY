@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2290 2026/12/18 14:18:46 wiz Exp $
+#	$NetBSD: 3RDPARTY,v 1.2291 2026/12/18 20:04:13 christos Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -572,12 +572,12 @@ Only double-precision addressed at this time.
 
 
 Package:	heimdal
-Version:	7.8.0
+Version:	7.9.0
 Current Vers:	7.8.0
 Maintainer:	Heimdal <heimdal@h5l.org>
 Archive Site:	https://github.com/heimdal/heimdal/releases/
 Home Page:	http://www.h5l.org/
-Date:		2023-06-19
+Date:		2026-12-18
 Mailing List:	heimdal-discuss@sics.se
 Responsible:	joda, lha
 License:	BSD
