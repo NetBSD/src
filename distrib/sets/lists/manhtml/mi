@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.69 2026/11/18 18:04:26 brad Exp $
+# $NetBSD: mi,v 1.70 2026/12/18 03:45:19 thorpej Exp $
 #
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 #
@@ -2673,6 +2673,7 @@
 ./usr/share/man/html8/mount.html		man-sysutil-htmlman	html
 ./usr/share/man/html8/mount_9p.html		man-puffs-htmlman	html
 ./usr/share/man/html8/mount_ados.html		man-adosfs-htmlman	adosfs,html
+./usr/share/man/html8/mount_amigapfs.html	man-amigapfs-htmlman	amigapfs,html
 ./usr/share/man/html8/mount_autofs.html		man-sysutil-htmlman	autofs,html
 ./usr/share/man/html8/mount_cd9660.html		man-sysutil-htmlman	cd9660fs,html
 ./usr/share/man/html8/mount_chfs.html		man-sysutil-htmlman	chfs,html

@@ -1,4 +1,4 @@
-/*	$NetBSD: mount.h,v 1.241 2023/04/22 14:30:54 hannken Exp $	*/
+/*	$NetBSD: mount.h,v 1.242 2026/12/18 03:45:20 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1989, 1991, 1993
@@ -81,6 +81,7 @@
 #define	MOUNT_CD9660	"cd9660"	/* ISO9660 (aka CDROM) Filesystem */
 #define	MOUNT_UNION	"union"		/* Union (translucent) Filesystem */
 #define	MOUNT_ADOSFS	"adosfs"	/* AmigaDOS Filesystem */
+#define	MOUNT_AMIGAPFS	"amigapfs"	/* Amiga Professional File System */
 #define	MOUNT_EXT2FS	"ext2fs"	/* Second Extended Filesystem */
 #define	MOUNT_CFS	"coda"		/* Coda Filesystem */
 #define	MOUNT_CODA	MOUNT_CFS	/* Coda Filesystem */

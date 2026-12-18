@@ -1,4 +1,4 @@
-#	$NetBSD: files,v 1.1325 2026/10/16 17:48:55 riastradh Exp $
+#	$NetBSD: files,v 1.1326 2026/12/18 03:45:20 thorpej Exp $
 #	@(#)files.newconf	7.5 (Berkeley) 5/10/93
 
 version 	20171118
@@ -1576,6 +1576,7 @@ include "dev/vmt/files.vmt"
 #
 include "coda/files.coda"
 include "fs/adosfs/files.adosfs"
+include "fs/amigapfs/files.amigapfs"
 include "fs/cd9660/files.cd9660"
 include "fs/efs/files.efs"
 include "fs/filecorefs/files.filecorefs"

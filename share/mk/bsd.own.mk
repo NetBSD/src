@@ -1,4 +1,4 @@
-#      $NetBSD: bsd.own.mk,v 1.1493 2026/11/02 23:47:33 thorpej Exp $
+#      $NetBSD: bsd.own.mk,v 1.1494 2026/12/18 03:45:19 thorpej Exp $
 
 # This needs to be before bsd.init.mk
 .if defined(BSD_MK_COMPAT_FILE)
@@ -1287,6 +1287,7 @@ MKSTATICPIE?=	no
 #
 _MKVARS.yes= \
 	MKADOSFS \
+	MKAMIGAPFS \
 	MKARGON2 \
 	MKATF \
 	MKAUDIO \
@@ -1378,6 +1379,7 @@ _MKVARS.yes= \
 # features accordingly.
 #
 MKADOSFS.m68000?=	no
+MKAMIGAPFS.m68000?=	no
 MKAUDIO.m68000?=	no
 MKAUTOFS.m68000?=	no
 MKBIND.m68000?=		no

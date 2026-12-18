@@ -1,4 +1,4 @@
-/*	$NetBSD: printlabel.c,v 1.16 2011/01/06 21:39:01 apb Exp $	*/
+/*	$NetBSD: printlabel.c,v 1.17 2026/12/18 03:45:19 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1987, 1993
@@ -38,7 +38,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: printlabel.c,v 1.16 2011/01/06 21:39:01 apb Exp $");
+__RCSID("$NetBSD: printlabel.c,v 1.17 2026/12/18 03:45:19 thorpej Exp $");
 #endif	/* not lint */
 
 #include <sys/param.h>
@@ -147,6 +147,7 @@ showpartition(FILE *f, struct disklabel *lp, int i, int ctsformat)
 	case FS_BSDFFS:
 	case FS_ADOS:
 	case FS_APPLEUFS:
+	case FS_AMIGAPFS:
 		(void)fprintf(f, "  %5" PRIu32 " %5" PRIu64 " %5" PRIu16 " ",
 		    pp->p_fsize, (uint64_t)pp->p_fsize * pp->p_frag, pp->p_cpg);
 		break;

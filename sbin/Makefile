@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.146 2026/08/01 20:48:03 thorpej Exp $
+#	$NetBSD: Makefile,v 1.147 2026/12/18 03:45:19 thorpej Exp $
 #	@(#)Makefile	8.5 (Berkeley) 3/31/94
 
 # Not ported: XNSrouted enpload scsiformat startslip
@@ -30,6 +30,10 @@ SUBDIR+= newfs fsck_ffs fsdb dump restore clri tunefs resize_ffs mount_ffs \
 
 .if (${MKADOSFS} != "no")
 SUBDIR+= mount_ados
+.endif
+
+.if (${MKAMIGAPFS} != "no")
+SUBDIR+= mount_amigapfs
 .endif
 
 .if (${MKAUTOFS} != "no")

@@ -1,4 +1,4 @@
-/*	$NetBSD: disklabel_rdb.h,v 1.5 2021/02/20 09:51:20 rin Exp $	*/
+/*	$NetBSD: disklabel_rdb.h,v 1.6 2026/12/18 03:45:20 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -210,6 +210,8 @@ struct lsegblock {
 #define DOST_RAID	0x52414900	/* 'RAID' Raidframe partition */
 #define DOST_MSD	0x4d534400	/* 'MSDx' MSDOS partition */
 #define DOST_SFS	0x53465300	/* 'SFSx' Smart fs partition */
+#define DOST_PDS	0x50445300	/* 'PDSx' Professional File System */
+#define DOST_PFS	0x50465300	/* 'PFSx' Professional File System */
 
 struct adostype {
 	uint8_t archtype;	/* see ADT_xxx below */
@@ -227,6 +229,7 @@ struct adostype {
 #define ADT_RAID	7
 #define ADT_MSD		8
 #define ADT_SFS		9
+#define ADT_AMIGAPFS	10
 
 #define ISFSARCH_NETBSD(adt) \
 	((adt).archtype >= ADT_NETBSDROOT && (adt).archtype <= ADT_NETBSDUSER)

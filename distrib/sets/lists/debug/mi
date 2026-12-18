@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.528 2026/12/15 01:04:00 riastradh Exp $
+# $NetBSD: mi,v 1.529 2026/12/18 03:45:19 thorpej Exp $
 #
 ./etc/mtree/set.debug                           comp-sys-root
 ./usr/lib					comp-sys-usr		compatdir
@@ -383,6 +383,7 @@
 ./usr/libdata/debug/sbin/modunload.debug	comp-sysutil-debug	debug
 ./usr/libdata/debug/sbin/mount.debug		comp-sysutil-debug	debug
 ./usr/libdata/debug/sbin/mount_ados.debug	comp-adosfs-debug	adosfs,debug
+./usr/libdata/debug/sbin/mount_amigapfs.debug	comp-amigapfs-debug	amigapfs,debug
 ./usr/libdata/debug/sbin/mount_autofs.debug	comp-sysutil-debug	autofs,debug
 ./usr/libdata/debug/sbin/mount_cd9660.debug	comp-sysutil-debug	cd9660fs,debug
 ./usr/libdata/debug/sbin/mount_chfs.debug	comp-sysutil-debug	chfs,debug

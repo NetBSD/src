@@ -1,0 +1,8 @@
+#	$NetBSD: files.amigapfs,v 1.1 2026/12/18 03:45:20 thorpej Exp $
+
+deffs	AMIGAPFS
+
+define	amigapfs: vfs
+file	fs/amigapfs/amigapfs_meta.c	amigapfs
+file	fs/amigapfs/amigapfs_vfsops.c	amigapfs
+file	fs/amigapfs/amigapfs_vnops.c	amigapfs

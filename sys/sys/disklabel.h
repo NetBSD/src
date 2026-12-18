@@ -1,4 +1,4 @@
-/*	$NetBSD: disklabel.h,v 1.130 2026/08/09 16:10:00 thorpej Exp $	*/
+/*	$NetBSD: disklabel.h,v 1.131 2026/12/18 03:45:20 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1987, 1988, 1993
@@ -387,7 +387,8 @@ x(MINIXFS3,29, "MINIX FSv3", NULL,   NULL)    /* MINIX file system v3 */ \
 x(VMKCORE, 30, "VMware vmkcore", NULL, NULL)  /* VMware vmkcore */ \
 x(VMFS,    31, "VMware VMFS", NULL,  NULL)    /* VMware VMFS */ \
 x(VMWRESV, 32, "VMware Reserved", NULL, NULL) /* VMware reserved */ \
-x(ZFS,     33, "ZFS",        NULL,   "zfs")   /* ZFS */
+x(ZFS,     33, "ZFS",        NULL,   "zfs")   /* ZFS */ \
+x(AMIGAPFS,34, "Amiga PFS",  NULL, "amigapfs")/* Amiga Professional File Sys */
 
 
 #ifndef _LOCORE

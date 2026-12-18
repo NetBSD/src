@@ -1,4 +1,4 @@
-/*	$NetBSD: disksubr.c,v 1.72 2022/07/05 19:31:04 andvar Exp $	*/
+/*	$NetBSD: disksubr.c,v 1.73 2026/12/18 03:45:19 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1982, 1986, 1988 Regents of the University of California.
@@ -66,7 +66,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: disksubr.c,v 1.72 2022/07/05 19:31:04 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: disksubr.c,v 1.73 2026/12/18 03:45:19 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -372,6 +372,7 @@ readdisklabel(dev_t dev, void (*strat)(struct buf *), struct disklabel *lp, stru
 		case ADT_AMIX:
 		case ADT_EXT2:
 		case ADT_RAID:
+		case ADT_AMIGAPFS:
 		case ADT_UNKNOWN:
 			pp = &lp->d_partitions[lp->d_npartitions];
 			break;
@@ -436,7 +437,8 @@ readdisklabel(dev_t dev, void (*strat)(struct buf *), struct disklabel *lp, stru
 		    * pbp->e.numheads
 		    * ((pbp->e.sizeblock << 2) / lp->d_secsize);
 		pp->p_fstype = adt.fstype;
-		if (adt.archtype == ADT_AMIGADOS) {
+		if (adt.archtype == ADT_AMIGADOS ||
+		    adt.archtype == ADT_AMIGAPFS) {
 			/*
 			 * Save reserved blocks at begin in cpg and
 			 *  adjust size by reserved blocks at end
@@ -621,6 +623,15 @@ getadostype(u_long dostype)
 	case DOST_RAID:
 		adt.archtype = ADT_RAID;
 		adt.fstype = FS_RAID;
+		return(adt);
+
+	case DOST_PDS:
+	case DOST_PFS:
+		adt.archtype = ADT_AMIGAPFS;
+                if (b1 > 3)
+			adt.fstype = FS_UNUSED;
+		else
+			adt.fstype = FS_AMIGAPFS;
 		return(adt);
 
 	default:

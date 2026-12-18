@@ -1,4 +1,4 @@
-/*	$NetBSD: disk.h,v 1.79 2025/04/13 14:01:00 jakllsch Exp $	*/
+/*	$NetBSD: disk.h,v 1.80 2026/12/18 03:45:20 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 2004 The NetBSD Foundation, Inc.
@@ -212,6 +212,7 @@ struct dkwedge_list {
 #define	DKW_PTYPE_VMFS		"vmfs"
 #define	DKW_PTYPE_VMWRESV	"vmwresv"
 #define	DKW_PTYPE_ZFS		"zfs"
+#define	DKW_PTYPE_AMIGAPFS	"amigapfs"
 
 /*
  * Ensure each symbol used in FSTYPE_DEFN in <sys/disklabel.h>
