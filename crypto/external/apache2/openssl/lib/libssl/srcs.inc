@@ -1,6 +1,7 @@
 .include "crypto.inc"
 .include "hashtable.inc"
 .include "quic.inc"
+.include "rbtree.inc"
 .include "rio.inc"
 .include "siphash.inc"
 .include "ssl.inc"
