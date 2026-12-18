@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2289 2026/12/17 21:55:19 christos Exp $
+#	$NetBSD: 3RDPARTY,v 1.2290 2026/12/18 14:18:46 wiz Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -82,11 +82,11 @@ Update date of release in external/bsd/am-utils/man/Makefile (two places).
 
 Package:	Automated Testing Framework (ATF)
 Version:	0.20
-Current Vers:	0.27.0
+Current Vers:	0.27.1
 Maintainer:	The FreeBSD Foundation
 Archive site:	https://github.com/freebsd/atf/releases
 Home page:	https://github.com/freebsd/atf
-Date:		2026-12-13
+Date:		2026-12-18
 Responsible:	-
 License:	The NetBSD Foundation's license (BSD 2-clause)
 Location:	external/bsd/atf/dist
@@ -691,11 +691,11 @@ among KAME/*BSD, *BSD-current and recent *BSD releases.
 
 Package:	kyua-atf-compat
 Version:	0.1
-Current Vers:	0.15.2
+Current Vers:	0.16.0
 Maintainer:	The FreeBSD Foundation
 Archive site:	https://github.com/freebsd/kyua/releases
 Home page:	https://github.com/freebsd/kyua
-Date:		2026-12-13
+Date:		2026-12-18
 Responsible:	-
 License:	BSD 3-clause
 Location:	external/bsd/kyua-atf-compat/dist
@@ -706,11 +706,11 @@ directory.
 
 Package:	kyua-cli
 Version:	0.7
-Current Vers:	0.15.2
+Current Vers:	0.16.0
 Maintainer:	The FreeBSD Foundation
 Archive site:	https://github.com/freebsd/kyua/releases
 Home page:	https://github.com/freebsd/kyua
-Date:		2026-12-13
+Date:		2026-12-18
 Responsible:	-
 License:	BSD 3-clause
 Location:	external/bsd/kyua-cli/dist
@@ -720,11 +720,11 @@ Use external/bsd/kyua-cli/prepare-import.sh to regenerate the dist/ directory.
 
 Package:	kyua-testers
 Version:	0.1
-Current Vers:	0.15.2
+Current Vers:	0.16.0
 Maintainer:	The FreeBSD Foundation
 Archive site:	https://github.com/freebsd/kyua/releases
 Home page:	https://github.com/freebsd/kyua
-Date:		2026-12-13
+Date:		2026-12-18
 Responsible:	-
 License:	BSD 3-clause
 Location:	external/bsd/kyua-testers/dist
