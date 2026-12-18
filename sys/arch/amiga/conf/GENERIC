@@ -1,9 +1,11 @@
-# $NetBSD: GENERIC,v 1.342 2026/12/08 05:01:35 thorpej Exp $
+-n # $
+NetBSD$
 #
 # This file was automatically created.
 # Changes will be lost when make is run in this directory.
 #
-# Created from: # NetBSD: GENERIC.in,v 1.150 2022/08/07 02:52:23 simonb Exp $
+-n # Created from: 
+# NetBSD: GENERIC.in,v 1.155 2026/12/18 05:37:59 thorpej Exp $
 #
 ##
 # GENERIC machine description file
@@ -29,7 +31,7 @@ include "arch/amiga/conf/std.amiga"
 
 options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"GENERIC-$Revision: 1.342 $"
+#ident 		"GENERIC-$Revision: 1.343 $"
 
 makeoptions	COPTS="-O2 -fno-reorder-blocks"
 
@@ -96,6 +98,7 @@ file-system 	MFS		# Memory based filesystem
 
 file-system 	NFS		# Network File System client side code
 file-system 	ADOSFS		# AmigaDOS file system
+file-system 	AMIGAPFS	# Amiga Professional File System
 file-system 	CD9660		# ISO 9660 + Rock Ridge filesystem
 file-system 	MSDOSFS		# MS-DOS filesystem
 
@@ -593,7 +596,6 @@ options 	RAID_AUTOCONFIG		# auto-configuration of RAID components
 pseudo-device	ksyms			# /dev/ksyms (kernel symbols)
 pseudo-device   bcsp                    # BlueCore Serial Protocol
 pseudo-device   btuart                  # Bluetooth HCI UART (H4)
-pseudo-device 	swwdog			# software watchdog timer -- swwdog(4)
 
 # Veriexec
 include "dev/veriexec.config"

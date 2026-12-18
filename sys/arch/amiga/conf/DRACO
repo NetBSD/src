@@ -1,9 +1,11 @@
-# $NetBSD: DRACO,v 1.204 2026/11/02 13:04:42 thorpej Exp $
+-n # $
+NetBSD$
 #
 # This file was automatically created.
 # Changes will be lost when make is run in this directory.
 #
-# Created from: # NetBSD: GENERIC.in,v 1.149 2022/05/29 10:43:19 andvar Exp $
+-n # Created from: 
+# NetBSD: GENERIC.in,v 1.155 2026/12/18 05:37:59 thorpej Exp $
 #
 ##
 # GENERIC machine description file
@@ -29,7 +31,7 @@ include "arch/amiga/conf/std.amiga"
 
 options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"GENERIC-$Revision: 1.204 $"
+#ident 		"GENERIC-$Revision: 1.205 $"
 
 makeoptions	COPTS="-O2 -fno-reorder-blocks"
 
@@ -85,6 +87,7 @@ file-system 	MFS		# Memory based filesystem
 
 file-system 	NFS		# Network File System client side code
 file-system 	ADOSFS		# AmigaDOS file system
+file-system 	AMIGAPFS	# Amiga Professional File System
 file-system 	CD9660		# ISO 9660 + Rock Ridge filesystem
 file-system 	MSDOSFS		# MS-DOS filesystem
 
@@ -100,16 +103,18 @@ file-system	PTYFS		# /dev/pts/N support
 file-system	TMPFS		# Efficient memory file-system
 #file-system	UDF		# experimental - OSTA UDF CD/DVD file-system
 
-# File system options
+# Filesystem options
+
 #options 	FFS_EI		# FFS Endian Independent support
+options 	WAPBL		# File system journaling support
+
 #options 	FFS_NO_SNAPSHOT	# No FFS snapshot support
 options 	QUOTA		# legacy UFS quotas
 options 	QUOTA2		# new, in-filesystem UFS quotas
-#options 	UFS_DIRHASH	# UFS Large Directory Hashing
+options 	UFS_DIRHASH	# UFS Large Directory Hashing
 options 	UFS_EXTATTR	# Extended attribute support for UFS1
-options 	WAPBL		# File system journaling support
-#options 	LFS_DIRHASH	# LFS version of UFS_DIRHASH - experimental
 options 	NFSSERVER	# Network File System server
+
 
 #
 # Compatibility options for various existing systems
@@ -345,3 +350,6 @@ pseudo-device	ksyms			# /dev/ksyms (kernel symbols)
 include "dev/veriexec.config"
 
 config	netbsd root on ? type ?
+
+# Pull in optional local configuration - always at end
+cinclude	"arch/amiga/conf/GENERIC.local"
