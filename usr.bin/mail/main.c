@@ -1,4 +1,4 @@
-/*	$NetBSD: main.c,v 1.32 2025/07/09 16:59:54 rillig Exp $	*/
+/*	$NetBSD: main.c,v 1.33 2026/12/18 21:37:37 kre Exp $	*/
 
 /*
  * Copyright (c) 1980, 1993
@@ -39,7 +39,7 @@ __COPYRIGHT("@(#) Copyright (c) 1980, 1993\
 #if 0
 static char sccsid[] = "@(#)main.c	8.2 (Berkeley) 4/20/95";
 #else
-__RCSID("$NetBSD: main.c,v 1.32 2025/07/09 16:59:54 rillig Exp $");
+__RCSID("$NetBSD: main.c,v 1.33 2026/12/18 21:37:37 kre Exp $");
 #endif
 #endif /* not lint */
 
@@ -76,14 +76,14 @@ usage(void)
 #ifdef MIME_SUPPORT
 	(void)fputs("\
 Usage: mail [-EiInv] [-r rcfile] [-s subject] [-a file] [-c cc-addr]\n\
-            [-b bcc-addr] to-addr ... [- sendmail-options ...]\n\
+            [-b bcc-addr] to-addr ... [-sendmail-options ...]\n\
        mail [-EiInNv] [-H[colon-modifier]] -f [name]\n\
        mail [-EiInNv] [-H[colon-modifier]] [-u user]\n",
 				stderr);
 #else /* MIME_SUPPORT */
 	(void)fputs("\
 Usage: mail [-EiInv] [-r rcfile] [-s subject] [-c cc-addr] [-b bcc-addr]\n\
-            to-addr ... [- sendmail-options ...]\n\
+            to-addr ... [-sendmail-options ...]\n\
        mail [-EiInNv] [-H[colon-modifier]] -f [name]\n\
        mail [-EiInNv] [-H[colon-modifier]] [-u user]\n",
 				stderr);
