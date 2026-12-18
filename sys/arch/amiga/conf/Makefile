@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.15 2019/05/26 22:53:22 sevan Exp $
+#	$NetBSD: Makefile,v 1.16 2026/12/18 06:06:47 thorpej Exp $
 
 #
 # Use this file to regenerate DRACO, GENERIC, INSTALL
@@ -15,13 +15,13 @@ INSTALL: __generate_config
 
 __generate_config: .USE GENERIC.in Makefile
 	@echo Generating ${.TARGET}...
-	@echo -n '# '$$ > ${.TARGET}
+	@printf '# '$$ > ${.TARGET}
 	@echo NetBSD$$ >> ${.TARGET}
 	@echo '#' >> ${.TARGET}
 	@echo '# This file was automatically created.' >> ${.TARGET}
 	@echo '# Changes will be lost when make is run in this directory.' >> ${.TARGET}
 	@echo '#' >> ${.TARGET}
-	@echo -n '# Created from: ' >> ${.TARGET}
+	@printf '# Created from: ' >> ${.TARGET}
 	${TOOL_SED} -e '1s/$$NetBSD/NetBSD/' GENERIC.in |\
 		m4 -P -DM4_Target=${.TARGET} >> ${.TARGET}
 
