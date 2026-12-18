@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.121 2026/11/28 01:35:36 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.122 2026/12/18 16:38:27 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -258,7 +258,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.121 2026/11/28 01:35:36 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.122 2026/12/18 16:38:27 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -1611,7 +1611,7 @@ pmap_atc_process_40(const struct pmap_atc *atc)
 		}
 	}
 #if defined(M68060)
-	if (cputype == M68060) {
+	if (cputype == CPU_68060) {
 		int which;
 
 		if (atc->atc_flags & ATC_F_SUPER) {
