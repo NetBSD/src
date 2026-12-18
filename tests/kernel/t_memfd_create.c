@@ -1,4 +1,4 @@
-/*	$NetBSD: t_memfd_create.c,v 1.7 2025/04/19 01:56:50 riastradh Exp $	*/
+/*	$NetBSD: t_memfd_create.c,v 1.8 2026/12/18 22:29:22 christos Exp $	*/
 
 /*-
  * Copyright (c) 2023 The NetBSD Foundation, Inc.
@@ -29,14 +29,16 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_memfd_create.c,v 1.7 2025/04/19 01:56:50 riastradh Exp $");
+__RCSID("$NetBSD: t_memfd_create.c,v 1.8 2026/12/18 22:29:22 christos Exp $");
 
 #include <sys/param.h>
 #include <sys/types.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <stdlib.h>
 
 #include <atf-c.h>
 
@@ -205,6 +207,95 @@ ATF_TC_BODY(mmap, tc)
 	    "mmap(NULL, %zu, 0x%x, 0x%x, %d, 0) failed: %s",
 	    rwbuf_size, PROT_READ|PROT_WRITE, MAP_SHARED, fd,
 	    strerror(errno));
+}
+
+ATF_TC(mmap_partial_page);
+ATF_TC_HEAD(mmap_partial_page, tc)
+{
+
+	atf_tc_set_md_var(tc, "descr",
+	    "Check that a memfd whose size is not a multiple of the page size"
+	    " can be mapped whole, its last page zero past the end (PR 57622)");
+}
+ATF_TC_BODY(mmap_partial_page, tc)
+{
+	const size_t pgsz = (size_t)sysconf(_SC_PAGESIZE);
+	const size_t sizes[] = { 1, pgsz / 2 + 7, pgsz + 1, 5 * pgsz - 3 };
+	size_t i, j;
+
+	for (i = 0; i < __arraycount(sizes); i++) {
+		const size_t size = sizes[i];
+		const size_t mapped = roundup(size, pgsz);
+		unsigned char *data, *addr;
+		int fd;
+
+		/*
+		 * A full page of non-zero bytes first, then shrunk to size:
+		 * what was past the new end must not show through.
+		 */
+		data = malloc(mapped);
+		ATF_REQUIRE(data != NULL);
+		memset(data, 0xa5, mapped);
+		RL(fd = memfd_create("", 0));
+		RL(write(fd, data, mapped));
+		RL(ftruncate(fd, size));
+
+		addr = mmap(NULL, size, PROT_READ|PROT_WRITE, MAP_SHARED, fd, 0);
+		ATF_REQUIRE_MSG(addr != MAP_FAILED,
+		    "mmap of a %zu-byte memfd failed: %s", size,
+		    strerror(errno));
+		ATF_REQUIRE_MSG(memcmp(addr, data, size) == 0,
+		    "a %zu-byte memfd maps to other contents", size);
+		for (j = size; j < mapped; j++) {
+			ATF_REQUIRE_MSG(addr[j] == 0,
+			    "a %zu-byte memfd: byte %zu past its end is 0x%x",
+			    size, j, addr[j]);
+		}
+
+		RL(munmap(addr, size));
+		RL(close(fd));
+		free(data);
+	}
+}
+
+ATF_TC(mmap_small);
+ATF_TC_HEAD(mmap_small, tc)
+{
+	atf_tc_set_md_var(tc, "descr",
+	    "Verify read/write, ftruncate, fstat coherency on < PAGE_SIZE");
+}
+
+ATF_TC_BODY(mmap_small, tc)
+{
+	const char msg[] = "small-memfd-test";
+	char buf[sizeof(msg)];
+	struct stat st;
+	void *addr;
+	int fd;
+
+	fd = memfd_create("rw_mmap", 0);
+	ATF_REQUIRE(fd >= 0);
+
+	ATF_REQUIRE_EQ(fstat(fd, &st), 0);
+	ATF_REQUIRE_EQ(st.st_size, 0);
+
+	ATF_REQUIRE_EQ(ftruncate(fd, (off_t)sizeof(msg)), 0);
+	ATF_REQUIRE_EQ(fstat(fd, &st), 0);
+	ATF_REQUIRE_EQ(st.st_size, (off_t)sizeof(msg));
+
+	addr = mmap(NULL, sizeof(msg), PROT_READ | PROT_WRITE, MAP_SHARED,
+	    fd, 0);
+	ATF_REQUIRE(addr != MAP_FAILED);
+
+	memcpy(addr, msg, sizeof(msg));
+	ATF_REQUIRE_EQ(msync(addr, sizeof(msg), MS_SYNC), 0);
+
+	memset(buf, 0, sizeof(buf));
+	ATF_REQUIRE_EQ(pread(fd, buf, sizeof(buf), 0), (ssize_t)sizeof(buf));
+	ATF_REQUIRE_EQ(memcmp(buf, msg, sizeof(msg)), 0);
+
+	ATF_REQUIRE_EQ(munmap(addr, sizeof(msg)), 0);
+	ATF_REQUIRE_EQ(close(fd), 0);
 }
 
 ATF_TC(create_no_sealing);
@@ -473,6 +564,82 @@ ATF_TC_BODY(seal_future_write_mmap, tc)
 	ATF_REQUIRE_ERRNO(EPERM, true);
 }
 
+static void
+drain_and_wait(pid_t pid, int expected_status)
+{
+	int status;
+
+	ATF_REQUIRE(waitpid(pid, &status, 0) == pid);
+	ATF_REQUIRE(WIFEXITED(status));
+	ATF_REQUIRE_EQ(WEXITSTATUS(status), expected_status);
+}
+
+ATF_TC(cloexec);
+ATF_TC_HEAD(cloexec, tc)
+{
+	atf_tc_set_md_var(tc, "descr",
+	    "Verify MFD_CLOEXEC sets FD_CLOEXEC and closes across exec");
+}
+
+ATF_TC_BODY(cloexec, tc)
+{
+	char fdbuf[32];
+	pid_t pid;
+	int fd, flags;
+
+	fd = memfd_create("cloexec_test", MFD_CLOEXEC);
+	ATF_REQUIRE(fd >= 0);
+
+	flags = fcntl(fd, F_GETFD);
+	ATF_REQUIRE(flags >= 0);
+	ATF_REQUIRE((flags & FD_CLOEXEC) != 0);
+
+	snprintf(fdbuf, sizeof(fdbuf), "%d", fd);
+
+	pid = fork();
+	ATF_REQUIRE(pid >= 0);
+	if (pid == 0) {
+		execl("/bin/sh", "sh", "-c",
+		    "eval \"export fd=$1\"; (exec 0<&$fd) 2>/dev/null "
+		    "&& exit 1 || exit 0",
+		    "sh", fdbuf, (char *)NULL);
+		_exit(127);
+	}
+
+	drain_and_wait(pid, 0);
+	ATF_REQUIRE_EQ(close(fd), 0);
+}
+
+ATF_TC(clofork);
+ATF_TC_HEAD(clofork, tc)
+{
+	atf_tc_set_md_var(tc, "descr",
+	    "Verify MFD_CLOFORK closes descriptor in forked child");
+}
+
+ATF_TC_BODY(clofork, tc)
+{
+	pid_t pid;
+	int fd;
+
+	fd = memfd_create("clofork_test", MFD_CLOFORK);
+	ATF_REQUIRE(fd >= 0);
+
+	pid = fork();
+	ATF_REQUIRE(pid >= 0);
+	if (pid == 0) {
+		errno = 0;
+		if (fcntl(fd, F_GETFD) == -1 && errno == EBADF)
+			_exit(0);
+		_exit(1);
+	}
+
+	drain_and_wait(pid, 0);
+	/* Parent descriptor must remain open. */
+	ATF_REQUIRE(fcntl(fd, F_GETFD) >= 0);
+	ATF_REQUIRE_EQ(close(fd), 0);
+}
+
 
 ATF_TP_ADD_TCS(tp)
 {
@@ -481,6 +648,8 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, read_write);
 	ATF_TP_ADD_TC(tp, truncate);
 	ATF_TP_ADD_TC(tp, mmap);
+	ATF_TP_ADD_TC(tp, mmap_partial_page);
+	ATF_TP_ADD_TC(tp, mmap_small);
 	ATF_TP_ADD_TC(tp, create_no_sealing);
 	ATF_TP_ADD_TC(tp, seal_seal);
 	ATF_TP_ADD_TC(tp, seal_shrink);
@@ -489,6 +658,8 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, seal_write_mmap);
 	ATF_TP_ADD_TC(tp, seal_future_write);
 	ATF_TP_ADD_TC(tp, seal_future_write_mmap);
+	ATF_TP_ADD_TC(tp, clofork);
+	ATF_TP_ADD_TC(tp, cloexec);
 
 	return atf_no_error();
 }
