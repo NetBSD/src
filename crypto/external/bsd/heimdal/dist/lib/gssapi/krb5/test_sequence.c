@@ -1,4 +1,4 @@
-/*	$NetBSD: test_sequence.c,v 1.1.1.1 2011/04/13 18:14:46 elric Exp $	*/
+/*	$NetBSD: test_sequence.c,v 1.1.1.2 2026/12/18 19:46:42 christos Exp $	*/
 
 /*
  * Copyright (c) 2003 Kungliga Tekniska Högskolan
@@ -70,7 +70,7 @@ OM_uint32 pattern6[] = {
     50, 51, 52, 53, 54, 55, 56, 57, 58, 59
 };
 
-/* dont start at 0 */
+/* don't start at 0 */
 OM_uint32 pattern7[] = {
     11, 12, 13
 };

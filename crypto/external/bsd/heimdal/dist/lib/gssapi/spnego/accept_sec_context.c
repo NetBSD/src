@@ -1,4 +1,4 @@
-/*	$NetBSD: accept_sec_context.c,v 1.1.1.4 2023/06/19 21:33:13 christos Exp $	*/
+/*	$NetBSD: accept_sec_context.c,v 1.1.1.5 2026/12/18 19:46:42 christos Exp $	*/
 
 /*
  * Copyright (c) 1997 - 2006 Kungliga Tekniska Högskolan
@@ -784,8 +784,23 @@ acceptor_continue
 	    }
 	    if (ret == GSS_S_COMPLETE)
 		ctx->open = 1;
-	} else
+	} else if (ctx->open) {
+	    /* Mechanism already complete; this token carries only a MIC */
 	    ret = GSS_S_COMPLETE;
+	} else {
+	    /*
+	     * A negTokenResp without a responseToken cannot complete a
+	     * mechanism that has not completed.  Treating it as complete
+	     * would return GSS_S_COMPLETE with no mechanism context, no
+	     * source name, and no channel binding or MIC verification
+	     * (GHSA-3pcr-c632-6c5r).
+	     */
+	    free_NegotiationToken(&nt);
+	    send_reject(minor_status, output_token);
+	    HEIMDAL_MUTEX_unlock(&ctx->ctx_id_mutex);
+	    *minor_status = 0;
+	    return GSS_S_DEFECTIVE_TOKEN;
+	}
 
 	ret2 = _gss_spnego_require_mechlist_mic(minor_status,
 						ctx,

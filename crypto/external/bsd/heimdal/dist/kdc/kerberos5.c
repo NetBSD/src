@@ -1,4 +1,4 @@
-/*	$NetBSD: kerberos5.c,v 1.1.1.6 2023/06/19 21:37:07 christos Exp $	*/
+/*	$NetBSD: kerberos5.c,v 1.1.1.7 2026/12/18 19:46:40 christos Exp $	*/
 
 /*
  * Copyright (c) 1997-2007 Kungliga Tekniska Högskolan
@@ -856,6 +856,7 @@ _kdc_encode_reply(krb5_context context,
 		  krb5_enctype etype,
 		  int skvno, const EncryptionKey *skey,
 		  int ckvno, const EncryptionKey *reply_key,
+                  krb5_keyblock *strengthen_key,
 		  int rk_is_subkey,
 		  const char **e_text,
 		  krb5_data *reply)
@@ -903,7 +904,6 @@ _kdc_encode_reply(krb5_context context,
 
     if (armor_crypto) {
 	krb5_data data;
-	krb5_keyblock *strengthen_key = NULL;
 	KrbFastFinished finished;
 
 	kdc_log(context, config, 0, "FAST armor protection");
@@ -1683,6 +1683,7 @@ _kdc_as_rep(kdc_request_t r,
     krb5_error_code ret = 0;
     Key *skey;
     int found_pa = 0;
+    krb5_preauthtype pa_used = KRB5_PADATA_NONE;
     int i, flags = HDB_F_FOR_AS_REQ;
     METHOD_DATA error_method;
     const PA_DATA *pa;
@@ -1868,6 +1869,7 @@ _kdc_as_rep(kdc_request_t r,
 			"%s pre-authentication succeeded -- %s",
 			pat[n].name, r->client_name);
 		found_pa = 1;
+                pa_used = pat[n].type;
 		r->et.flags.pre_authent = 1;
 	    }
 	}
@@ -2275,11 +2277,46 @@ _kdc_as_rep(kdc_request_t r,
      *
      */
 
+    if (r->armor_crypto) {
+        krb5_boolean quirk;
+        krb5_keyblock strengthened_reply_key;
+        const char *realm = krb5_principal_get_realm(context, r->client_princ);
+
+        quirk = krb5_config_get_bool_default(context, NULL, TRUE, "kdc",
+                                             "fast_7_8_client_compat",
+                                             NULL);
+        quirk = krb5_config_get_bool_default(context, NULL, quirk,
+                                             "kdc", realm,
+                                             "fast_7_8_client_compat",
+                                             NULL);
+        quirk = quirk &&
+                (pa_used == KRB5_PADATA_NONE ||
+                 pa_used == KRB5_PADATA_ENC_TIMESTAMP ||
+                 pa_used == KRB5_PADATA_PK_AS_REQ ||
+                 pa_used == KRB5_PADATA_PK_AS_REQ_WIN);
+        if (!quirk) {
+            ret = krb5_generate_random_keyblock(context, r->reply_key.keytype,
+                                                &r->strengthen_key);
+            if (ret)
+                goto out;
+            ret = _krb5_fast_cf2(context, &r->strengthen_key, "strengthenkey",
+                                 &r->reply_key, "replykey",
+                                 &strengthened_reply_key, NULL);
+            if (ret)
+                goto out;
+            krb5_free_keyblock_contents(context, &r->reply_key);
+            r->reply_key = strengthened_reply_key;
+        }
+    }
+
     ret = _kdc_encode_reply(context, config,
 			    r->armor_crypto, req->req_body.nonce,
 			    &rep, &r->et, &r->ek, setype, r->server->entry.kvno,
 			    &skey->key, r->client->entry.kvno,
-			    &r->reply_key, 0, &r->e_text, reply);
+                            &r->reply_key,
+                            r->strengthen_key.keytype != KRB5_ENCTYPE_NULL ?
+                            &r->strengthen_key : NULL,
+                            0, &r->e_text, reply);
     if (ret)
 	goto out;
 
@@ -2348,6 +2385,7 @@ out2:
 	r->armor_crypto = NULL;
     }
     krb5_free_keyblock_contents(r->context, &r->reply_key);
+    krb5_free_keyblock_contents(r->context, &r->strengthen_key);
     krb5_free_keyblock_contents(r->context, &r->session_key);
     return ret;
 }

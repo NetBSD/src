@@ -1,4 +1,4 @@
-/*	$NetBSD: crypto.c,v 1.1.1.5 2023/06/19 21:37:14 christos Exp $	*/
+/*	$NetBSD: crypto.c,v 1.1.1.6 2026/12/18 19:46:47 christos Exp $	*/
 
 /*
  * Copyright (c) 2004 - 2016 Kungliga Tekniska Högskolan
@@ -2168,7 +2168,7 @@ hx509_crypto_decrypt(hx509_crypto crypto,
 	(crypto->flags & ALLOW_WEAK) == 0)
 	return HX509_CRYPTO_ALGORITHM_BEST_BEFORE;
 
-    if (ivec && EVP_CIPHER_iv_length(crypto->c) < (int)ivec->length)
+    if (ivec && (size_t)EVP_CIPHER_iv_length(crypto->c) != ivec->length)
 	return HX509_CRYPTO_INTERNAL_ERROR;
 
     if (crypto->key.data == NULL)

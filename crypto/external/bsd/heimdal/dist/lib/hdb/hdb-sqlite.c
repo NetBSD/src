@@ -1,4 +1,4 @@
-/*	$NetBSD: hdb-sqlite.c,v 1.1.1.4 2019/12/15 22:45:41 christos Exp $	*/
+/*	$NetBSD: hdb-sqlite.c,v 1.1.1.5 2026/12/18 19:46:41 christos Exp $	*/
 
 /*
  * Copyright (c) 2009 Kungliga Tekniska Högskolan
@@ -406,6 +406,7 @@ static krb5_error_code
 hdb_sqlite_make_database(krb5_context context, HDB *db, const char *filename)
 {
     int ret;
+    int fd;
     int created_file = 0;
     hdb_sqlite_db *hsdb = (hdb_sqlite_db *) db->hdb_db;
 
@@ -415,10 +416,16 @@ hdb_sqlite_make_database(krb5_context context, HDB *db, const char *filename)
 
     ret = hdb_sqlite_open_database(context, db, 0);
     if (ret) {
-        ret = hdb_sqlite_open_database(context, db, SQLITE_OPEN_CREATE);
-        if (ret) goto out;
-
+        fd = open(hsdb->db_file, O_RDWR | O_CREAT | O_EXCL, 0600);
+        if (fd < 0) {
+            ret = errno;
+            goto out;
+        }
+        close(fd);
         created_file = 1;
+
+        ret = hdb_sqlite_open_database(context, db, 0);
+        if (ret) goto out;
 
         hdb_sqlite_exec_stmt(context, hsdb,
                              "PRAGMA main.page_size = 8192",

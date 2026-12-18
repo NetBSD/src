@@ -1,4 +1,4 @@
-/*	$NetBSD: changepw.c,v 1.1.1.4 2019/12/15 22:45:43 christos Exp $	*/
+/*	$NetBSD: changepw.c,v 1.1.1.5 2026/12/18 19:46:52 christos Exp $	*/
 
 /*
  * Copyright (c) 1997 - 2005 Kungliga Tekniska Högskolan
@@ -351,7 +351,7 @@ process_reply (krb5_context context,
 	if (ret)
 	    return ret;
 
-	if (error.e_data->length < 2) {
+	if (error.e_data == NULL || error.e_data->length < 2) {
 	    str2data(result_string, "server %s sent too short "
 		     "e_data to print anything usable", host);
 	    free_KRB_ERROR(&error);
@@ -442,7 +442,7 @@ process_reply (krb5_context context,
 	if (ret) {
 	    return ret;
 	}
-	if (error.e_data->length < 2) {
+	if (error.e_data == NULL || error.e_data->length < 2) {
 	    krb5_warnx (context, "too short e_data to print anything usable");
 	    return 1;		/* XXX */
 	}

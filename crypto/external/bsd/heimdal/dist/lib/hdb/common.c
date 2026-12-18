@@ -1,4 +1,4 @@
-/*	$NetBSD: common.c,v 1.1.1.3 2017/01/28 20:46:43 christos Exp $	*/
+/*	$NetBSD: common.c,v 1.1.1.4 2026/12/18 19:46:41 christos Exp $	*/
 
 /*
  * Copyright (c) 1997-2002 Kungliga Tekniska Högskolan
@@ -108,7 +108,21 @@ _hdb_fetch_kvno(krb5_context context, HDB *db, krb5_const_principal principal,
     krb5_data key, value;
     krb5_error_code ret;
 
-    if (principal->name.name_type == KRB5_NT_ENTERPRISE_PRINCIPAL) {
+    /*
+     * Enterprise principals (name-type KRB5_NT_ENTERPRISE_PRINCIPAL) carry a
+     * whole principal name as a string in their single name component.  For
+     * AS/TGS requests we parse that string and look up the resulting principal
+     * (RFC 6806 canonicalization).
+     *
+     * We MUST NOT do this for kadm5/admin callers (HDB_F_ADMIN_DATA): kadmin
+     * authorizes an operation against the name the client sent, so silently
+     * resolving an enterprise name such as "krbtgt/REALM@REALM" to a
+     * different, more privileged principal would let an admin operate on a
+     * principal they were never authorized for.  Admin tools must name
+     * principals exactly.
+     */
+    if (principal->name.name_type == KRB5_NT_ENTERPRISE_PRINCIPAL &&
+	!(flags & HDB_F_ADMIN_DATA)) {
 	if (principal->name.name_string.len != 1) {
 	    ret = KRB5_PARSE_MALFORMED;
 	    krb5_set_error_message(context, ret, "malformed principal: "

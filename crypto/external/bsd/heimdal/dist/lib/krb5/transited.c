@@ -1,4 +1,4 @@
-/*	$NetBSD: transited.c,v 1.1.1.4 2023/06/19 21:33:19 christos Exp $	*/
+/*	$NetBSD: transited.c,v 1.1.1.5 2026/12/18 19:46:54 christos Exp $	*/
 
 /*
  * Copyright (c) 1997 - 2001, 2003 Kungliga Tekniska Högskolan
@@ -100,7 +100,7 @@ make_path(krb5_context context, struct tr_realm *r,
     }else if(strncmp(from, to, strlen(to)) == 0){
 	p = from + strlen(from);
 	while(1){
-	    while(p >= from && *p != '/') p--;
+	    while(p > from && *p != '/') p--;
 	    if(p == from)
 		return KRB5KDC_ERR_POLICY;
 

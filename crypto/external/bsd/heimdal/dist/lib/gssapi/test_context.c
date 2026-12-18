@@ -1,4 +1,4 @@
-/*	$NetBSD: test_context.c,v 1.1.1.4 2023/06/19 21:33:12 christos Exp $	*/
+/*	$NetBSD: test_context.c,v 1.1.1.5 2026/12/18 19:46:41 christos Exp $	*/
 
 /*
  * Copyright (c) 2006 - 2008 Kungliga Tekniska Högskolan
@@ -314,6 +314,7 @@ wrapunwrap(gss_ctx_id_t cctx, gss_ctx_id_t sctx, int flags, gss_OID mechoid)
 #define USE_HEADER_ONLY		2
 #define USE_SIGN_ONLY		4
 #define FORCE_IOV		8
+#define CORRUPT_EC		32
 
 static void
 wrapunwrap_iov(gss_ctx_id_t cctx, gss_ctx_id_t sctx, int flags, gss_OID mechoid)
@@ -447,6 +448,41 @@ wrapunwrap_iov(gss_ctx_id_t cctx, gss_ctx_id_t sctx, int flags, gss_OID mechoid)
 		 gssapi_err(maj_stat, min_stat, mechoid));
 
 	gss_release_buffer(&min_stat, &output);
+    } else if (flags & CORRUPT_EC) {
+	/*
+	 * Security regression test for the CFX unwrap_iov EC bounds bug: the
+	 * two-byte EC field of a sealed CFX token is attacker-controlled, and
+	 * the in-place decryption region is sized from it.  Here we inflate EC
+	 * to 0xFFFF after wrapping, leaving the public buffers at the sizes
+	 * gss_wrap_iov() produced (ec == 0 for AES).  A correct unwrap must
+	 * reject the token *before* decrypting, rather than letting
+	 * krb5_decrypt_iov_ivec() write ~64KiB outside the buffers.  The EC
+	 * field lives at offset 4 of the CFX token, which is at the start of
+	 * the header buffer.
+	 *
+	 * The token must be rejected with GSS_S_DEFECTIVE_TOKEN *before*
+	 * decryption.  We require exactly that: a vulnerable implementation
+	 * accepts the inflated EC, performs the out-of-bounds in-place
+	 * decrypt, and then only fails the integrity check (GSS_S_BAD_MIC) or
+	 * crashes -- so testing for "not GSS_S_COMPLETE" is not enough to
+	 * catch the bug, since the damage is already done by then.
+	 */
+	unsigned char *th = iov[0].buffer.value;
+
+	assert(iov[0].buffer.length >= 6);
+	th[4] = 0xFF;
+	th[5] = 0xFF;
+
+	maj_stat = gss_unwrap_iov(&min_stat, sctx, &conf_state2, &qop_state,
+				  iov, iov_len);
+	if (maj_stat != GSS_S_DEFECTIVE_TOKEN)
+	    errx(1, "gss_unwrap_iov did not reject inflated EC before "
+		 "decryption (flags %x): got %s", flags,
+		 gssapi_err(maj_stat, min_stat, mechoid));
+
+	gss_release_iov_buffer(&min_stat, iov, iov_len);
+	free(token.data);
+	return;
     } else {
 	maj_stat = gss_unwrap_iov(&min_stat, sctx, &conf_state2, &qop_state,
 				  iov, iov_len);
@@ -1003,6 +1039,12 @@ main(int argc, char **argv)
 	wrapunwrap_iov(cctx, sctx, USE_SIGN_ONLY|FORCE_IOV, actual_mech);
 	wrapunwrap_iov(cctx, sctx, USE_CONF|USE_SIGN_ONLY|FORCE_IOV, actual_mech);
 	wrapunwrap_iov(cctx, sctx, USE_CONF|USE_HEADER_ONLY|USE_SIGN_ONLY|FORCE_IOV, actual_mech);
+
+	/* A peer that inflates the sealed-token EC must be rejected, not
+	 * allowed to drive an out-of-bounds in-place decrypt (KRB-REL-012). */
+	wrapunwrap_iov(cctx, sctx, USE_CONF|FORCE_IOV|CORRUPT_EC, actual_mech);
+	wrapunwrap_iov(cctx, sctx, USE_CONF|USE_HEADER_ONLY|FORCE_IOV|CORRUPT_EC,
+		       actual_mech);
 
 /* works */
 	wrapunwrap_iov(cctx, sctx, 0, actual_mech);

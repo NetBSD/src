@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_canonicalize_name.c,v 1.1.1.3 2017/01/28 20:46:44 christos Exp $	*/
+/*	$NetBSD: gss_canonicalize_name.c,v 1.1.1.4 2026/12/18 19:46:42 christos Exp $	*/
 
 /*-
  * Copyright (c) 2005 Doug Rabson
@@ -72,6 +72,8 @@ gss_canonicalize_name(OM_uint32 *minor_status,
 	major_status = _gss_find_mn(minor_status, name, mech_type, &mn);
 	if (major_status)
 		return major_status;
+	if (mn == NULL)
+		return GSS_S_BAD_NAME;
 
 	m = mn->gmn_mech;
 	major_status = m->gm_canonicalize_name(minor_status,

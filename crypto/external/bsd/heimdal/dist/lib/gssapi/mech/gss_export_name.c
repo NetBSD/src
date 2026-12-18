@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_export_name.c,v 1.1.1.2 2017/01/28 20:46:44 christos Exp $	*/
+/*	$NetBSD: gss_export_name.c,v 1.1.1.3 2026/12/18 19:46:42 christos Exp $	*/
 
 /*-
  * Copyright (c) 2005 Doug Rabson
@@ -53,6 +53,10 @@ gss_export_name(OM_uint32 *minor_status,
 	struct _gss_mechanism_name *mn;
 
 	_mg_buffer_zero(exported_name);
+	if (name == NULL) {
+		*minor_status = 0;
+		return (GSS_S_BAD_NAME);
+	}
 
 	/*
 	 * If this name already has any attached MNs, export the first

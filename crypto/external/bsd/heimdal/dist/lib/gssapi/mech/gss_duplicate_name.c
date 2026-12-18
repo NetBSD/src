@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_duplicate_name.c,v 1.1.1.3 2017/01/28 20:46:44 christos Exp $	*/
+/*	$NetBSD: gss_duplicate_name.c,v 1.1.1.4 2026/12/18 19:46:42 christos Exp $	*/
 
 /*-
  * Copyright (c) 2005 Doug Rabson
@@ -42,6 +42,8 @@ gss_duplicate_name(OM_uint32 *minor_status,
 
 	*minor_status = 0;
 	*dest_name = GSS_C_NO_NAME;
+	if (name == NULL)
+		return (GSS_S_BAD_NAME);
 
 	/*
 	 * If this name has a value (i.e. it didn't come from

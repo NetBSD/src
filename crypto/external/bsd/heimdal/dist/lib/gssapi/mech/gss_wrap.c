@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_wrap.c,v 1.1.1.2 2017/01/28 20:46:44 christos Exp $	*/
+/*	$NetBSD: gss_wrap.c,v 1.1.1.3 2026/12/18 19:46:42 christos Exp $	*/
 
 /*-
  * Copyright (c) 2005 Doug Rabson
@@ -60,7 +60,7 @@ gss_wrap(OM_uint32 *minor_status,
 	if (conf_state)
 	    *conf_state = 0;
 	_mg_buffer_zero(output_message_buffer);
-	if (ctx == NULL) {
+	if (ctx == NULL || ctx->gc_mech == NULL || ctx->gc_ctx == NULL) {
 	    *minor_status = 0;
 	    return GSS_S_NO_CONTEXT;
 	}

@@ -2,7 +2,7 @@ dnl Process this file with autoconf to produce a configure script.
 AC_REVISION(Revision)
 AC_PREREQ(2.62)
 test -z "$CFLAGS" && CFLAGS="-g"
-AC_INIT([Heimdal],[7.8.0],[https://github.com/heimdal/heimdal/issues])
+AC_INIT([Heimdal],[7.9.0],[https://github.com/heimdal/heimdal/issues])
 AC_CONFIG_SRCDIR([kuser/kinit.c])
 AC_CONFIG_HEADERS(include/config.h)
 AC_CONFIG_MACRO_DIR([cf])
@@ -633,7 +633,6 @@ AC_CONFIG_FILES(Makefile 		\
 	appl/otp/Makefile		\
 	appl/su/Makefile		\
 	appl/test/Makefile		\
-	appl/kf/Makefile		\
 	appl/dceutils/Makefile		\
 	tests/Makefile			\
 	tests/bin/Makefile		\

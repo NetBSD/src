@@ -126,6 +126,8 @@ HEIMDAL_GSS_2.0 {
 		# then now to make testing easier.
 		_gsskrb5cfx_wrap_length_cfx;
 		_gssapi_wrap_size_cfx;
+		_gssapi_wrap_cfx_iov;
+		_gssapi_unwrap_cfx_iov;
 
 		__gss_krb5_copy_ccache_x_oid_desc;
 		__gss_krb5_get_tkt_flags_x_oid_desc;

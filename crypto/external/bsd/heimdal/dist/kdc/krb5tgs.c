@@ -1,4 +1,4 @@
-/*	$NetBSD: krb5tgs.c,v 1.1.1.5 2023/06/19 21:33:10 christos Exp $	*/
+/*	$NetBSD: krb5tgs.c,v 1.1.1.6 2026/12/18 19:46:40 christos Exp $	*/
 
 /*
  * Copyright (c) 1997-2008 Kungliga Tekniska Högskolan
@@ -1049,7 +1049,7 @@ tgs_make_reply(krb5_context context,
     ret = _kdc_encode_reply(context, config, NULL, 0,
 			    &rep, &et, &ek, serverkey->keytype,
 			    kvno,
-			    serverkey, 0, replykey, rk_is_subkey,
+                            serverkey, 0, replykey, NULL, rk_is_subkey,
 			    e_text, reply);
     if (is_weak)
 	krb5_enctype_disable(context, serverkey->keytype);

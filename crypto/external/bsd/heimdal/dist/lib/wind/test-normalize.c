@@ -1,4 +1,4 @@
-/*	$NetBSD: test-normalize.c,v 1.1.1.3 2023/06/19 21:33:24 christos Exp $	*/
+/*	$NetBSD: test-normalize.c,v 1.1.1.4 2026/12/18 19:46:56 christos Exp $	*/
 
 /*
  * Copyright (c) 2004 Kungliga Tekniska Högskolan
@@ -139,6 +139,46 @@ test(char *buf, unsigned lineno)
     return 0;
 }
 
+static int
+test_leading_combining_overrun(void)
+{
+    const uint32_t in = 0x0300;
+    uint32_t out = 0xdeadbeef;
+    size_t out_len = 0;
+    int ret;
+
+    ret = _wind_stringprep_normalize(&in, 1, &out, &out_len);
+    if (ret != WIND_ERR_OVERRUN || out != 0xdeadbeef) {
+	printf("leading combining character exceeded output buffer\n");
+	return 1;
+    }
+    return 0;
+}
+
+static int
+test_allocation_overflow(void)
+{
+    const uint32_t in = 0;
+    uint32_t out = 0xdeadbeef;
+    size_t out_len = 1;
+    int ret;
+
+    ret = _wind_stringprep_normalize(&in, SIZE_MAX / 4 + 1,
+				      &out, &out_len);
+    if (ret != ENOMEM || out != 0xdeadbeef) {
+	printf("normalization input length overflow was not rejected\n");
+	return 1;
+    }
+
+    ret = _wind_stringprep_normalize(&in, SIZE_MAX / (4 * sizeof(in)) + 2,
+				      &out, &out_len);
+    if (ret != ENOMEM || out != 0xdeadbeef) {
+	printf("normalization byte count overflow was not rejected\n");
+	return 1;
+    }
+    return 0;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -178,5 +218,7 @@ main(int argc, char **argv)
 	failures += test(buf, lineno);
     }
     fclose(f);
+    failures += test_leading_combining_overrun();
+    failures += test_allocation_overflow();
     return failures != 0;
 }

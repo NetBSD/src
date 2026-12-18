@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_pname_to_uid.c,v 1.1.1.4 2023/06/19 21:37:19 christos Exp $	*/
+/*	$NetBSD: gss_pname_to_uid.c,v 1.1.1.5 2026/12/18 19:46:42 christos Exp $	*/
 
 /*
  * Copyright (c) 2011, PADL Software Pty Ltd.
@@ -112,6 +112,10 @@ gss_localname(OM_uint32 *minor_status,
     struct _gss_mechanism_name *mn = NULL;
 
     *minor_status = 0;
+    _mg_buffer_zero(localname);
+
+    if (name == NULL)
+        return GSS_S_BAD_NAME;
 
     if (mech_type != GSS_C_NO_OID) {
         major_status = _gss_find_mn(minor_status, name, mech_type, &mn);
