@@ -1,4 +1,4 @@
-/*	$NetBSD: mmu_30.h,v 1.6 2026/04/24 12:22:33 thorpej Exp $	*/
+/*	$NetBSD: mmu_30.h,v 1.7 2026/12/18 16:03:26 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 2023 The NetBSD Foundation, Inc.
@@ -79,6 +79,27 @@
 #define	TT30_RWM	__BIT(8)	/* RW field used(0) or ignored(1) */
 #define	TT30_FCBASE	__BITS(4,6)	/* Function Code base */
 #define	TT30_FCMASK	__BITS(0,2)	/* Function Code bits to ignore */
+
+/*
+ * 9.7.4 -- MMU Status Register
+ *
+ * This is roughly equivalent to the 68851 PSR, BUT:
+ *
+ * - bits 7 (Globally Sharable), 8 (Gate), and 12 (Access Level Violation)
+ *   do not exist on the 68030.
+ *
+ * - bit 6 (Transparent Access) is 68030-only.  Table 9-3 states that
+ *   this bit can only be queried by PTEST level 0, and that if T is
+ *   set, then all other MMUSR bits are undefined.
+ */
+#define	MMUSR30_B	__BIT(15)	/* Bus Error */
+#define	MMUSR30_L	__BIT(14)	/* Limit Violation */
+#define	MMUSR30_S	__BIT(13)	/* Supervisor Violation */
+#define	MMUSR30_W	__BIT(11)	/* Write Protected */
+#define	MMUSR30_I	__BIT(10)	/* Invalid */
+#define	MMUSR30_M	__BIT(9)	/* Modified */
+#define	MMUSR30_T	__BIT(6)	/* Transparent Access */
+#define	MMUSR30_N	__BITS(0,2)	/* Number of levels */
 
 #ifdef _KERNEL
 #include <machine/fcode.h>
