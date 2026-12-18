@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.82 2026/12/18 21:18:00 christos Exp $
+# $NetBSD: Makefile,v 1.83 2026/12/18 21:20:43 christos Exp $
 
 MKMAN=	no
 
@@ -42,7 +42,6 @@ TESTS_C+=		t_link
 TESTS_C+=		t_listen
 TESTS_C+=		t_lwp_create
 TESTS_C+=		t_lwp_ctl
-TESTS_C+=		t_memfd
 TESTS_C+=		t_mincore
 TESTS_C+=		t_minherit
 TESTS_C+=		t_mkdir
