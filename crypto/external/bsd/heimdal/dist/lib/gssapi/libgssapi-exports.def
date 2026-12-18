@@ -121,6 +121,8 @@ EXPORTS
 ; then now to make testing easier.
 	_gsskrb5cfx_wrap_length_cfx
 	_gssapi_wrap_size_cfx
+	_gssapi_wrap_cfx_iov
+	_gssapi_unwrap_cfx_iov
 
         initialize_gk5_error_table_r    ;!
 

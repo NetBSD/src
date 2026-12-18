@@ -582,6 +582,7 @@ TEST_BINARIES=\
 	$(OBJ)\test_oid.exe	\
 	$(OBJ)\test_names.exe	\
 	$(OBJ)\test_cfx.exe	\
+	$(OBJ)\test_spnego_accept.exe	\
 	$(OBJ)\test_acquire_cred.exe	\
 	$(OBJ)\test_cred.exe	\
 	$(OBJ)\test_kcred.exe	\
@@ -597,6 +598,10 @@ $(OBJ)\test_names.exe: $(OBJ)\test_names.obj $(LIBGSSAPI) $(LIBROKEN) $(LIBVERS)
 	$(EXEPREP_NODIST)
 
 $(OBJ)\test_cfx.exe: $(OBJ)\krb5\test_cfx.obj $(LIBHEIMDAL) $(LIBGSSAPI) $(LIBROKEN)
+	$(EXECONLINK)
+	$(EXEPREP_NODIST)
+
+$(OBJ)\test_spnego_accept.exe: $(OBJ)\test_spnego_accept.obj $(LIBGSSAPI) $(LIBROKEN)
 	$(EXECONLINK)
 	$(EXEPREP_NODIST)
 
@@ -634,6 +639,7 @@ run-test:
 	-test_oid
 	-test_names
 	-test_cfx
+	-test_spnego_accept
 	-test_kcred
 	cd $(SRCDIR)
 
