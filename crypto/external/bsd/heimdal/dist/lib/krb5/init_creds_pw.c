@@ -1,4 +1,4 @@
-/*	$NetBSD: init_creds_pw.c,v 1.4 2023/06/19 21:41:44 christos Exp $	*/
+/*	$NetBSD: init_creds_pw.c,v 1.5 2026/12/18 20:00:44 christos Exp $	*/
 
 /*
  * Copyright (c) 1997 - 2008 Kungliga Tekniska Högskolan
@@ -2258,6 +2258,20 @@ krb5_init_creds_step(krb5_context context,
 		free_AS_REP(&rep.kdc_rep);
 		goto out;
 	    }
+
+            if (ctx->fast_state.strengthen_key) {
+                krb5_keyblock strengthened_key;
+
+                ret = _krb5_fast_cf2(context, ctx->fast_state.strengthen_key,
+                                     "strengthenkey", ctx->fast_state.reply_key,
+                                     "replykey", &strengthened_key, NULL);
+                if (ret) {
+                    free_AS_REP(&rep.kdc_rep);
+                    goto out;
+                }
+                krb5_free_keyblock_contents(context, ctx->fast_state.reply_key);
+                *ctx->fast_state.reply_key = strengthened_key;
+            }
 
 	    _krb5_debug(context, 5, "krb5_get_init_creds: extracting ticket");
 

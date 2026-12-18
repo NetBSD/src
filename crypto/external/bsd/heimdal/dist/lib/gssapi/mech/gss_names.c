@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_names.c,v 1.2 2017/01/28 21:31:46 christos Exp $	*/
+/*	$NetBSD: gss_names.c,v 1.3 2026/12/18 20:00:42 christos Exp $	*/
 
 /*-
  * Copyright (c) 2005 Doug Rabson
@@ -39,6 +39,9 @@ _gss_find_mn(OM_uint32 *minor_status, struct _gss_name *name, gss_OID mech,
 	struct _gss_mechanism_name *mn;
 
 	*output_mn = NULL;
+
+	if (name == NULL)
+		return GSS_S_BAD_NAME;
 
 	HEIM_SLIST_FOREACH(mn, &name->gn_mn, gmn_link) {
 		if (gss_oid_equal(mech, mn->gmn_mech_oid))

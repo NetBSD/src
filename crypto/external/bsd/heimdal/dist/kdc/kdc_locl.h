@@ -1,4 +1,4 @@
-/*	$NetBSD: kdc_locl.h,v 1.2 2017/01/28 21:31:44 christos Exp $	*/
+/*	$NetBSD: kdc_locl.h,v 1.3 2026/12/18 20:00:41 christos Exp $	*/
 
 /*
  * Copyright (c) 1997-2005 Kungliga Tekniska Högskolan
@@ -72,6 +72,7 @@ struct kdc_request_desc {
     /* PA methods can affect both the reply key and the session key (pkinit) */
     krb5_enctype sessionetype;
     krb5_keyblock reply_key;
+    krb5_keyblock strengthen_key;
     krb5_keyblock session_key;
 
     const char *e_text;

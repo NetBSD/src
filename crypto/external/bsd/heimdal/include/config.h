@@ -123,7 +123,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the `altzone' variable. */
 /* #undef HAVE_ALTZONE */
 
-/* Define to 1 if you have the `arc4random' function. */
+/* Define to 1 if you have the 'arc4random' function. */
 #define HAVE_ARC4RANDOM 1
 
 /* Define to 1 if you have the <arpa/inet.h> header file. */
@@ -138,16 +138,16 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <asl.h> header file. */
 /* #undef HAVE_ASL_H */
 
-/* Define to 1 if you have the `asnprintf' function. */
+/* Define to 1 if you have the 'asnprintf' function. */
 /* #undef HAVE_ASNPRINTF */
 
-/* Define to 1 if you have the `asprintf' function. */
+/* Define to 1 if you have the 'asprintf' function. */
 #define HAVE_ASPRINTF 1
 
-/* Define to 1 if you have the `atexit' function. */
+/* Define to 1 if you have the 'atexit' function. */
 #define HAVE_ATEXIT 1
 
-/* Define to 1 if you have the `backtrace' function. */
+/* Define to 1 if you have the 'backtrace' function. */
 /* #undef HAVE_BACKTRACE */
 
 /* Define to 1 if you have the <bind/bitypes.h> header file. */
@@ -156,13 +156,13 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <bsdsetjmp.h> header file. */
 /* #undef HAVE_BSDSETJMP_H */
 
-/* Define to 1 if you have the `bswap16' function. */
+/* Define to 1 if you have the 'bswap16' function. */
 #define HAVE_BSWAP16 1
 
-/* Define to 1 if you have the `bswap32' function. */
+/* Define to 1 if you have the 'bswap32' function. */
 #define HAVE_BSWAP32 1
 
-/* Define to 1 if you have the `bswap64' function. */
+/* Define to 1 if you have the 'bswap64' function. */
 #define HAVE_BSWAP64 1
 
 /* Define to 1 if you have the <capability.h> header file. */
@@ -171,10 +171,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* whether capng is available for privilege reduction */
 /* #undef HAVE_CAPNG */
 
-/* Define to 1 if you have the `cap_set_proc' function. */
+/* Define to 1 if you have the 'cap_set_proc' function. */
 /* #undef HAVE_CAP_SET_PROC */
 
-/* Define to 1 if you have the `cgetent' function. */
+/* Define to 1 if you have the 'cgetent' function. */
 #define HAVE_CGETENT 1
 
 /* Define if you have the function `chown'. */
@@ -195,7 +195,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `copyhostent'. */
 /* #undef HAVE_COPYHOSTENT */
 
-/* Define to 1 if you have the `crypt' function. */
+/* Define to 1 if you have the 'crypt' function. */
 #define HAVE_CRYPT 1
 
 /* Define to 1 if you have the <crypt.h> header file. */
@@ -210,7 +210,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define if you have a berkeley db1/2 library */
 #define HAVE_DB1 1
 
-/* define if you have a berkeley db3/4/5 library */
+/* define if you have a berkeley db3/4/5/6 library */
 /* #undef HAVE_DB3 */
 
 /* Define to 1 if you have the <db3/db.h> header file. */
@@ -228,16 +228,16 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have user supplied header location */
 /* #undef HAVE_DBHEADER */
 
-/* Define to 1 if you have the `dbm_firstkey' function. */
+/* Define to 1 if you have the 'dbm_firstkey' function. */
 #define HAVE_DBM_FIRSTKEY 1
 
 /* Define to 1 if you have the <dbm.h> header file. */
 /* #undef HAVE_DBM_H */
 
-/* Define to 1 if you have the `dbopen' function. */
+/* Define to 1 if you have the 'dbopen' function. */
 #define HAVE_DBOPEN 1
 
-/* Define to 1 if you have the `db_create' function. */
+/* Define to 1 if you have the 'db_create' function. */
 /* #undef HAVE_DB_CREATE */
 
 /* Define to 1 if you have the <db.h> header file. */
@@ -246,51 +246,51 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define if you have ndbm compat in db */
 /* #undef HAVE_DB_NDBM */
 
-/* Define to 1 if you have the declaration of `altzone', and to 0 if you
+/* Define to 1 if you have the declaration of 'altzone', and to 0 if you
    don't. */
 /* #undef HAVE_DECL_ALTZONE */
 
-/* Define to 1 if you have the declaration of `environ', and to 0 if you
+/* Define to 1 if you have the declaration of 'environ', and to 0 if you
    don't. */
 #define HAVE_DECL_ENVIRON 0
 
-/* Define to 1 if you have the declaration of `h_errlist', and to 0 if you
+/* Define to 1 if you have the declaration of 'h_errlist', and to 0 if you
    don't. */
 #define HAVE_DECL_H_ERRLIST 0
 
-/* Define to 1 if you have the declaration of `h_errno', and to 0 if you
+/* Define to 1 if you have the declaration of 'h_errno', and to 0 if you
    don't. */
 #define HAVE_DECL_H_ERRNO 1
 
-/* Define to 1 if you have the declaration of `h_nerr', and to 0 if you don't.
+/* Define to 1 if you have the declaration of 'h_nerr', and to 0 if you don't.
    */
 #define HAVE_DECL_H_NERR 0
 
-/* Define to 1 if you have the declaration of `optarg', and to 0 if you don't.
+/* Define to 1 if you have the declaration of 'optarg', and to 0 if you don't.
    */
 #define HAVE_DECL_OPTARG 1
 
-/* Define to 1 if you have the declaration of `opterr', and to 0 if you don't.
+/* Define to 1 if you have the declaration of 'opterr', and to 0 if you don't.
    */
 #define HAVE_DECL_OPTERR 1
 
-/* Define to 1 if you have the declaration of `optind', and to 0 if you don't.
+/* Define to 1 if you have the declaration of 'optind', and to 0 if you don't.
    */
 #define HAVE_DECL_OPTIND 1
 
-/* Define to 1 if you have the declaration of `optopt', and to 0 if you don't.
+/* Define to 1 if you have the declaration of 'optopt', and to 0 if you don't.
    */
 #define HAVE_DECL_OPTOPT 1
 
-/* Define to 1 if you have the declaration of `timezone', and to 0 if you
+/* Define to 1 if you have the declaration of 'timezone', and to 0 if you
    don't. */
 #define HAVE_DECL_TIMEZONE 1
 
-/* Define to 1 if you have the declaration of `_res', and to 0 if you don't.
+/* Define to 1 if you have the declaration of '_res', and to 0 if you don't.
    */
 #define HAVE_DECL__RES 1
 
-/* Define to 1 if you have the declaration of `__progname', and to 0 if you
+/* Define to 1 if you have the declaration of '__progname', and to 0 if you
    don't. */
 #define HAVE_DECL___PROGNAME 0
 
@@ -303,38 +303,38 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if DIR has field dd_fd. */
 #define HAVE_DIR_DD_FD 1
 
-/* Define to 1 if you have the `dispatch_async_f' function. */
+/* Define to 1 if you have the 'dispatch_async_f' function. */
 /* #undef HAVE_DISPATCH_ASYNC_F */
 
 /* Define to 1 if you have the <dispatch/dispatch.h> header file. */
 /* #undef HAVE_DISPATCH_DISPATCH_H */
 
-/* Define to 1 if you have the `dladdr' function. */
+/* Define to 1 if you have the 'dladdr' function. */
 #define HAVE_DLADDR 1
 
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #define HAVE_DLFCN_H 1
 
-/* Define to 1 if you have the `dlopen' function. */
+/* Define to 1 if you have the 'dlopen' function. */
 #define HAVE_DLOPEN 1
 
 /* Define to 1 if you have the <dns.h> header file. */
 /* #undef HAVE_DNS_H */
 
-/* Define to 1 if you have the `dns_search' function. */
+/* Define to 1 if you have the 'dns_search' function. */
 /* #undef HAVE_DNS_SEARCH */
 
-/* Define to 1 if you have the `dn_expand' function. */
+/* Define to 1 if you have the 'dn_expand' function. */
 #define HAVE_DN_EXPAND 1
 
-/* Define to 1 if you have the `door_create' function. */
+/* Define to 1 if you have the 'door_create' function. */
 /* #undef HAVE_DOOR_CREATE */
 
 /* Define if you have the function `ecalloc'. */
 #define HAVE_ECALLOC 1
 
-/* Define to 1 if you have the <editline/readline.h > header file. */
-/* #undef HAVE_EDITLINE_READLINE_H_ */
+/* Define to 1 if you have the <editline/readline.h> header file. */
+/* #undef HAVE_EDITLINE_READLINE_H */
 
 /* Define if you have the function `emalloc'. */
 #define HAVE_EMALLOC 1
@@ -363,7 +363,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `fchown'. */
 #define HAVE_FCHOWN 1
 
-/* Define to 1 if you have the `fcntl' function. */
+/* Define to 1 if you have the 'fcntl' function. */
 #define HAVE_FCNTL 1
 
 /* Define to 1 if you have the <fcntl.h> header file. */
@@ -378,19 +378,19 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <fnmatch.h> header file. */
 #define HAVE_FNMATCH_H 1
 
-/* Define to 1 if you have the `fork' function. */
+/* Define to 1 if you have the 'fork' function. */
 #define HAVE_FORK 1
 
 /* Have -framework Security */
 /* #undef HAVE_FRAMEWORK_SECURITY */
 
-/* Define to 1 if you have the `freeaddrinfo' function. */
+/* Define to 1 if you have the 'freeaddrinfo' function. */
 #define HAVE_FREEADDRINFO 1
 
 /* Define if you have the function `freehostent'. */
 /* #undef HAVE_FREEHOSTENT */
 
-/* Define to 1 if you have the `gai_strerror' function. */
+/* Define to 1 if you have the 'gai_strerror' function. */
 #define HAVE_GAI_STRERROR 1
 
 /* Define if os support gcd. */
@@ -399,13 +399,13 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <gdbm/ndbm.h> header file. */
 /* #undef HAVE_GDBM_NDBM_H */
 
-/* Define to 1 if you have the `getaddrinfo' function. */
+/* Define to 1 if you have the 'getaddrinfo' function. */
 #define HAVE_GETADDRINFO 1
 
-/* Define to 1 if you have the `getauxval' function. */
+/* Define to 1 if you have the 'getauxval' function. */
 /* #undef HAVE_GETAUXVAL */
 
-/* Define to 1 if you have the `getconfattr' function. */
+/* Define to 1 if you have the 'getconfattr' function. */
 /* #undef HAVE_GETCONFATTR */
 
 /* Define if you have the function `getcwd'. */
@@ -423,10 +423,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `getgid'. */
 #define HAVE_GETGID 1
 
-/* Define to 1 if you have the `gethostbyname' function. */
+/* Define to 1 if you have the 'gethostbyname' function. */
 #define HAVE_GETHOSTBYNAME 1
 
-/* Define to 1 if you have the `gethostbyname2' function. */
+/* Define to 1 if you have the 'gethostbyname2' function. */
 #define HAVE_GETHOSTBYNAME2 1
 
 /* Define if you have the function `gethostname'. */
@@ -441,49 +441,46 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `getipnodebyname'. */
 /* #undef HAVE_GETIPNODEBYNAME */
 
-/* Define to 1 if you have the `getlogin' function. */
+/* Define to 1 if you have the 'getlogin' function. */
 #define HAVE_GETLOGIN 1
 
 /* Define if you have a working getmsg. */
 /* #undef HAVE_GETMSG */
 
-/* Define to 1 if you have the `getnameinfo' function. */
+/* Define to 1 if you have the 'getnameinfo' function. */
 #define HAVE_GETNAMEINFO 1
 
 /* Define if you have the function `getopt'. */
 #define HAVE_GETOPT 1
 
-/* Define to 1 if you have the `getpagesize' function. */
+/* Define to 1 if you have the 'getpagesize' function. */
 #define HAVE_GETPAGESIZE 1
 
-/* Define to 1 if you have the `getpeereid' function. */
+/* Define to 1 if you have the 'getpeereid' function. */
 #define HAVE_GETPEEREID 1
 
-/* Define to 1 if you have the `getpeerucred' function. */
+/* Define to 1 if you have the 'getpeerucred' function. */
 /* #undef HAVE_GETPEERUCRED */
 
-/* Define to 1 if you have the `getprogname' function. */
+/* Define to 1 if you have the 'getprogname' function. */
 #define HAVE_GETPROGNAME 1
 
-/* Define to 1 if you have the `getpwnam_r' function. */
+/* Define to 1 if you have the 'getpwnam_r' function. */
 #define HAVE_GETPWNAM_R 1
 
-/* Define to 1 if you have the `getpwuid_r' function. */
-#define HAVE_GETPWUID_R 1
-
-/* Define to 1 if you have the `getrlimit' function. */
+/* Define to 1 if you have the 'getrlimit' function. */
 #define HAVE_GETRLIMIT 1
 
-/* Define to 1 if you have the `getsockopt' function. */
+/* Define to 1 if you have the 'getsockopt' function. */
 #define HAVE_GETSOCKOPT 1
 
-/* Define to 1 if you have the `getspnam' function. */
+/* Define to 1 if you have the 'getspnam' function. */
 /* #undef HAVE_GETSPNAM */
 
 /* Define if you have the function `gettimeofday'. */
 #define HAVE_GETTIMEOFDAY 1
 
-/* Define to 1 if you have the `getudbnam' function. */
+/* Define to 1 if you have the 'getudbnam' function. */
 /* #undef HAVE_GETUDBNAM */
 
 /* Define if you have the function `getuid'. */
@@ -496,7 +493,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
    GLOB_QUOTE, GLOB_TILDE, and GLOB_LIMIT */
 #define HAVE_GLOB 1
 
-/* Define to 1 if you have the `grantpt' function. */
+/* Define to 1 if you have the 'grantpt' function. */
 #define HAVE_GRANTPT 1
 
 /* Define to 1 if you have the <grp.h> header file. */
@@ -505,7 +502,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define to use openssl's libcrypto as the default backend for libhcrypto */
 #define HAVE_HCRYPTO_W_OPENSSL 1
 
-/* Define to 1 if you have the `hstrerror' function. */
+/* Define to 1 if you have the 'hstrerror' function. */
 #define HAVE_HSTRERROR 1
 
 /* Define if you have the `h_errlist' variable. */
@@ -538,16 +535,16 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `innetgr'. */
 #define HAVE_INNETGR 1
 
-/* Define to 1 if the system has the type `int16_t'. */
+/* Define to 1 if the system has the type 'int16_t'. */
 #define HAVE_INT16_T 1
 
-/* Define to 1 if the system has the type `int32_t'. */
+/* Define to 1 if the system has the type 'int32_t'. */
 #define HAVE_INT32_T 1
 
-/* Define to 1 if the system has the type `int64_t'. */
+/* Define to 1 if the system has the type 'int64_t'. */
 #define HAVE_INT64_T 1
 
-/* Define to 1 if the system has the type `int8_t'. */
+/* Define to 1 if the system has the type 'int8_t'. */
 #define HAVE_INT8_T 1
 
 /* Define to 1 if you have the <inttypes.h> header file. */
@@ -562,13 +559,13 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `iruserok'. */
 #define HAVE_IRUSEROK 1
 
-/* Define to 1 if you have the `issetugid' function. */
+/* Define to 1 if you have the 'issetugid' function. */
 #define HAVE_ISSETUGID 1
 
 /* Define if you want to use the Kerberos Credentials Manager. */
 #define HAVE_KCM 1
 
-/* Define to 1 if you have the `kill' function. */
+/* Define to 1 if you have the 'kill' function. */
 #define HAVE_KILL 1
 
 /* Define to 1 if you have the <libutil.h> header file. */
@@ -580,7 +577,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define if you have the LMDB library */
 /* #undef HAVE_LMDB */
 
-/* Define to 1 if you have the `loadquery' function. */
+/* Define to 1 if you have the 'loadquery' function. */
 /* #undef HAVE_LOADQUERY */
 
 /* Define to 1 if you have the <locale.h> header file. */
@@ -589,13 +586,13 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `localtime_r'. */
 #define HAVE_LOCALTIME_R 1
 
-/* Define to 1 if you have the `logout' function. */
+/* Define to 1 if you have the 'logout' function. */
 #define HAVE_LOGOUT 1
 
-/* Define to 1 if you have the `logwtmp' function. */
+/* Define to 1 if you have the 'logwtmp' function. */
 #define HAVE_LOGWTMP 1
 
-/* Define to 1 if the system has the type `long long'. */
+/* Define to 1 if the system has the type 'long long'. */
 #define HAVE_LONG_LONG 1
 
 /* Define if you have the function `lstat'. */
@@ -607,19 +604,16 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `memmove'. */
 #define HAVE_MEMMOVE 1
 
-/* Define to 1 if you have the <memory.h> header file. */
-#define HAVE_MEMORY_H 1
-
 /* Define if you have the function `memset_s'. */
 /* #undef HAVE_MEMSET_S */
 
 /* Define if you have the function `mkstemp'. */
 #define HAVE_MKSTEMP 1
 
-/* Define to 1 if you have the `mktime' function. */
+/* Define to 1 if you have the 'mktime' function. */
 #define HAVE_MKTIME 1
 
-/* Define to 1 if you have a working `mmap' system call. */
+/* Define to 1 if you have a working 'mmap' system call. */
 #define HAVE_MMAP 1
 
 /* define if you have a ndbm library */
@@ -664,10 +658,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if NDBM really is DB (creates files *.db) */
 #define HAVE_NEW_DB 1
 
-/* Define to 1 if you have the `on_exit' function. */
+/* Define to 1 if you have the 'on_exit' function. */
 /* #undef HAVE_ON_EXIT */
 
-/* Define to 1 if you have the `openpty' function. */
+/* Define to 1 if you have the 'openpty' function. */
 #define HAVE_OPENPTY 1
 
 /* Define to enable basic OSF C2 support. */
@@ -676,10 +670,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <paths.h> header file. */
 #define HAVE_PATHS_H 1
 
-/* Define to 1 if you have the `pidfile' function. */
+/* Define to 1 if you have the 'pidfile' function. */
 #define HAVE_PIDFILE 1
 
-/* Define to 1 if you have the `poll' function. */
+/* Define to 1 if you have the 'poll' function. */
 #define HAVE_POLL 1
 
 /* Define to 1 if you have the <poll.h> header file. */
@@ -688,7 +682,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <pthread.h> header file. */
 #define HAVE_PTHREAD_H 1
 
-/* Define to 1 if you have the `ptsname' function. */
+/* Define to 1 if you have the 'ptsname' function. */
 #define HAVE_PTSNAME 1
 
 /* Define to 1 if you have the <pty.h> header file. */
@@ -700,10 +694,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <pwd.h> header file. */
 #define HAVE_PWD_H 1
 
-/* Define to 1 if you have the `rand' function. */
+/* Define to 1 if you have the 'rand' function. */
 #define HAVE_RAND 1
 
-/* Define to 1 if you have the `random' function. */
+/* Define to 1 if you have the 'random' function. */
 #define HAVE_RANDOM 1
 
 /* Define if you have the function `rcmd'. */
@@ -712,16 +706,11 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have a readline compatible library. */
 #define HAVE_READLINE 1
 
-/* Define to 1 if you have the
-   <[readline.h])[][]_AH_CHECK_HEADER([readline/readline.h])[][]_AH_CHECK_HEADER([editline/readline.h]>
-   header file. */
+/* Define to 1 if you have the <readline.h> header file. */
 /* #undef HAVE_READLINE_H */
 
 /* Define to 1 if you have the <readline/readline.h> header file. */
 #define HAVE_READLINE_READLINE_H 1
-
-/* Define to 1 if you have the <readline/readline.h > header file. */
-/* #undef HAVE_READLINE_READLINE_H_ */
 
 /* Define if you have the function `readv'. */
 #define HAVE_READV 1
@@ -732,16 +721,16 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <resolv.h> header file. */
 #define HAVE_RESOLV_H 1
 
-/* Define to 1 if you have the `res_ndestroy' function. */
+/* Define to 1 if you have the 'res_ndestroy' function. */
 #define HAVE_RES_NDESTROY 1
 
-/* Define to 1 if you have the `res_nsearch' function. */
+/* Define to 1 if you have the 'res_nsearch' function. */
 #define HAVE_RES_NSEARCH 1
 
-/* Define to 1 if you have the `res_search' function. */
+/* Define to 1 if you have the 'res_search' function. */
 #define HAVE_RES_SEARCH 1
 
-/* Define to 1 if you have the `revoke' function. */
+/* Define to 1 if you have the 'revoke' function. */
 #define HAVE_REVOKE 1
 
 /* Define to 1 if you have the <rpcsvc/ypclnt.h> header file. */
@@ -750,7 +739,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <sac.h> header file. */
 /* #undef HAVE_SAC_H */
 
-/* Define to 1 if the system has the type `sa_family_t'. */
+/* Define to 1 if the system has the type 'sa_family_t'. */
 #define HAVE_SA_FAMILY_T 1
 
 /* Define if you want support for cache in sqlite. */
@@ -762,7 +751,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <security/pam_modules.h> header file. */
 #define HAVE_SECURITY_PAM_MODULES_H 1
 
-/* Define to 1 if you have the `select' function. */
+/* Define to 1 if you have the 'select' function. */
 #define HAVE_SELECT 1
 
 /* Define if you have the function `sendmsg'. */
@@ -777,49 +766,49 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `seteuid'. */
 #define HAVE_SETEUID 1
 
-/* Define to 1 if you have the `setitimer' function. */
+/* Define to 1 if you have the 'setitimer' function. */
 #define HAVE_SETITIMER 1
 
-/* Define to 1 if you have the `setlim' function. */
+/* Define to 1 if you have the 'setlim' function. */
 /* #undef HAVE_SETLIM */
 
-/* Define to 1 if you have the `setlogin' function. */
+/* Define to 1 if you have the 'setlogin' function. */
 #define HAVE_SETLOGIN 1
 
-/* Define to 1 if you have the `setpcred' function. */
+/* Define to 1 if you have the 'setpcred' function. */
 /* #undef HAVE_SETPCRED */
 
-/* Define to 1 if you have the `setpgid' function. */
+/* Define to 1 if you have the 'setpgid' function. */
 #define HAVE_SETPGID 1
 
-/* Define to 1 if you have the `setproctitle' function. */
+/* Define to 1 if you have the 'setproctitle' function. */
 #define HAVE_SETPROCTITLE 1
 
-/* Define to 1 if you have the `setprogname' function. */
+/* Define to 1 if you have the 'setprogname' function. */
 #define HAVE_SETPROGNAME 1
 
-/* Define to 1 if you have the `setregid' function. */
+/* Define to 1 if you have the 'setregid' function. */
 #define HAVE_SETREGID 1
 
-/* Define to 1 if you have the `setresgid' function. */
+/* Define to 1 if you have the 'setresgid' function. */
 /* #undef HAVE_SETRESGID */
 
-/* Define to 1 if you have the `setresuid' function. */
+/* Define to 1 if you have the 'setresuid' function. */
 /* #undef HAVE_SETRESUID */
 
-/* Define to 1 if you have the `setreuid' function. */
+/* Define to 1 if you have the 'setreuid' function. */
 #define HAVE_SETREUID 1
 
-/* Define to 1 if you have the `setsid' function. */
+/* Define to 1 if you have the 'setsid' function. */
 #define HAVE_SETSID 1
 
-/* Define to 1 if you have the `setsockopt' function. */
+/* Define to 1 if you have the 'setsockopt' function. */
 #define HAVE_SETSOCKOPT 1
 
-/* Define to 1 if you have the `setutent' function. */
+/* Define to 1 if you have the 'setutent' function. */
 #define HAVE_SETUTENT 1
 
-/* Define to 1 if you have the `sgi_getcapabilitybyname' function. */
+/* Define to 1 if you have the 'sgi_getcapabilitybyname' function. */
 /* #undef HAVE_SGI_GETCAPABILITYBYNAME */
 
 /* Define to 1 if you have the <sgtty.h> header file. */
@@ -831,7 +820,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <siad.h> header file. */
 /* #undef HAVE_SIAD_H */
 
-/* Define to 1 if you have the `sigaction' function. */
+/* Define to 1 if you have the 'sigaction' function. */
 #define HAVE_SIGACTION 1
 
 /* Define to 1 if you have the <signal.h> header file. */
@@ -840,16 +829,16 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define if you have a working snprintf */
 #define HAVE_SNPRINTF 1
 
-/* Define to 1 if you have the `socket' function. */
+/* Define to 1 if you have the 'socket' function. */
 #define HAVE_SOCKET 1
 
-/* Define to 1 if the system has the type `socklen_t'. */
+/* Define to 1 if the system has the type 'socklen_t'. */
 #define HAVE_SOCKLEN_T 1
 
 /* Define if you want support for sqlite in Heimdal. */
 #define HAVE_SQLITE3 1
 
-/* Define to 1 if the system has the type `ssize_t'. */
+/* Define to 1 if the system has the type 'ssize_t'. */
 #define HAVE_SSIZE_T 1
 
 /* Define to 1 if you have the <standards.h> header file. */
@@ -915,13 +904,13 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `strsep_copy'. */
 /* #undef HAVE_STRSEP_COPY */
 
-/* Define to 1 if you have the `strstr' function. */
+/* Define to 1 if you have the 'strstr' function. */
 #define HAVE_STRSTR 1
 
-/* Define to 1 if you have the `strsvis' function. */
+/* Define to 1 if you have the 'strsvis' function. */
 #define HAVE_STRSVIS 1
 
-/* Define to 1 if you have the `strsvisx' function. */
+/* Define to 1 if you have the 'strsvisx' function. */
 #define HAVE_STRSVISX 1
 
 /* Define if you have the function `strtok_r'. */
@@ -933,25 +922,25 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function strtoull. */
 #define HAVE_STRTOULL 1
 
-/* Define to 1 if the system has the type `struct addrinfo'. */
+/* Define to 1 if the system has the type 'struct addrinfo'. */
 #define HAVE_STRUCT_ADDRINFO 1
 
-/* Define to 1 if the system has the type `struct ifaddrs'. */
+/* Define to 1 if the system has the type 'struct ifaddrs'. */
 #define HAVE_STRUCT_IFADDRS 1
 
-/* Define to 1 if the system has the type `struct iovec'. */
+/* Define to 1 if the system has the type 'struct iovec'. */
 #define HAVE_STRUCT_IOVEC 1
 
-/* Define to 1 if the system has the type `struct msghdr'. */
+/* Define to 1 if the system has the type 'struct msghdr'. */
 #define HAVE_STRUCT_MSGHDR 1
 
-/* Define to 1 if the system has the type `struct sockaddr'. */
+/* Define to 1 if the system has the type 'struct sockaddr'. */
 #define HAVE_STRUCT_SOCKADDR 1
 
 /* Define if struct sockaddr has field sa_len. */
 #define HAVE_STRUCT_SOCKADDR_SA_LEN 1
 
-/* Define to 1 if the system has the type `struct sockaddr_storage'. */
+/* Define to 1 if the system has the type 'struct sockaddr_storage'. */
 #define HAVE_STRUCT_SOCKADDR_STORAGE 1
 
 /* define if you have struct spwd */
@@ -966,31 +955,31 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define if struct winsize is declared in sys/termios.h */
 #define HAVE_STRUCT_WINSIZE 1
 
-/* Define to 1 if you have the `strunvis' function. */
+/* Define to 1 if you have the 'strunvis' function. */
 #define HAVE_STRUNVIS 1
 
 /* Define if you have the function `strupr'. */
 /* #undef HAVE_STRUPR */
 
-/* Define to 1 if you have the `strvis' function. */
+/* Define to 1 if you have the 'strvis' function. */
 #define HAVE_STRVIS 1
 
-/* Define to 1 if you have the `strvisx' function. */
+/* Define to 1 if you have the 'strvisx' function. */
 #define HAVE_STRVISX 1
 
-/* Define to 1 if you have the `svis' function. */
+/* Define to 1 if you have the 'svis' function. */
 #define HAVE_SVIS 1
 
 /* Define if you have the function `swab'. */
 #define HAVE_SWAB 1
 
-/* Define to 1 if you have the `sysconf' function. */
+/* Define to 1 if you have the 'sysconf' function. */
 #define HAVE_SYSCONF 1
 
-/* Define to 1 if you have the `sysctl' function. */
+/* Define to 1 if you have the 'sysctl' function. */
 #define HAVE_SYSCTL 1
 
-/* Define to 1 if you have the `syslog' function. */
+/* Define to 1 if you have the 'syslog' function. */
 #define HAVE_SYSLOG 1
 
 /* Define to 1 if you have the <syslog.h> header file. */
@@ -1110,7 +1099,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <sys/wait.h> header file. */
 #define HAVE_SYS_WAIT_H 1
 
-/* Define to 1 if you have the `tdelete' function. */
+/* Define to 1 if you have the 'tdelete' function. */
 #define HAVE_TDELETE 1
 
 /* Define to 1 if you have the <termcap.h> header file. */
@@ -1125,10 +1114,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <term.h> header file. */
 #define HAVE_TERM_H 1
 
-/* Define to 1 if you have the `tfind' function. */
+/* Define to 1 if you have the 'tfind' function. */
 #define HAVE_TFIND 1
 
-/* Define to 1 if you have the `tgetent' function. */
+/* Define to 1 if you have the 'tgetent' function. */
 #define HAVE_TGETENT 1
 
 /* Define if you have the function `timegm'. */
@@ -1146,49 +1135,49 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `tsearch'. */
 #define HAVE_TSEARCH 1
 
-/* Define to 1 if you have the `ttyname' function. */
+/* Define to 1 if you have the 'ttyname' function. */
 #define HAVE_TTYNAME 1
 
-/* Define to 1 if you have the `ttyslot' function. */
+/* Define to 1 if you have the 'ttyslot' function. */
 #define HAVE_TTYSLOT 1
 
-/* Define to 1 if you have the `twalk' function. */
+/* Define to 1 if you have the 'twalk' function. */
 #define HAVE_TWALK 1
 
 /* Define to 1 if you have the <udb.h> header file. */
 /* #undef HAVE_UDB_H */
 
-/* Define to 1 if the system has the type `uint16_t'. */
+/* Define to 1 if the system has the type 'uint16_t'. */
 #define HAVE_UINT16_T 1
 
-/* Define to 1 if the system has the type `uint32_t'. */
+/* Define to 1 if the system has the type 'uint32_t'. */
 #define HAVE_UINT32_T 1
 
-/* Define to 1 if the system has the type `uint64_t'. */
+/* Define to 1 if the system has the type 'uint64_t'. */
 #define HAVE_UINT64_T 1
 
-/* Define to 1 if the system has the type `uint8_t'. */
+/* Define to 1 if the system has the type 'uint8_t'. */
 #define HAVE_UINT8_T 1
 
-/* Define to 1 if the system has the type `uintptr_t'. */
+/* Define to 1 if the system has the type 'uintptr_t'. */
 #define HAVE_UINTPTR_T 1
 
-/* Define to 1 if you have the `umask' function. */
+/* Define to 1 if you have the 'umask' function. */
 #define HAVE_UMASK 1
 
-/* Define to 1 if you have the `uname' function. */
+/* Define to 1 if you have the 'uname' function. */
 #define HAVE_UNAME 1
 
 /* Define to 1 if you have the <unistd.h> header file. */
 #define HAVE_UNISTD_H 1
 
-/* Define to 1 if you have the `unlockpt' function. */
+/* Define to 1 if you have the 'unlockpt' function. */
 #define HAVE_UNLOCKPT 1
 
 /* Define if you have the function `unsetenv'. */
 #define HAVE_UNSETENV 1
 
-/* Define to 1 if you have the `unvis' function. */
+/* Define to 1 if you have the 'unvis' function. */
 #define HAVE_UNVIS 1
 
 /* Define to 1 if you have the <userconf.h> header file. */
@@ -1200,22 +1189,22 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to 1 if you have the <util.h> header file. */
 #define HAVE_UTIL_H 1
 
-/* Define to 1 if the system has the type `u_int16_t'. */
+/* Define to 1 if the system has the type 'u_int16_t'. */
 #define HAVE_U_INT16_T 1
 
-/* Define to 1 if the system has the type `u_int32_t'. */
+/* Define to 1 if the system has the type 'u_int32_t'. */
 #define HAVE_U_INT32_T 1
 
-/* Define to 1 if the system has the type `u_int64_t'. */
+/* Define to 1 if the system has the type 'u_int64_t'. */
 #define HAVE_U_INT64_T 1
 
-/* Define to 1 if the system has the type `u_int8_t'. */
+/* Define to 1 if the system has the type 'u_int8_t'. */
 #define HAVE_U_INT8_T 1
 
-/* Define to 1 if you have the `vasnprintf' function. */
+/* Define to 1 if you have the 'vasnprintf' function. */
 /* #undef HAVE_VASNPRINTF */
 
-/* Define to 1 if you have the `vasprintf' function. */
+/* Define to 1 if you have the 'vasprintf' function. */
 #define HAVE_VASPRINTF 1
 
 /* Define if you have the function `verr'. */
@@ -1224,10 +1213,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `verrx'. */
 #define HAVE_VERRX 1
 
-/* Define to 1 if you have the `vhangup' function. */
+/* Define to 1 if you have the 'vhangup' function. */
 /* #undef HAVE_VHANGUP */
 
-/* Define to 1 if you have the `vis' function. */
+/* Define to 1 if you have the 'vis' function. */
 #define HAVE_VIS 1
 
 /* Define to 1 if you have the <vis.h> header file. */
@@ -1245,7 +1234,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the function `vwarnx'. */
 #define HAVE_VWARNX 1
 
-/* Define to 1 if you have the `waitpid' function. */
+/* Define to 1 if you have the 'waitpid' function. */
 #define HAVE_WAITPID 1
 
 /* Define if you have the function `warn'. */
@@ -1269,16 +1258,16 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define if struct winsize has ws_ypixel */
 #define HAVE_WS_YPIXEL 1
 
-/* Define to 1 if you have the `yp_get_default_domain' function. */
+/* Define to 1 if you have the 'yp_get_default_domain' function. */
 #define HAVE_YP_GET_DEFAULT_DOMAIN 1
 
-/* Define to 1 if you have the `_getpty' function. */
+/* Define to 1 if you have the '_getpty' function. */
 /* #undef HAVE__GETPTY */
 
 /* Define if you have the `_res' variable. */
 #define HAVE__RES 1
 
-/* Define to 1 if you have the `_scrsize' function. */
+/* Define to 1 if you have the '_scrsize' function. */
 /* #undef HAVE__SCRSIZE */
 
 /* define if your compiler has __attribute__ */
@@ -1446,7 +1435,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 #define PACKAGE_NAME "Heimdal"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "Heimdal 7.8.0"
+#define PACKAGE_STRING "Heimdal 7.9.0"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "heimdal"
@@ -1455,7 +1444,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "7.8.0"
+#define PACKAGE_VERSION "7.9.0"
 
 /* path to PKCS11 module */
 /* #undef PKCS11_MODULE_PATH */
@@ -1469,13 +1458,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if getpwnam_r has POSIX flavour. */
 #define POSIX_GETPWNAM_R 1
 
-/* Define if getpwuid_r has POSIX flavour. */
-#define POSIX_GETPWUID_R 1
-
 /* Define if you have the readline package. */
 /* #undef READLINE */
 
-/* Define as the return type of signal handlers (`int' or `void'). */
+/* Define as the return type of signal handlers ('int' or 'void'). */
 #define RETSIGTYPE void
 
 /* path to sbin */
@@ -1487,7 +1473,9 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define if you have the sqlite3 package. */
 /* #undef SQLITE3 */
 
-/* Define to 1 if you have the ANSI C header files. */
+/* Define to 1 if all of the C89 standard headers exist (not just the ones
+   required in a freestanding environment). This macro is provided for
+   backward compatibility; new code need not use it. */
 #define STDC_HEADERS 1
 
 /* Define if you have streams ptys. */
@@ -1506,14 +1494,15 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to what version of SunOS you are running. */
 /* #undef SunOS */
 
-/* Define to 1 if you can safely include both <sys/time.h> and <time.h>. */
+/* Define to 1 if you can safely include both <sys/time.h> and <time.h>. This
+   macro is obsolete. */
 #define TIME_WITH_SYS_TIME 1
 
-/* Define to 1 if your <sys/time.h> declares `struct tm'. */
+/* Define to 1 if your <sys/time.h> declares 'struct tm'. */
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "7.8.0"
+#define VERSION "7.9.0"
 
 /* Define if signal handlers return void. */
 #define VOID_RETSIGTYPE 1
@@ -1521,17 +1510,12 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* define if target is big endian */
 /* #undef WORDS_BIGENDIAN */
 
-/* Define to 1 if `lex' declares `yytext' as a `char *' by default, not a
-   `char[]'. */
+/* Define to 1 if 'lex' declares 'yytext' as a 'char *' by default, not a
+   'char[]'. */
 #define YYTEXT_POINTER 1
 
 /* Required for functional/sane headers on AIX */
 /* #undef _ALL_SOURCE */
-
-/* Enable large inode numbers on Mac OS X 10.5.  */
-#ifndef _DARWIN_USE_64_BIT_INODE
-# define _DARWIN_USE_64_BIT_INODE 1
-#endif
 
 /* Number of bits in a file offset, on hosts where this is settable. */
 /* #undef _FILE_OFFSET_BITS */
@@ -1539,7 +1523,7 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define to enable extensions on glibc-based systems such as Linux. */
 #define _GNU_SOURCE 1
 
-/* Define for large files, on AIX-style hosts. */
+/* Define to 1 on platforms where this makes off_t a 64-bit type. */
 /* #undef _LARGE_FILES */
 
 /* Define to get POSIX getpwnam_r in some systems. */
@@ -1548,16 +1532,22 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Enable C11 prototypes for memset_s and friends */
 /* #undef _STDC_C11_BCI */
 
+/* Number of bits in time_t, on hosts where this is settable. */
+/* #undef _TIME_BITS */
+
 /* Enable general extensions on Solaris. */
 /* #undef __EXTENSIONS__ */
 
-/* Define to empty if `const' does not conform to ANSI C. */
+/* Define to 1 on platforms where this makes time_t a 64-bit type. */
+/* #undef __MINGW_USE_VC2005_COMPAT */
+
+/* Define to empty if 'const' does not conform to ANSI C. */
 /* #undef const */
 
-/* Define to `int' if <sys/types.h> doesn't define. */
+/* Define as 'int' if <sys/types.h> doesn't define. */
 /* #undef gid_t */
 
-/* Define to `__inline__' or `__inline' if that's what the C compiler
+/* Define to '__inline__' or '__inline' if that's what the C compiler
    calls it, or to nothing if 'inline' is not supported under any name.  */
 #ifndef __cplusplus
 /* #undef inline */
@@ -1566,10 +1556,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define this to what the type mode_t should be. */
 /* #undef mode_t */
 
-/* Define to `long int' if <sys/types.h> does not define. */
+/* Define to 'long int' if <sys/types.h> does not define. */
 /* #undef off_t */
 
-/* Define to `int' if <sys/types.h> does not define. */
+/* Define as a signed integer type capable of holding a process identifier. */
 /* #undef pid_t */
 
 /* Path name delimiter */
@@ -1578,10 +1568,10 @@ static /**/const char *const rcsid[] = { (const char *)rcsid, "@(#)" msg }
 /* Define this to what the type sig_atomic_t should be. */
 /* #undef sig_atomic_t */
 
-/* Define to `unsigned int' if <sys/types.h> does not define. */
+/* Define as 'unsigned int' if <stddef.h> doesn't define. */
 /* #undef size_t */
 
-/* Define to `int' if <sys/types.h> doesn't define. */
+/* Define as 'int' if <sys/types.h> doesn't define. */
 /* #undef uid_t */
 
 #if _AIX
@@ -1600,10 +1590,6 @@ struct sockaddr_in;
 #define SIGRETURN(x) return
 #else
 #define SIGRETURN(x) return (RETSIGTYPE)(x)
-#endif
-
-#ifdef BROKEN_REALLOC
-#define realloc(X, Y) rk_realloc((X), (Y))
 #endif
 
 
@@ -1631,6 +1617,7 @@ struct sockaddr_in;
 #ifndef LOGIN_PATH
 #define LOGIN_PATH BINDIR "/login"
 #endif
+
 
 #ifdef __APPLE__
 #include <AvailabilityMacros.h>

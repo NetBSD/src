@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_context_time.c,v 1.2 2017/01/28 21:31:46 christos Exp $	*/
+/*	$NetBSD: gss_context_time.c,v 1.3 2026/12/18 20:00:42 christos Exp $	*/
 
 /*-
  * Copyright (c) 2005 Doug Rabson
@@ -36,7 +36,13 @@ gss_context_time(OM_uint32 *minor_status,
     OM_uint32 *time_rec)
 {
 	struct _gss_context *ctx = (struct _gss_context *) context_handle;
-	gssapi_mech_interface m = ctx->gc_mech;
+	gssapi_mech_interface m;
+
+	if (ctx == NULL || ctx->gc_mech == NULL || ctx->gc_ctx == NULL) {
+	    *minor_status = 0;
+	    return GSS_S_NO_CONTEXT;
+	}
+	m = ctx->gc_mech;
 
 	return (m->gm_context_time(minor_status, ctx->gc_ctx, time_rec));
 }

@@ -1,4 +1,4 @@
-/*	$NetBSD: recvauth.c,v 1.2 2017/01/28 21:31:49 christos Exp $	*/
+/*	$NetBSD: recvauth.c,v 1.3 2026/12/18 20:00:44 christos Exp $	*/
 
 /*
  * Copyright (c) 1997-2007 Kungliga Tekniska Högskolan
@@ -162,6 +162,13 @@ krb5_recvauth_match_version(krb5_context context,
 	return KRB5_SENDAUTH_BADAPPLVERS;
     }
     len = ntohl(len);
+    if (len == 0) {
+        repl = 2;
+        krb5_net_write(context, p_fd, &repl, 1);
+        krb5_set_error_message(context, KRB5_SENDAUTH_BADAPPLVERS,
+                               N_("malformed sendauth application version", ""));
+        return KRB5_SENDAUTH_BADAPPLVERS;
+    }
     her_appl_version = malloc (len);
     if (her_appl_version == NULL) {
 	repl = 2;
@@ -169,7 +176,15 @@ krb5_recvauth_match_version(krb5_context context,
 	return krb5_enomem(context);
     }
     if (krb5_net_read (context, p_fd, her_appl_version, len) != len
-	|| !(*match_appl_version)(match_data, her_appl_version)) {
+        || her_appl_version[len - 1] != '\0') {
+        repl = 2;
+        krb5_net_write(context, p_fd, &repl, 1);
+        krb5_set_error_message(context, KRB5_SENDAUTH_BADAPPLVERS,
+                               N_("malformed sendauth application version", ""));
+        free(her_appl_version);
+        return KRB5_SENDAUTH_BADAPPLVERS;
+    }
+    if (!(*match_appl_version)(match_data, her_appl_version)) {
 	repl = 2;
 	krb5_net_write (context, p_fd, &repl, 1);
 	krb5_set_error_message(context, KRB5_SENDAUTH_BADAPPLVERS,

@@ -1,4 +1,4 @@
-/*	$NetBSD: cfx.c,v 1.3 2023/06/19 21:41:43 christos Exp $	*/
+/*	$NetBSD: cfx.c,v 1.4 2026/12/18 20:00:42 christos Exp $	*/
 
 /*
  * Copyright (c) 2003, PADL Software Pty Ltd.
@@ -863,16 +863,32 @@ _gssapi_unwrap_cfx_iov(OM_uint32 *minor_status,
 	/* Check RRC */
 
 	if (trailer == NULL) {
-	    size_t gsstsize = k5tsize + sizeof(*token);
+	    size_t gsstsize = k5tsize + sizeof(*token) + ec;
 	    size_t gsshsize = k5hsize + sizeof(*token);
+	    size_t expected_rrc = gsstsize;
 
-	    if (rrc != gsstsize) {
+	    /*
+	     * The EC (extra count) bytes are attacker-controlled and the
+	     * in-place decryption region constructed below spans
+	     * ec + sizeof(*token) + k5tsize bytes.  The EC-dependent buffer
+	     * sizes MUST therefore be validated here, before decryption:
+	     * krb5_decrypt_iov_ivec() writes the plaintext back before the
+	     * integrity check runs, so an oversized EC that is not accounted
+	     * for here overwrites memory outside the caller's buffers.
+	     *
+	     * In non-DCE mode the GSS trailer (folded into the header when
+	     * there is no separate trailer buffer) includes the EC bytes, and
+	     * so does the RRC.  In DCE mode the EC bytes are rotated into the
+	     * header separately, so the RRC excludes them.  This mirrors the
+	     * sizing performed by _gssapi_wrap_cfx_iov().
+	     */
+	    if (IS_DCE_STYLE(ctx))
+		expected_rrc -= ec;
+
+	    if (rrc != expected_rrc) {
 		major_status = GSS_S_DEFECTIVE_TOKEN;
 		goto failure;
 	    }
-
-	    if (IS_DCE_STYLE(ctx))
-		gsstsize += ec;
 
 	    gsshsize += gsstsize;
 
@@ -880,7 +896,7 @@ _gssapi_unwrap_cfx_iov(OM_uint32 *minor_status,
 		major_status = GSS_S_DEFECTIVE_TOKEN;
 		goto failure;
 	    }
-	} else if (trailer->buffer.length != sizeof(*token) + k5tsize) {
+	} else if (trailer->buffer.length != sizeof(*token) + ec + k5tsize) {
 	    major_status = GSS_S_DEFECTIVE_TOKEN;
 	    goto failure;
 	} else if (header->buffer.length != sizeof(*token) + k5hsize) {

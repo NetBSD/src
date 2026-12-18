@@ -1,4 +1,4 @@
-.\"	$NetBSD: krb5.conf.5,v 1.7 2023/06/19 21:41:44 christos Exp $
+.\"	$NetBSD: krb5.conf.5,v 1.8 2026/12/18 20:00:44 christos Exp $
 .\"
 .\" Copyright (c) 1999 - 2005 Kungliga Tekniska Högskolan
 .\" (Royal Institute of Technology, Stockholm, Sweden).
@@ -671,6 +671,14 @@ As such, it is not recommend to set this option to
 .Li true.
 .It Li encode_as_rep_as_tgs_rep = Va BOOL
 Encode as-rep as tgs-rep to be compatible with mistakes older DCE secd did.
+.It Li fast_7_8_client_compat = Va BOOL
+Work around a Heimdal 7.8 (and prior) FAST client bug by omitting reply-key
+strengthening for AS replies using encrypted timestamp, PKINIT, or no
+pre-authentication.
+Defaults to TRUE in Heimdal 7.8.
+A realm-named subsection of
+.Li [kdc]
+overrides the global value.
 .\" XXX
 .It Li kdc_warn_pwexpire = Va TIME
 The time before expiration that the user should be warned that her

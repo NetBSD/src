@@ -1,4 +1,4 @@
-/*	$NetBSD: client.c,v 1.4 2023/06/19 21:41:41 christos Exp $	*/
+/*	$NetBSD: client.c,v 1.5 2026/12/18 20:00:41 christos Exp $	*/
 
 /*
  * Copyright (c) 2005, PADL Software Pty Ltd.
@@ -82,7 +82,8 @@ kcm_ccache_destroy_client(krb5_context context,
     }
 
     ret = kcm_access(context, client, KCM_OP_DESTROY, ccache);
-    kcm_cleanup_events(context, ccache);
+    if (ret == 0)
+	kcm_cleanup_events(context, ccache);
     kcm_release_ccache(context, ccache);
     if (ret)
 	return ret;

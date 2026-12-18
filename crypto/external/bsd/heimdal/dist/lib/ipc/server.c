@@ -1,4 +1,4 @@
-/*	$NetBSD: server.c,v 1.2 2017/01/28 21:31:48 christos Exp $	*/
+/*	$NetBSD: server.c,v 1.3 2026/12/18 20:00:43 christos Exp $	*/
 
 /*
  * Copyright (c) 2009 Kungliga Tekniska Högskolan
@@ -714,6 +714,8 @@ struct socket_call {
 static void
 output_data(struct client *c, const void *data, size_t len)
 {
+    if (len == 0)
+	return;
     if (c->olen + len < c->olen)
 	abort();
     c->outmsg = erealloc(c->outmsg, c->olen + len);

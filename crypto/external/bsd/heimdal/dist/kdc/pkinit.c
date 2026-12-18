@@ -1,4 +1,4 @@
-/*	$NetBSD: pkinit.c,v 1.6 2023/06/19 21:41:42 christos Exp $	*/
+/*	$NetBSD: pkinit.c,v 1.7 2026/12/18 20:00:41 christos Exp $	*/
 
 /*
  * Copyright (c) 2003 - 2016 Kungliga Tekniska Högskolan
@@ -97,6 +97,7 @@ pk_check_pkauthenticator_win2k(krb5_context context,
 			       const KDC_REQ *req)
 {
     krb5_timestamp now;
+    size_t i;
 
     krb5_timeofday (context, &now);
 
@@ -104,6 +105,21 @@ pk_check_pkauthenticator_win2k(krb5_context context,
     if (a->ctime == 0 || labs(a->ctime - now) > context->max_skew) {
 	krb5_clear_error_message(context);
 	return KRB5KRB_AP_ERR_SKEW;
+    }
+
+    /* The signed destination must be the service named by the AS request. */
+    if (req->req_body.sname == NULL ||
+	strcmp(a->kdcRealm, req->req_body.realm) != 0 ||
+	a->kdcName.name_string.len != req->req_body.sname->name_string.len) {
+	krb5_clear_error_message(context);
+	return KRB5KDC_ERR_SERVER_NOMATCH;
+    }
+    for (i = 0; i < a->kdcName.name_string.len; i++) {
+	if (strcmp(a->kdcName.name_string.val[i],
+		   req->req_body.sname->name_string.val[i]) != 0) {
+	    krb5_clear_error_message(context);
+	    return KRB5KDC_ERR_SERVER_NOMATCH;
+	}
     }
     return 0;
 }

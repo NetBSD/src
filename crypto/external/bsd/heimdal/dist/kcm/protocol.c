@@ -1,4 +1,4 @@
-/*	$NetBSD: protocol.c,v 1.3 2023/06/19 21:41:41 christos Exp $	*/
+/*	$NetBSD: protocol.c,v 1.4 2026/12/18 20:00:41 christos Exp $	*/
 
 /*
  * Copyright (c) 2005, PADL Software Pty Ltd.
@@ -806,10 +806,12 @@ kcm_op_get_initial_ticket(krb5_context context,
 	    ccache->server = NULL;
 	}
 
-	krb5_free_keyblock(context, &ccache->key.keyblock);
+	if (ccache->flags & KCM_FLAGS_USE_CACHED_KEY)
+	    krb5_free_keyblock_contents(context, &ccache->key.keyblock);
 
 	ccache->server = server;
 	ccache->key.keyblock = key;
+	ccache->flags &= ~KCM_MASK_KEY_PRESENT;
     	ccache->flags |= KCM_FLAGS_USE_CACHED_KEY;
 
 	ret = kcm_ccache_enqueue_default(context, ccache, NULL);
@@ -820,6 +822,7 @@ kcm_op_get_initial_ticket(krb5_context context,
 	}
 
 	HEIMDAL_MUTEX_unlock(&ccache->mutex);
+	kcm_release_ccache(context, ccache);
     }
 
     free(name);
@@ -828,8 +831,6 @@ kcm_op_get_initial_ticket(krb5_context context,
 	krb5_free_principal(context, server);
 	krb5_free_keyblock_contents(context, &key);
     }
-
-    kcm_release_ccache(context, ccache);
 
     return ret;
 }
@@ -1491,7 +1492,17 @@ kcm_op_do_ntlm(krb5_context context,
 	goto error;
     }
 
-    type3.username = c->user;
+    /*
+     * type3.username is freed below, so it must not alias the stored
+     * credential's user name (GHSA-3pcr-c632-6c5r: freeing c->user here
+     * left a dangling pointer in the credential list that later list,
+     * lookup, delete, and free operations used).
+     */
+    type3.username = strdup(c->user);
+    if (type3.username == NULL) {
+	ret = ENOMEM;
+	goto error;
+    }
     type3.flags = type2.flags;
     type3.targetname = type2.targetname;
     type3.ws = rk_UNCONST("workstation");

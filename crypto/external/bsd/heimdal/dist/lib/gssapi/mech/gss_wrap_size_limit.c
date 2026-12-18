@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_wrap_size_limit.c,v 1.2 2017/01/28 21:31:46 christos Exp $	*/
+/*	$NetBSD: gss_wrap_size_limit.c,v 1.3 2026/12/18 20:00:42 christos Exp $	*/
 
 /*-
  * Copyright (c) 2005 Doug Rabson
@@ -42,7 +42,7 @@ gss_wrap_size_limit(OM_uint32 *minor_status,
 	gssapi_mech_interface m;
 
 	*max_input_size = 0;
-	if (ctx == NULL) {
+	if (ctx == NULL || ctx->gc_mech == NULL || ctx->gc_ctx == NULL) {
 	    *minor_status = 0;
 	    return GSS_S_NO_CONTEXT;
 	}

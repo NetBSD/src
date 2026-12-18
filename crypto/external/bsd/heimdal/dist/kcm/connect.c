@@ -1,4 +1,4 @@
-/*	$NetBSD: connect.c,v 1.2 2017/01/28 21:31:44 christos Exp $	*/
+/*	$NetBSD: connect.c,v 1.3 2026/12/18 20:00:41 christos Exp $	*/
 
 /*
  * Copyright (c) 1997-2005 Kungliga Tekniska Högskolan
@@ -59,7 +59,7 @@ kcm_service(void *ctx, const heim_idata *req,
     if (req->length < 4) {
 	kcm_log(1, "malformed request from process %d (too short)",
 		peercred.pid);
-	(*complete)(cctx, EINVAL, NULL);
+	(*complete)(cctx, EINVAL, &rep);
 	return;
     }
 
@@ -70,7 +70,7 @@ kcm_service(void *ctx, const heim_idata *req,
 	buf[1] != KCM_PROTOCOL_VERSION_MINOR) {
 	kcm_log(1, "incorrect protocol version %d.%d from process %d",
 		buf[0], buf[1], peercred.pid);
-	(*complete)(cctx, EINVAL, NULL);
+	(*complete)(cctx, EINVAL, &rep);
 	return;
     }
 

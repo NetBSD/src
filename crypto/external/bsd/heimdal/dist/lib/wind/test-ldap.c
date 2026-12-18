@@ -1,4 +1,4 @@
-/*	$NetBSD: test-ldap.c,v 1.2 2017/01/28 21:31:50 christos Exp $	*/
+/*	$NetBSD: test-ldap.c,v 1.3 2026/12/18 20:00:45 christos Exp $	*/
 
 /*
  * Copyright (c) 2008 Kungliga Tekniska Högskolan
@@ -60,7 +60,10 @@ static const struct testcase testcases[] = {
 
 static const struct testcase testcases2[] = {
     { { 0x20 }, 1, { 0x20 }, 1 },
-    { { 0x20, 0x41 }, 2, { 0x20, 0x61}, 2 }
+    { { 0x20, 0x41 }, 2, { 0x20, 0x61}, 2 },
+    { { 0x2167 }, 1, { 0x76, 0x69, 0x69, 0x69 }, 4 },
+    { { 0x2167, 0x2167 }, 2,
+      { 0x76, 0x69, 0x69, 0x69, 0x76, 0x69, 0x69, 0x69 }, 8 }
 };
 
 

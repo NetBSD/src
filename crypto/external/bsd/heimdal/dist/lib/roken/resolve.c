@@ -1,4 +1,4 @@
-/*	$NetBSD: resolve.c,v 1.6 2023/06/19 21:41:45 christos Exp $	*/
+/*	$NetBSD: resolve.c,v 1.7 2026/12/18 20:00:44 christos Exp $	*/
 
 /*
  * Copyright (c) 1995 - 2006 Kungliga Tekniska Högskolan
@@ -662,7 +662,7 @@ rk_dns_srv_order(struct rk_dns_reply *r)
     headp = &r->head;
 
     for (ss = srvs; ss < srvs + num_srv; ) {
-	int sum, zeros, rnd, count; /* zeros -> weight scaling */
+	uint64_t sum, zeros, rnd, count; /* zeros -> weight scaling */
 	struct rk_resource_record **ee, **tt;
 
 	/*

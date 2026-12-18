@@ -1,3 +1,39 @@
+Release Notes - Heimdal - Version Heimdal 7.9
+
+ Security fixes
+
+ - CVE-2026-154252: Bind legacy PKINIT requests to the signed service and realm.
+ - CVE-2026-142147: Bound transited-realm path decoding.
+ - CVE-2026-154253: Bound Unicode string-preparation writes and allocations.
+ - CVE-2026-154254: Remove unsafe RANGE address handling and ADDRPORT printing.
+
+ - GSS-API: Reject incomplete SPNEGO acceptor contexts, guard missing mechanism
+   contexts and names, and validate CFX unwrap IOV buffer sizes before decrypting.
+
+ - KCM: Restrict cache ownership changes to root, check the requested permission
+   bit, fix initial-ticket key and cache lifetimes, preserve events when an
+   unauthorized destroy is denied, handle malformed IPC requests, and fix the
+   lifetime of stored NTLM credentials.
+
+ - KDC: Strengthen FAST AS reply keys after encrypted challenge.  Clients use
+   the supplied FAST strengthen key.
+
+ - HDB: Preserve enterprise principal names for administrative lookups and
+   create SQLite databases with mode 0600.
+
+ - Kerberos clients and libraries: Validate sendauth application versions,
+   handle password-change errors without e-data, reject undersized CBC IVs in
+   hx509, and avoid integer overflow while ordering DNS SRV records.
+
+ - Remove the kf and kfd credential-forwarding programs.
+
+ Upgrade notes
+
+ - Review packages and service configurations that install or run kf or kfd.
+ - Review ignore_addresses configuration that uses the removed RANGE: syntax.
+ - The fast_7_8_client_compat KDC option defaults to true to preserve older
+   FAST client behavior.  Disable it after upgrading those clients.
+
 Release Notes - Heimdal - Version Heimdal 7.8
 
  Bug fixes

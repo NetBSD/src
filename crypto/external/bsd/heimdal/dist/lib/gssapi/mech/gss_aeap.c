@@ -1,4 +1,4 @@
-/*	$NetBSD: gss_aeap.c,v 1.2 2017/01/28 21:31:46 christos Exp $	*/
+/*	$NetBSD: gss_aeap.c,v 1.3 2026/12/18 20:00:42 christos Exp $	*/
 
 /*
  * AEAD support
@@ -61,7 +61,7 @@ gss_wrap_iov(OM_uint32 * minor_status,
 	    *minor_status = 0;
 	if (conf_state)
 	    *conf_state = 0;
-	if (ctx == NULL)
+	if (ctx == NULL || ctx->gc_mech == NULL || ctx->gc_ctx == NULL)
 	    return GSS_S_NO_CONTEXT;
 	if (iov == NULL && iov_count != 0)
 	    return GSS_S_CALL_INACCESSIBLE_READ;
@@ -100,7 +100,7 @@ gss_unwrap_iov(OM_uint32 *minor_status,
 	    *conf_state = 0;
 	if (qop_state)
 	    *qop_state = 0;
-	if (ctx == NULL)
+	if (ctx == NULL || ctx->gc_mech == NULL || ctx->gc_ctx == NULL)
 	    return GSS_S_NO_CONTEXT;
 	if (iov == NULL && iov_count != 0)
 	    return GSS_S_CALL_INACCESSIBLE_READ;
@@ -142,7 +142,7 @@ gss_wrap_iov_length(OM_uint32 * minor_status,
 	    *minor_status = 0;
 	if (conf_state)
 	    *conf_state = 0;
-	if (ctx == NULL)
+	if (ctx == NULL || ctx->gc_mech == NULL || ctx->gc_ctx == NULL)
 	    return GSS_S_NO_CONTEXT;
 	if (iov == NULL && iov_count != 0)
 	    return GSS_S_CALL_INACCESSIBLE_READ;

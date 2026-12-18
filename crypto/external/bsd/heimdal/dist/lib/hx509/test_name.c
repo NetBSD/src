@@ -1,4 +1,4 @@
-/*	$NetBSD: test_name.c,v 1.2 2017/01/28 21:31:48 christos Exp $	*/
+/*	$NetBSD: test_name.c,v 1.3 2026/12/18 20:00:43 christos Exp $	*/
 
 /*
  * Copyright (c) 2006 - 2007 Kungliga Tekniska Högskolan
@@ -68,6 +68,20 @@ test_name_fail(hx509_context context, const char *name)
 	return 0;
     hx509_name_free(&n);
     return 1;
+}
+
+static int
+test_name_cmp(hx509_context context, const char *name)
+{
+    hx509_name n;
+    int ret;
+
+    ret = hx509_parse_name(context, name, &n);
+    if (ret)
+	return 1;
+    ret = hx509_name_cmp(n, n);
+    hx509_name_free(&n);
+    return ret != 0;
 }
 
 static int
@@ -368,6 +382,7 @@ main(int argc, char **argv)
     ret += test_name_fail(context, "=");
     ret += test_name_fail(context, "CN=foo,=foo");
     ret += test_name_fail(context, "CN=foo,really-unknown-type=foo");
+    ret += test_name_cmp(context, "CN=\xe2\x85\xa7");
 
     ret += test_expand(context, "UID=${uid},C=SE", "UID=lha,C=SE");
     ret += test_expand(context, "UID=foo${uid},C=SE", "UID=foolha,C=SE");

@@ -97,6 +97,7 @@ _kdc_encode_reply (
 	const EncryptionKey */*skey*/,
 	int /*ckvno*/,
 	const EncryptionKey */*reply_key*/,
+	krb5_keyblock */*strengthen_key*/,
 	int /*rk_is_subkey*/,
 	const char **/*e_text*/,
 	krb5_data */*reply*/);

@@ -1,4 +1,4 @@
-/*	$NetBSD: stringprep.c,v 1.2 2017/01/28 21:31:50 christos Exp $	*/
+/*	$NetBSD: stringprep.c,v 1.3 2026/12/18 20:00:45 christos Exp $	*/
 
 /*
  * Copyright (c) 2004, 2006, 2008 Kungliga Tekniska Högskolan
@@ -59,7 +59,7 @@ wind_stringprep(const uint32_t *in, size_t in_len,
 		uint32_t *out, size_t *out_len,
 		wind_profile_flags flags)
 {
-    size_t tmp_len = in_len * 3;
+    size_t tmp_alloc, tmp_len;
     uint32_t *tmp;
     int ret;
     size_t olen;
@@ -69,7 +69,15 @@ wind_stringprep(const uint32_t *in, size_t in_len,
 	return 0;
     }
 
-    tmp = malloc(tmp_len * sizeof(uint32_t));
+    if (in_len > SIZE_MAX / 3)
+	return ENOMEM;
+    tmp_alloc = tmp_len = in_len * 3;
+    if (tmp_alloc < *out_len)
+	tmp_alloc = *out_len;
+    if (tmp_alloc > SIZE_MAX / sizeof(*tmp))
+	return ENOMEM;
+
+    tmp = malloc(tmp_alloc * sizeof(*tmp));
     if (tmp == NULL)
 	return ENOMEM;
 
