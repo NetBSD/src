@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.541 2026/11/16 23:56:10 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.542 2026/12/18 22:01:45 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.541 2026/11/16 23:56:10 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.542 2026/12/18 22:01:45 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -163,7 +163,7 @@ unconst_tnode(const tnode_t *p)
 
 %}
 
-%expect 111
+%expect 90
 
 %union {
 	val_t	*y_val;
@@ -382,6 +382,7 @@ unconst_tnode(const tnode_t *p)
 /* No type for declaration_or_error. */
 /* No type for declaration. */
 /* No type for begin_type_declaration_specifiers. */
+/* No type for begin_type_declaration_specifiers_rest. */
 /* No type for begin_type_declmods. */
 /* No type for begin_type_specifier_qualifier_list. */
 /* No type for begin_type_specifier_qualifier_list_postfix. */
@@ -989,17 +990,21 @@ declaration:
 /* TODO: Implement 'declaration_specifiers' from C23 6.7.1. */
 
 begin_type_declaration_specifiers:	/* see C99 6.7, C23 6.7.1 */
+	begin_type_declaration_specifiers_rest
+|	type_attribute_list begin_type_declaration_specifiers_rest {
+		dcs_add_type_attributes($1);
+	}
+;
+
+begin_type_declaration_specifiers_rest:
 	begin_type_typespec {
 		dcs_add_type($1);
 	}
 |	begin_type_declmods type_type_specifier {
 		dcs_add_type($2);
 	}
-|	type_attribute begin_type_declaration_specifiers {
-		dcs_add_type_attributes($1);
-	}
-|	begin_type_declaration_specifiers declmod
-|	begin_type_declaration_specifiers notype_type_specifier {
+|	begin_type_declaration_specifiers_rest declmod
+|	begin_type_declaration_specifiers_rest notype_type_specifier {
 		dcs_add_type($2);
 	}
 ;
