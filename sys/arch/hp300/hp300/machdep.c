@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.273 2026/11/15 15:16:24 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.274 2026/12/18 16:23:56 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.273 2026/11/15 15:16:24 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.274 2026/12/18 16:23:56 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_fpu_emulate.h"
@@ -455,7 +455,7 @@ SYSCTL_SETUP(sysctl_machdep_setup, "sysctl machdep subtree setup")
 {
 	static bool broken_rmc;
 
-	broken_rmc = (cputype == M68020);
+	broken_rmc = (cputype == CPU_68020);
 
 	sysctl_createv(clog, 0, NULL, NULL,
 	    CTLFLAG_PERMANENT,
