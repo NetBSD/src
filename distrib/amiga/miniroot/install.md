@@ -1,4 +1,4 @@
-#	$NetBSD: install.md,v 1.35 2022/05/28 21:57:39 andvar Exp $
+#	$NetBSD: install.md,v 1.36 2026/12/18 06:10:16 thorpej Exp $
 #
 #
 # Copyright (c) 1996,2006 The NetBSD Foundation, Inc.
@@ -101,7 +101,7 @@ __md_installboot_2
 }
 
 md_native_fstype() {
-	echo "ados"
+	echo "ados amigapfs"
 }
 
 md_native_fsopts() {
