@@ -1,4 +1,4 @@
-/* $NetBSD: dwcmmc_acpi.c,v 1.3 2024/02/09 16:53:15 skrll Exp $ */
+/* $NetBSD: dwcmmc_acpi.c,v 1.4 2026/12/18 22:44:30 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2022 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dwcmmc_acpi.c,v 1.3 2024/02/09 16:53:15 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dwcmmc_acpi.c,v 1.4 2026/12/18 22:44:30 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -134,7 +134,7 @@ dwcmmc_acpi_attach(device_t parent, device_t self, void *aux)
 		goto done;
 	}
 
-        ih = acpi_intr_establish(self, (uint64_t)(uintptr_t)handle, IPL_NET,
+	ih = acpi_intr_establish(self, (uint64_t)(uintptr_t)handle, IPL_BIO,
 	    false, dwc_mmc_intr, sc, device_xname(self));
 	if (ih == NULL) {
 		aprint_error_dev(self, "couldn't establish interrupt\n");
