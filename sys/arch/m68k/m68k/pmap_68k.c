@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.122 2026/12/18 16:38:27 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.123 2026/12/18 17:46:43 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -228,17 +228,15 @@
  *   emulation**) and mac68k (10MB 68040, 68030).  Very stable on
  *   diskless next68k (32MB 68040).
  *
+ * - Confirmed working on 68020+68851 (Macintosh II, 8MB RAM).
+ *
  * - Ports that have been adapted: cesfic (default), hp300 (default),
  *   luna68k (default), mac68k (default), mvme68k (default), news68k (default),
  *   next68k (default), virt68k (default), x68k.
  *
  * XXX TODO XXX
  *
- * - Adapt amiga (hard), atari (hard).
- * - Test on 68020 + 68851.  It turns out, this is a pretty rare
- *   combination to find out in the wild.  No problems are anticipated,
- *   however, since the 68030's MMU is essentially identical for our
- *   purposes.
+ * - Adapt amiga (hard), atari (hard, in-progress).
  * - Test on real HP MMU.
  * - More rigorous testing in various emulators (Nono, UAE?).
  * - Convert '851 / '030 to 3-level (maybe?).
@@ -258,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.122 2026/12/18 16:38:27 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.123 2026/12/18 17:46:43 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -364,6 +362,20 @@ static int	pmap_mmuclass __read_mostly;
 
 #ifndef MMU_IS_HP_CLASS
 #define	MMU_IS_HP_CLASS		0
+#endif
+
+/*
+ * We sometimes need to differentiate between 68851 and 68030.
+ *
+ * MMU_IS_68851 should only be used when it's already knows we're
+ * dealing with MMU_IS_68851_CLASS.
+ */
+#if defined(M68K_MMU_68851) && defined(M68K_MMU_68030)
+#define	MMU_IS_68851		(mmutype == MMU_68851)
+#elif defined(M68K_MMU_68851)
+#define	MMU_IS_68851		1
+#else
+#define	MMU_IS_68851		0
 #endif
 
 /*
@@ -1388,9 +1400,15 @@ pflush_all_user51(void)
 static inline void
 pflush_all_super51(void)
 {
-	__asm __volatile("pflush %0,#4"
-		:
-		: "i" (FC_SUPERD));
+	if (MMU_IS_68851) {
+		__asm __volatile("pflushs %0,#4"
+			:
+			: "i" (FC_SUPERD));
+	} else {
+		__asm __volatile("pflush %0,#4"
+			:
+			: "i" (FC_SUPERD));
+	}
 }
 
 static inline void
@@ -1404,9 +1422,15 @@ pflush_one_user51(vaddr_t va)
 static inline void
 pflush_one_super51(vaddr_t va)
 {
-	__asm __volatile("pflush %0,#4,(%1)"
-		:
-		: "i" (FC_SUPERD), "a" (va));
+	if (MMU_IS_68851) {
+		__asm __volatile("pflushs %0,#4,(%1)"
+			:
+			: "i" (FC_SUPERD), "a" (va));
+	} else {
+		__asm __volatile("pflush %0,#4,(%1)"
+			:
+			: "i" (FC_SUPERD), "a" (va));
+	}
 }
 
 static void
