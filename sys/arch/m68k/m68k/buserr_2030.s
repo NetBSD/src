@@ -1,4 +1,4 @@
-/*	$NetBSD: buserr_2030.s,v 1.1 2026/03/14 21:03:40 thorpej Exp $	*/
+/*	$NetBSD: buserr_2030.s,v 1.2 2026/12/18 16:35:01 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -181,11 +181,16 @@ Lbuserr2030_moto_mmu:
 	movql	#5,%d0			| else supervisor program access
 Lbe10a:
 #ifdef M68030
+#ifdef M68020
+	tstl	_C_LABEL(cputype)	| 68020?
+	beq	1f			|   yes, skip checking for TT
+#endif /* M68020 */
 	ptestr	%d0,%a0@,#0		| only PTEST #0 can detect transparent
 	pmove	%psr,%sp@		|   translation (TT0 or TT1).
 	movw	%sp@,%d1
 	btst	#6,%d1			| transparent (TT0 or TT1)?
 	jne	Lisberr			| yes -> bus error
+1:
 #endif /* M68030 */
 	ptestr	%d0,%a0@,#7		| no, do a table search
 	pmove	%psr,%sp@		| save result
