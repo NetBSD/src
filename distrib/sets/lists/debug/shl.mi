@@ -1,4 +1,4 @@
-# $NetBSD: shl.mi,v 1.420 2026/11/07 16:17:51 wiz Exp $
+# $NetBSD: shl.mi,v 1.421 2026/12/18 20:02:34 christos Exp $
 #
 # Note: Like base/shl.mi, entries here for shared libraries should
 #       generally NOT be marked `obsolete' and instead should be
@@ -123,7 +123,7 @@
 ./usr/libdata/debug/usr/lib/libgomp.so.2.1.debug		comp-sys-debug	debug,compatfile,gcc=10
 ./usr/libdata/debug/usr/lib/libgomp.so.2.2.debug		comp-sys-debug	debug,compatfile,gcc=12
 ./usr/libdata/debug/usr/lib/libgomp.so.2.3.debug		comp-sys-debug	debug,compatfile,gcc=14
-./usr/libdata/debug/usr/lib/libgssapi.so.12.0.debug		comp-krb5-debug	debug,compatfile,kerberos
+./usr/libdata/debug/usr/lib/libgssapi.so.12.1.debug		comp-krb5-debug	debug,compatfile,kerberos
 ./usr/libdata/debug/usr/lib/libhdb.so.16.0.debug		comp-krb5-debug	debug,compatfile,kerberos
 ./usr/libdata/debug/usr/lib/libheimbase.so.2.0.debug		comp-krb5-debug	debug,compatfile,kerberos
 ./usr/libdata/debug/usr/lib/libheimntlm.so.6.0.debug		comp-krb5-debug	debug,compatfile,kerberos
