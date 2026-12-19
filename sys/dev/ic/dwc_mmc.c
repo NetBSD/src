@@ -1,4 +1,4 @@
-/* $NetBSD: dwc_mmc.c,v 1.33 2026/12/19 13:42:50 jmcneill Exp $ */
+/* $NetBSD: dwc_mmc.c,v 1.34 2026/12/19 14:02:34 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2014-2017 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dwc_mmc.c,v 1.33 2026/12/19 13:42:50 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dwc_mmc.c,v 1.34 2026/12/19 14:02:34 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -611,7 +611,13 @@ dwc_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 		mutex_exit(&sc->sc_lock);
 		return;
 	}
+
+	mutex_enter(&sc->sc_intr_lock);
+	sc->sc_wait_cmd = true;
+	sc->sc_wait_data = cmd->c_datalen > 0;
+	sc->sc_wait_dma = cmd->c_datalen && ISSET(cmd->c_flags, SCF_CMD_READ);
 	sc->sc_curcmd = cmd;
+	mutex_exit(&sc->sc_intr_lock);
 
 	MMC_WRITE(sc, DWC_MMC_IDST, 0xffffffff);
 
@@ -714,13 +720,7 @@ dwc_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 			SET(cmd->c_flags, SCF_ITSDONE);
 			goto done;
 		}
-		sc->sc_wait_dma = ISSET(cmd->c_flags, SCF_CMD_READ);
-		sc->sc_wait_data = true;
-	} else {
-		sc->sc_wait_dma = false;
-		sc->sc_wait_data = false;
 	}
-	sc->sc_wait_cmd = true;
 
 	if ((cmdval & DWC_MMC_CMD_WAIT_PRE_OVER) != 0) {
 		for (retry = 0; retry < 10000; retry++) {
