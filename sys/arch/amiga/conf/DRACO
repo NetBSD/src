@@ -1,9 +1,9 @@
-# $NetBSD: DRACO,v 1.206 2026/12/18 06:07:28 thorpej Exp $
+# $NetBSD: DRACO,v 1.207 2026/12/19 16:58:11 thorpej Exp $
 #
 # This file was automatically created.
 # Changes will be lost when make is run in this directory.
 #
-# Created from: # NetBSD: GENERIC.in,v 1.155 2026/12/18 05:37:59 thorpej Exp $
+# Created from: # NetBSD: GENERIC.in,v 1.156 2026/12/19 16:57:28 thorpej Exp $
 #
 ##
 # GENERIC machine description file
@@ -29,7 +29,7 @@ include "arch/amiga/conf/std.amiga"
 
 options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"GENERIC-$Revision: 1.206 $"
+#ident 		"GENERIC-$Revision: 1.207 $"
 
 makeoptions	COPTS="-O2 -fno-reorder-blocks"
 
@@ -179,7 +179,6 @@ makeoptions	DEBUG="-g"	# compile full symbol table
 #options 	SERIBUF_SIZE=4096
 #options 	SEROBUF_SIZE=32
 #options 	LEV6_DEFER	# defers l6 to l4 (below serial l5)
-
 
 options 	RETINACONSOLE	# enable code to allow retina to be console
 #options 	KFONT_8X11	# 8x11 font
