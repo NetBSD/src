@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.145 2026/12/19 16:59:11 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.146 2026/12/19 17:06:59 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.145 2026/12/19 16:59:11 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.146 2026/12/19 17:06:59 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -304,12 +304,12 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 			RELOC(z2mem_start, paddr_t) =
 			    RELOC(z2mem_end, paddr_t) - MAXPHYS *
 			    RELOC(use_z2_mem, int) * 7;
-			RELOC(NZTWOMEMPG, u_int) =
+			RELOC(ztwomem_npgs, u_int) =
 			    (RELOC(z2mem_end, paddr_t) -
 			    RELOC(z2mem_start, paddr_t)) / PAGE_SIZE;
 			if ((RELOC(z2mem_end, paddr_t) -
 			    RELOC(z2mem_start, paddr_t)) > sp->ms_size) {
-				RELOC(NZTWOMEMPG, u_int) = sp->ms_size /
+				RELOC(ztwomem_npgs, u_int) = sp->ms_size /
 				    PAGE_SIZE;
 				RELOC(z2mem_start, paddr_t) =
 				    RELOC(z2mem_end, paddr_t) - sp->ms_size;
@@ -322,7 +322,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * Scan ConfigDev list and get size of Zorro I/O boards that are
 	 * outside the Zorro II I/O area.
 	 */
-	for (RELOC(ZBUSAVAIL, u_int) = 0, cd =
+	for (RELOC(zbus_avail, u_int) = 0, cd =
 	    &RELOC(*RELOC(cfdev, struct cfdev *),struct cfdev),
 	    ncd = RELOC(ncfdev, int); ncd > 0; ncd--, cd++) {
 		int bd_type = cd->rom.type & (ERT_TYPEMASK | ERTF_MEMLIST);
@@ -335,7 +335,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		 */
 		if (cd->rom.manid == 8512 && 
 		    (cd->rom.prodid == 100 || cd->rom.prodid == 110)) 
-			RELOC(ZBUSAVAIL, u_int) += m68k_round_page(0x1400000);
+			RELOC(zbus_avail, u_int) += m68k_round_page(0x1400000);
 #if NZ3RAMBD > 0
 		if (z3rambd_match_id(cd->rom.manid, cd->rom.prodid) > 0)
 		{
@@ -357,7 +357,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 			cd->size = 0x10000 <<
 			    ((cd->rom.type - 1) & ERT_MEMMASK);
 
-		RELOC(ZBUSAVAIL, u_int) += m68k_round_page(cd->size);
+		RELOC(zbus_avail, u_int) += m68k_round_page(cd->size);
 	}
 
 	/*
@@ -413,12 +413,13 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 #ifdef DRACO
 	if ((id>>24)==0x7D) {
 		ptextra = NDRCCPG
-		    + RELOC(NZTWOMEMPG, u_int)
-		    + btoc(RELOC(ZBUSAVAIL, u_int));
+		    + RELOC(ztwomem_npgs, u_int)
+		    + btoc(RELOC(zbus_avail, u_int));
 	} else
 #endif
-	ptextra = NCHIPMEMPG + NCIAPG + NZTWOROMPG + RELOC(NZTWOMEMPG, u_int) +
-	    btoc(RELOC(ZBUSAVAIL, u_int)) + NPCMCIAPG;
+	ptextra = NCHIPMEMPG + NCIAPG + NZTWOROMPG +
+	    RELOC(ztwomem_npgs, u_int) +
+	    btoc(RELOC(zbus_avail, u_int)) + NPCMCIAPG;
 
 	ptsize = (RELOC(Sysptsize, u_int) +
 	    howmany(ptextra, NPTEPG)) << PGSHIFT;
@@ -657,7 +658,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	if (RELOC(z2mem_end, paddr_t)) {			/* XXX */
 		RELOC(ztwomem_vaddr, vaddr_t) = vstart;
 		RELOC(zbus_vaddr, vaddr_t) = RELOC(ztwomem_vaddr, vaddr_t) +
-		    RELOC(NZTWOMEMPG, u_int) * PAGE_SIZE;
+		    RELOC(ztwomem_npgs, u_int) * PAGE_SIZE;
 		pg_proto = RELOC(z2mem_start, paddr_t) |	/* XXX */
 		    PG_RW | PG_V;				/* XXX */
 		while (pg_proto < RELOC(z2mem_end, paddr_t)) { /* XXX */
@@ -695,7 +696,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 *[ following page tables MAY be allocated to ZORRO3 space,
 	 * but they're then later mapped in autoconf.c ]
 	 */
-	vstart += RELOC(ZBUSAVAIL, u_int);
+	vstart += RELOC(zbus_avail, u_int);
 
 	/*
 	 * init mem sizes
@@ -884,7 +885,7 @@ start_c_finish(void)
 	/* XXX is: this MUST NOT BE DONE before the pmap_bootstrap() call */
 	if (z2mem_end) {
 		z2mem_start = ztwomem_vaddr;
-		z2mem_end = ztwomem_vaddr + NZTWOMEMPG * PAGE_SIZE;
+		z2mem_end = ztwomem_vaddr + ztwomem_npgs * PAGE_SIZE;
 	}
 
 	/*

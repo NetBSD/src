@@ -1,4 +1,4 @@
-/*	$NetBSD: zbus.c,v 1.79 2026/12/19 16:59:11 thorpej Exp $ */
+/*	$NetBSD: zbus.c,v 1.80 2026/12/19 17:06:59 thorpej Exp $ */
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: zbus.c,v 1.79 2026/12/19 16:59:11 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: zbus.c,v 1.80 2026/12/19 17:06:59 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/device.h>
@@ -67,9 +67,9 @@ struct quirksdata {
 
 vaddr_t		ztworom_vaddr;
 vaddr_t		ztwomem_vaddr;
-u_int		NZTWOMEMPG;
+u_int		ztwomem_npgs;
 vaddr_t		zbus_vaddr;	/* kva of Zorro bus I/O pages */
-u_int		ZBUSAVAIL;	/* bytes of Zorro bus I/O space left */
+u_int		zbus_avail;	/* bytes of Zorro bus I/O space left */
 
 /*
  * explain the names.. 0123456789 => zothfisven
@@ -323,9 +323,9 @@ zbusattach(device_t parent, device_t self, void *aux)
 		if (ztwomem_vaddr)
 			printf(": mem 0x%08lx-0x%08lx",
 			    ztwomem_vaddr,
-			    ztwomem_vaddr + PAGE_SIZE * NZTWOMEMPG - 1);
-		if (ZBUSAVAIL)
-			printf (": i/o size 0x%08x", ZBUSAVAIL);
+			    ztwomem_vaddr + PAGE_SIZE * ztwomem_npgs - 1);
+		if (zbus_avail)
+			printf (": i/o size 0x%08x", zbus_avail);
 		printf("\n");
 	}
 	for (cdp = cfdev; cdp < ecdp; cdp++) {
@@ -420,13 +420,13 @@ zbusmap(void *pa, u_int size)
 	if (nextkva == 0)
 		nextkva = zbus_vaddr;
 
-	if (nextkva > zbus_vaddr + ZBUSAVAIL)
+	if (nextkva > zbus_vaddr + zbus_avail)
 		return 0;
 
 	/* size better be an integral multiple of the page size... */
 	kva = nextkva;
 	nextkva += size;
-	if (nextkva > zbus_vaddr + ZBUSAVAIL)
+	if (nextkva > zbus_vaddr + zbus_avail)
 		panic("allocating too much Zorro I/O address space");
 	physaccess((void *)kva, (void *)pa, size, PG_RW|PG_CI);
 	return((void *)kva);

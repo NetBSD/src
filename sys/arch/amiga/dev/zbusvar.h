@@ -1,4 +1,4 @@
-/*	$NetBSD: zbusvar.h,v 1.11 2026/12/19 16:59:11 thorpej Exp $	*/
+/*	$NetBSD: zbusvar.h,v 1.12 2026/12/19 17:06:59 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -44,9 +44,9 @@ struct zbus_args {
 
 extern vaddr_t		ztworom_vaddr;
 extern vaddr_t		ztwomem_vaddr;
-extern u_int		NZTWOMEMPG;
+extern u_int		ztwomem_npgs;
 extern vaddr_t		zbus_vaddr;	/* kva of Zorro bus I/O pages */
-extern u_int		ZBUSAVAIL;	/* bytes of Zorro bus I/O space left */
+extern u_int		zbus_avail;	/* bytes of Zorro bus I/O space left */
 
 #define ZTWOROMBASE	(0x00D80000)
 #define ZTWOROMTOP	(0x00F80000)
@@ -76,7 +76,7 @@ void *zbusmap(void *, u_int);
 #define isztwopa(pa) ((u_int)(pa) >= ZTWOROMBASE && (u_int)(pa) <= ZTWOROMTOP)
 #define isztwomem(kva) \
     (ztwomem_vaddr && (u_int)(kva) >= ztwomem_vaddr && \
-    (u_int)(kva) < (ztwomem_vaddr + NZTWOMEMPG * PAGE_SIZE))
+    (u_int)(kva) < (ztwomem_vaddr + ztwomem_npgs * PAGE_SIZE))
 
 #define ZTHREEBASE	(0x40000000)
 #define ZTHREETOP	((u_long)0x80000000)
