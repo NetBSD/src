@@ -1,4 +1,4 @@
-/* $NetBSD: efi.c,v 1.11 2026/11/07 13:48:56 riastradh Exp $ */
+/* $NetBSD: efi.c,v 1.12 2026/12/19 16:08:28 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2021 Jared McNeill <jmcneill@invisible.ca>
@@ -32,7 +32,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: efi.c,v 1.11 2026/11/07 13:48:56 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: efi.c,v 1.12 2026/12/19 16:08:28 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/conf.h>
@@ -501,6 +501,22 @@ efi_register_ops(const struct efi_ops *ops)
 {
 	KASSERT(efi_ops == NULL);
 	efi_ops = ops;
+}
+
+int
+efi_get_variable(const uint16_t *name, struct uuid *vendor, uint32_t *attrib,
+    u_long *datasize, void *data)
+{
+	efi_status status;
+
+	if (efi_ops == NULL) {
+		return ENXIO;
+	}
+
+	status = efi_ops->efi_getvar(__UNCONST(name), vendor, attrib,
+	    datasize, data);
+
+	return efi_status_to_error(status);
 }
 
 void

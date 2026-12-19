@@ -1,4 +1,4 @@
-/* $NetBSD: efivar.h,v 1.2 2023/05/22 16:27:58 riastradh Exp $ */
+/* $NetBSD: efivar.h,v 1.3 2026/12/19 16:08:28 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2021 Jared McNeill <jmcneill@invisible.ca>
@@ -46,5 +46,7 @@ struct efi_ops {
 };
 
 void	efi_register_ops(const struct efi_ops *);
+int	efi_get_variable(const uint16_t *, struct uuid *, uint32_t *,
+			 u_long *, void *);
 
 #endif /* !_DEV_EFIVAR_H */
