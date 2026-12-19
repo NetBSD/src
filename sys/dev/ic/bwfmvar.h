@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.18 2026/12/08 00:50:15 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.19 2026/12/19 14:02:00 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -254,6 +254,8 @@ struct bwfm_softc {
 	char			*sc_fwcaps;
 
 	bool			sc_link_up;
+
+	bool			sc_is_sdio;
 };
 
 void bwfm_attach(struct bwfm_softc *);

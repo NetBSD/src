@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.41 2026/12/07 10:38:50 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.42 2026/12/19 14:02:00 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -426,6 +426,7 @@ bwfm_sdio_attach(device_t parent, device_t self, void *aux)
 		aprint_error_dev(self, "cannot attach chip\n");
 		goto err;
 	}
+	sc->sc_sc.sc_is_sdio = true;
 
 	sc->sc_cc = bwfm_chip_get_core(&sc->sc_sc, BWFM_AGENT_CORE_CHIPCOMMON);
 	if (sc->sc_cc == NULL) {

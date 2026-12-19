@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.46 2026/12/13 12:40:14 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.47 2026/12/19 14:02:00 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -696,6 +696,23 @@ bwfm_init(struct ifnet *ifp)
 	if (bwfm_fwvar_var_set_data(sc, "event_msgs", evmask, sizeof(evmask))) {
 		printf("%s: could not set event mask\n", DEVNAME(sc));
 		return EIO;
+	}
+
+	if (sc->sc_is_sdio) {
+		struct bwfm_core *core;
+
+	        core = bwfm_chip_get_core(sc, BWFM_AGENT_CORE_SDIO_DEV);
+        	if (core->co_rev < 12) {
+			bwfm_fwvar_var_set_int(sc, "bus:txglom", 0);
+		} else {
+			/*
+			 * TODO: take sdio host controller alignment
+			 * constraints into consideration.
+			 */
+			const uint32_t align = sizeof(uintptr_t);
+
+			bwfm_fwvar_var_set_int(sc, "bus:txglomalign", align);
+		}
 	}
 
 	if (bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_SCAN_CHANNEL_TIME,
