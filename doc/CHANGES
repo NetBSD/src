@@ -1,4 +1,4 @@
-# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3321 $>
+# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3322 $>
 #
 #
 # [Note: This file does not mention every change made to the NetBSD source tree.
@@ -554,3 +554,5 @@ Changes from NetBSD 11.0 to NetBSD 12.0:
 	wpa: Import wpa_supplicant and hostapd 2.12.2. [christos 20261211]
 	OpenSSL: Imported 3.5.10. [christos 20261217]
 	kerberos(8): Update to Heimdal-7.9.0 [christos 20261218]
+	news68k: Add support for POPC framebuffer found on NWS-1460 etc.
+		[tsutsui 20261219]
