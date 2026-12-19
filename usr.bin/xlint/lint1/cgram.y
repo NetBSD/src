@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.544 2026/12/19 10:30:31 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.545 2026/12/19 11:01:59 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.544 2026/12/19 10:30:31 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.545 2026/12/19 11:01:59 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -163,7 +163,7 @@ unconst_tnode(const tnode_t *p)
 
 %}
 
-%expect 30
+%expect 27
 
 %union {
 	val_t	*y_val;
@@ -1889,7 +1889,7 @@ direct_abstract_declarator:
 		end_declaration_level();
 		block_level--;
 	}
-|	direct_abstract_declarator type_attribute_list
+|	direct_abstract_declarator type_attribute
 ;
 
 /* TODO: Implement 'array_abstract_declarator' from C23 6.7.8. */
