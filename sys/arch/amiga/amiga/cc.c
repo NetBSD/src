@@ -1,4 +1,4 @@
-/*	$NetBSD: cc.c,v 1.28 2021/08/12 20:13:54 andvar Exp $	*/
+/*	$NetBSD: cc.c,v 1.29 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cc.c,v 1.28 2021/08/12 20:13:54 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cc.c,v 1.29 2026/12/19 16:59:11 thorpej Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -41,7 +41,7 @@ __KERNEL_RCSID(0, "$NetBSD: cc.c,v 1.28 2021/08/12 20:13:54 andvar Exp $");
 #include <amiga/amiga/cc.h>
 #include "audio.h"
 
-vaddr_t CUSTOMADDR, CUSTOMbase;
+vaddr_t custom_vaddr, CUSTOMbase;
 
 #if defined (__GNUC__)
 #define INLINE inline

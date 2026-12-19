@@ -1,4 +1,4 @@
-/*	$NetBSD: zbusvar.h,v 1.10 2011/09/21 12:48:57 christos Exp $	*/
+/*	$NetBSD: zbusvar.h,v 1.11 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -42,10 +42,10 @@ struct zbus_args {
 	int serno;
 };
 
-extern vaddr_t		ZTWOROMADDR;
-extern vaddr_t		ZTWOMEMADDR;
+extern vaddr_t		ztworom_vaddr;
+extern vaddr_t		ztwomem_vaddr;
 extern u_int		NZTWOMEMPG;
-extern vaddr_t		ZBUSADDR;	/* kva of Zorro bus I/O pages */
+extern vaddr_t		zbus_vaddr;	/* kva of Zorro bus I/O pages */
 extern u_int		ZBUSAVAIL;	/* bytes of Zorro bus I/O space left */
 
 #define ZTWOROMBASE	(0x00D80000)
@@ -59,8 +59,8 @@ void *zbusmap(void *, u_int);
  */
 #if defined(__m68k__)
 #define ztwomap(pa) \
-    ((volatile void *)((u_int)ZTWOROMADDR - ZTWOROMBASE + (u_int)(pa)))
-#define ztwopa(va) ((void *)(ZTWOROMBASE + (u_int)(va) - (u_int)ZTWOROMADDR))
+    ((volatile void *)((u_int)ztworom_vaddr - ZTWOROMBASE + (u_int)(pa)))
+#define ztwopa(va) ((void *)(ZTWOROMBASE + (u_int)(va) - (u_int)ztworom_vaddr))
 #else
 #define ztwomap(pa) ((volatile void *)(u_int)(pa))
 #define ztwopa(va) ((void *)(u_int)(va))
@@ -70,13 +70,13 @@ void *zbusmap(void *, u_int);
  * tests whether the address lies in our zorro2 rom space
  */
 #define isztwokva(kva) \
-    ((u_int)(kva) >= ZTWOROMADDR && \
+    ((u_int)(kva) >= ztworom_vaddr && \
     (u_int)(kva) < \
-    (ZTWOROMADDR + ZTWOROMTOP - ZTWOROMBASE))
+    (ztworom_vaddr + ZTWOROMTOP - ZTWOROMBASE))
 #define isztwopa(pa) ((u_int)(pa) >= ZTWOROMBASE && (u_int)(pa) <= ZTWOROMTOP)
 #define isztwomem(kva) \
-    (ZTWOMEMADDR && (u_int)(kva) >= ZTWOMEMADDR && \
-    (u_int)(kva) < (ZTWOMEMADDR + NZTWOMEMPG * PAGE_SIZE))
+    (ztwomem_vaddr && (u_int)(kva) >= ztwomem_vaddr && \
+    (u_int)(kva) < (ztwomem_vaddr + NZTWOMEMPG * PAGE_SIZE))
 
 #define ZTHREEBASE	(0x40000000)
 #define ZTHREETOP	((u_long)0x80000000)

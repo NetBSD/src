@@ -1,4 +1,4 @@
-/*	$NetBSD: drbbc.c,v 1.22 2025/09/07 21:45:10 thorpej Exp $ */
+/*	$NetBSD: drbbc.c,v 1.23 2026/12/19 16:59:11 thorpej Exp $ */
 
 /*-
  * Copyright (c) 1997 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: drbbc.c,v 1.22 2025/09/07 21:45:10 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: drbbc.c,v 1.23 2026/12/19 16:59:11 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/kernel.h>
@@ -95,7 +95,7 @@ drbbc_attach(device_t parent, device_t self, void *aux)
 	sc->sc_dsh.ds_read_bit = draco_ds_read_bit;
 	sc->sc_dsh.ds_write_bit = draco_ds_write_bit;
 	sc->sc_dsh.ds_reset = draco_ds_reset;
-	sc->sc_dsh.ds_hw_handle = (void *)(DRCCADDR + DRIOCTLPG*PAGE_SIZE);
+	sc->sc_dsh.ds_hw_handle = (void *)(drcc_vaddr + DRIOCTLPG*PAGE_SIZE);
 
 	sc->sc_dsh.ds_reset(sc->sc_dsh.ds_hw_handle);
 

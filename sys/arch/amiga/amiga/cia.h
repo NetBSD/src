@@ -1,4 +1,4 @@
-/*	$NetBSD: cia.h,v 1.13 2002/04/25 09:20:27 aymeric Exp $	*/
+/*	$NetBSD: cia.h,v 1.14 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Mach Operating System
@@ -55,7 +55,7 @@ struct CIA {
 
 #ifdef _KERNEL
 #ifndef _LOCORE
-extern vaddr_t CIAAbase, CIABbase, CIAADDR;
+extern vaddr_t CIAAbase, CIABbase, cia_vaddr;
 #define CIABASE		(0x00BFC000)
 #define CIATOP		(0x00C00000)
 #define NCIAPG		btoc(CIATOP - CIABASE)

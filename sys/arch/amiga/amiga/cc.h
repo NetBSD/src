@@ -1,4 +1,4 @@
-/*	$NetBSD: cc.h,v 1.19 2021/08/12 20:13:54 andvar Exp $	*/
+/*	$NetBSD: cc.h,v 1.20 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -168,9 +168,9 @@ struct mem_node {
 #define CM_BLOCKSIZE 0x4
 #define CM_BLOCKMASK (~(CM_BLOCKSIZE - 1))
 #define MNODES_MEM(mn) ((u_char *)(&mn[1]))
-#define PREP_DMA_MEM(mem) (void *)((char*)(mem) - CHIPMEMADDR)
+#define PREP_DMA_MEM(mem) (void *)((char*)(mem) - chipmem_vaddr)
 
-extern vaddr_t CHIPMEMADDR;
+extern vaddr_t chipmem_vaddr;
 extern vaddr_t chipmem_start;
 extern vaddr_t chipmem_end;
 #define CHIPMEMBASE	(0x00000000)

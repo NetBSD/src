@@ -1,4 +1,4 @@
-/*	$NetBSD: drsupio.c,v 1.23 2021/08/07 16:18:41 thorpej Exp $ */
+/*	$NetBSD: drsupio.c,v 1.24 2026/12/19 16:59:11 thorpej Exp $ */
 
 /*-
  * Copyright (c) 1997 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: drsupio.c,v 1.23 2021/08/07 16:18:41 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: drsupio.c,v 1.24 2026/12/19 16:59:11 thorpej Exp $");
 
 /*
  * DraCo multi-io chip bus space stuff
@@ -103,7 +103,7 @@ drsupioattach(device_t parent, device_t self, void *aux)
 	if (parent)
 		printf("\n");
 
-	drsc->sc_bst.base = DRCCADDR + PAGE_SIZE * DRSUPIOPG + 1;
+	drsc->sc_bst.base = drcc_vaddr + PAGE_SIZE * DRSUPIOPG + 1;
 	drsc->sc_bst.absm = &amiga_bus_stride_4;
 
 	supa.supio_iot = &drsc->sc_bst;
@@ -118,7 +118,7 @@ drsupioattach(device_t parent, device_t self, void *aux)
 	}
 
 	drlptintack(0);
-	ioct = (struct drioct *)(DRCCADDR + PAGE_SIZE * DRIOCTLPG);
+	ioct = (struct drioct *)(drcc_vaddr + PAGE_SIZE * DRIOCTLPG);
 	ioct->io_status2 |= DRSTAT2_PARIRQENA;
 }
 
@@ -128,7 +128,7 @@ drlptintack(void *p)
 	struct drioct *ioct;
 
 	(void)p;
-	ioct = (struct drioct *)(DRCCADDR + PAGE_SIZE * DRIOCTLPG);
+	ioct = (struct drioct *)(drcc_vaddr + PAGE_SIZE * DRIOCTLPG);
 
 	ioct->io_parrst = 0;	/* any value works */
 }

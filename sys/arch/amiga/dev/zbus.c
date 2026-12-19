@@ -1,4 +1,4 @@
-/*	$NetBSD: zbus.c,v 1.78 2023/05/03 13:49:30 phx Exp $ */
+/*	$NetBSD: zbus.c,v 1.79 2026/12/19 16:59:11 thorpej Exp $ */
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: zbus.c,v 1.78 2023/05/03 13:49:30 phx Exp $");
+__KERNEL_RCSID(0, "$NetBSD: zbus.c,v 1.79 2026/12/19 16:59:11 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/device.h>
@@ -65,10 +65,10 @@ struct quirksdata {
 	uint8_t quirks;
 };
 
-vaddr_t		ZTWOROMADDR;
-vaddr_t		ZTWOMEMADDR;
+vaddr_t		ztworom_vaddr;
+vaddr_t		ztwomem_vaddr;
 u_int		NZTWOMEMPG;
-vaddr_t		ZBUSADDR;	/* kva of Zorro bus I/O pages */
+vaddr_t		zbus_vaddr;	/* kva of Zorro bus I/O pages */
 u_int		ZBUSAVAIL;	/* bytes of Zorro bus I/O space left */
 
 /*
@@ -320,10 +320,10 @@ zbusattach(device_t parent, device_t self, void *aux)
 	epcp = &preconftab[npreconfent];
 	ecdp = &cfdev[ncfdev];
 	if (amiga_realconfig) {
-		if (ZTWOMEMADDR)
+		if (ztwomem_vaddr)
 			printf(": mem 0x%08lx-0x%08lx",
-			    ZTWOMEMADDR,
-			    ZTWOMEMADDR + PAGE_SIZE * NZTWOMEMPG - 1);
+			    ztwomem_vaddr,
+			    ztwomem_vaddr + PAGE_SIZE * NZTWOMEMPG - 1);
 		if (ZBUSAVAIL)
 			printf (": i/o size 0x%08x", ZBUSAVAIL);
 		printf("\n");
@@ -418,15 +418,15 @@ zbusmap(void *pa, u_int size)
 	vaddr_t kva;
 
 	if (nextkva == 0)
-		nextkva = ZBUSADDR;
+		nextkva = zbus_vaddr;
 
-	if (nextkva > ZBUSADDR + ZBUSAVAIL)
+	if (nextkva > zbus_vaddr + ZBUSAVAIL)
 		return 0;
 
 	/* size better be an integral multiple of the page size... */
 	kva = nextkva;
 	nextkva += size;
-	if (nextkva > ZBUSADDR + ZBUSAVAIL)
+	if (nextkva > zbus_vaddr + ZBUSAVAIL)
 		panic("allocating too much Zorro I/O address space");
 	physaccess((void *)kva, (void *)pa, size, PG_RW|PG_CI);
 	return((void *)kva);

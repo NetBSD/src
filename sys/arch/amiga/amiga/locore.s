@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.195 2026/12/19 15:55:42 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.196 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -659,7 +659,7 @@ Ldoboot0:
 #endif
 
 	| clear first 4k of CHIPMEM
-	movl	_C_LABEL(CHIPMEMADDR),%a0
+	movl	_C_LABEL(chipmem_vaddr),%a0
 	movl	%a0,%a1
 	movl	#1024,%d0
 Ldb1:
@@ -726,7 +726,7 @@ Ldoreset:
 Lp5ppcboot:
 | The Linux-Apus boot code does it in a similar way
 | For 040 on uncached pages, eieio can be replaced by nothing.
-	movl	_C_LABEL(ZTWOROMADDR),%a0
+	movl	_C_LABEL(ztworom_vaddr),%a0
 	lea	%a0@(0xf60000-0xd80000),%a0
 	movb	#0x60,%a0@(0x20)
 	movb	#0x50,%a0@(0x20)

@@ -1,4 +1,4 @@
-/*	$NetBSD: custom.h,v 1.12 2002/04/25 09:20:27 aymeric Exp $	*/
+/*	$NetBSD: custom.h,v 1.13 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Mach Operating System
@@ -201,7 +201,7 @@ struct Custom {
 /* Custom chips as seen by the kernel */
 #ifdef _KERNEL
 #ifndef _LOCORE
-extern vaddr_t CUSTOMADDR, CUSTOMbase;
+extern vaddr_t custom_vaddr, CUSTOMbase;
 #define CUSTOMBASE	(0x00DFF000)	/* now just offset rel to zorro2 */
 #endif
 #define custom (*((volatile struct Custom *)CUSTOMbase))

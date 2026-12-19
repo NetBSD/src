@@ -1,5 +1,5 @@
 /*
- * $NetBSD: drcustom.h,v 1.8 2003/04/09 01:54:43 thorpej Exp $
+ * $NetBSD: drcustom.h,v 1.9 2026/12/19 16:59:11 thorpej Exp $
  *
  * Motherboard addresses for the DraCo.
  *
@@ -53,7 +53,7 @@
 #ifdef _KERNEL
 #ifndef _LOCORE
 
-extern vaddr_t DRCCADDR;
+extern vaddr_t drcc_vaddr;
 
 extern volatile u_int8_t *draco_intena, *draco_intpen, *draco_intfrc;
 extern volatile u_int8_t *draco_misc;

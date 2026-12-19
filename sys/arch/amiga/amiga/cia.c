@@ -1,4 +1,4 @@
-/*	$NetBSD: cia.c,v 1.12 2009/03/18 10:22:23 cegger Exp $	*/
+/*	$NetBSD: cia.c,v 1.13 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1993 Markus Wild
@@ -45,7 +45,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cia.c,v 1.12 2009/03/18 10:22:23 cegger Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cia.c,v 1.13 2026/12/19 16:59:11 thorpej Exp $");
 
 #include <sys/types.h>
 #include <amiga/amiga/cia.h>
@@ -57,7 +57,7 @@ struct cia_intr_dispatch {
   void		(*handler)(int);
 };
 
-vaddr_t CIAAbase, CIABbase, CIAADDR;
+vaddr_t CIAAbase, CIABbase, cia_vaddr;
 
 static void not_used(int);
 void kbdintr(int);

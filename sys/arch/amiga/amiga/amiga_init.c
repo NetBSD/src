@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.144 2026/12/19 15:55:42 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.145 2026/12/19 16:59:11 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.144 2026/12/19 15:55:42 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.145 2026/12/19 16:59:11 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -104,7 +104,7 @@ vaddr_t INTREQWaddr;
  */
 volatile unsigned short *amiga_intena_read, *amiga_intena_write;
 
-vaddr_t CHIPMEMADDR;
+vaddr_t chipmem_vaddr;
 vaddr_t chipmem_start;
 vaddr_t chipmem_end;
 
@@ -617,12 +617,12 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	pg = &((u_int *)ptpa)[vstart >> PGSHIFT];
 #ifdef DRACO
 	if ((id >> 24) == 0x7D) {
-		RELOC(DRCCADDR, u_int) = vstart;
-		RELOC(CIAADDR, vaddr_t) =
-		    RELOC(DRCCADDR, u_int) + DRCIAPG * PAGE_SIZE;
+		RELOC(drcc_vaddr, u_int) = vstart;
+		RELOC(cia_vaddr, vaddr_t) =
+		    RELOC(drcc_vaddr, u_int) + DRCIAPG * PAGE_SIZE;
 		if (RELOC(z2mem_end, vaddr_t) == 0)
-			RELOC(ZBUSADDR, vaddr_t) =
-			   RELOC(DRCCADDR, u_int) + NDRCCPG * PAGE_SIZE;
+			RELOC(zbus_vaddr, vaddr_t) =
+			   RELOC(drcc_vaddr, u_int) + NDRCCPG * PAGE_SIZE;
 		pg_proto = DRCCBASE | PG_RW | PG_CI | PG_V;
 		while (pg_proto < DRZ2BASE) {
 			*pg++ = pg_proto;
@@ -645,7 +645,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	} else
 #endif
 	{
-		RELOC(CHIPMEMADDR, vaddr_t) = vstart;
+		RELOC(chipmem_vaddr, vaddr_t) = vstart;
 		pg_proto = CHIPMEMBASE | PG_RW | PG_CI | PG_V;
 						/* CI needed here?? */
 		while (pg_proto < CHIPMEMTOP) {
@@ -655,8 +655,8 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		}
 	}
 	if (RELOC(z2mem_end, paddr_t)) {			/* XXX */
-		RELOC(ZTWOMEMADDR, vaddr_t) = vstart;
-		RELOC(ZBUSADDR, vaddr_t) = RELOC(ZTWOMEMADDR, vaddr_t) +
+		RELOC(ztwomem_vaddr, vaddr_t) = vstart;
+		RELOC(zbus_vaddr, vaddr_t) = RELOC(ztwomem_vaddr, vaddr_t) +
 		    RELOC(NZTWOMEMPG, u_int) * PAGE_SIZE;
 		pg_proto = RELOC(z2mem_start, paddr_t) |	/* XXX */
 		    PG_RW | PG_V;				/* XXX */
@@ -670,25 +670,25 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	if ((id >> 24) != 0x7D)
 #endif
 	{
-		RELOC(CIAADDR, vaddr_t) = vstart;
+		RELOC(cia_vaddr, vaddr_t) = vstart;
 		pg_proto = CIABASE | PG_RW | PG_CI | PG_V;
 		while (pg_proto < CIATOP) {
 			*pg++     = pg_proto;
 			pg_proto += PAGE_SIZE;
 			vstart   += PAGE_SIZE;
 		}
-		RELOC(ZTWOROMADDR, vaddr_t) = vstart;
+		RELOC(ztworom_vaddr, vaddr_t) = vstart;
 		pg_proto  = ZTWOROMBASE | PG_RW | PG_CI | PG_V;
 		while (pg_proto < ZTWOROMTOP) {
 			*pg++     = pg_proto;
 			pg_proto += PAGE_SIZE;
 			vstart   += PAGE_SIZE;
 		}
-		RELOC(ZBUSADDR, vaddr_t) = vstart;
+		RELOC(zbus_vaddr, vaddr_t) = vstart;
 		/* not on 8k boundary :-( */
-		RELOC(CIAADDR, vaddr_t) += PAGE_SIZE/2;
-		RELOC(CUSTOMADDR, vaddr_t)  =
-		    RELOC(ZTWOROMADDR, vaddr_t) - ZTWOROMBASE + CUSTOMBASE;
+		RELOC(cia_vaddr, vaddr_t) += PAGE_SIZE/2;
+		RELOC(custom_vaddr, vaddr_t)  =
+		    RELOC(ztworom_vaddr, vaddr_t) - ZTWOROMBASE + CUSTOMBASE;
 	}
 
 	/*
@@ -803,7 +803,8 @@ start_c_finish(void)
 	if ((id >> 24) == 0x7D) { /* mapping on, is_draco() is valid */
 		int i;
 		/* XXX experimental Altais register mapping only */
-		altaiscolpt = (volatile u_int8_t *)(DRCCADDR+PAGE_SIZE*9+0x3c8);
+		altaiscolpt =
+		    (volatile u_int8_t *)(drcc_vaddr+PAGE_SIZE*9+0x3c8);
 		altaiscol = altaiscolpt + 1;
 		for (i=0; i<140000; i++) {
 			*altaiscolpt = 0;
@@ -813,7 +814,7 @@ start_c_finish(void)
 		}
 	} else
 #endif
-((volatile struct Custom *)CUSTOMADDR)->color[0] = 0x0a0;	/* GREEN */
+((volatile struct Custom *)custom_vaddr)->color[0] = 0x0a0;	/* GREEN */
 #endif
 
 	/*
@@ -857,16 +858,17 @@ start_c_finish(void)
 	/*
 	 * to make life easier in locore.s, set these addresses explicitly
 	 */
-	CIAAbase = CIAADDR + 0x1001;	/* CIA-A at odd addresses ! */
-	CIABbase = CIAADDR;
-	CUSTOMbase = CUSTOMADDR;
+	CIAAbase = cia_vaddr + 0x1001;	/* CIA-A at odd addresses ! */
+	CIABbase = cia_vaddr;
+	CUSTOMbase = custom_vaddr;
 #ifdef DRACO
 	if (is_draco()) {
-		draco_intena = (volatile u_int8_t *)DRCCADDR+1;
+		draco_intena = (volatile u_int8_t *)drcc_vaddr+1;
 		draco_intpen = draco_intena + PAGE_SIZE;
 		draco_intfrc = draco_intpen + PAGE_SIZE;
 		draco_misc = draco_intfrc + PAGE_SIZE;
-		draco_ioct = (struct drioct *)(DRCCADDR + DRIOCTLPG*PAGE_SIZE);
+		draco_ioct =
+		    (struct drioct *)(drcc_vaddr + DRIOCTLPG*PAGE_SIZE);
 	} else
 #endif
 	{
@@ -876,13 +878,13 @@ start_c_finish(void)
 	/*
 	 * Get our chip memory allocation system working
 	 */
-	chipmem_start += CHIPMEMADDR;
-	chipmem_end   += CHIPMEMADDR;
+	chipmem_start += chipmem_vaddr;
+	chipmem_end   += chipmem_vaddr;
 
 	/* XXX is: this MUST NOT BE DONE before the pmap_bootstrap() call */
 	if (z2mem_end) {
-		z2mem_end = ZTWOMEMADDR + NZTWOMEMPG * PAGE_SIZE;
-		z2mem_start = ZTWOMEMADDR;
+		z2mem_start = ztwomem_vaddr;
+		z2mem_end = ztwomem_vaddr + NZTWOMEMPG * PAGE_SIZE;
 	}
 
 	/*
@@ -904,10 +906,10 @@ start_c_finish(void)
 		draco_ioct->io_status2 &=
 		    ~(DRSTAT2_PARIRQENA|DRSTAT2_TMRINTENA); /* some more */
 
-		*(volatile u_int8_t *)(DRCCADDR + 1 +
+		*(volatile u_int8_t *)(drcc_vaddr + 1 +
 		    DRSUPIOPG*PAGE_SIZE + 4*(0x3F8 + 1)) = 0; /* and com0 */
 
-		*(volatile u_int8_t *)(DRCCADDR + 1 +
+		*(volatile u_int8_t *)(drcc_vaddr + 1 +
 		    DRSUPIOPG*PAGE_SIZE + 4*(0x2F8 + 1)) = 0; /* and com1 */
 
 		draco_ioct->io_control |= DRCNTRL_WDOGDIS; /* stop Fido */

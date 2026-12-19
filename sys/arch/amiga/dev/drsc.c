@@ -1,4 +1,4 @@
-/*	$NetBSD: drsc.c,v 1.35 2021/08/07 16:18:41 thorpej Exp $ */
+/*	$NetBSD: drsc.c,v 1.36 2026/12/19 16:59:11 thorpej Exp $ */
 
 /*
  * Copyright (c) 1996 Ignatios Souvatzis
@@ -59,7 +59,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: drsc.c,v 1.35 2021/08/07 16:18:41 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: drsc.c,v 1.36 2026/12/19 16:59:11 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -122,7 +122,7 @@ drscattach(device_t parent, device_t self, void *aux)
 	printf("\n");
 
 	sc->sc_dev = self;
-	sc->sc_siopp = rp = (siop_regmap_p)(DRCCADDR+PAGE_SIZE*DRSCSIPG);
+	sc->sc_siopp = rp = (siop_regmap_p)(drcc_vaddr+PAGE_SIZE*DRSCSIPG);
 
 	/*
 	 * CTEST7 = TT1
