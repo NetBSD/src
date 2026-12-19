@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.543 2026/12/19 10:19:08 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.544 2026/12/19 10:30:31 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.543 2026/12/19 10:19:08 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.544 2026/12/19 10:30:31 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -163,7 +163,7 @@ unconst_tnode(const tnode_t *p)
 
 %}
 
-%expect 89
+%expect 30
 
 %union {
 	val_t	*y_val;
@@ -337,8 +337,10 @@ unconst_tnode(const tnode_t *p)
 
 %token			T_ATTRIBUTE
 
+%right	T_ALIGNAS T_ATTRIBUTE T_PACKED
 %left	T_THEN
 %left	T_ELSE
+
 %right	T_QUEST T_COLON
 %left	T_LOGOR
 %left	T_LOGAND
@@ -989,8 +991,9 @@ declaration:
 /* TODO: Implement 'declaration_specifiers' from C23 6.7.1. */
 
 begin_type_declaration_specifiers:	/* see C99 6.7, C23 6.7.1 */
-	begin_type_declaration_specifiers_rest
-|	type_attribute_list begin_type_declaration_specifiers_rest {
+	begin_type_declaration_specifiers_rest %prec T_ATTRIBUTE
+|	type_attribute_list begin_type_declaration_specifiers_rest
+	    %prec T_ATTRIBUTE {
 		dcs_add_type_attributes($1);
 	}
 ;
@@ -1022,8 +1025,9 @@ begin_type_declmods:		/* see C99 6.7 */
 ;
 
 begin_type_specifier_qualifier_list:	/* see C11 6.7.2.1 */
-	begin_type_specifier_qualifier_list_postfix
+	begin_type_specifier_qualifier_list_postfix %prec T_ATTRIBUTE
 |	type_attribute_list begin_type_specifier_qualifier_list_postfix
+	    %prec T_ATTRIBUTE
 ;
 
 begin_type_specifier_qualifier_list_postfix:
@@ -1070,16 +1074,16 @@ declmod:
 |	T_FUNCTION_SPECIFIER {
 		dcs_add_function_specifier($1);
 	}
-|	type_attribute_list {
+|	type_attribute_list %prec T_ATTRIBUTE {
 		dcs_add_type_attributes($1);
 	}
 ;
 
 type_attribute_list_opt:
-	/* empty */ {
+	/* empty */ %prec T_ATTRIBUTE {
 		$$ = (type_attributes){ .used = false };
 	}
-|	type_attribute_list
+|	type_attribute_list %prec T_ATTRIBUTE
 ;
 
 type_attribute_list:
@@ -1106,7 +1110,7 @@ type_attribute:			/* See C11 6.7 declaration-specifiers */
 ;
 
 begin_type:
-	/* empty */ {
+	/* empty */ %prec T_ATTRIBUTE {
 		dcs_begin_type();
 	}
 |	attribute_specifier_sequence {
@@ -1117,7 +1121,7 @@ begin_type:
 ;
 
 end_type:
-	/* empty */ {
+	/* empty */ %prec T_ATTRIBUTE {
 		dcs_end_type();
 	}
 ;
@@ -1500,15 +1504,15 @@ type_qualifier:
 /* The rule 'declarator' is split into the 'notype' and 'type' variants. */
 
 notype_declarator:
-	notype_direct_declarator
-|	pointer notype_direct_declarator {
+	notype_direct_declarator %prec T_ATTRIBUTE
+|	pointer notype_direct_declarator %prec T_ATTRIBUTE {
 		$$ = add_pointer($2, $1);
 	}
 ;
 
 type_declarator:
-	type_direct_declarator
-|	pointer type_direct_declarator {
+	type_direct_declarator %prec T_ATTRIBUTE
+|	pointer type_direct_declarator %prec T_ATTRIBUTE {
 		$$ = add_pointer($2, $1);
 	}
 ;
@@ -2070,12 +2074,13 @@ asm_or_symbolrename_opt:	/* GCC extensions */
 	/* empty */ {
 		$$ = NULL;
 	}
-|	T_ASM T_LPAREN T_STRING T_RPAREN gcc_attribute_specifier_list_opt {
+|	T_ASM T_LPAREN T_STRING T_RPAREN gcc_attribute_specifier_list_opt
+	    %prec T_ATTRIBUTE {
 		freeyyv(&$3, T_STRING);
 		$$ = NULL;
 	}
 |	T_SYMBOLRENAME T_LPAREN T_NAME T_RPAREN
-	    gcc_attribute_specifier_list_opt {
+	    gcc_attribute_specifier_list_opt %prec T_ATTRIBUTE {
 		$$ = $3;
 	}
 ;
