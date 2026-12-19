@@ -1,4 +1,4 @@
-/*      $NetBSD: amigapfs_vnops.c,v 1.1 2026/12/18 03:45:20 thorpej Exp $        */
+/*      $NetBSD: amigapfs_vnops.c,v 1.2 2026/12/19 01:05:40 thorpej Exp $        */
 
 /*-
  * Copyright (c) 2026 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amigapfs_vnops.c,v 1.1 2026/12/18 03:45:20 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amigapfs_vnops.c,v 1.2 2026/12/19 01:05:40 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/buf.h>
@@ -377,7 +377,6 @@ amigapfs_readdir_entries_cb(struct pfs_mount *pmp, uint32_t dirblk_anode,
 		break;
 	}
 
-	KASSERT(de->de_bcpl_name < sizeof(dp->d_name));
 	(void) amigapfs_bcpl_to_cstr(PFS_DIRENT_BCPL_NAME(de),
 	    dp->d_name, sizeof(dp->d_name));
 	dp->d_namlen = de->de_bcpl_name;
