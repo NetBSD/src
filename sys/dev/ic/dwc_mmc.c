@@ -1,4 +1,4 @@
-/* $NetBSD: dwc_mmc.c,v 1.32 2025/12/10 22:14:13 mlelstv Exp $ */
+/* $NetBSD: dwc_mmc.c,v 1.33 2026/12/19 13:42:50 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2014-2017 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dwc_mmc.c,v 1.32 2025/12/10 22:14:13 mlelstv Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dwc_mmc.c,v 1.33 2026/12/19 13:42:50 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -552,8 +552,6 @@ dwc_mmc_dma_prepare(struct dwc_mmc_softc *sc, struct sdmmc_command *cmd)
 	val = MMC_READ(sc, DWC_MMC_GCTRL);
 	val |= DWC_MMC_GCTRL_DMAEN;
 	MMC_WRITE(sc, DWC_MMC_GCTRL, val);
-	val |= DWC_MMC_GCTRL_DMARESET;
-	MMC_WRITE(sc, DWC_MMC_GCTRL, val);
 
 	if (cmd->c_flags & SCF_CMD_READ)
 		val = DWC_MMC_IDST_RECEIVE_INT;
@@ -650,12 +648,15 @@ dwc_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 
 	if (cmd->c_datalen > 0) {
 		unsigned int nblks;
+		uint32_t reset_mask = DWC_MMC_GCTRL_DMARESET |
+				      DWC_MMC_GCTRL_FIFORESET;
 
 		MMC_WRITE(sc, DWC_MMC_GCTRL,
-		    MMC_READ(sc, DWC_MMC_GCTRL) | DWC_MMC_GCTRL_FIFORESET);
+		    MMC_READ(sc, DWC_MMC_GCTRL) | reset_mask);
 		for (retry = 0; retry < 100000; retry++) {
-			if (!(MMC_READ(sc, DWC_MMC_DMAC) & DWC_MMC_DMAC_SOFTRESET))
+			if ((MMC_READ(sc, DWC_MMC_GCTRL) & reset_mask) == 0) {
 				break;
+			}
 			delay(1);
 		}
 
