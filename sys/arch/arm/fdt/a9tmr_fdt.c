@@ -1,4 +1,4 @@
-/* $NetBSD: a9tmr_fdt.c,v 1.8 2022/11/01 11:05:18 jmcneill Exp $ */
+/* $NetBSD: a9tmr_fdt.c,v 1.9 2026/12/19 10:33:42 yurix Exp $ */
 
 /*-
  * Copyright (c) 2017 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: a9tmr_fdt.c,v 1.8 2022/11/01 11:05:18 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: a9tmr_fdt.c,v 1.9 2026/12/19 10:33:42 yurix Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -144,6 +144,9 @@ a9tmr_fdt_attach(device_t parent, device_t self, void *aux)
 	if (is_hardclock) {
 		arm_fdt_cpu_hatch_register(self, a9tmr_fdt_cpu_hatch);
 		arm_fdt_timer_register(a9tmr_cpu_initclocks);
+	} else {
+		/* the only timecounter on some boards, so register just that */
+		a9tmr_init_timecounter();
 	}
 
 	pmf_event_register(self, PMFE_SPEED_CHANGED, a9tmr_fdt_speed_changed, true);

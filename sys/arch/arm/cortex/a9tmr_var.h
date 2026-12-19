@@ -1,4 +1,4 @@
-/* $NetBSD: a9tmr_var.h,v 1.7 2019/08/10 17:03:59 skrll Exp $ */
+/* $NetBSD: a9tmr_var.h,v 1.8 2026/12/19 10:33:42 yurix Exp $ */
 /*-
  * Copyright (c) 2012 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -53,6 +53,7 @@ void	a9tmr_cpu_initclocks(void);
 #endif
 int	a9tmr_intr(void *);
 void	a9tmr_update_freq(uint32_t);
+void	a9tmr_init_timecounter(void);
 void	a9tmr_delay(unsigned int n);
 
 int	a9ptmr_intr(void *);

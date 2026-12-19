@@ -1,4 +1,4 @@
-/*	$NetBSD: a9tmr.c,v 1.23 2026/05/11 19:38:21 yurix Exp $	*/
+/*	$NetBSD: a9tmr.c,v 1.24 2026/12/19 10:33:42 yurix Exp $	*/
 
 /*-
  * Copyright (c) 2012 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: a9tmr.c,v 1.23 2026/05/11 19:38:21 yurix Exp $");
+__KERNEL_RCSID(0, "$NetBSD: a9tmr.c,v 1.24 2026/12/19 10:33:42 yurix Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -253,6 +253,17 @@ a9tmr_cpu_initclocks(void)
 	sc->sc_autoinc = sc->sc_freq / hz;
 
 	a9tmr_init_cpu_clock(curcpu());
+
+	a9tmr_init_timecounter();
+}
+
+void
+a9tmr_init_timecounter(void)
+{
+	struct a9tmr_softc * const sc = &a9tmr_sc;
+
+	KASSERT(sc->sc_dev != NULL);
+	KASSERT(sc->sc_freq != 0);
 
 	a9tmr_timecounter.tc_name = device_xname(sc->sc_dev);
 	a9tmr_timecounter.tc_frequency = sc->sc_freq;
