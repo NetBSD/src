@@ -1,4 +1,4 @@
-/*	$NetBSD: ncr5380sbc.c,v 1.74 2024/10/29 15:58:14 nat Exp $	*/
+/*	$NetBSD: ncr5380sbc.c,v 1.75 2026/12/19 04:13:59 isaki Exp $	*/
 
 /*
  * Copyright (c) 1995 David Jones, Gordon W. Ross
@@ -71,7 +71,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ncr5380sbc.c,v 1.74 2024/10/29 15:58:14 nat Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ncr5380sbc.c,v 1.75 2026/12/19 04:13:59 isaki Exp $");
 
 #include "opt_ddb.h"
 
@@ -443,7 +443,7 @@ ncr5380_intr(void *arg)
 		/* Another hack (Er.. hook!) for the sun3 si: */
 		if (sc->sc_intr_off) {
 			NCR_TRACE("intr: for reselect, intr off\n", 0);
-		    sc->sc_intr_off(sc);
+			sc->sc_intr_off(sc);
 		}
 
 		ncr5380_reselect(sc);
@@ -559,7 +559,7 @@ ncr5380_cmd_timeout(void *arg)
 		 * Arrange for ncr5380_sched() to do the deed.
 		 */
 		NCR_TRACE("cmd_tmo: clear matrix, t/l=0x%02x\n",
-				  (sr->sr_target << 4) | sr->sr_lun);
+		    (sr->sr_target << 4) | sr->sr_lun);
 		sc->sc_matrix[sr->sr_target][sr->sr_lun] = NULL;
 	}
 
@@ -898,7 +898,7 @@ next_job:
 	}
 
 	NCR_TRACE("sched: select for t/l=0x%02x\n",
-			  (sr->sr_target << 4) | sr->sr_lun);
+	    (sr->sr_target << 4) | sr->sr_lun);
 
 	sc->sc_state = NCR_WORKING;
 	error = ncr5380_select(sc, sr);
@@ -1008,7 +1008,7 @@ next_job:
 
 	/* Allocate DMA space (maybe) */
 	if (sc->sc_dataptr && sc->sc_dma_alloc &&
-		(sc->sc_datalen >= sc->sc_min_dma_len))
+	    (sc->sc_datalen >= sc->sc_min_dma_len))
 	{
 		NCR_TRACE("sched: dma_alloc, len=%d\n", sc->sc_datalen);
 		(*sc->sc_dma_alloc)(sc);
@@ -1122,7 +1122,7 @@ ncr5380_reselect(struct ncr5380_softc *sc)
 		/* Still have SEL, check BSY. */
 	}
 	NCR_TRACE("reselect, valid data after %d loops\n",
-			  ncr5380_wait_nrq_timo - timo);
+	    ncr5380_wait_nrq_timo - timo);
 
 	/*
 	 * Good.  We have SEL=1 and BSY=0.  Now wait for a
@@ -1255,7 +1255,7 @@ ncr5380_reselect(struct ncr5380_softc *sc)
 		if (sr->sr_dma_hand && sc->sc_dma_setup) {
 			NCR_TRACE("reselect: call DMA setup, dh=0x%x\n",
 					  (long) sr->sr_dma_hand);
-		    sc->sc_dma_setup(sc);
+			sc->sc_dma_setup(sc);
 		}
 
 		/* Now consume the IDENTIFY message. */
@@ -1299,7 +1299,7 @@ abort:
  *  sc->sc_current should be NULL.
  *
  *  Returns:
- *	sc->sc_current != NULL  ==> we were reselected (race!)
+ *	sc->sc_current != NULL	==> we were reselected (race!)
  *	XS_NOERROR		==> selection worked
  *	XS_BUSY 		==> lost arbitration
  *	XS_SELTIMEOUT   	==> no response to selection
@@ -1367,8 +1367,7 @@ ncr5380_select(struct ncr5380_softc *sc, struct sci_req *sr)
 		timo -= 2;
 		delay(2);
 	}
-	NCR_TRACE("select: have AIP after %d uSec.\n",
-			  WAIT_AIP_USEC - timo);
+	NCR_TRACE("select: have AIP after %d uSec.\n", WAIT_AIP_USEC - timo);
 
 	/* Got AIP.  Wait one arbitration delay (2.2 uS.) */
 	delay(3);
@@ -1635,7 +1634,7 @@ nextbyte:
 				if (n == 2 && MSG_IS2BYTE(sc->sc_imess[0]))
 					goto have_msg;
 				if (n >= 3 && MSG_ISEXTENDED(sc->sc_imess[0]) &&
-					n == sc->sc_imess[1] + 2)
+				    n == sc->sc_imess[1] + 2)
 					goto have_msg;
 			}
 		}
@@ -2026,7 +2025,7 @@ ncr5380_command(struct ncr5380_softc *sc)
 	/* Assume command can be sent in one go. */
 	/* XXX: Do this using DMA, and get a phase change intr? */
 	len = ncr5380_pio_out(sc, PHASE_COMMAND, xs->cmdlen,
-		(uint8_t *)xs->cmd);
+	    (uint8_t *)xs->cmd);
 
 	if (len != xs->cmdlen) {
 #ifdef	NCR5380_DEBUG
@@ -2069,7 +2068,7 @@ ncr5380_data_xfer(struct ncr5380_softc *sc, int phase)
 
 	/* Validate expected phase (data_in or data_out) */
 	expected_phase = (xs->xs_control & XS_CTL_DATA_OUT) ?
-		PHASE_DATA_OUT : PHASE_DATA_IN;
+	    PHASE_DATA_OUT : PHASE_DATA_IN;
 	if (phase != expected_phase) {
 		printf("%s: data phase error\n", device_xname(sc->sc_dev));
 		goto abort;
@@ -2096,9 +2095,7 @@ ncr5380_data_xfer(struct ncr5380_softc *sc, int phase)
 	 * Attempt DMA only if dma_alloc gave us a DMA handle AND
 	 * there is enough left to transfer so DMA is worth while.
 	 */
-	if (sr->sr_dma_hand &&
-		(sc->sc_datalen >= sc->sc_min_dma_len))
-	{
+	if (sr->sr_dma_hand && (sc->sc_datalen >= sc->sc_min_dma_len)) {
 		/*
 		 * OK, really start DMA.  Note, the MD start function
 		 * is responsible for setting the TCMD register, etc.
@@ -2375,7 +2372,7 @@ do_actions:
 		ncr5380_reset_scsibus(sc);
 	busfree:
 		NCR_TRACE("machine: discon, waited %d\n",
-			ncr5380_wait_req_timo - timo);
+		    ncr5380_wait_req_timo - timo);
 
 		NCR5380_WRITE(sc, sci_icmd, 0);
 		NCR5380_WRITE(sc, sci_mode, 0);
