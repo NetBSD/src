@@ -1,4 +1,4 @@
-# $NetBSD: t_extattr.sh,v 1.6 2025/04/19 02:07:43 rin Exp $
+# $NetBSD: t_extattr.sh,v 1.7 2026/12/19 14:59:12 berte Exp $
 #
 #  Copyright (c) 2021 The NetBSD Foundation, Inc.
 #  All rights reserved.
@@ -31,6 +31,7 @@ CDEV=/dev/r${VND}
 IMG=fsimage
 MNT=mnt
 
+atf_test_case fsck_extattr_newfs
 atf_test_case fsck_extattr_enable cleanup
 atf_test_case fsck_extattr_enable_corrupted cleanup
 atf_test_case fsck_extattr_disable cleanup
@@ -40,6 +41,20 @@ cleanup()
 	echo in cleanup
 	umount -f "${MNT}" > /dev/null 2>&1 || true
 	vnconfig -u "${VND}" > /dev/null 2>&1 || true
+}
+
+fsck_extattr_newfs_head()
+{
+	atf_set "descr" "Checks alternate superblocks on a new FFSv2ea file system"
+}
+
+fsck_extattr_newfs_body()
+{
+	for order in le be; do
+		atf_check -o ignore newfs -O2ea -B "${order}" -s 64m -F "${IMG}.${order}"
+		atf_check -o 'match:Phase 5' fsck_ffs -fn -F "${IMG}.${order}"
+		atf_check -o 'match:FFSv2ea' dumpfs -Fs "${IMG}.${order}"
+	done
 }
 
 fsck_extattr_enable_head()
@@ -213,6 +228,7 @@ fsck_extattr_disable_cleanup()
 
 atf_init_test_cases()
 {
+	atf_add_test_case fsck_extattr_newfs
 	atf_add_test_case fsck_extattr_enable
 	atf_add_test_case fsck_extattr_enable_corrupted
 	atf_add_test_case fsck_extattr_disable

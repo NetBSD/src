@@ -1,4 +1,4 @@
-/*	$NetBSD: mkfs.c,v 1.137 2024/05/10 20:36:34 andvar Exp $	*/
+/*	$NetBSD: mkfs.c,v 1.138 2026/12/19 14:59:12 berte Exp $	*/
 
 /*
  * Copyright (c) 1980, 1989, 1993
@@ -73,7 +73,7 @@
 #if 0
 static char sccsid[] = "@(#)mkfs.c	8.11 (Berkeley) 5/3/95";
 #else
-__RCSID("$NetBSD: mkfs.c,v 1.137 2024/05/10 20:36:34 andvar Exp $");
+__RCSID("$NetBSD: mkfs.c,v 1.138 2026/12/19 14:59:12 berte Exp $");
 #endif
 #endif /* not lint */
 
@@ -158,6 +158,7 @@ union {
 	(dp)->dp1.di_##field : (dp)->dp2.di_##field)
 
 #define EXT2FS_SBOFF	1024	/* XXX: SBOFF in <ufs/ext2fs/ext2fs.h> */
+#define OLD_POSTBL_SIZE	256
 
 char *iobuf;
 int iobufsize;			/* size to end of 2nd inode block */
@@ -175,6 +176,21 @@ fserr(int num)
 		return;
 #endif
 	exit(num);
+}
+
+static void
+copy_sblock(void)
+{
+	struct fs *disk_sblock = (struct fs *)iobuf;
+
+	memcpy(disk_sblock, &sblock, sizeof(sblock));
+	if (needswap)
+		ffs_sb_swap(&sblock, disk_sblock);
+	if (eaflag)
+		disk_sblock->fs_magic = ufs_rw32(FS_UFS2EA_MAGIC, needswap);
+	if ((sblock.fs_old_flags & FS_FLAGS_UPDATED) == 0)
+		memset(iobuf + offsetof(struct fs, fs_old_postbl_start),
+		    0xff, OLD_POSTBL_SIZE);
 }
 
 void
@@ -659,12 +675,7 @@ mkfs(const char *fsys, int fi, int fo,
 	 * Make a copy of the superblock into the buffer that we will be
 	 * writing out in each cylinder group.
 	 */
-	memcpy(iobuf, &sblock, sizeof sblock);
-	if (needswap)
-		ffs_sb_swap(&sblock, (struct fs *)iobuf);
-	if ((sblock.fs_old_flags & FS_FLAGS_UPDATED) == 0)
-		memset(iobuf + offsetof(struct fs, fs_old_postbl_start),
-		    0xff, 256);
+	copy_sblock();
 
 	if (verbosity >= 3)
 		printf("super-block backups (for fsck_ffs -b #) at:\n");
@@ -743,15 +754,8 @@ mkfs(const char *fsys, int fi, int fo,
 	i = cgsblock(&sblock, 0) * sblock.fs_fsize - sblock.fs_sblockloc;
 	if ((size_t)i < sizeof(sblock))
 		errx(1, "No space for superblock");
-	memcpy(iobuf, &sblock, sizeof(sblock));
+	copy_sblock();
 	memset(iobuf + sizeof(sblock), 0, i - sizeof(sblock));
-	if (needswap)
-		ffs_sb_swap(&sblock, (struct fs *)iobuf);
-	if (eaflag)
-		((struct fs *)iobuf)->fs_magic = FS_UFS2EA_MAGIC;
-	if ((sblock.fs_old_flags & FS_FLAGS_UPDATED) == 0)
-		memset(iobuf + offsetof(struct fs, fs_old_postbl_start),
-		    0xff, 256);
 	wtfs(sblock.fs_sblockloc / sectorsize, i, iobuf);
 
 	/* Write out first and last cylinder summary sectors */
