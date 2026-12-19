@@ -1,4 +1,4 @@
-/*	$NetBSD: param.h,v 1.36 2026/07/03 17:35:10 thorpej Exp $	*/
+/*	$NetBSD: param.h,v 1.37 2026/12/19 03:50:03 isaki Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -52,6 +52,7 @@
 #define	MACHINE		"x68k"
 
 #define	PGSHIFT		12		/* LOG2(NBPG) */
+#define	MSGBUFSIZE	12288		/* keep panic logs across reboot */
 
 #if defined(_KERNEL) && !defined(_LOCORE)
 #include <machine/intr.h>
