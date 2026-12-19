@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.143 2026/11/16 18:51:21 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.144 2026/12/19 15:55:42 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.143 2026/11/16 18:51:21 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.144 2026/12/19 15:55:42 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -993,209 +993,11 @@ rollcolor(int color)
 	splx(s);
 }
 
-#ifdef DEVRELOAD
-/*
- * Kernel reloading code
- */
-
-static struct exec kernel_exec;
-static u_char *kernel_image;
-static u_long kernel_text_size, kernel_load_ofs;
-static u_long kernel_load_phase;
-static u_long kernel_load_endseg;
-static u_long kernel_symbol_size, kernel_symbol_esym;
-
-/* This supports the /dev/reload device, major 2, minor 20,
-   hooked into mem.c.  Author: Bryan Ford.  */
-
-/*
- * This is called below to find out how much magic storage
- * will be needed after a kernel image to be reloaded.
- */
-static int
-kernel_image_magic_size(void)
-{
-	int sz;
-
-	/* 4 + cfdev's + Mem_Seg's + 4 */
-	sz = 8 + ncfdev * sizeof(struct cfdev)
-	    + memlist->m_nseg * sizeof(struct boot_memseg);
-	return(sz);
-}
-
-/* This actually copies the magic information.  */
-static void
-kernel_image_magic_copy(u_char *dest)
-{
-	*((int*)dest) = ncfdev;
-	dest += 4;
-	memcpy(dest, cfdev, ncfdev * sizeof(struct cfdev)
-	    + memlist->m_nseg * sizeof(struct boot_memseg) + 4);
-}
-
-#undef AOUT_LDPGSZ
-#define AOUT_LDPGSZ 8192 /* XXX ??? */
-
-int
-kernel_reload_write(struct uio *uio)
-{
-	extern int eclockfreq;
-	struct iovec *iov;
-	int error, c;
-
-	iov = uio->uio_iov;
-
-	if (kernel_image == 0) {
-		/*
-		 * We have to get at least the whole exec header
-		 * in the first write.
-		 */
-		if (iov->iov_len < sizeof(kernel_exec))
-			return ENOEXEC;		/* XXX */
-
-		/*
-		 * Pull in the exec header and check it.
-		 */
-		if ((error = uiomove((void *)&kernel_exec, sizeof(kernel_exec),
-		     uio)) != 0)
-			return(error);
-		printf("loading kernel %ld+%ld+%ld+%ld\n", kernel_exec.a_text,
-		    kernel_exec.a_data, kernel_exec.a_bss,
-		    esym == NULL ? 0 : kernel_exec.a_syms);
-		/*
-		 * Looks good - allocate memory for a kernel image.
-		 */
-		kernel_text_size = (kernel_exec.a_text
-			+ AOUT_LDPGSZ - 1) & (-AOUT_LDPGSZ);
-		/*
-		 * Estimate space needed for symbol names, since we don't
-		 * know how big it really is.
-		 */
-		if (esym != NULL) {
-			kernel_symbol_size = kernel_exec.a_syms;
-			kernel_symbol_size += 16 * (kernel_symbol_size / 12);
-		}
-		/*
-		 * XXX - should check that image will fit in CHIP memory
-		 * XXX return an error if it doesn't
-		 */
-		if ((kernel_text_size + kernel_exec.a_data +
-		    kernel_exec.a_bss + kernel_symbol_size +
-		    kernel_image_magic_size()) > boot_cphysize)
-			return (EFBIG);
-		kernel_image = malloc(kernel_text_size + kernel_exec.a_data
-			+ kernel_exec.a_bss
-			+ kernel_symbol_size
-			+ kernel_image_magic_size(),
-			M_TEMP, M_WAITOK);
-		kernel_load_ofs = 0;
-		kernel_load_phase = 0;
-		kernel_load_endseg = kernel_exec.a_text;
-		return(0);
-	}
-	/*
-	 * Continue loading in the kernel image.
-	 */
-	c = uimin(iov->iov_len, kernel_load_endseg - kernel_load_ofs);
-	c = uimin(c, MAXPHYS);
-	if ((error = uiomove(kernel_image + kernel_load_ofs, (int)c, uio)) != 0)
-		return(error);
-	kernel_load_ofs += c;
-
-	/*
-	 * Fun and games to handle loading symbols - the length of the
-	 * string table isn't know until after the symbol table has
-	 * been loaded.  We have to load the kernel text, data, and
-	 * the symbol table, then get the size of the strings.  A
-	 * new kernel image is then allocated and the data currently
-	 * loaded moved to the new image.  Then continue reading the
-	 * string table.  This has problems if there isn't enough
-	 * room to allocate space for the two copies of the kernel
-	 * image.  So the approach I took is to guess at the size
-	 * of the symbol strings.  If the guess is wrong, the symbol
-	 * table is ignored.
-	 */
-
-	if (kernel_load_ofs != kernel_load_endseg)
-		return(0);
-
-	switch (kernel_load_phase) {
-	case 0:		/* done loading kernel text */
-		kernel_load_ofs = kernel_text_size;
-		kernel_load_endseg = kernel_load_ofs + kernel_exec.a_data;
-		kernel_load_phase = 1;
-		break;
-	case 1:		/* done loading kernel data */
-		for(c = 0; c < kernel_exec.a_bss; c++)
-			kernel_image[kernel_load_ofs + c] = 0;
-		kernel_load_ofs += kernel_exec.a_bss;
-		if (esym) {
-			kernel_load_endseg = kernel_load_ofs
-			    + kernel_exec.a_syms + 8;
-			*((u_long *)(kernel_image + kernel_load_ofs)) =
-			    kernel_exec.a_syms;
-			kernel_load_ofs += 4;
-			kernel_load_phase = 3;
-			break;
-		}
-		/*FALLTHROUGH*/
-	case 2:		/* done loading kernel */
-
-		/*
-		 * Put the finishing touches on the kernel image.
-		 */
-		kernel_image_magic_copy(kernel_image + kernel_load_ofs);
-		/*
-		 * Start the new kernel with code in locore.s.
-		 */
-		kernel_reload(kernel_image,
-		    kernel_load_ofs + kernel_image_magic_size(),
-		    kernel_exec.a_entry, boot_fphystart, boot_fphysize,
-		    boot_cphysize, kernel_symbol_esym, eclockfreq,
-		    boot_flags, scsi_nosync, boot_partition);
-		/*
-		 * kernel_reload() now checks to see if the reload_code
-		 * is at the same location in the new kernel.
-		 * If it isn't, it will return and we will return
-		 * an error.
-		 */
-		free(kernel_image, M_TEMP);
-		kernel_image = NULL;
-		return (ENODEV);	/* Say operation not supported */
-	case 3:		/* done loading kernel symbol table */
-		c = *((u_long *)(kernel_image + kernel_load_ofs - 4));
-		if (c > 16 * (kernel_exec.a_syms / 12))
-			c = 16 * (kernel_exec.a_syms / 12);
-		kernel_load_endseg += c - 4;
-		kernel_symbol_esym = kernel_load_endseg;
-#ifdef notyet
-		kernel_image_copy = kernel_image;
-		kernel_image = malloc(kernel_load_ofs + c
-		    + kernel_image_magic_size(), M_TEMP, M_WAITOK);
-		if (kernel_image == NULL)
-			panic("kernel_reload failed second malloc");
-		for (c = 0; c < kernel_load_ofs; c += MAXPHYS)
-			memcpy(kernel_image + c, kernel_image_copy + c,
-			    (kernel_load_ofs - c) > MAXPHYS ? MAXPHYS :
-			    kernel_load_ofs - c);
-#endif
-		kernel_load_phase = 2;
-	}
-	return(0);
-}
-#endif
-
 int
 mm_md_readwrite(dev_t dev, struct uio *uio)
 {
 
 	switch (minor(dev)) {
-#ifdef DEVRELOAD
-	case DEV_RELOAD:
-		if (uio->uio_rw == UIO_READ)
-			return 0;
-		return kernel_reload_write(uio);
-#endif
 	default:
 		return ENXIO;
 	}

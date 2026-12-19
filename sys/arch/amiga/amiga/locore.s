@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.194 2026/11/14 22:40:14 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.195 2026/12/19 15:55:42 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,6 @@
  *
  * Original (hp300) Author: unknown, maybe Mike Hibler?
  * Amiga author: Markus Wild
- * Other contributors: Bryan Ford (kernel reload stuff)
  */
 
 #include "opt_fpu_emulate.h"
@@ -771,78 +770,6 @@ LdoDraCoBoot:
 	jmp	%a0@
 	| NOT REACHED
 #endif
-/*
- * Reboot directly into a new kernel image.
- * kernel_reload(image, image_size, entry,
- *		 fastram_start, fastram_size, chipram_start, esym, eclockfreq)
- */
-ENTRY_NOPROFILE(kernel_reload)
-	lea	Lreload_copy,%a0	| cursory validity check of new kernel
-	movl	%a0@,%d0		|  to see if the kernel reload code
-	addl	%sp@(4),%a0		|  in new image matches running kernel
-	cmpl	%a0@,%d0
-	jeq	Lreload_ok
-	rts				| It doesn't match - can't reload
-Lreload_ok:
-	jsr	_C_LABEL(bootsync)
-	CUSTOMADDR(%a5)
-
-	movew	#(1<<9),%a5@(0x096)	| disable DMA (before clobbering chipmem)
-
-	movl	#CACHE_OFF,%d0
-	cmpl	#MMU_68040,_C_LABEL(mmutype)
-	jne	Lreload1
-	.word	0xf4f8		| cpusha bc - push and invalidate caches
-	nop
-	movl	#CACHE40_OFF,%d0
-Lreload1:
-	movc	%d0,%cacr		| disable on-chip cache(s)
-
-	movw	#0x2700,%sr		| cut off any interrupts
-	movel	_C_LABEL(boothowto),%d7	| save boothowto
-	movel	_C_LABEL(machineid),%d5	| (and machineid)
-
-	movel	%sp@(16),%a0		| load memory parameters
-	movel	%sp@(20),%d0
-	movel	%sp@(24),%d1
-	movel	%sp@(28),%a4		| esym
-	movel	%sp@(32),%d4		| eclockfreq
-	movel	%sp@(36),%d3		| AGA mode
-	movel	%sp@(40),%a2		| sync inhibit flags
-	movel	%sp@(44),%d6		| boot partition offset
-
-	movel	%sp@(12),%a6		| find entrypoint (a6)
-
-	movel	%sp@(4),%a1		| copy kernel to low chip memory
-	movel	%sp@(8),%d2
-	movl	_C_LABEL(CHIPMEMADDR),%a3
-Lreload_copy:
-	movel	%a1@+,%a3@+
-	subl	#4,%d2
-	jcc	Lreload_copy
-
-	| ok, turn off MMU..
-	cmpl	#MMU_68040,_C_LABEL(mmutype)
-	jeq	Lreload040
-	lea	_ASM_LABEL(zero),%a3
-	pmove	%a3@,%tc		| Turn off MMU
-	lea	_ASM_LABEL(nullrp),%a3
-	pmove	%a3@,%crp		| Turn off MMU some more
-	pmove	%a3@,%srp		| Really, really, turn off MMU
-	jra	Lreload2
-Lreload040:
-	movl	#0,%d2
-	.word	0x4e7b,0x2003	| movc d2,TC
-	.word	0x4e7b,0x2806	| movc d2,URP
-	.word	0x4e7b,0x2807	| movc d2,SRP
-Lreload2:
-
-	moveq	#0,%d2			| clear unused registers
-	subl	%a1,%a1
-	subl	%a3,%a3
-	subl	%a5,%a5
-	jmp	%a6@			| start new kernel
-
 
 | A do-nothing MMU root pointer (includes the following long as well)
 
