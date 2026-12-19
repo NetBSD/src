@@ -1,4 +1,4 @@
-/*	$NetBSD: genfb.c,v 1.95 2026/11/14 14:49:49 nat Exp $ */
+/*	$NetBSD: genfb.c,v 1.96 2026/12/19 20:34:02 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2007 Michael Lorenz
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: genfb.c,v 1.95 2026/11/14 14:49:49 nat Exp $");
+__KERNEL_RCSID(0, "$NetBSD: genfb.c,v 1.96 2026/12/19 20:34:02 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -73,7 +73,8 @@ __KERNEL_RCSID(0, "$NetBSD: genfb.c,v 1.95 2026/11/14 14:49:49 nat Exp $");
 #endif
 
 #define GENFB_BRIGHTNESS_STEP 15
-#define	GENFB_CHAR_WIDTH_MM 3
+#define GENFB_CHAR_WIDTH_MM 2
+#define GENFB_CHAR_MAX_COLS 240
 
 struct genfb_private {
 	struct genfb_ops sc_ops;
@@ -797,13 +798,30 @@ genfb_calc_hsize(struct genfb_softc *sc)
 static int
 genfb_calc_cols(struct genfb_softc *sc, struct rasops_info *ri)
 {
-	const int hsize = genfb_calc_hsize(sc);
+	if (ri->ri_width >= RASOPS_DEFAULT_WIDTH * 16) {
+		const int hsize = genfb_calc_hsize(sc);
+		if (hsize != 0) {
+			const unsigned cell_mm = 8 * hsize / ri->ri_width;
 
-	if (hsize != 0) {
-		ri->ri_flg |= RI_PREFER_WIDEFONT;
+			/*
+			 * Pick a wide font if the resulting text
+			 * would be too small.
+			 */
+			if (cell_mm < GENFB_CHAR_WIDTH_MM) {
+				ri->ri_flg |= RI_PREFER_WIDEFONT;
+			}
+		}
+
+		/*
+		 * Pick a wide font if we would otherwise end up with
+		 * a large number of columns.
+		 */
+		if (ri->ri_width / 8 > GENFB_CHAR_MAX_COLS) {
+			ri->ri_flg |= RI_PREFER_WIDEFONT;
+		}
 	}
 
-	return MAX(RASOPS_DEFAULT_WIDTH, hsize / GENFB_CHAR_WIDTH_MM);
+	return ri->ri_width / (ISSET(ri->ri_flg, RI_PREFER_WIDEFONT) ? 16 : 8);
 }
 
 static int
