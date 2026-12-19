@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $NetBSD: creds_msdos,v 1.7 2026/12/12 12:01:16 jmcneill Exp $
+# $NetBSD: creds_msdos,v 1.8 2026/12/19 19:17:34 jmcneill Exp $
 #
 # Copyright (c) 2019 Matthew R. Green
 # All rights reserved.
@@ -145,8 +145,9 @@ do_wifi() {
 	/usr/sbin/wpa_passphrase "${ssid}" "${psk}" >> "${wpaconf}" || fail "WPA setup failed."
 	echo "wpa_supplicant=YES" > "${rcconf}"
 
-	# rcorder won't pick up this change until the next boot, so start
+	# rcorder won't pick up this change until the next boot, so (re)start
 	# wpa_supplicant now.
+	/etc/rc.d/wpa_supplicant onestop
 	/etc/rc.d/wpa_supplicant onestart
 }
 
