@@ -1,4 +1,4 @@
-/* $NetBSD: wsconsio.h,v 1.133 2026/09/20 10:29:12 tsutsui Exp $ */
+/* $NetBSD: wsconsio.h,v 1.134 2026/12/19 07:24:11 tsutsui Exp $ */
 
 /*
  * Copyright (c) 1996, 1997 Christopher G. Demetriou.  All rights reserved.
@@ -370,6 +370,7 @@ struct wsmouse_parameters {
 #define	WSDISPLAY_TYPE_VC6	68	/* Broadcom VideoCore 6 */
 #define	WSDISPLAY_TYPE_VIOGPU	69	/* VirtIO GPU */
 #define	WSDISPLAY_TYPE_NWB225	70	/* Sony NEWS NWB-225 */
+#define	WSDISPLAY_TYPE_NEWSPOPC	71	/* Sony NEWS on-board POP COLOR */
 
 /* Basic display information.  Not applicable to all display types. */
 struct wsdisplay_fbinfo {

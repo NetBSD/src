@@ -1,4 +1,4 @@
-/*	$NetBSD: nwb225reg.h,v 1.2 2026/09/20 11:52:56 tsutsui Exp $	*/
+/*	$NetBSD: nwb225reg.h,v 1.3 2026/12/19 07:24:11 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 2026 Izumi Tsutsui.  All rights reserved.
@@ -67,19 +67,16 @@
 
 /* Parameter-addresses: ROP func of COPY, FILL, and HWRITE */
 /* p must be in the range 0..7 and less than dc_nplanes */
-#define NWB225_ROP_FUNC(p)		(0x00060730UL | 2UL * (p))
+#define NWB225_ROP_FUNC_BASE		0x00060730UL
+#define NWB225_ROP_FUNC(p)		(NWB225_ROP_FUNC_BASE | 2UL * (p))
 
 /* Parameter-addresses: for host data of HWRITE */
 #define NWB225_HWRITE_DATA		0x00070230UL
-#define NWB225_HWRITE_BITS_PER_WORD	16
 
 #define NWB225_PLANE_CTRL		0x000a0000UL
 #define NWB225_PLANE_CTRL_SHIFT		8
 
-#define NWB225_CTL_SELECT		0x000c0000UL
-#define NWB225_PAL_INDEX		0x000c0000UL
-#define NWB225_PAL_DATA			0x000c0002UL
-#define NWB225_CTL_DATA			0x000c0004UL
+#define NWB225_RAMDAC_BASE		0x000c0000UL
 #define NWB225_INIT_BASE		0x000e0000UL
 
 /* Fixed hardware geometry used by the NWB-225 NEWS-OS/PROM setup */
@@ -95,8 +92,6 @@
 #define NWB225_CELL_HEIGHT		30
 #define NWB225_GLYPH_YOFFSET		4
 
-#define NWB225_KROM_ASCII_FIRST		0x20
-#define NWB225_KROM_ASCII_LAST		0x7e
 #define NWB225_KROM_ROWBYTES		4
 #define NWB225_KROM_ASCII_MASK		0xfff0
 #define NWB225_TEXT_COLS		80
