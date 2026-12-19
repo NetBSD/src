@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.42 2026/12/19 14:02:00 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.43 2026/12/19 21:17:49 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1742,7 +1742,7 @@ bwfm_sdio_tx_dataframe(struct bwfm_sdio_softc *sc, struct mbuf *m)
 	int ac;
 	int err;
 
-	if (ic->ic_state != IEEE80211_S_RUN) {
+	if (!sc->sc_sc.sc_link_up) {
 		return ENETDOWN;
 	}
 
