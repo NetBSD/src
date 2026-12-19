@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.542 2026/12/18 22:01:45 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.543 2026/12/19 10:19:08 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.542 2026/12/18 22:01:45 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.543 2026/12/19 10:19:08 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -163,7 +163,7 @@ unconst_tnode(const tnode_t *p)
 
 %}
 
-%expect 90
+%expect 89
 
 %union {
 	val_t	*y_val;
@@ -494,7 +494,6 @@ unconst_tnode(const tnode_t *p)
 /* No type for arg_declaration_list. */
 /* No type for arg_declaration. */
 %type	<y_type_attributes> gcc_attribute_specifier_list_opt
-%type	<y_type_attributes> gcc_attribute_specifier_list
 %type	<y_type_attributes> gcc_attribute_specifier
 %type	<y_type_attributes> gcc_attribute_list
 %type	<y_type_attributes> gcc_attribute
@@ -2552,12 +2551,7 @@ gcc_attribute_specifier_list_opt:
 	/* empty */ {
 		$$ = no_type_attributes();
 	}
-|	gcc_attribute_specifier_list
-;
-
-gcc_attribute_specifier_list:
-	gcc_attribute_specifier
-|	gcc_attribute_specifier_list gcc_attribute_specifier {
+|	gcc_attribute_specifier_list_opt gcc_attribute_specifier {
 		$$ = merge_type_attributes($1, $2);
 	}
 ;
