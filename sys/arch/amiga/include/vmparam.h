@@ -1,4 +1,4 @@
-/*	$NetBSD: vmparam.h,v 1.56 2026/05/03 19:10:40 thorpej Exp $	*/
+/*	$NetBSD: vmparam.h,v 1.57 2026/12/19 15:30:57 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -85,6 +85,10 @@
 #define VM_NFREELIST		2
 #define VM_FREELIST_DEFAULT	0
 #define VM_FREELIST_ZORROII	1
+
+#define	VM_PHYS_SEG_TO_FREELIST(s) \
+	((phys_seg_list[(s)].ps_avail_start & 0xff000000)	\
+	 ? VM_FREELIST_DEFAULT : VM_FREELIST_ZORROII)
 
 #endif /* _KERNEL && !_MODULE */
 
