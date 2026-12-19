@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.47 2026/12/19 14:02:00 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.48 2026/12/19 16:09:24 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -16,6 +16,8 @@
  * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
+
+#include "opt_efi.h"
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -45,6 +47,12 @@
 
 #include <dev/ic/bwfmreg.h>
 #include <dev/ic/bwfmvar.h>
+
+#ifdef EFI_RUNTIME
+#include <dev/efivar.h>
+#define EFI_NVRAM_GUID	{ 0x74b00bd9, 0x805a, 0x4d61, 0xb5, 0x1f, { 0x43, 0x26, 0x81, 0x23, 0xd1, 0x13 } }
+#define EFI_NVRAM_VAR	u"nvram"
+#endif
 
 /* #define BWFM_DEBUG */
 #ifdef BWFM_DEBUG
@@ -244,6 +252,47 @@ bwfm_firmware_context_init(struct bwfm_firmware_context * const ctx,
 	ctx->ctx_req = req | BWFM_FWREQ(BWFM_FILETYPE_UCODE);
 }
 
+#ifdef EFI_RUNTIME
+static void
+bwfm_firmware_read_nvram_efi(struct bwfm_softc * const sc,
+    struct bwfm_firmware_context *ctx)
+{
+	const unsigned ftype = BWFM_FILETYPE_NVRAM;
+	struct uuid vendor = EFI_NVRAM_GUID;
+	u_long size;
+	int error;
+	void *buf;
+	u_long bufsize;
+
+	KASSERT(ctx->ctx_file[ftype].ctx_f_data == NULL);
+
+	size = 0;
+	error = efi_get_variable(EFI_NVRAM_VAR, &vendor, NULL, &size, NULL);
+	if (error != ERANGE || size == 0) {
+		aprint_verbose_dev(sc->sc_dev,
+		    "No %s in EFI variable store (error %d, size %lu)\n",
+		    bwfm_firmware_filetypes[ftype].description, error, size);
+		return;
+	}
+
+	aprint_verbose_dev(sc->sc_dev, "Found %s in EFI variable store\n",
+	    bwfm_firmware_filetypes[ftype].description);
+
+	bufsize = size;
+	buf = kmem_alloc(bufsize, KM_SLEEP);
+	error = efi_get_variable(EFI_NVRAM_VAR, &vendor, NULL, &size, buf);
+	if (error != 0) {
+		device_printf(sc->sc_dev, "Failed to get nvram from EFI: %d\n",
+		    error);
+		kmem_free(buf, bufsize);
+		return;
+	}
+
+	ctx->ctx_file[ftype].ctx_f_data = buf;
+	ctx->ctx_file[ftype].ctx_f_size = size;
+}
+#endif
+
 bool
 bwfm_firmware_open(struct bwfm_softc * const sc,
     const struct bwfm_firmware_selector * const fwtab,
@@ -276,8 +325,16 @@ bwfm_firmware_open(struct bwfm_softc * const sc,
 	 * either required or optional.
 	 */
 	for (i = 0; i < BWFM_NFILETYPES; i++) {
-		if (ctx->ctx_req & (BWFM_FWREQ(i) | BWFM_FWOPT(i)))
+		if (ctx->ctx_req & (BWFM_FWREQ(i) | BWFM_FWOPT(i))) {
 			bwfm_firmware_read_file(sc, fwp, ctx, i);
+		}
+#ifdef EFI_RUNTIME
+		if ((ctx->ctx_req & BWFM_FWREQ(i)) &&
+		    ctx->ctx_file[i].ctx_f_data == NULL &&
+		    i == BWFM_FILETYPE_NVRAM) {
+			bwfm_firmware_read_nvram_efi(sc, ctx);
+		}
+#endif
 		if ((ctx->ctx_req & BWFM_FWREQ(i)) &&
 		    ctx->ctx_file[i].ctx_f_data == NULL) {
 			aprint_error_dev(sc->sc_dev,
