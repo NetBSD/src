@@ -1,4 +1,4 @@
-/* $NetBSD: omrasopsvar.h,v 1.8 2022/10/03 17:42:35 tsutsui Exp $ */
+/* $NetBSD: omrasopsvar.h,v 1.9 2026/12/19 07:50:10 tsutsui Exp $ */
 /*
  * Copyright (c) 2013 Kenji Aoyama
  *
@@ -43,6 +43,7 @@ extern int hwplanemask;
  * (logic) operation, or ROP, function.  To use ROP function on LUNA, write
  * a 32bit `mask' value to the specified address corresponding to each ROP
  * logic.
+ *  https://www.hitachihyoron.com/jp/pdf/1986/07/1986_07_15.pdf
  *
  * D: the data writing to the video RAM
  * M: the data already stored on the video RAM
@@ -57,7 +58,7 @@ extern int hwplanemask;
 #define ROP_THROUGH	 5	/* D		*/
 #define ROP_EOR		 6	/* (~D & M) | (D & ~M)	*/
 #define ROP_OR1		 7	/* D | M	*/
-#define ROP_NOR		 8	/* ~D | ~M	*/
+#define ROP_NOR		 8	/* ~D & ~M	*/
 #define ROP_ENOR	 9	/* (D & M) | (~D & ~M)	*/
 #define ROP_INV1	10	/* ~D		*/
 #define ROP_OR2		11	/* ~D | M	*/
