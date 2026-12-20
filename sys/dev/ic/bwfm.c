@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.48 2026/12/19 16:09:24 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.49 2026/12/20 13:21:44 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -698,6 +698,13 @@ bwfm_init(struct ifnet *ifp)
 	if (bwfm_fwvar_var_set_int(sc, "mpc", 1)) {
 		printf("%s: could not set mpc\n", DEVNAME(sc));
 		return EIO;
+	}
+
+	if (bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_ASSOC_PREFER,
+	    BWFM_BAND_AUTO)) {
+		printf("%s: could not set assocation preference\n",
+		    DEVNAME(sc));
+		/* Non-fatal */
 	}
 
 	/* Select target by RSSI (boost on 5GHz) */
