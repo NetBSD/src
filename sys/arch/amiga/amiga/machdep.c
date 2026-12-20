@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.284 2026/12/20 01:40:14 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.285 2026/12/20 22:54:38 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -49,7 +49,7 @@
 #include "empm.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.284 2026/12/20 01:40:14 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.285 2026/12/20 22:54:38 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -243,6 +243,9 @@ machine_set_model(void)
  */
 SYSCTL_SETUP(sysctl_machdep_setup, "sysctl machdep subtree setup")
 {
+	static bool broken_rmc;
+
+	broken_rmc = (cputype == CPU_68020);
 
 	sysctl_createv(clog, 0, NULL, NULL,
 		       CTLFLAG_PERMANENT,
@@ -255,6 +258,12 @@ SYSCTL_SETUP(sysctl_machdep_setup, "sysctl machdep subtree setup")
 		       CTLTYPE_STRUCT, "console_device", NULL,
 		       sysctl_consdev, 0, NULL, sizeof(dev_t),
 		       CTL_MACHDEP, CPU_CONSDEV, CTL_EOL);
+
+	sysctl_createv(clog, 0, NULL, NULL,
+		       CTLFLAG_PERMANENT,
+		       CTLTYPE_BOOL, "broken_rmc", NULL,
+		       NULL, 0, &broken_rmc, 0,
+		       CTL_MACHDEP, CPU_BROKEN_RMC, CTL_EOL);
 }
 
 void
