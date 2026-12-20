@@ -1,4 +1,4 @@
-.\"	$NetBSD: make.1,v 1.399 2026/11/28 01:12:28 sjg Exp $
+.\"	$NetBSD: make.1,v 1.400 2026/12/20 16:22:54 sjg Exp $
 .\"
 .\" Copyright (c) 1990, 1993
 .\"	The Regents of the University of California.  All rights reserved.
@@ -29,7 +29,7 @@
 .\"
 .\"	from: @(#)make.1	8.4 (Berkeley) 3/19/94
 .\"
-.Dd November 26, 2026
+.Dd December 18, 2026
 .Dt MAKE 1
 .Os
 .Sh NAME
@@ -1903,6 +1903,58 @@ The value is run as a command, and the output becomes the new value.
 The value is run as a command, for the first reference only, and
 the output is cached for subsequent references.
 This modifier is useful when the result is not expected to change.
+.It Cm \&:scope= Ar name
+This modifier allows referencing local variables
+for a target matching
+.Ar name .
+The non-target scopes
+.Ql cmdline ,
+.Ql global ,
+and
+.Ql internal
+can also be referenced.
+.Pp
+This should almost certainly be the first modifier used,
+as it impacts the scope used for the rest of the expression.
+.Pp
+Note that this inefficient,
+as for a target scope, the work of computing local variables
+will need to be repeated for every reference,
+and again when the target is built.
+.Pp
+Example:
+.Bd -literal -offset indent
+all: one two
+
+\&.info all src = ${.ALLSRC:scope=all}
+
+one two:
+	@echo $@ src=${>:scope=$@}
+	@echo -e "\tall src = ${.ALLSRC:scope=all}"
+
+all: three
+two: one
+three:
+
+\&.info all src = ${.ALLSRC:scope=all}
+
+.Ed
+.Pp
+Outputs:
+.Bd -literal -offset indent
+make: /tmp/tm2:3: all src = one two
+make: /tmp/tm2:13: all src = one two three
+one src=
+	all src = one two three
+two src=one
+	all src = one two three
+
+.Ed
+.Pp
+Note the reference
+.Ql :scope=$@
+has no effect,
+and is effectively ignored.
 .It Cm \&::= Ns Ar str
 The variable is assigned the value
 .Ar str

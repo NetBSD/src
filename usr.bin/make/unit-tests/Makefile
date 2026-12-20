@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.384 2026/08/23 08:23:56 rillig Exp $
+# $NetBSD: Makefile,v 1.385 2026/12/20 16:22:54 sjg Exp $
 #
 # Unit tests for make(1)
 #
@@ -398,6 +398,7 @@ TESTS+=		varmod-quote-dollar
 TESTS+=		varmod-range
 TESTS+=		varmod-remember
 TESTS+=		varmod-root
+TESTS+=		varmod-scope
 TESTS+=		varmod-select-words
 TESTS+=		varmod-shell
 TESTS+=		varmod-subst
