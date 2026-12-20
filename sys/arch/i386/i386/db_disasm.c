@@ -1,4 +1,4 @@
-/*	$NetBSD: db_disasm.c,v 1.49 2021/05/23 11:56:28 riastradh Exp $	*/
+/*	$NetBSD: db_disasm.c,v 1.50 2026/12/20 18:38:35 alnsn Exp $	*/
 
 /* 
  * Mach Operating System
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.49 2021/05/23 11:56:28 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.50 2026/12/20 18:38:35 alnsn Exp $");
 
 #include <sys/param.h>
 #include <sys/proc.h>
@@ -398,7 +398,7 @@ const char * const db_Esc97[] = {
 	"fprem","fyl2xp1","fsqrt","fsincos","frndint","fscale","fsin","fcos"
 };
 
-const char * const db_Esca4[] = {
+const char * const db_Esca5[] = {
 	"",	"fucompp","",	"",	"",	"",	"",	""
 };
 
@@ -441,8 +441,8 @@ const struct finst db_Esca[] = {
 /*1*/	{ "fimul",  WORD,  0,		0 },
 /*2*/	{ "ficom",  WORD,  0,		0 },
 /*3*/	{ "ficomp", WORD,  0,		0 },
-/*4*/	{ "fisub",  WORD,  op1(X),	db_Esca4 },
-/*5*/	{ "fisubr", WORD,  0,		0 },
+/*4*/	{ "fisub",  WORD,  0,		0 },
+/*5*/	{ "fisubr", WORD,  op1(X),	db_Esca5 },
 /*6*/	{ "fidiv",  WORD,  0,		0 },
 /*7*/	{ "fidivr", WORD,  0,		0 }
 };
