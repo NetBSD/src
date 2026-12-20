@@ -1,4 +1,4 @@
-.\"	$NetBSD: condvar.9,v 1.31 2023/09/07 20:01:43 ad Exp $
+.\"	$NetBSD: condvar.9,v 1.32 2026/12/20 21:45:02 andvar Exp $
 .\"
 .\" Copyright (c) 2006, 2007, 2008, 2020, 2023 The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -260,7 +260,7 @@ more than
 .It Fn cv_signal "cv"
 .Pp
 Awaken one LWP waiting on the specified condition variable.
-Where there are waiters sleeping non-interruptaby, more than one
+Where there are waiters sleeping non-interruptably, more than one
 LWP may be awoken.
 This can be used to avoid a "thundering herd" problem, where a large
 number of LWPs are awoken following an event, but only one LWP can
