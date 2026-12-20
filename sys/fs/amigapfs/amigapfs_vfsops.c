@@ -1,4 +1,4 @@
-/*      $NetBSD: amigapfs_vfsops.c,v 1.1 2026/12/18 03:45:20 thorpej Exp $        */
+/*      $NetBSD: amigapfs_vfsops.c,v 1.2 2026/12/20 18:06:05 thorpej Exp $        */
 
 /*-
  * Copyright (c) 2026 The NetBSD Foundation, Inc.
@@ -30,7 +30,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amigapfs_vfsops.c,v 1.1 2026/12/18 03:45:20 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amigapfs_vfsops.c,v 1.2 2026/12/20 18:06:05 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/conf.h>
@@ -574,6 +574,7 @@ amigapfs_softlink_to_unix(struct symlink_context *ctx)
 			symlink_putchar(ctx, *cp);
 			slash = false;
 		}
+		cp++;
 	}
 	symlink_putchar(ctx, '\0');
 
