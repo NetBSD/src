@@ -1,4 +1,4 @@
-/*	$NetBSD: db_disasm.c,v 1.29 2026/12/20 14:54:10 alnsn Exp $	*/
+/*	$NetBSD: db_disasm.c,v 1.30 2026/12/20 18:21:02 alnsn Exp $	*/
 
 /* 
  * Mach Operating System
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.29 2026/12/20 14:54:10 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.30 2026/12/20 18:21:02 alnsn Exp $");
 
 #ifndef _KERNEL
 #include <sys/types.h>
@@ -432,7 +432,7 @@ const char * const db_Esc97[] = {
 	"fprem","fyl2xp1","fsqrt","fsincos","frndint","fscale","fsin","fcos"
 };
 
-const char * const db_Esca4[] = {
+const char * const db_Esca5[] = {
 	"",	"fucompp","",	"",	"",	"",	"",	""
 };
 
@@ -475,8 +475,8 @@ const struct finst db_Esca[] = {
 /*1*/	{ "fimul",  WORD,  0,		0 },
 /*2*/	{ "ficom",  WORD,  0,		0 },
 /*3*/	{ "ficomp", WORD,  0,		0 },
-/*4*/	{ "fisub",  WORD,  op1(X),	db_Esca4 },
-/*5*/	{ "fisubr", WORD,  0,		0 },
+/*4*/	{ "fisub",  WORD,  0,		0 },
+/*5*/	{ "fisubr", WORD,  op1(X),	db_Esca5 },
 /*6*/	{ "fidiv",  WORD,  0,		0 },
 /*7*/	{ "fidivr", WORD,  0,		0 }
 };
@@ -1092,6 +1092,9 @@ db_disasm_esc(db_addr_t loc, int inst, u_int rex, int short_addr, int size,
 	struct i_addr	address;
 	const char *	name;
 
+	/* REX.R is ignored by x87 instructions. */
+	rex &= ~REX_R;
+
 	get_value_inc(regmodrm, loc, 1, false);
 	fp = &db_Esc_inst[inst - 0xd8][f_reg(rex, regmodrm)];
 	mod = f_mod(rex, regmodrm);
@@ -1130,6 +1133,9 @@ db_disasm_esc(db_addr_t loc, int inst, u_int rex, int short_addr, int size,
 		db_printf("\t");
 		db_print_address(seg, rex, BYTE, &address);
 	} else {
+		/* The register forms ignore REX.B. */
+		rex &= ~REX_B;
+
 		/*
 		 * 'reg-reg' - special formats
 		 */
