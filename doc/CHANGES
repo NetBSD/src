@@ -1,4 +1,4 @@
-# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3322 $>
+# LIST OF CHANGES FROM LAST RELEASE:			<$Revision: 1.3323 $>
 #
 #
 # [Note: This file does not mention every change made to the NetBSD source tree.
@@ -552,7 +552,19 @@ Changes from NetBSD 11.0 to NetBSD 12.0:
 		TerribleFire TF1260 68060 accelerator board for
 		the A1200. [thorpej 20261208]
 	wpa: Import wpa_supplicant and hostapd 2.12.2. [christos 20261211]
+	creds_msdos(8): Add wifi network configuration support.
+		[jmcneill 20261212]
+	aarch64: Improve native CPU feature detection in gcc.
+		[skrll 20261213]
+	gpt(8): Add -b flag to read data from the secondary/backup
+		GPT, for use with the show command. [jnemeth 20261213]
 	OpenSSL: Imported 3.5.10. [christos 20261217]
+	amigapfs: Add new read-only implementation of the AmigaOS
+		Professional File System. [thorpej 20261218]
+	genfb(4): Select large console fonts less often.
+		[jmcneill 20261219]
 	kerberos(8): Update to Heimdal-7.9.0 [christos 20261218]
+	bwfm(4): For SDIO attachments, do not block transmit during
+		scan. [jmcneill 20261219]
 	news68k: Add support for POPC framebuffer found on NWS-1460 etc.
 		[tsutsui 20261219]
