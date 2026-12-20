@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2291 2026/12/18 20:04:13 christos Exp $
+#	$NetBSD: 3RDPARTY,v 1.2292 2026/12/20 14:24:48 taca Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1294,11 +1294,11 @@ now to do a new import.
 
 Package:	Postfix
 Version:	3.11.2
-Current Vers:	3.11.7
+Current Vers:	3.11.8
 Maintainer:	Wietse Venema <wietse@porcupine.org>
 Archive Site:
 Home Page:	https://www.postfix.org/
-Date: 		2026-09-27
+Date: 		2026-11-23
 Mailing List:	postfix-users@postfix.org
 Responsible:	christos
 License:	IBM Public License. See also src/external/ibm-public/postfix/dist.
