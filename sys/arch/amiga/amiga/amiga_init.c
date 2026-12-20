@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.148 2026/12/20 01:38:33 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.149 2026/12/20 01:40:14 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.148 2026/12/20 01:38:33 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.149 2026/12/20 01:40:14 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -630,6 +630,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		}
 
 		/* NCR 53C710 chip */
+		drscsi_vaddr = vstart;
 		*pg++ = DRSCSIBASE | PG_RW | PG_CI | PG_V;
 		vstart += PAGE_SIZE;
 
