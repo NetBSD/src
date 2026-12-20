@@ -1,4 +1,4 @@
-/*	$NetBSD: riscv_machdep.c,v 1.51 2026/07/25 15:49:49 skrll Exp $	*/
+/*	$NetBSD: riscv_machdep.c,v 1.52 2026/12/20 10:18:35 berte Exp $	*/
 
 /*-
  * Copyright (c) 2014, 2019, 2022 The NetBSD Foundation, Inc.
@@ -35,7 +35,7 @@
 #include "opt_riscv_debug.h"
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: riscv_machdep.c,v 1.51 2026/07/25 15:49:49 skrll Exp $");
+__RCSID("$NetBSD: riscv_machdep.c,v 1.52 2026/12/20 10:18:35 berte Exp $");
 
 #include <sys/param.h>
 
@@ -44,6 +44,7 @@ __RCSID("$NetBSD: riscv_machdep.c,v 1.51 2026/07/25 15:49:49 skrll Exp $");
 #include <sys/cpu.h>
 #include <sys/exec.h>
 #include <sys/kmem.h>
+#include <sys/ksyms.h>
 #include <sys/ktrace.h>
 #include <sys/lwp.h>
 #include <sys/module.h>
@@ -798,6 +799,7 @@ init_riscv(register_t hartid, paddr_t dtb)
 
 #ifdef DDB
 	if (boothowto & RB_KDB) {
+		ksyms_init_early();
 		printf("Entering DDB...\n");
 		cpu_Debugger();
 	}

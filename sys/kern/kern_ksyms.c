@@ -1,4 +1,4 @@
-/*	$NetBSD: kern_ksyms.c,v 1.112 2026/10/08 14:53:57 andvar Exp $	*/
+/*	$NetBSD: kern_ksyms.c,v 1.113 2026/12/20 10:18:35 berte Exp $	*/
 
 /*-
  * Copyright (c) 2008 The NetBSD Foundation, Inc.
@@ -75,7 +75,7 @@
 #define _KSYMS_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: kern_ksyms.c,v 1.112 2026/10/08 14:53:57 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: kern_ksyms.c,v 1.113 2026/12/20 10:18:35 berte Exp $");
 
 #if defined(_KERNEL) && defined(_KERNEL_OPT)
 #include "opt_copy_symtab.h"
@@ -258,7 +258,7 @@ ksymsattach(int arg)
 #endif
 
 void
-ksyms_init(void)
+ksyms_init_early(void)
 {
 
 #ifdef makeoptions_COPY_SYMTAB
@@ -268,6 +268,13 @@ ksyms_init(void)
 		    db_symtab + db_symtabsize);
 	}
 #endif
+}
+
+void
+ksyms_init(void)
+{
+
+	ksyms_init_early();
 
 	if (!ksyms_initted) {
 		mutex_init(&ksyms_lock, MUTEX_DEFAULT, IPL_NONE);
