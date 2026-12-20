@@ -1,4 +1,4 @@
-/*	$NetBSD: db_disasm.c,v 1.31 2026/12/20 19:23:26 alnsn Exp $	*/
+/*	$NetBSD: db_disasm.c,v 1.32 2026/12/20 19:58:00 alnsn Exp $	*/
 
 /* 
  * Mach Operating System
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.31 2026/12/20 19:23:26 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.32 2026/12/20 19:58:00 alnsn Exp $");
 
 #ifndef _KERNEL
 #include <sys/types.h>
@@ -487,8 +487,8 @@ const struct finst db_Escb[] = {
 /*2*/	{ "fist",   WORD,  op2(STI,ST),	"fcmovnbe" },
 /*3*/	{ "fistp",  WORD,  op2(STI,ST),	"fcmovnu" },
 /*4*/	{ "",       WORD,  op1(X),	db_Escb4 },
-/*5*/	{ "fld",    EXTR,  0,		0 },
-/*6*/	{ "",       WORD,  0,		0 },
+/*5*/	{ "fld",    EXTR,  op2(STI,ST),	"fucomi" },
+/*6*/	{ "",       WORD,  op2(STI,ST),	"fcomi" },
 /*7*/	{ "fstp",   EXTR,  0,		0 },
 };
 
@@ -531,8 +531,8 @@ const struct finst db_Escf[] = {
 /*2*/	{ "fist",   LONG,  0,		0 },
 /*3*/	{ "fistp",  LONG,  0,		0 },
 /*4*/	{ "fbld",   NONE,  op1(XA),	db_Escf4 },
-/*5*/	{ "fld",    QUAD,  0,		0 },
-/*6*/	{ "fbstp",  NONE,  0,		0 },
+/*5*/	{ "fld",    QUAD,  op2(STI,ST),	"fucomip" },
+/*6*/	{ "fbstp",  NONE,  op2(STI,ST),	"fcomip" },
 /*7*/	{ "fstp",   QUAD,  0,		0 },
 };
 
