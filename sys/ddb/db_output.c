@@ -1,4 +1,4 @@
-/*	$NetBSD: db_output.c,v 1.38 2023/10/07 20:22:53 ad Exp $	*/
+/*	$NetBSD: db_output.c,v 1.39 2026/12/20 15:48:10 alnsn Exp $	*/
 
 /*
  * Mach Operating System
@@ -35,7 +35,7 @@
 #endif
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_output.c,v 1.38 2023/10/07 20:22:53 ad Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_output.c,v 1.39 2026/12/20 15:48:10 alnsn Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -219,6 +219,8 @@ db_end_line(void)
 void
 db_format_radix(char *buf, size_t bufsiz, quad_t val, int altflag)
 {
+	/* Convert to u_quad_t: %qo/%qu expect it, -val is UB for QUAD_MIN. */
+	u_quad_t uval = val;
 	const char *fmt;
 
 	if (db_radix == 16) {
@@ -232,11 +234,11 @@ db_format_radix(char *buf, size_t bufsiz, quad_t val, int altflag)
 		fmt = altflag ? "-%#qu" : "-%qu";
 
 	if (val < 0)
-		val = -val;
+		uval = -uval;
 	else
 		++fmt;
 
-	snprintf(buf, bufsiz, fmt, val);
+	snprintf(buf, bufsiz, fmt, uval);
 }
 
 /*
@@ -247,13 +249,15 @@ db_format_hex(char *buf, size_t bufsiz, quad_t val, int altflag)
 {
 	/* Only use alternate form if val is nonzero. */
 	const char *fmt = (altflag && val) ? "-%#qx" : "-%qx";
+	/* Convert to u_quad_t: %qx expects it, -val is UB for QUAD_MIN. */
+	u_quad_t uval = val;
 
 	if (val < 0)
-		val = -val;
+		uval = -uval;
 	else
 		++fmt;
 
-	snprintf(buf, bufsiz, fmt, val);
+	snprintf(buf, bufsiz, fmt, uval);
 }
 
 /*
