@@ -1,4 +1,4 @@
-/* $NetBSD: sunxi_mmc.c,v 1.51 2026/12/20 19:51:40 jmcneill Exp $ */
+/* $NetBSD: sunxi_mmc.c,v 1.52 2026/12/20 20:07:02 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2014-2026 Jared McNeill <jmcneill@invisible.ca>
@@ -29,7 +29,7 @@
 #include "opt_sunximmc.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sunxi_mmc.c,v 1.51 2026/12/20 19:51:40 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sunxi_mmc.c,v 1.52 2026/12/20 20:07:02 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -421,8 +421,8 @@ sunxi_mmc_attach(device_t parent, device_t self, void *aux)
 		return;
 	}
 
-	sc->sc_ih = fdtbus_intr_establish_xname(phandle, 0, IPL_BIO,
-	    FDT_INTR_MPSAFE, sunxi_mmc_intr, sc, device_xname(self));
+	sc->sc_ih = fdtbus_intr_establish_xname(phandle, 0, IPL_BIO, 0,
+	    sunxi_mmc_intr, sc, device_xname(self));
 	if (sc->sc_ih == NULL) {
 		aprint_error_dev(self, "failed to establish interrupt on %s\n",
 		    intrstr);
@@ -440,7 +440,7 @@ sunxi_mmc_dmabounce_setup(struct sunxi_mmc_softc *sc)
 	int error, rseg;
 
 	sc->sc_dmabounce_buflen = sunxi_mmc_host_maxblklen(sc);
-	error = bus_dmamem_alloc(sc->sc_dmat, sc->sc_dmabounce_buflen, 0,
+	error = bus_dmamem_alloc(sc->sc_dmat, sc->sc_dmabounce_buflen, 8,
 	    sc->sc_dmabounce_buflen, ds, 1, &rseg, BUS_DMA_WAITOK);
 	if (error)
 		return error;
