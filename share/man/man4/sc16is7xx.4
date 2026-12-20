@@ -1,4 +1,4 @@
-.\" $NetBSD: sc16is7xx.4,v 1.1 2025/10/24 23:16:10 brad Exp $
+.\" $NetBSD: sc16is7xx.4,v 1.2 2026/12/20 21:42:17 andvar Exp $
 .\"
 .\" Copyright (c) 2025 Brad Spencer <brad@anduin.eldar.org>
 .\"
@@ -61,14 +61,14 @@ bus and the
 argument selects which chip select will be used on the
 .Xr spi 4
 bus.
-The UART is mostly register compatiable with the 16C450,
+The UART is mostly register compatible with the 16C450,
 although it does have aspects of the 16C550 and 16C660.
 This driver just provides the frontend half and uses
 .Xr com 4
 for the backend half.
 The
 .Nm
-is compatiable with COM_16550 and COM_16660.  If the COM_ option is
+is compatible with COM_16550 and COM_16660.  If the COM_ option is
 left out entirely a 64 byte FIFO, hardware flow control and the
 automatic use of the prescaler will be enabled.
 .Pp
@@ -80,7 +80,7 @@ The additional prescaler factor will allow for these low baud rates in
 this case.
 .Pp
 The SC16IS7XX_SPI_FREQUENCY can used to set the SPI clock frequency
-from 1 to 4 or 1 to 15 in Mhz depending on the chip varient.
+from 1 to 4 or 1 to 15 in Mhz depending on the chip variant.
 .Sh SYSCTL VARIABLES
 The following
 .Xr sysctl 3
@@ -137,7 +137,7 @@ driver and set parameters:
         };
 };
 .fi
-The above is for a Raspberry PI 3 for enabling the the spi bus itself
+The above is for a Raspberry PI 3 for enabling the spi bus itself
 and the
 .Nm
 device on the spi0 bus and allowing it to use gpio pin 17 with a
@@ -201,7 +201,7 @@ bank of 4 pins will be modem control lines.  Likewise, if any of the
 pins in a bank are configured for input or output, the entire bank of
 pins will be input or output and the modem control will be removed.
 .Pp
-It is not possible to tell the difference between a SC16IS74x varient
+It is not possible to tell the difference between a SC16IS74x variant
 from a SC16IS750 or SC16IS760, so
 .Xr gpio 4
 will be present on both variants.  If FDT can be used, a the
