@@ -1,4 +1,4 @@
-/*	$NetBSD: frame.h,v 1.42 2026/10/31 20:53:49 thorpej Exp $	*/
+/*	$NetBSD: frame.h,v 1.43 2026/12/20 17:33:03 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -78,7 +78,7 @@
 #define SSW1_HI		0x0400
 #define SSW1_BX		0x0200
 #define SSW1_RW		0x0100
-#define SSW1_FCMASK	0x000F
+#define SSW1_FCMASK	0x0007
 
 /* 68020/68030 SSW bits */
 #define	SSW_RC		0x2000
