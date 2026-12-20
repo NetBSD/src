@@ -1,4 +1,4 @@
-/*	$NetBSD: lfs_vnops.c,v 1.361 2026/12/20 20:11:36 perseant Exp $	*/
+/*	$NetBSD: lfs_vnops.c,v 1.362 2026/12/20 22:12:16 perseant Exp $	*/
 
 /*-
  * Copyright (c) 1999, 2000, 2001, 2002, 2003 The NetBSD Foundation, Inc.
@@ -125,7 +125,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: lfs_vnops.c,v 1.361 2026/12/20 20:11:36 perseant Exp $");
+__KERNEL_RCSID(0, "$NetBSD: lfs_vnops.c,v 1.362 2026/12/20 22:12:16 perseant Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_compat_netbsd.h"
@@ -567,7 +567,6 @@ lfs_set_dirop(struct vnode *dvp, struct vnode *vp)
 		if ((error = mtsleep(&lfs_dirvcount,
 		    PCATCH | PUSER | PNORELOCK, "lfs_maxdirop", 0,
 		    &lfs_lock)) != 0) {
-			mutex_exit(&lfs_lock);
 			goto unreserve;
 		}
 		mutex_exit(&lfs_lock);
