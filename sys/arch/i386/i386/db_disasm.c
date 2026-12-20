@@ -1,4 +1,4 @@
-/*	$NetBSD: db_disasm.c,v 1.53 2026/12/20 21:18:57 alnsn Exp $	*/
+/*	$NetBSD: db_disasm.c,v 1.54 2026/12/20 21:44:32 alnsn Exp $	*/
 
 /* 
  * Mach Operating System
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.53 2026/12/20 21:18:57 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.54 2026/12/20 21:44:32 alnsn Exp $");
 
 #include <sys/param.h>
 #include <sys/proc.h>
@@ -492,7 +492,7 @@ const struct finst db_Esce[] = {
 };
 
 const struct finst db_Escf[] = {
-/*0*/	{ "fild",   LONG,  0,		0 },
+/*0*/	{ "fild",   LONG,  op1(STI),	"ffreep" },
 /*1*/	{ "fisttp", WORD,  0,		0 },
 /*2*/	{ "fist",   LONG,  0,		0 },
 /*3*/	{ "fistp",  LONG,  0,		0 },
