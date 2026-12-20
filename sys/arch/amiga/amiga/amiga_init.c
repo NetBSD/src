@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.146 2026/12/19 17:06:59 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.147 2026/12/20 01:36:01 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.146 2026/12/19 17:06:59 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.147 2026/12/20 01:36:01 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -128,13 +128,6 @@ int shift_nosync;
 
 void  start_c(int, u_int, u_int, u_int, char *, u_int, u_long, u_long, u_int);
 void rollcolor(int);
-#ifdef DEVRELOAD
-static int kernel_image_magic_size(void);
-static void kernel_image_magic_copy(u_char *);
-int kernel_reload_write(struct uio *);
-extern void kernel_reload(char *, u_long, u_long, u_long, u_long,
-	u_long, u_long, u_long, u_long, u_long, u_long);
-#endif
 extern void etext(void);
 void *start_c_finish(void);
 
