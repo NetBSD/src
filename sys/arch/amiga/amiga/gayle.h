@@ -1,4 +1,5 @@
-/*	$NetBSD: gayle.h,v 1.3 2014/01/03 00:33:06 rkujawa Exp $	*/
+/*	$NetBSD: gayle.h,v 1.4 2026/12/20 16:29:51 thorpej Exp $	*/
+
 #ifndef AMIGA_GAYLE_H_
 #define AMIGA_GAYLE_H_
 
@@ -39,7 +40,8 @@
 #define GAYLE_INT_IDEACK0			__BIT(1)
 #define GAYLE_INT_IDEACK1			__BIT(0)
 
-#define GAYLE_INT_IDEACK			(GAYLE_INT_IDEACK0 | GAYLE_INT_IDEACK1)
+#define GAYLE_INT_IDEACK			(GAYLE_INT_IDEACK0 | \
+						 GAYLE_INT_IDEACK1)
 
 #define GAYLE_PCC_CONFIG		0x3 /* 0x3000 */	
 
@@ -59,15 +61,17 @@
  * don't have real Gayle but have implemented some portions of it for the sake
  * of compatibility.
  */
-void gayle_init(void);
-uint8_t gayle_intr_status(void);
-uint8_t gayle_intr_enable_read(void);
-void gayle_intr_enable_write(uint8_t);
-void gayle_intr_enable_set(uint8_t);
-void gayle_intr_ack(uint8_t);
-uint8_t gayle_pcmcia_status_read(void);
-void gayle_pcmcia_status_write(uint8_t);
-uint8_t gayle_pcmcia_config_read(void);
-void gayle_pcmcia_config_write(uint8_t);
+void	gayle_init(void);
+
+uint8_t	gayle_intr_status(void);
+uint8_t	gayle_intr_enable_read(void);
+void	gayle_intr_enable_write(uint8_t);
+void	gayle_intr_enable_set(uint8_t);
+void	gayle_intr_ack(uint8_t);
+
+uint8_t	gayle_pcmcia_status_read(void);
+void	gayle_pcmcia_status_write(uint8_t);
+uint8_t	gayle_pcmcia_config_read(void);
+void	gayle_pcmcia_config_write(uint8_t);
 
 #endif /* AMIGA_GAYLE_H_ */
