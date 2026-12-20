@@ -1,4 +1,4 @@
-/* $NetBSD: dwc_mmc.c,v 1.34 2026/12/19 14:02:34 jmcneill Exp $ */
+/* $NetBSD: dwc_mmc.c,v 1.35 2026/12/20 15:09:15 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2014-2017 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dwc_mmc.c,v 1.34 2026/12/19 14:02:34 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dwc_mmc.c,v 1.35 2026/12/20 15:09:15 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -586,6 +586,32 @@ dwc_mmc_dma_complete(struct dwc_mmc_softc *sc, struct sdmmc_command *cmd)
 	}
 }
 
+static int
+dwc_mmc_wait(struct dwc_mmc_softc *sc, u_int reg, uint32_t mask, uint32_t bits,
+    u_int timeout_us)
+{
+	struct timeval exp, diff;
+
+	diff.tv_sec = timeout_us / 1000000;
+	diff.tv_usec = timeout_us % 1000000;
+	microuptime(&exp);
+	timeradd(&exp, &diff, &exp);
+	
+	for (;;) {
+		struct timeval now;
+		uint32_t val;
+
+		val = MMC_READ(sc, reg);
+		if ((val & mask) == bits) {
+			return 0;
+		}
+		microuptime(&now);
+		if (timercmp(&now, &exp, >)) {
+			return ETIMEDOUT;
+		}
+	}
+}
+
 static void
 dwc_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 {
@@ -659,12 +685,7 @@ dwc_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 
 		MMC_WRITE(sc, DWC_MMC_GCTRL,
 		    MMC_READ(sc, DWC_MMC_GCTRL) | reset_mask);
-		for (retry = 0; retry < 100000; retry++) {
-			if ((MMC_READ(sc, DWC_MMC_GCTRL) & reset_mask) == 0) {
-				break;
-			}
-			delay(1);
-		}
+		dwc_mmc_wait(sc, DWC_MMC_GCTRL, reset_mask, 0, 100000);
 
 		cmdval |= DWC_MMC_CMD_DATA_EXP | DWC_MMC_CMD_WAIT_PRE_OVER;
 		if (!ISSET(cmd->c_flags, SCF_CMD_READ)) {
@@ -723,11 +744,8 @@ dwc_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 	}
 
 	if ((cmdval & DWC_MMC_CMD_WAIT_PRE_OVER) != 0) {
-		for (retry = 0; retry < 10000; retry++) {
-			if (!(MMC_READ(sc, DWC_MMC_STATUS) & DWC_MMC_STATUS_CARD_DATA_BUSY))
-				break;
-			delay(1);
-		}
+		dwc_mmc_wait(sc, DWC_MMC_STATUS,
+		    DWC_MMC_STATUS_CARD_DATA_BUSY, 0, 10000);
 	}
 
 	mutex_enter(&sc->sc_intr_lock);
