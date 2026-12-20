@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.49 2026/12/20 13:21:44 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.50 2026/12/20 20:21:25 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -18,6 +18,7 @@
  */
 
 #include "opt_efi.h"
+#include "efi.h"
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -48,7 +49,11 @@
 #include <dev/ic/bwfmreg.h>
 #include <dev/ic/bwfmvar.h>
 
-#ifdef EFI_RUNTIME
+#if defined(EFI_RUNTIME) && NEFI > 0
+#define EFI_NVRAM
+#endif
+
+#ifdef EFI_NVRAM
 #include <dev/efivar.h>
 #define EFI_NVRAM_GUID	{ 0x74b00bd9, 0x805a, 0x4d61, 0xb5, 0x1f, { 0x43, 0x26, 0x81, 0x23, 0xd1, 0x13 } }
 #define EFI_NVRAM_VAR	u"nvram"
@@ -252,7 +257,7 @@ bwfm_firmware_context_init(struct bwfm_firmware_context * const ctx,
 	ctx->ctx_req = req | BWFM_FWREQ(BWFM_FILETYPE_UCODE);
 }
 
-#ifdef EFI_RUNTIME
+#ifdef EFI_NVRAM
 static void
 bwfm_firmware_read_nvram_efi(struct bwfm_softc * const sc,
     struct bwfm_firmware_context *ctx)
@@ -328,7 +333,7 @@ bwfm_firmware_open(struct bwfm_softc * const sc,
 		if (ctx->ctx_req & (BWFM_FWREQ(i) | BWFM_FWOPT(i))) {
 			bwfm_firmware_read_file(sc, fwp, ctx, i);
 		}
-#ifdef EFI_RUNTIME
+#ifdef EFI_NVRAM
 		if ((ctx->ctx_req & BWFM_FWREQ(i)) &&
 		    ctx->ctx_file[i].ctx_f_data == NULL &&
 		    i == BWFM_FILETYPE_NVRAM) {
