@@ -1,4 +1,4 @@
-/*	$NetBSD: lfs_vnops.c,v 1.360 2026/11/30 18:48:16 perseant Exp $	*/
+/*	$NetBSD: lfs_vnops.c,v 1.361 2026/12/20 20:11:36 perseant Exp $	*/
 
 /*-
  * Copyright (c) 1999, 2000, 2001, 2002, 2003 The NetBSD Foundation, Inc.
@@ -125,7 +125,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: lfs_vnops.c,v 1.360 2026/11/30 18:48:16 perseant Exp $");
+__KERNEL_RCSID(0, "$NetBSD: lfs_vnops.c,v 1.361 2026/12/20 20:11:36 perseant Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_compat_netbsd.h"
@@ -427,6 +427,11 @@ lfs_fsync(void *v)
 	}
 
 	KASSERT(!(ap->a_flags & FSYNC_RECLAIM && ip->i_state & IN_CLEANING));
+
+	mutex_enter(&lfs_lock);
+	if (vp->v_uflag & VU_DIROP)
+		lfs_flush_fs(fs, 0);
+	mutex_exit(&lfs_lock);
 
 	wait = (ap->a_flags & FSYNC_WAIT);
 	do {
