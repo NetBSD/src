@@ -1,4 +1,4 @@
-/*	$NetBSD: db_disasm.c,v 1.52 2026/12/20 19:58:00 alnsn Exp $	*/
+/*	$NetBSD: db_disasm.c,v 1.53 2026/12/20 21:18:57 alnsn Exp $	*/
 
 /* 
  * Mach Operating System
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.52 2026/12/20 19:58:00 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.53 2026/12/20 21:18:57 alnsn Exp $");
 
 #include <sys/param.h>
 #include <sys/proc.h>
@@ -449,7 +449,7 @@ const struct finst db_Esca[] = {
 
 const struct finst db_Escb[] = {
 /*0*/	{ "fild",   WORD,  op2(STI,ST),	"fcmovnb" },
-/*1*/	{ "",       NONE,  op2(STI,ST),	"fcmovne" },
+/*1*/	{ "fisttp", LONG,  op2(STI,ST),	"fcmovne" },
 /*2*/	{ "fist",   WORD,  op2(STI,ST),	"fcmovnbe" },
 /*3*/	{ "fistp",  WORD,  op2(STI,ST),	"fcmovnu" },
 /*4*/	{ "",       WORD,  op1(X),	db_Escb4 },
@@ -471,7 +471,7 @@ const struct finst db_Escc[] = {
 
 const struct finst db_Escd[] = {
 /*0*/	{ "fld",    DBLR,  op1(STI),	"ffree" },
-/*1*/	{ "",       NONE,  0,		0 },
+/*1*/	{ "fisttp", QUAD,  0,		0 },
 /*2*/	{ "fst",    DBLR,  op1(STI),	0 },
 /*3*/	{ "fstp",   DBLR,  op1(STI),	0 },
 /*4*/	{ "frstor", NONE,  op1(STI),	"fucom" },
@@ -493,7 +493,7 @@ const struct finst db_Esce[] = {
 
 const struct finst db_Escf[] = {
 /*0*/	{ "fild",   LONG,  0,		0 },
-/*1*/	{ "",       LONG,  0,		0 },
+/*1*/	{ "fisttp", WORD,  0,		0 },
 /*2*/	{ "fist",   LONG,  0,		0 },
 /*3*/	{ "fistp",  LONG,  0,		0 },
 /*4*/	{ "fbld",   NONE,  op1(XA),	db_Escf4 },
