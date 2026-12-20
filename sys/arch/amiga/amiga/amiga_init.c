@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.147 2026/12/20 01:36:01 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.148 2026/12/20 01:38:33 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.147 2026/12/20 01:36:01 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.148 2026/12/20 01:38:33 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -130,6 +130,11 @@ void  start_c(int, u_int, u_int, u_int, char *, u_int, u_long, u_long, u_int);
 void rollcolor(int);
 extern void etext(void);
 void *start_c_finish(void);
+
+struct pmap_bootmap machine_bootmap[] = {
+	/* XXX */
+	{ .pmbm_vaddr = -1 },
+};
 
 void *
 chipmem_steal(long amount)

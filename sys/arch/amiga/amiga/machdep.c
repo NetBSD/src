@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.282 2026/12/19 16:59:11 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.283 2026/12/20 01:38:33 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -49,7 +49,7 @@
 #include "empm.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.282 2026/12/19 16:59:11 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.283 2026/12/20 01:38:33 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -150,12 +150,7 @@ volatile u_int8_t *draco_misc;
 volatile struct drioct *draco_ioct;
 #endif
 
-struct pmap_bootmap machine_bootmap[] = {
-	/* XXX */
-	{ .pmbm_vaddr = -1 },
-};
-
- /*
+/*
  * Console initialization: called early on from main,
  * before vm init or startup.  Do enough configuration
  * to choose and initialize a console.
