@@ -1,4 +1,4 @@
-/* $NetBSD: rk_drm.c,v 1.22 2025/10/13 14:12:13 thorpej Exp $ */
+/* $NetBSD: rk_drm.c,v 1.23 2026/12/20 12:58:50 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2019 Jared D. McNeill <jmcneill@invisible.ca>
@@ -26,8 +26,10 @@
  * SUCH DAMAGE.
  */
 
+#include "opt_wsdisplay_compat.h"
+
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rk_drm.c,v 1.22 2025/10/13 14:12:13 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rk_drm.c,v 1.23 2026/12/20 12:58:50 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>

@@ -1,4 +1,4 @@
-/* $NetBSD: sunxi_debe.c,v 1.18 2025/09/06 22:53:48 thorpej Exp $ */
+/* $NetBSD: sunxi_debe.c,v 1.19 2026/12/20 12:58:51 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2018 Manuel Bouyer <bouyer@antioche.eu.org>
@@ -30,6 +30,7 @@
  */
 
 #include "genfb.h"
+#include "opt_wsdisplay_compat.h"
 
 #ifndef SUNXI_DEBE_VIDEOMEM
 #define SUNXI_DEBE_VIDEOMEM	(16 * 1024 * 1024)
@@ -38,7 +39,7 @@
 #define SUNXI_DEBE_CURMAX	64
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sunxi_debe.c,v 1.18 2025/09/06 22:53:48 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sunxi_debe.c,v 1.19 2026/12/20 12:58:51 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>

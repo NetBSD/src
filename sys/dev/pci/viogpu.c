@@ -1,4 +1,4 @@
-/*	$NetBSD: viogpu.c,v 1.3 2026/01/25 01:54:55 macallan Exp $ */
+/*	$NetBSD: viogpu.c,v 1.4 2026/12/20 12:58:51 jmcneill Exp $ */
 /*	$OpenBSD: viogpu.c,v 1.3 2023/05/29 08:13:35 sf Exp $ */
 
 /*
@@ -42,6 +42,8 @@
  * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
+
+#include "opt_wsdisplay_compat.h"
 
 #include <sys/cdefs.h>
 
