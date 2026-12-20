@@ -1,4 +1,4 @@
-/*	$NetBSD: types.h,v 1.25 2025/12/03 02:15:08 thorpej Exp $	*/
+/*	$NetBSD: types.h,v 1.26 2026/12/20 22:34:33 thorpej Exp $	*/
 
 #ifndef _HP300_TYPES_H_
 #define	_HP300_TYPES_H_
@@ -10,9 +10,14 @@
 #define	__HAVE_BUS_SPACE_8
 
 /*
- * 68020-based hp300 machines don't do indivisible R-M-W cycles
- * (used by CAS, CAS2, and TAS) correctly; /BERR is signaled,
- * so we need to avoid them.
+ * 68020+68851 will signal /BERR for an R-M-W cycle that does not have
+ * a valid ATC entry with the M bit set.  It's a lot cheaper to simply
+ * avoid the R-M-W cycle (CA, CAS2, TAS) on those systems than it is to
+ * deal with the extra page fault activity to handle them correctly.
+ *
+ * Furthermore, it's not clear that we can even handle the extra page
+ * fault activity on the HP MMU; if it behaves like the 68851, we would
+ * need to have the equivalent of a PLOADW.
  *
  * XXX Future optimization: if kernel is built without 68020 support,
  * XXX avoidance not required.
