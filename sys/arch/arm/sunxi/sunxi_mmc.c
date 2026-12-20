@@ -1,7 +1,7 @@
-/* $NetBSD: sunxi_mmc.c,v 1.50 2026/03/18 06:42:35 skrll Exp $ */
+/* $NetBSD: sunxi_mmc.c,v 1.51 2026/12/20 19:51:40 jmcneill Exp $ */
 
 /*-
- * Copyright (c) 2014-2017 Jared McNeill <jmcneill@invisible.ca>
+ * Copyright (c) 2014-2026 Jared McNeill <jmcneill@invisible.ca>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,7 +29,7 @@
 #include "opt_sunximmc.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sunxi_mmc.c,v 1.50 2026/03/18 06:42:35 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sunxi_mmc.c,v 1.51 2026/12/20 19:51:40 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -153,6 +153,7 @@ struct sunxi_mmc_softc {
 	int sc_phandle;
 
 	void *sc_ih;
+	kmutex_t sc_lock;
 	kmutex_t sc_intr_lock;
 	kcondvar_t sc_intr_cv;
 
@@ -375,6 +376,7 @@ sunxi_mmc_attach(device_t parent, device_t self, void *aux)
 	sc->sc_config = of_compatible_lookup(phandle, compat_data)->data;
 	sc->sc_bst = faa->faa_bst;
 	sc->sc_dmat = faa->faa_dmat;
+	mutex_init(&sc->sc_lock, MUTEX_DEFAULT, IPL_NONE);
 	mutex_init(&sc->sc_intr_lock, MUTEX_DEFAULT, IPL_BIO);
 	cv_init(&sc->sc_intr_cv, "sunximmcirq");
 
@@ -724,6 +726,8 @@ sunxi_mmc_host_reset(sdmmc_chipset_handle_t sch)
 	int retry = 1000;
 
 	DPRINTF(sc->sc_dev, "host reset\n");
+
+	MMC_WRITE(sc, SUNXI_MMC_DMAC, SUNXI_MMC_DMAC_SOFTRESET);
 
 	gctrl = MMC_READ(sc, SUNXI_MMC_GCTRL);
 	gctrl |= SUNXI_MMC_GCTRL_RESET;
@@ -1089,10 +1093,7 @@ sunxi_mmc_dma_prepare(struct sunxi_mmc_softc *sc, struct sdmmc_command *cmd)
 	val = MMC_READ(sc, SUNXI_MMC_GCTRL);
 	val |= SUNXI_MMC_GCTRL_DMAEN;
 	MMC_WRITE(sc, SUNXI_MMC_GCTRL, val);
-	val |= SUNXI_MMC_GCTRL_DMARESET;
-	MMC_WRITE(sc, SUNXI_MMC_GCTRL, val);
 
-	MMC_WRITE(sc, SUNXI_MMC_DMAC, SUNXI_MMC_DMAC_SOFTRESET);
 	if (ISSET(cmd->c_flags, SCF_CMD_READ))
 		val = SUNXI_MMC_IDST_RECEIVE_INT;
 	else
@@ -1126,6 +1127,32 @@ sunxi_mmc_dma_complete(struct sunxi_mmc_softc *sc, struct sdmmc_command *cmd)
 	}
 }
 
+static int
+sunxi_mmc_wait(struct sunxi_mmc_softc *sc, u_int reg, uint32_t mask,
+    uint32_t bits, u_int timeout_us)
+{
+	struct timeval exp, diff;
+
+	diff.tv_sec = timeout_us / 1000000;
+	diff.tv_usec = timeout_us % 1000000;
+	microuptime(&exp);
+	timeradd(&exp, &diff, &exp);
+
+	for (;;) {
+		struct timeval now;
+		uint32_t val;
+
+		val = MMC_READ(sc, reg);
+		if ((val & mask) == bits) {
+			return 0;
+		}
+		microuptime(&now);
+		if (timercmp(&now, &exp, >)) {
+			return ETIMEDOUT;
+		}
+	}
+}
+
 static void
 sunxi_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 {
@@ -1139,16 +1166,22 @@ sunxi_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 	    cmd->c_opcode, cmd->c_flags, cmd->c_data, cmd->c_datalen,
 	    cmd->c_blklen);
 
-	mutex_enter(&sc->sc_intr_lock);
+	mutex_enter(&sc->sc_lock);
 	if (sc->sc_curcmd != NULL) {
 		device_printf(sc->sc_dev,
 		    "WARNING: driver submitted a command while the controller was busy\n");
 		cmd->c_error = EBUSY;
 		SET(cmd->c_flags, SCF_ITSDONE);
-		mutex_exit(&sc->sc_intr_lock);
+		mutex_exit(&sc->sc_lock);
 		return;
 	}
+
+	mutex_enter(&sc->sc_intr_lock);
+	sc->sc_wait_cmd = true;
+	sc->sc_wait_data = cmd->c_datalen > 0;
+	sc->sc_wait_dma = cmd->c_datalen && ISSET(cmd->c_flags, SCF_CMD_READ);
 	sc->sc_curcmd = cmd;
+	mutex_exit(&sc->sc_intr_lock);
 
 	if (cmd->c_opcode == 0)
 		cmdval |= SUNXI_MMC_CMD_SEND_INIT_SEQ;
@@ -1163,6 +1196,12 @@ sunxi_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 
 	if (cmd->c_datalen > 0) {
 		unsigned int nblks;
+		uint32_t reset_mask = SUNXI_MMC_GCTRL_DMARESET |
+				      SUNXI_MMC_GCTRL_FIFORESET;
+
+		MMC_WRITE(sc, SUNXI_MMC_GCTRL,
+		    MMC_READ(sc, SUNXI_MMC_GCTRL) | reset_mask);
+		sunxi_mmc_wait(sc, SUNXI_MMC_GCTRL, reset_mask, 0, 100000);
 
 		cmdval |= SUNXI_MMC_CMD_DATA_EXP | SUNXI_MMC_CMD_WAIT_PRE_OVER;
 		if (!ISSET(cmd->c_flags, SCF_CMD_READ)) {
@@ -1199,15 +1238,11 @@ sunxi_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 			SET(cmd->c_flags, SCF_ITSDONE);
 			goto done;
 		}
-		sc->sc_wait_dma = ISSET(cmd->c_flags, SCF_CMD_READ);
-		sc->sc_wait_data = true;
-	} else {
-		sc->sc_wait_dma = false;
-		sc->sc_wait_data = false;
 	}
-	sc->sc_wait_cmd = true;
 
 	DPRINTF(sc->sc_dev, "cmdval = %08x\n", cmdval);
+
+	mutex_enter(&sc->sc_intr_lock);
 
 	MMC_WRITE(sc, SUNXI_MMC_CMD, cmdval | cmd->c_opcode);
 
@@ -1219,9 +1254,12 @@ sunxi_mmc_exec_command(sdmmc_chipset_handle_t sch, struct sdmmc_command *cmd)
 		if (error != 0) {
 			cmd->c_error = error;
 			SET(cmd->c_flags, SCF_ITSDONE);
+			mutex_exit(&sc->sc_intr_lock);
 			goto done;
 		}
 	}
+
+	mutex_exit(&sc->sc_intr_lock);
 
 	if (cmd->c_error == 0 && cmd->c_datalen > 0)
 		sunxi_mmc_dma_complete(sc, cmd);
@@ -1251,8 +1289,6 @@ done:
 	MMC_WRITE(sc, SUNXI_MMC_IMASK, sc->sc_intr_card);
 	MMC_WRITE(sc, SUNXI_MMC_RINT, 0x7fff);
 	MMC_WRITE(sc, SUNXI_MMC_IDST, 0x337);
-	sc->sc_curcmd = NULL;
-	mutex_exit(&sc->sc_intr_lock);
 
 	if (cmd->c_error) {
 		DPRINTF(sc->sc_dev, "i/o error %d\n", cmd->c_error);
@@ -1267,8 +1303,8 @@ done:
 		sunxi_mmc_update_clock(sc);
 	}
 
-	MMC_WRITE(sc, SUNXI_MMC_GCTRL,
-	    MMC_READ(sc, SUNXI_MMC_GCTRL) | SUNXI_MMC_GCTRL_FIFORESET);
+	sc->sc_curcmd = NULL;
+	mutex_exit(&sc->sc_lock);
 }
 
 static void
