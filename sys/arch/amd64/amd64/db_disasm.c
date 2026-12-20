@@ -1,4 +1,4 @@
-/*	$NetBSD: db_disasm.c,v 1.28 2021/05/23 08:59:08 riastradh Exp $	*/
+/*	$NetBSD: db_disasm.c,v 1.29 2026/12/20 14:54:10 alnsn Exp $	*/
 
 /* 
  * Mach Operating System
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.28 2021/05/23 08:59:08 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.29 2026/12/20 14:54:10 alnsn Exp $");
 
 #ifndef _KERNEL
 #include <sys/types.h>
@@ -116,6 +116,8 @@ __KERNEL_RCSID(0, "$NetBSD: db_disasm.c,v 1.28 2021/05/23 08:59:08 riastradh Exp
 #define	Ed	35			/* address, double size */
 #define	Iq	36			/* word immediate, maybe 64bits */
 #define	Rv	40			/* register in 'r/m' field */
+
+#define	TBUFSZ	25			/* sign, leading zero, up to 22 octal digits, NUL */
 
 struct inst {
 	const char *i_name;		/* name */
@@ -1348,7 +1350,7 @@ db_disasm(db_addr_t loc, bool altfmt)
 	}
 	db_printf("\t");
 	for (first = true; i_mode != 0; i_mode >>= 8, first = false) {
-		char tbuf[24];
+		char tbuf[TBUFSZ];
 
 		if (!first)
 			db_printf(",");
@@ -1437,7 +1439,7 @@ db_disasm(db_addr_t loc, bool altfmt)
 		case Iq:
 			if (size == QUAD) {
 				get_value_inc(imm64, loc, 8, false);
-				db_format_radix(tbuf, 24, imm64, true);
+				db_format_radix(tbuf, TBUFSZ, imm64, true);
 				db_printf("$%s", tbuf);
 				break;
 			}
@@ -1445,33 +1447,33 @@ db_disasm(db_addr_t loc, bool altfmt)
 		case I:
 			len = db_lengths[size];
 			get_value_inc(imm, loc, len, false);/* unsigned */
-			db_format_radix(tbuf, 24, (unsigned int)imm, true);
+			db_format_radix(tbuf, TBUFSZ, (unsigned int)imm, true);
 			db_printf("$%s", tbuf);
 			break;
 		case Is:
 			len = db_lengths[size];
 			get_value_inc(imm, loc, len, true);	/* signed */
-			db_format_radix(tbuf, 24, imm, true);
+			db_format_radix(tbuf, TBUFSZ, imm, true);
 			db_printf("$%s", tbuf);
 			break;
 		case Ib:
 			get_value_inc(imm, loc, 1, false);	/* unsigned */
-			db_format_radix(tbuf, 24, (unsigned int)imm, true);
+			db_format_radix(tbuf, TBUFSZ, (unsigned int)imm, true);
 			db_printf("$%s", tbuf);
 			break;
 		case Ibs:
 			get_value_inc(imm, loc, 1, true);	/* signed */
-			db_format_radix(tbuf, 24, imm, true);
+			db_format_radix(tbuf, TBUFSZ, imm, true);
 			db_printf("$%s", tbuf);
 			break;
 		case Iw:
 			get_value_inc(imm, loc, 2, false);	/* unsigned */
-			db_format_radix(tbuf, 24, (unsigned int)imm, true);
+			db_format_radix(tbuf, TBUFSZ, (unsigned int)imm, true);
 			db_printf("$%s", tbuf);
 			break;
 		case Il:
 			get_value_inc(imm, loc, 4, false);
-			db_format_radix(tbuf, 24, (unsigned int)imm, true);
+			db_format_radix(tbuf, TBUFSZ, (unsigned int)imm, true);
 			db_printf("$%s", tbuf);
 			break;
 		case O:   /* Only move %eax to/from absolute address */
@@ -1480,7 +1482,7 @@ db_disasm(db_addr_t loc, bool altfmt)
 			else
 				get_value_inc(imm64, loc, 8, true);
 			if (seg) {
-				db_format_radix(tbuf, 24, imm64, true);
+				db_format_radix(tbuf, TBUFSZ, imm64, true);
 				db_printf("%s:%s", seg, tbuf);
 			} else
 				db_printsym((db_addr_t)imm64, DB_STGY_ANY,
@@ -1504,10 +1506,10 @@ db_disasm(db_addr_t loc, bool altfmt)
 			break;
 		case OS:
 			get_value_inc(imm, loc, 4, false);	/* offset */
-			db_format_radix(tbuf, 24, (unsigned int)imm, true);
+			db_format_radix(tbuf, TBUFSZ, (unsigned int)imm, true);
 			db_printf("$%s", tbuf);
 			get_value_inc(imm2, loc, 2, false);	/* segment */
-			db_format_radix(tbuf, 24, (unsigned int)imm2, true);
+			db_format_radix(tbuf, TBUFSZ, (unsigned int)imm2, true);
 			db_printf(",%s", tbuf);
 			break;
 		}
