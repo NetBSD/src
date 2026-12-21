@@ -1,4 +1,4 @@
-/*	$NetBSD: netbsd32_ioctl.c,v 1.125 2026/05/11 10:32:28 martin Exp $	*/
+/*	$NetBSD: netbsd32_ioctl.c,v 1.126 2026/12/21 18:55:35 andvar Exp $	*/
 
 /*
  * Copyright (c) 1998, 2001 Matthew R. Green
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: netbsd32_ioctl.c,v 1.125 2026/05/11 10:32:28 martin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: netbsd32_ioctl.c,v 1.126 2026/12/21 18:55:35 andvar Exp $");
 
 #if defined(_KERNEL_OPT)
 #include "opt_ntp.h"
@@ -1254,7 +1254,7 @@ netbsd32_do_clockctl_ntp_adjtime(struct file *fp,
 	struct timex ntv;
 	int error;
 
-	/* Verify that the file descriptor is is to the clockctl device */
+	/* Verify that the file descriptor refers to the clockctl device */
 	if (fp->f_type != DTYPE_VNODE)
 		return EINVAL;
 
