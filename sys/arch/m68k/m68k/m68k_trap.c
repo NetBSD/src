@@ -1,4 +1,4 @@
-/*	$NetBSD: m68k_trap.c,v 1.16 2026/12/21 14:53:28 thorpej Exp $	*/
+/*	$NetBSD: m68k_trap.c,v 1.17 2026/12/21 15:20:42 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: m68k_trap.c,v 1.16 2026/12/21 14:53:28 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: m68k_trap.c,v 1.17 2026/12/21 15:20:42 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_kgdb.h"
@@ -672,7 +672,6 @@ trap(struct frame *fp, int type, unsigned int code, unsigned int v)
 	int s;
 	int rv;
 	u_quad_t sticks;
-	static int panicking __diagused;
 
 	curcpu()->ci_data.cpu_ntrap++;
 	l = curlwp;
@@ -701,7 +700,6 @@ trap(struct frame *fp, int type, unsigned int code, unsigned int v)
 		 * one can see registers at the point of failure.
 		 */
 		s = splhigh();
-		panicking = 1;
 		printf("trap type=0x%x, code=0x%x, v=0x%x\n", type, code, v);
 		printf("%s pc=0x%x\n",
 		    (type & T_USER) ? "user" : "kernel", fp->f_pc);
@@ -1002,23 +1000,6 @@ trap(struct frame *fp, int type, unsigned int code, unsigned int v)
 		}
 
 		va = trunc_page((vaddr_t)v);
-
-#if 0	/* XXX keep this around? */
-		/* NULL pointer check. */
-		if (map == kernel_map && va == 0 && onfault == 0) {
-			printf("trap: bad kernel %s access at 0x%x\n",
-			    (ftype & VM_PROT_WRITE) ? "read/write" :
-			    "read", v);
-			goto dopanic;
-		}
-#endif
-
-#ifdef DIAGNOSTIC
-		if (curcpu()->ci_idepth && !panicking) {
-			printf("trap: calling pmap_fault() from interrupt!\n");
-			goto dopanic;
-		}
-#endif
 
 		pcb->pcb_onfault = NULL;
 		rv = pmap_fault(map, va, ftype, code);
