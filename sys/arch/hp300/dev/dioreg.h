@@ -1,4 +1,4 @@
-/*	$NetBSD: dioreg.h,v 1.8 2011/03/06 14:51:21 tsutsui Exp $	*/
+/*	$NetBSD: dioreg.h,v 1.9 2026/12/21 19:38:25 andvar Exp $	*/
 
 /*-
  * Copyright (c) 1996 The NetBSD Foundation, Inc.
@@ -107,7 +107,7 @@
 	((id) == DIO_DEVICE_ID_FRAMEBUFFER)
 
 /*
- * Macro to extract primary and decondary device ids, given
+ * Macro to extract primary and secondary device ids, given
  * the base address of the device.
  */
 #define	DIO_ID(base)			\

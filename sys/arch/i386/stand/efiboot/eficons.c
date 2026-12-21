@@ -1,4 +1,4 @@
-/*	$NetBSD: eficons.c,v 1.18 2025/10/15 13:16:58 manu Exp $	*/
+/*	$NetBSD: eficons.c,v 1.19 2026/12/21 19:38:25 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2016 Kimihiro Nonaka <nonaka@netbsd.org>
@@ -873,7 +873,7 @@ efi_com_probe(void)
 
 	/*
 	 * We could want to dynamically allocate serios[] to cope
-	 * with an aritrary count of serial ports, but we cannot yet
+	 * with an arbitrary count of serial ports, but we cannot yet
 	 * call alloc(), because efi_heap_init() was not yet called.
 	 * We could swap cninit() and efi_heap_init() order in
 	 * efi_main(), but then efi_heap_init() could not display

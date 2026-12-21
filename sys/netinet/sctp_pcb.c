@@ -1,5 +1,5 @@
 /* $KAME: sctp_pcb.c,v 1.39 2005/06/16 18:29:25 jinmei Exp $ */
-/* $NetBSD: sctp_pcb.c,v 1.28 2025/12/10 21:33:03 andvar Exp $ */
+/* $NetBSD: sctp_pcb.c,v 1.29 2026/12/21 19:38:25 andvar Exp $ */
 
 /*
  * Copyright (c) 2001, 2002, 2003, 2004 Cisco Systems, Inc.
@@ -33,7 +33,7 @@
  * SUCH DAMAGE.
  */
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sctp_pcb.c,v 1.28 2025/12/10 21:33:03 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sctp_pcb.c,v 1.29 2026/12/21 19:38:25 andvar Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_inet.h"
@@ -3560,7 +3560,7 @@ sctp_add_local_addr_assoc(struct sctp_tcb *stcb, struct ifaddr *ifa)
 	struct sctp_laddr *laddr;
 	int error;
 
-	/* Assumes TCP is locked.. and possiblye
+	/* Assumes TCP is locked.. and possible
 	 * the INP. May need to confirm/fix that if
 	 * we need it and is not the case.
 	 */
