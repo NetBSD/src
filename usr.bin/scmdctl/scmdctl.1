@@ -1,4 +1,4 @@
-.\" $NetBSD: scmdctl.1,v 1.2 2025/07/08 17:56:45 gutteridge Exp $
+.\" $NetBSD: scmdctl.1,v 1.3 2026/12/21 19:17:52 andvar Exp $
 .\"
 .\" Copyright (c) 2021 Brad Spencer <brad@anduin.eldar.org>
 .\"
@@ -208,7 +208,7 @@ to search the expansion bus I2C chain for additional modules.
 Set the update rate in which the master module updates the remote modules.  If
 rate is set to 0 then updates will only happen when force is done.
 .It expansion_bus Ar get|set Ar 50kHz|100kHz|400kHz(set)
-Set the speed of the expandsion I2C bus.
+Set the speed of the expansion I2C bus.
 .It lock Ar get|lock|unlock Ar local_user|local_master|global_user|global_master
 View lock or unlock one of the locks on the SCMD device.  Global locks are
 sent to any attached SCMD device on the expansion bus, and local locks apply

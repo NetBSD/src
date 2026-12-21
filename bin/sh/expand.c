@@ -1,4 +1,4 @@
-/*	$NetBSD: expand.c,v 1.153 2026/11/24 13:58:15 kre Exp $	*/
+/*	$NetBSD: expand.c,v 1.154 2026/12/21 19:17:52 andvar Exp $	*/
 
 /*-
  * Copyright (c) 1991, 1993
@@ -37,7 +37,7 @@
 #if 0
 static char sccsid[] = "@(#)expand.c	8.5 (Berkeley) 5/15/95";
 #else
-__RCSID("$NetBSD: expand.c,v 1.153 2026/11/24 13:58:15 kre Exp $");
+__RCSID("$NetBSD: expand.c,v 1.154 2026/12/21 19:17:52 andvar Exp $");
 #endif
 #endif /* not lint */
 
@@ -185,7 +185,7 @@ expandarg(union node *arg, struct arglist *arglist, int flag)
 	size_t len;
 
 	CTRACE(DBG_EXPAND, ("expandarg(fl=%#x)\n", flag));
-	if (fflag)		/* no filename expandsion */
+	if (fflag)		/* no filename expansion */
 		flag &= ~EXP_GLOB;
 
 	empty_dollar_at = 0;
