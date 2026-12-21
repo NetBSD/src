@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap3.h,v 1.56 2026/11/13 01:07:15 thorpej Exp $	*/
+/*	$NetBSD: pmap3.h,v 1.57 2026/12/21 14:53:29 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 1996 The NetBSD Foundation, Inc.
@@ -53,7 +53,7 @@ struct pmap {
  * This function does that, and calls vm_fault if it
  * could not resolve the fault by reloading the MMU.
  */
-int pmap_fault(struct vm_map *, vaddr_t, vm_prot_t);
+int pmap_fault(struct vm_map *, vaddr_t, vm_prot_t, int);
 
 /* This lets us have some say in choosing VA locations. */
 extern void pmap_prefer(vaddr_t, vaddr_t *, int);

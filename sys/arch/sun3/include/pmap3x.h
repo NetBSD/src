@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap3x.h,v 1.37 2026/11/13 01:07:15 thorpej Exp $	*/
+/*	$NetBSD: pmap3x.h,v 1.38 2026/12/21 14:53:29 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 1997 The NetBSD Foundation, Inc.
@@ -70,7 +70,7 @@ pmap_remove_all(struct pmap *pmap)
  * pmap hook for trap()'s page fault handler.  We don't need to
  * do anything special, so it just goes to uvm_fault().
  */
-#define	pmap_fault(m, v, t)	uvm_fault((m), (v), (t))
+#define	pmap_fault(m, v, t, s)	uvm_fault((m), (v), (t))
 
 /*
  * Flags to tell pmap_enter `this is not to be cached', etc.

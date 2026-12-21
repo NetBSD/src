@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_motorola.h,v 1.67 2026/11/16 22:56:33 thorpej Exp $	*/
+/*	$NetBSD: pmap_motorola.h,v 1.68 2026/12/21 14:53:28 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1991, 1993
@@ -263,7 +263,7 @@ void	pmap_prefer(vaddr_t, vaddr_t *);
  * pmap hook for trap()'s page fault handler.  We don't need to
  * do anything special, so it just goes to uvm_fault().
  */
-#define	pmap_fault(m, v, t)	uvm_fault((m), (v), (t))
+#define	pmap_fault(m, v, t, s)	uvm_fault((m), (v), (t))
 
 void	_pmap_set_page_cacheable(struct pmap *, vaddr_t);
 void	_pmap_set_page_cacheinhibit(struct pmap *, vaddr_t);

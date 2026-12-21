@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.124 2026/12/21 14:16:54 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.125 2026/12/21 14:53:28 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -256,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.124 2026/12/21 14:16:54 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.125 2026/12/21 14:53:28 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -5255,7 +5255,7 @@ pmap_init_kcore_hdr(cpu_kcore_hdr_t *h)
  *	fault time.
  */
 int
-pmap_fault(struct vm_map *map, vaddr_t va, vm_prot_t prot)
+pmap_fault(struct vm_map *map, vaddr_t va, vm_prot_t prot, int ssw)
 {
 	struct pmap_percpu * const pc = pmap_percpu();
 	pmap_t pmap = vm_map_pmap(map);

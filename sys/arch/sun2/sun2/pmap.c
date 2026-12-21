@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.c,v 1.68 2026/11/16 22:56:33 thorpej Exp $	*/
+/*	$NetBSD: pmap.c,v 1.69 2026/12/21 14:53:29 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 1996 The NetBSD Foundation, Inc.
@@ -82,7 +82,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.68 2026/11/16 22:56:33 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.69 2026/12/21 14:53:29 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_kgdb.h"
@@ -2489,7 +2489,7 @@ pmap_kremove(vaddr_t va, vsize_t len)
  * XXX: Merge this with the next function?
  */
 int
-pmap_fault(struct vm_map *map, vaddr_t va, vm_prot_t ftype)
+pmap_fault(struct vm_map *map, vaddr_t va, vm_prot_t ftype, int ssw)
 {
 	pmap_t pmap;
 	int rv;

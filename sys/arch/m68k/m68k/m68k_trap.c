@@ -1,4 +1,4 @@
-/*	$NetBSD: m68k_trap.c,v 1.15 2026/11/15 15:16:24 thorpej Exp $	*/
+/*	$NetBSD: m68k_trap.c,v 1.16 2026/12/21 14:53:28 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: m68k_trap.c,v 1.15 2026/11/15 15:16:24 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: m68k_trap.c,v 1.16 2026/12/21 14:53:28 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_kgdb.h"
@@ -1021,7 +1021,7 @@ trap(struct frame *fp, int type, unsigned int code, unsigned int v)
 #endif
 
 		pcb->pcb_onfault = NULL;
-		rv = pmap_fault(map, va, ftype);
+		rv = pmap_fault(map, va, ftype, code);
 		pcb->pcb_onfault = onfault;
 #ifdef DEBUG
 		if (rv && MDB_ISPID(p->p_pid)) {

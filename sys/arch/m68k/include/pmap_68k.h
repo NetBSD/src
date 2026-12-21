@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.h,v 1.37 2026/11/26 13:46:06 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.h,v 1.38 2026/12/21 14:53:28 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025 The NetBSD Foundation, Inc.
@@ -534,7 +534,7 @@ void	pmap_prefer(vaddr_t, vaddr_t *, int);
 /* PMAP_PREFER() defined in <machine/pmap.h> on machines were it's needed. */
 
 /* pmap hook for trap()'s page fault handler. */
-int	pmap_fault(struct vm_map *, vaddr_t, vm_prot_t);
+int	pmap_fault(struct vm_map *, vaddr_t, vm_prot_t, int);
 
 /* Kernel crash dump support. */
 phys_ram_seg_t *	pmap_init_kcore_hdr(cpu_kcore_hdr_t *);

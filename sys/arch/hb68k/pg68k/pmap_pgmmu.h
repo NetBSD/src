@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_pgmmu.h,v 1.4 2026/11/16 22:56:32 thorpej Exp $	*/
+/*	$NetBSD: pmap_pgmmu.h,v 1.5 2026/12/21 14:53:28 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -179,7 +179,7 @@ bool	pmap_extract_info(pmap_t, vaddr_t, paddr_t *, int *);
  * pmap hook for trap()'s page fault handler.  We don't need to
  * do anything special, so it just goes to uvm_fault().
  */
-#define	pmap_fault(m, v, t)	uvm_fault((m), (v), (t))
+#define	pmap_fault(m, v, t, s)	uvm_fault((m), (v), (t))
 
 /* 
  * Functions to determine if a VA/PA range is a static mapping created
