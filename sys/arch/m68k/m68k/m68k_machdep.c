@@ -1,4 +1,4 @@
-/*	$NetBSD: m68k_machdep.c,v 1.30 2026/11/27 13:08:47 thorpej Exp $	*/
+/*	$NetBSD: m68k_machdep.c,v 1.31 2026/12/21 00:03:55 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 1997, 2026 The NetBSD Foundation, Inc.
@@ -65,7 +65,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: m68k_machdep.c,v 1.30 2026/11/27 13:08:47 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: m68k_machdep.c,v 1.31 2026/12/21 00:03:55 thorpej Exp $");
 
 #include "opt_compat_netbsd.h"
 #include "opt_compat_sunos.h"
@@ -84,6 +84,7 @@ __KERNEL_RCSID(0, "$NetBSD: m68k_machdep.c,v 1.30 2026/11/27 13:08:47 thorpej Ex
 #include <sys/vnode.h>
 #include <sys/kernel.h>
 #include <sys/kcore.h>
+#include <sys/sysctl.h>
 
 #include <dev/cons.h>
 
@@ -844,4 +845,36 @@ cpu_need_proftick(struct lwp *l)
 
 	(l)->l_pflag |= LP_OWEUPC;
 	cpu_set_ast(l);
+}
+
+void
+sysctl_machdep_setup_common(struct sysctllog **clog)
+{
+	static bool broken_rmc;
+
+	/* sun rulez */
+	broken_rmc = (cputype == CPU_68020) &&
+	    (mmutype == MMU_68851 || mmutype == MMU_HP);
+
+	sysctl_createv(clog, 0, NULL, NULL,
+		       CTLFLAG_PERMANENT,
+		       CTLTYPE_NODE, "machdep", NULL,
+		       NULL, 0, NULL, 0,
+		       CTL_MACHDEP, CTL_EOL);
+
+	sysctl_createv(clog, 0, NULL, NULL,
+		       CTLFLAG_PERMANENT,
+		       CTLTYPE_STRUCT, "console_device", NULL,
+		       sysctl_consdev, 0, NULL, sizeof(dev_t),
+		       CTL_MACHDEP, CPU_CONSDEV, CTL_EOL);
+
+	/*
+	 * Default is initialized per the CPU/MMU combination, but we
+	 * allow it to be changed in order to facilite testing.
+	 */
+	sysctl_createv(clog, 0, NULL, NULL,
+		       CTLFLAG_PERMANENT|CTLFLAG_READWRITE,
+		       CTLTYPE_BOOL, "broken_rmc", NULL,
+		       NULL, 0, &broken_rmc, 0,
+		       CTL_MACHDEP, CPU_BROKEN_RMC, CTL_EOL);
 }

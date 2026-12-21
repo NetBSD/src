@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.47 2026/11/14 23:08:26 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.48 2026/12/21 00:03:56 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.47 2026/11/14 23:08:26 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.48 2026/12/21 00:03:56 thorpej Exp $");
 
 #include "opt_m68k_arch.h"
 
@@ -208,29 +208,7 @@ machine_set_model(void)
  */
 SYSCTL_SETUP(sysctl_machdep_setup, "sysctl machdep subtree setup")
 {
-	/*
-	 * virt68k obviously does not have a non-working /RMC, but we
-	 * provide this as a r/w node in order to faciliate testing.
-	 */
-	static bool broken_rmc;
-
-	sysctl_createv(clog, 0, NULL, NULL,
-		       CTLFLAG_PERMANENT,
-		       CTLTYPE_NODE, "machdep", NULL,
-		       NULL, 0, NULL, 0,
-		       CTL_MACHDEP, CTL_EOL);
-
-	sysctl_createv(clog, 0, NULL, NULL,
-		       CTLFLAG_PERMANENT,
-		       CTLTYPE_STRUCT, "console_device", NULL,
-		       sysctl_consdev, 0, NULL, sizeof(dev_t),
-		       CTL_MACHDEP, CPU_CONSDEV, CTL_EOL);
-
-	sysctl_createv(clog, 0, NULL, NULL,
-		       CTLFLAG_PERMANENT|CTLFLAG_READWRITE,
-		       CTLTYPE_BOOL, "broken_rmc", NULL,
-		       NULL, 0, &broken_rmc, 0,
-		       CTL_MACHDEP, CPU_BROKEN_RMC, CTL_EOL);
+	sysctl_machdep_setup_common(clog);
 }
 
 static void

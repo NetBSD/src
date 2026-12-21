@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.391 2026/12/18 16:31:30 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.392 2026/12/21 00:03:55 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -74,7 +74,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.391 2026/12/18 16:31:30 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.392 2026/12/21 00:03:55 thorpej Exp $");
 
 #include "opt_adb.h"
 #include "opt_copy_symtab.h"
@@ -714,27 +714,7 @@ get_top_of_ram(void)
  */
 SYSCTL_SETUP(sysctl_machdep_setup, "sysctl machdep subtree setup")
 {
-	static bool broken_rmc;
-
-	broken_rmc = (cputype == CPU_68020);
-
-	sysctl_createv(clog, 0, NULL, NULL,
-		       CTLFLAG_PERMANENT,
-		       CTLTYPE_NODE, "machdep", NULL,
-		       NULL, 0, NULL, 0,
-		       CTL_MACHDEP, CTL_EOL);
-
-	sysctl_createv(clog, 0, NULL, NULL,
-		       CTLFLAG_PERMANENT,
-		       CTLTYPE_STRUCT, "console_device", NULL,
-		       sysctl_consdev, 0, NULL, sizeof(dev_t),
-		       CTL_MACHDEP, CPU_CONSDEV, CTL_EOL);
-
-	sysctl_createv(clog, 0, NULL, NULL,
-		       CTLFLAG_PERMANENT,
-		       CTLTYPE_BOOL, "broken_rmc", NULL,
-		       NULL, 0, &broken_rmc, 0,
-		       CTL_MACHDEP, CPU_BROKEN_RMC, CTL_EOL);
+	sysctl_machdep_setup_common(clog);
 }
 
 static char *envbuf = NULL;
