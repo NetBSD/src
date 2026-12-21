@@ -1,4 +1,4 @@
-/*	$NetBSD: grfconfig.c,v 1.16 2016/02/29 18:59:52 christos Exp $	*/
+/*	$NetBSD: grfconfig.c,v 1.17 2026/12/21 17:48:29 andvar Exp $	*/
 
 /*-
  * Copyright (c) 1997 The NetBSD Foundation, Inc.
@@ -36,7 +36,7 @@ __COPYRIGHT("@(#) Copyright (c) 1997\
 #endif /* not lint */
 
 #ifndef lint
-__RCSID("$NetBSD: grfconfig.c,v 1.16 2016/02/29 18:59:52 christos Exp $");
+__RCSID("$NetBSD: grfconfig.c,v 1.17 2026/12/21 17:48:29 andvar Exp $");
 #endif /* not lint */
 
 #include <sys/file.h>
@@ -117,7 +117,7 @@ main(int ac, char  **av)
 	if ((grffd = open(grfdevice, O_RDWR)) == -1)
 		err(EXIT_FAILURE, "Can't open grf device `%s'", grfdevice);
 
-	/* If a mode file is specificied, load it in, don't display any info. */
+	/* If a mode file is specified, load it in, don't display any info. */
 
 	if (modefile) {
 		if (!(fp = fopen(modefile, "r")))
