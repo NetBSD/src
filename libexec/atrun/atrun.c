@@ -1,4 +1,4 @@
-/*	$NetBSD: atrun.c,v 1.23 2017/01/10 20:29:48 christos Exp $	*/
+/*	$NetBSD: atrun.c,v 1.24 2026/12/21 18:06:30 andvar Exp $	*/
 
 /*
  *  atrun.c - run jobs queued by at; run with root privileges.
@@ -59,7 +59,7 @@
 #if 0
 static char rcsid[] = "$OpenBSD: atrun.c,v 1.7 1997/09/08 22:12:10 millert Exp $";
 #else
-__RCSID("$NetBSD: atrun.c,v 1.23 2017/01/10 20:29:48 christos Exp $");
+__RCSID("$NetBSD: atrun.c,v 1.24 2026/12/21 18:06:30 andvar Exp $");
 #endif
 
 static int debug = 0;
@@ -147,7 +147,7 @@ static void
 run_file(const char *filename, uid_t uid, gid_t gid)
 {
 	/*
-	 * Run a file by by spawning off a process which redirects I/O,
+	 * Run a file by spawning off a process which redirects I/O,
 	 * spawns a subshell, then waits for it to complete and spawns another
 	 * process to send mail to the user.
 	 */

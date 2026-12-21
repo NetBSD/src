@@ -1,4 +1,4 @@
-.\" $NetBSD: gpiopps.4,v 1.4 2023/08/01 20:41:48 andvar Exp $
+.\" $NetBSD: gpiopps.4,v 1.5 2026/12/21 18:06:30 andvar Exp $
 .\"
 .\" Copyright (c) 2016 Brad Spencer <brad@anduin.eldar.org>
 .\"
@@ -68,7 +68,7 @@ locator, then only ASSERT will be signaled on the specified edge.
 If two pins are specified, the first pin is used to trigger the
 ASSERT signal and the second pin is used to trigger the CLEAR
 signal.
-The ASSERT pin's trigger edge is specified by by the
+The ASSERT pin's trigger edge is specified by the
 .Ar flag
 locator, and the CLEAR pin triggers on the opposite edge.
 This allows ASSERT and CLEAR signals to be triggered even if the underlying

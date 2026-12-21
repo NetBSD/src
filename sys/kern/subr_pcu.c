@@ -1,4 +1,4 @@
-/*	$NetBSD: subr_pcu.c,v 1.30 2026/10/18 20:44:47 skrll Exp $	*/
+/*	$NetBSD: subr_pcu.c,v 1.31 2026/12/21 18:06:30 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2011, 2014 The NetBSD Foundation, Inc.
@@ -54,7 +54,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: subr_pcu.c,v 1.30 2026/10/18 20:44:47 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: subr_pcu.c,v 1.31 2026/12/21 18:06:30 andvar Exp $");
 
 #include <sys/param.h>
 #include <sys/cpu.h>
@@ -106,7 +106,7 @@ pcu_available_p(struct lwp *l)
 
 /*
  * pcu_switchpoint: release PCU state if the LWP is being run on another CPU.
- * This routine is called on each context switch by by mi_switch().
+ * This routine is called on each context switch by mi_switch().
  */
 void
 pcu_switchpoint(lwp_t *l)
