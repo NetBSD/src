@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.123 2026/12/18 17:46:43 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.124 2026/12/21 14:16:54 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -256,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.123 2026/12/18 17:46:43 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.124 2026/12/21 14:16:54 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -2078,7 +2078,12 @@ pmap_make_pte(paddr_t pa, vm_prot_t prot, u_int flags)
 	 * N.B. We seed the U and M bits in the PTE based on the access
 	 * that was used to produce the page fault because the MMU will
 	 * skip the write-back of a PTE upon access if the copy in the
-	 * ATC already has the bit set.
+	 * ATC already has the bit set -- pre-setting it avoids having
+	 * to pay for that additional memory cycle.
+	 *
+	 * Also note that R-M-W cycles on the 68851 require the ATC entry
+	 * for the EA to be marked dirty, so presetting is vital if an
+	 * R-M-W cycle is the reason for a page fault.
 	 */
 	pt_entry_t npte = pa | pte_proto[prot] |
 	    pmap_pte_proto_um[flags & UVM_PROT_ALL];
@@ -4158,7 +4163,8 @@ pmap_kenter_pa(vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 	pt_entry_t * const ptep = pmap_kernel_pte(va);
 
 	/* Build the new PTE. */
-	const pt_entry_t npte = pmap_make_pte(pa, prot, flags | PMAP_WIRED);
+	const pt_entry_t npte = pmap_make_pte(pa, prot,
+	    (prot & UVM_PROT_ALL) | flags | PMAP_WIRED);
 
 	/*
 	 * If this is an EXEC mapping, then we have to ensure that
@@ -4495,7 +4501,8 @@ pmap_zero_page(paddr_t pa)
 
 	/* Build the new PTE. */
 	const pt_entry_t dst_pte =
-	    pmap_make_pte(pa, UVM_PROT_READ | UVM_PROT_WRITE, flags);
+	    pmap_make_pte(pa, UVM_PROT_READ | UVM_PROT_WRITE,
+			  UVM_PROT_READ | UVM_PROT_WRITE | flags);
 
 	/* Set the new PTE. */
 	KASSERT(! pte_valid_p(pte_load(dst_ptep)));
@@ -4529,9 +4536,10 @@ pmap_copy_page(paddr_t src, paddr_t dst)
 
 	/* Build the new PTEs. */
 	const pt_entry_t src_pte =
-	    pmap_make_pte(src, UVM_PROT_READ, flags);
+	    pmap_make_pte(src, UVM_PROT_READ, UVM_PROT_READ | flags);
 	const pt_entry_t dst_pte =
-	    pmap_make_pte(dst, UVM_PROT_READ | UVM_PROT_WRITE, flags);
+	    pmap_make_pte(dst, UVM_PROT_READ | UVM_PROT_WRITE,
+			  UVM_PROT_READ | UVM_PROT_WRITE | flags);
 
 	/* Set the new PTEs. */
 	KASSERT(! pte_valid_p(pte_load(src_ptep)));
@@ -4847,7 +4855,7 @@ pmap_percpu_init(struct cpu_info *ci)
 	/* Enter the page into the lev3 table. */
 	((pt_entry_t *)lev3)[LA40_PGI(CPUINFO_VA)] =
 	    pmap_make_pte(pgpa, VM_PROT_READ | VM_PROT_WRITE,
-			  PMAP_WRITE_THROUGH);
+			  VM_PROT_READ | VM_PROT_WRITE | PMAP_WRITE_THROUGH);
 
 	mutex_exit(&pmap_growkernel_lock);
 
@@ -5002,6 +5010,7 @@ pmap_growkernel_link_kptpage(vaddr_t va, paddr_t ptp_pa)
 
 		pte_store(stpg_pte,
 		    pmap_make_pte(stpg_pa, UVM_PROT_READ | UVM_PROT_WRITE,
+				  UVM_PROT_READ | UVM_PROT_WRITE |
 				  PMAP_WIRED | PMAP_NOCACHE));
 		TBIS(stpg_va);
 
