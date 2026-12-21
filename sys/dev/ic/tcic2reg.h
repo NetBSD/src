@@ -1,4 +1,4 @@
-/*	$NetBSD: tcic2reg.h,v 1.6 2024/02/09 22:08:34 andvar Exp $	*/
+/*	$NetBSD: tcic2reg.h,v 1.7 2026/12/21 18:57:53 andvar Exp $	*/
 
 /*-
  * Copyright (c) 1998, 1999 The NetBSD Foundation, Inc.
@@ -303,7 +303,7 @@
 	/*
 	 * If set, use full address (a[12:23]) for MCS16 generation.
 	 * If clear, run in ISA-compatible mode (only using a[17:23]).
-	 * With many chip sets, the TCIC-2/N's timing will will allow full
+	 * With many chip sets, the TCIC-2/N's timing will allow full
 	 * address decoding to be used rather than limiting us to LA[17:23];
 	 * thus we can get around the ISA spec which limits the granularity
 	 * of bus sizing to 128K blocks.
