@@ -1,4 +1,4 @@
-/* $NetBSD: imx23_mmc.c,v 1.7 2026/07/07 04:54:34 skrll Exp $ */
+/* $NetBSD: imx23_mmc.c,v 1.8 2026/12/21 18:41:58 andvar Exp $ */
 
 /*
  * Copyright (c) 2012 The NetBSD Foundation, Inc.
@@ -537,7 +537,7 @@ imx23_mmc_init(struct imx23_mmc_softc *sc)
 	    HW_SSP_CTRL1_FIFO_OVERRUN_IRQ_EN;
 	reg |= HW_SSP_CTRL1_DMA_ENABLE;
 	reg |= HW_SSP_CTRL1_POLARITY;
-	/* Set SD/MMC mode and use use 8-bits per word. */
+	/* Set SD/MMC mode and use 8-bits per word. */
 	reg &= ~(HW_SSP_CTRL1_WORD_LENGTH | HW_SSP_CTRL1_SSP_MODE);
 	reg |= __SHIFTIN(0x7, HW_SSP_CTRL1_WORD_LENGTH) |
 	    __SHIFTIN(0x3, HW_SSP_CTRL1_SSP_MODE);

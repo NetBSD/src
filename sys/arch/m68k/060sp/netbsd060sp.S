@@ -1,6 +1,6 @@
 /*
 #
-# $NetBSD: netbsd060sp.S,v 1.9 2026/11/13 23:48:34 thorpej Exp $
+# $NetBSD: netbsd060sp.S,v 1.10 2026/12/21 18:41:58 andvar Exp $
 #
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # MOTOROLA MICROPROCESSOR & MEMORY TECHNOLOGY GROUP
@@ -362,7 +362,7 @@ ASENTRY_NOPROFILE(_060_real_trace)
 # 8-word access error frame.
 #
 # We jump directly to the 68060 buserr handler.
-# If we had a sane ld, we could use use that entry point directly...
+# If we had a sane ld, we could use that entry point directly...
 #
 */
 ASENTRY_NOPROFILE(_060_real_access)

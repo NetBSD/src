@@ -1,4 +1,4 @@
-/*	$NetBSD: sbic.c,v 1.38 2026/08/06 01:23:44 thorpej Exp $	*/
+/*	$NetBSD: sbic.c,v 1.39 2026/12/21 18:41:59 andvar Exp $	*/
 
 /*
  * Copyright (c) 1990 The Regents of the University of California.
@@ -86,7 +86,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: sbic.c,v 1.38 2026/08/06 01:23:44 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: sbic.c,v 1.39 2026/12/21 18:41:59 andvar Exp $");
 
 #include "opt_ddb.h"
 
@@ -1048,7 +1048,7 @@ sbicselectbus(struct sbic_softc *dev)
 
 	/*
 	 * Enable (or not) reselection
-	 * XXXSCW This is probably not necessary since we don't use use the
+	 * XXXSCW This is probably not necessary since we don't use the
 	 * Select-and-Xfer-with-ATN command to initiate a selection...
 	 */
 	if (!sbic_enable_reselect && dev->nexus_list.tqh_first == NULL)
