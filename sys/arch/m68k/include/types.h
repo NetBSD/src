@@ -1,4 +1,4 @@
-/*	$NetBSD: types.h,v 1.35 2026/04/23 02:54:39 thorpej Exp $	*/
+/*	$NetBSD: types.h,v 1.36 2026/12/21 04:37:30 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 1990 The Regents of the University of California.
@@ -82,5 +82,21 @@ typedef int		__register_t;
 #if defined(_KERNEL)
 #define	__HAVE_RAS
 #endif
+
+/*
+ * 68020+68851 will signal /BERR for an R-M-W cycle that does not have
+ * a valid ATC entry with the M bit set.  It's a lot cheaper to simply
+ * avoid the R-M-W cycle (CA, CAS2, TAS) on those systems than it is to
+ * deal with the extra page fault activity to handle them correctly.
+ */
+#ifdef _KERNEL
+#ifdef _KERNEL_OPT
+#include "opt_m68k_arch.h"
+#endif
+#if !defined(_KERNEL_OPT) || \
+    (defined(M68020) && (defined(M68K_MMU_68851) || defined(M68K_MMU_HP)))
+#define	__HAVE_M68K_BROKEN_RMC
+#endif
+#endif /* _KERNEL */
 
 #endif	/* !_M68K_TYPES_H_ */

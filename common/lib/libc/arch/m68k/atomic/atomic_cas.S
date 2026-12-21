@@ -1,4 +1,4 @@
-/*	$NetBSD: atomic_cas.S,v 1.16 2025/12/19 03:29:54 thorpej Exp $	*/
+/*	$NetBSD: atomic_cas.S,v 1.17 2026/12/21 04:37:30 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 2007, 2008, 2025 The NetBSD Foundation, Inc.
@@ -31,6 +31,10 @@
 
 #include <sys/ras.h>
 #include "atomic_op_asm.h"
+
+#ifdef _KERNEL_OPT
+#include "assym.h"
+#endif
 
 	.text
 
