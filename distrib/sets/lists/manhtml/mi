@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.70 2026/12/18 03:45:19 thorpej Exp $
+# $NetBSD: mi,v 1.71 2026/12/21 11:39:42 nia Exp $
 #
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 #
@@ -2212,6 +2212,7 @@
 ./usr/share/man/html5/monthly.html		man-sys-htmlman		html
 ./usr/share/man/html5/motd.html			man-sys-htmlman		html
 ./usr/share/man/html5/named.conf.html		man-bind-htmlman	bind,html
+./usr/share/man/html5/nbupgrade.conf.html	man-sysutil-htmlman	html
 ./usr/share/man/html5/netconfig.html		man-net-htmlman		html
 ./usr/share/man/html5/netgroup.html		man-nis-htmlman		html
 ./usr/share/man/html5/netid.html		man-nis-htmlman		yp,html
@@ -2722,6 +2723,7 @@
 ./usr/share/man/html8/named-compilezone.html	man-obsolete		obsolete
 ./usr/share/man/html8/named-journalprint.html	man-obsolete		obsolete
 ./usr/share/man/html8/named.html		man-bind-htmlman	bind,html
+./usr/share/man/html8/nbupgrade.html		man-sysutil-htmlman	html
 ./usr/share/man/html8/ncdcs.html		man-sysutil-htmlman	binutils,html
 ./usr/share/man/html8/ndbootd.html		man-bootserver-htmlman	html
 ./usr/share/man/html8/ndiscvt.html		man-obsolete		obsolete

@@ -1,0 +1,84 @@
+.\"	$NetBSD: nbupgrade.conf.5,v 1.1 2026/12/21 11:39:42 nia Exp $
+.\"
+.\" Copyright (c) 2024, 2026 The NetBSD Foundation, Inc.
+.\" All rights reserved.
+.\"
+.\" This code is derived from software contributed to The NetBSD Foundation
+.\" by Nia Alarie.
+.\"
+.\" Redistribution and use in source and binary forms, with or without
+.\" modification, are permitted provided that the following conditions
+.\" are met:
+.\" 1. Redistributions of source code must retain the above copyright
+.\"    notice, this list of conditions and the following disclaimer.
+.\" 2. Redistributions in binary form must reproduce the above copyright
+.\"    notice, this list of conditions and the following disclaimer in the
+.\"    documentation and/or other materials provided with the distribution.
+.\"
+.\" THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
+.\" ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+.\" TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+.\" PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
+.\" BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+.\" CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+.\" SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+.\" INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+.\" CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+.\" ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+.\" POSSIBILITY OF SUCH DAMAGE.
+.\"
+.Dd December 21, 2026
+.Dt NBUPGRADE.CONF 5
+.Os
+.Sh NAME
+.Nm nbupgrade.conf
+.Nd configuration file for nbupgrade
+.Sh DESCRIPTION
+The file
+.Nm
+contains system overrides for the
+.Xr nbupgrade 8
+tool as a list of variable-value pairs.
+Each line has the format
+.Ev VARIABLE=VALUE .
+.Pp
+The following variables are supported:
+.Bl -tag -width indent
+.It Dv FULL_RELEASEDIR
+Full (remote or local) path to the release directory, including
+the protocol prefix - see
+.Xr ftp 1
+for a list of supported protocols.
+The default path depends on the target release.
+.It Dv KERNEL_NAME
+Kernel configuration name.
+Defaults to the name of the currently running kernel.
+.It Dv KERNEL_SETS
+Sets related to the functionality of the kernel.
+Defaults to
+.Li \*qdtb gpufw modules\*q .
+.It Dv UPGRADE_CACHE
+Where to store temporary files, including downloaded checksums,
+kernels, and sets.
+Defaults to
+.Pa /var/cache/nbupgrade .
+.El
+.Sh FILES
+.Bl -tag -width ".Pa /etc/nbupgrade.conf"
+.It Pa /etc/nbupgrade.conf
+Default location for the file described in this manual page.
+.El
+.Sh EXAMPLES
+To use locally-built sets:
+.Pp
+.Bd -unfilled -offset indent -compact
+.Dv FULL_RELEASEDIR=file://localhost/usr/obj/releasedir/$(uname -m)
+.Ed
+.Pp
+To use a mirror site:
+.Pp
+.Bd -unfilled -offset indent -compact
+.Dv FULL_RELEASEDIR=https://ftp.iij.ad.jp/pub/NetBSD/NetBSD-11.1/$(uname -m)
+.Ed
+.Sh SEE ALSO
+.Xr nbupgrade 8

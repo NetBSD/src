@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.1852 2026/12/18 03:45:19 thorpej Exp $
+# $NetBSD: mi,v 1.1853 2026/12/21 11:39:42 nia Exp $
 #
 # Note: don't delete entries from here - mark them as "obsolete" instead.
 ./etc/mtree/set.man				man-sys-root
@@ -2422,6 +2422,7 @@
 ./usr/share/man/cat5/monthly.conf.0		man-sys-catman		.cat
 ./usr/share/man/cat5/motd.0			man-sys-catman		.cat
 ./usr/share/man/cat5/named.conf.0		man-bind-catman		bind,.cat
+./usr/share/man/cat5/nbupgrade.conf.0		man-sysutil-catman	.cat
 ./usr/share/man/cat5/netconfig.0		man-net-catman		.cat
 ./usr/share/man/cat5/netgroup.0			man-nis-catman		.cat
 ./usr/share/man/cat5/netid.0			man-nis-catman		yp,.cat
@@ -3169,6 +3170,7 @@
 ./usr/share/man/cat8/named.0			man-bind-catman		bind,.cat
 ./usr/share/man/cat8/named.reload.0		man-obsolete		obsolete
 ./usr/share/man/cat8/named.restart.0		man-obsolete		obsolete
+./usr/share/man/cat8/nbupgrade.0		man-sysutil-catman	.cat
 ./usr/share/man/cat8/ncdcs.0			man-sysutil-catman	binutils,.cat
 ./usr/share/man/cat8/ndbootd.0			man-bootserver-catman	.cat
 ./usr/share/man/cat8/ndc.0			man-obsolete		obsolete
@@ -6032,6 +6034,7 @@
 ./usr/share/man/man5/monthly.conf.5		man-sys-man		.man
 ./usr/share/man/man5/motd.5			man-sys-man		.man
 ./usr/share/man/man5/named.conf.5		man-bind-man		bind,.man
+./usr/share/man/man5/nbupgrade.conf.5		man-sysutil-man		.man
 ./usr/share/man/man5/netconfig.5		man-net-man		.man
 ./usr/share/man/man5/netgroup.5			man-nis-man		.man
 ./usr/share/man/man5/netid.5			man-nis-man		yp,.man
@@ -6667,6 +6670,7 @@
 ./usr/share/man/man8/named.8			man-bind-man		bind,.man
 ./usr/share/man/man8/named.reload.8		man-obsolete		obsolete
 ./usr/share/man/man8/named.restart.8		man-obsolete		obsolete
+./usr/share/man/man8/nbupgrade.8		man-sysutil-man		.man
 ./usr/share/man/man8/ncdcs.8			man-sysutil-man		binutils,.man
 ./usr/share/man/man8/ndbootd.8			man-bootserver-man	.man
 ./usr/share/man/man8/ndc.8			man-obsolete		obsolete

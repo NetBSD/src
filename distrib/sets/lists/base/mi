@@ -1,4 +1,4 @@
-# $NetBSD: mi,v 1.1399 2026/12/18 03:45:18 thorpej Exp $
+# $NetBSD: mi,v 1.1400 2026/12/21 11:39:42 nia Exp $
 #
 # Note:	Don't delete entries from here - mark them as "obsolete" instead,
 #	unless otherwise stated below.
@@ -1651,6 +1651,7 @@
 ./usr/sbin/named-rrchecker			base-bind-bin		bind
 ./usr/sbin/named.reload				base-obsolete		obsolete
 ./usr/sbin/named.restart			base-obsolete		obsolete
+./usr/sbin/nbupgrade				base-sysutil-bin
 ./usr/sbin/ncdcs				base-sysutil-root	binutils
 ./usr/sbin/ndbootd				base-bootserver-bin
 ./usr/sbin/ndc					base-obsolete		obsolete

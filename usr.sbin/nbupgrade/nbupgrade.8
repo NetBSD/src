@@ -1,0 +1,162 @@
+.\"     $NetBSD: nbupgrade.8,v 1.1 2026/12/21 11:39:42 nia Exp $
+.\"
+.\" Copyright (c) 2024, 2026 The NetBSD Foundation, Inc.
+.\" All rights reserved.
+.\"
+.\" This code is derived from software contributed to The NetBSD Foundation
+.\" by Nia Alarie.
+.\"
+.\" Redistribution and use in source and binary forms, with or without
+.\" modification, are permitted provided that the following conditions
+.\" are met:
+.\" 1. Redistributions of source code must retain the above copyright
+.\"    notice, this list of conditions and the following disclaimer.
+.\" 2. Redistributions in binary form must reproduce the above copyright
+.\"    notice, this list of conditions and the following disclaimer in the
+.\"    documentation and/or other materials provided with the distribution.
+.\"
+.\" THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
+.\" ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+.\" TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+.\" PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
+.\" BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+.\" CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+.\" SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+.\" INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+.\" CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+.\" ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+.\" POSSIBILITY OF SUCH DAMAGE.
+.\"
+.Dd December 17, 2026
+.Dt NBUPGRADE 8
+.Os
+.Sh NAME
+.Nm nbupgrade
+.Nd tool for unattended upgrades of
+.Nx
+.Sh SYNOPSIS
+.Nm nbupgrade
+.Op Fl cfknpu
+.Op Fl r Ar version
+.Op Fl s Ar set
+.Sh DESCRIPTION
+.Nm
+is a script for performing unattended upgrades of
+.Nx .
+It is primarily intended for use cases where
+.Xr sysinst 8
+may not be suitable, for example, inside system management scripts,
+and on machines that lack a user interface or removable media from
+which to boot.
+It also works inside a
+.Xr chroot 8 .
+.Pp
+.Nx
+maintains ABI/API compatibility for past releases.
+This means that new kernels are able to run old userspace programs,
+but old kernels are not able to run new userspace programs.
+For this reason,
+.Nm
+will prioritize upgrading the kernel when its version number is
+significantly older than the target, or when targeting the unstable
+branch.
+.Pp
+The following options are available:
+.Bl -tag -width indent
+.It Fl r Ar version
+Specify the target version for the upgrade.
+.Pp
+This may be a version number (e.g. "11.3"), a stable branch name (e.g.
+"netbsd-11"), or "head" to target the unstable version.
+.Pp
+By default, the version number of the currently running kernel is used.
+.It Fl f
+Do not perform an upgrade, only fetch the files required to do so.
+.It Fl k
+Only upgrade the kernel.
+An old userspace will be ignored.
+This option is useful for users who wish to test a newer kernel while
+maintaining full compatibility with an older release.
+.It Fl n
+Do not perform an upgrade.
+Useful with the
+.Fl c
+and
+.Fl p
+options.
+.It Fl p
+Run post-install operations, including running
+.Xr etcupdate 8
+and
+.Xr postinstall 8
+checks.
+These require user input, so are not performed automatically.
+.It Fl c
+Clean up files after an upgrade.
+.Nm
+saves some temporary files on the system, and old kernel modules
+and system files may linger after a successful upgrade.
+.Pp
+This should be the last upgrade-related command you run, after checking
+the full output of
+.Xr uname 1 ,
+including the release version with
+.Li -r .
+.It Fl s Ar set
+Install extra sets.
+Usually,
+.Nm
+will look at the existing system to determine which sets are installed,
+and target those for upgrading.
+Rarely, new sets are available in new
+.Nx
+releases, but they will not be installed unless added with this flag.
+.Pp
+This option can also be used to add new sets without upgrading the
+system.
+.Pp
+When combined with
+.Fl f ,
+this option will cause extra sets to be fetched but not installed.
+.It Fl u
+Force only the userspace to be upgraded.
+.Pp
+.Em Warning :
+only use this option if you know what you are doing!
+.Pp
+Possible situations where this option is useful include e.g.
+upgrading from a 11.0 to 11.1 userspace while keeping a
+-current kernel, or upgrading inside a
+.Xr chroot 8
+sandbox.
+.El
+.Sh EXAMPLES
+Upgrade to
+.Nx 11.0 ,
+installing the extra sets base32 and base64:
+.Dl # nbupgrade -r 11.0
+.Dl # shutdown -r now
+.Dl # nbupgrade -pc -s \*qbase32 base64\*q
+.Pp
+Fetch the sets from the stable branch
+.Li netbsd-11 :
+.Dl # nbupgrade -r netbsd-11 -f
+.Pp
+Install a CURRENT kernel:
+.Dl # nbupgrade -r head -k
+.Sh SEE ALSO
+.Xr nbupgrade.conf 5 ,
+.Xr etcupdate 8 ,
+.Xr postinstall 8 ,
+.Xr sysinst 8
+.Sh AUTHORS
+.Nm
+was written by
+.An Nia Alarie
+.Aq nia@NetBSD.org .
+.Sh CAVEATS
+When following a branch, it can be difficult to determine if a
+new kernel is available.
+Thus, it's recommended that users following branches always use the
+.Fl k
+flag to explicitly update their kernel before doing anything else.
