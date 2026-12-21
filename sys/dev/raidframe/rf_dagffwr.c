@@ -1,4 +1,4 @@
-/*	$NetBSD: rf_dagffwr.c,v 1.38 2023/10/15 18:15:20 oster Exp $	*/
+/*	$NetBSD: rf_dagffwr.c,v 1.39 2026/12/21 17:58:14 andvar Exp $	*/
 /*
  * Copyright (c) 1995 Carnegie-Mellon University.
  * All rights reserved.
@@ -34,7 +34,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: rf_dagffwr.c,v 1.38 2023/10/15 18:15:20 oster Exp $");
+__KERNEL_RCSID(0, "$NetBSD: rf_dagffwr.c,v 1.39 2026/12/21 17:58:14 andvar Exp $");
 
 #include <dev/raidframe/raidframevar.h>
 
@@ -379,7 +379,7 @@ rf_CommonCreateLargeWriteDAG(RF_Raid_t *raidPtr, RF_AccessStripeMap_t *asmap,
 #if (RF_INCLUDE_DECL_PQ > 0) || (RF_INCLUDE_RAID6 > 0)
 	if (nfaults == 2) {
 		/*
-	         * We never try to recycle a buffer for the Q calcuation
+	         * We never try to recycle a buffer for the Q calculation
 	         * in addition to the parity. This would cause two buffers
 	         * to get smashed during the P and Q calculation, guaranteeing
 	         * one would be wrong.
