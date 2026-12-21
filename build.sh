@@ -1,5 +1,5 @@
 #! /usr/bin/env sh
-#	$NetBSD: build.sh,v 1.406 2026/10/10 01:41:05 tls Exp $
+#	$NetBSD: build.sh,v 1.407 2026/12/21 10:19:03 tron Exp $
 #
 # Copyright (c) 2001-2023 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -1666,7 +1666,7 @@ sanitycheck()
 		    "${NETBSDSRCDIR}/xsrc" \
 		    /usr/xsrc
 		do
-		    test -f "${_xd}/Makefile" &&
+		    test -d "${_xd}/external/mit/libX11" &&
 			setmakeenv X11SRCDIR "${_xd}" &&
 			    break 2
 		done
@@ -2292,7 +2292,7 @@ createmakewrapper()
 	eval cat <<EOF ${makewrapout}
 #! ${HOST_SH}
 # Set proper variables to allow easy "make" building of a NetBSD subtree.
-# Generated from:  \$NetBSD: build.sh,v 1.406 2026/10/10 01:41:05 tls Exp $
+# Generated from:  \$NetBSD: build.sh,v 1.407 2026/12/21 10:19:03 tron Exp $
 # with these arguments: ${_args}
 #
 
