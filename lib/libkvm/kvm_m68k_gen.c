@@ -1,4 +1,4 @@
-/*	$NetBSD: kvm_m68k_gen.c,v 1.2 2025/12/24 20:37:04 andvar Exp $	*/
+/*	$NetBSD: kvm_m68k_gen.c,v 1.3 2026/12/21 21:19:07 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 2025 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: kvm_m68k_gen.c,v 1.2 2025/12/24 20:37:04 andvar Exp $");
+__RCSID("$NetBSD: kvm_m68k_gen.c,v 1.3 2026/12/21 21:19:07 thorpej Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 /*
@@ -125,6 +125,15 @@ static inline uint32_t
 table_entry_extract_pa(const struct kvm_gen68k_context * const ctx, int level,
     uint32_t entry)
 {
+	/*
+	 * Note that we care about the valid address bits for the
+	 * *next level* of the table, and thus we look at the mask
+	 * for level+1.
+	 */
+	level++;
+	if (level >= TABLE_INDEX_COUNT || ctx->ti[level].ti_pa_mask == 0) {
+		return (uint32_t)-1;
+	}
 	return entry & ctx->ti[level].ti_pa_mask;
 }
 
@@ -255,6 +264,11 @@ _kvm_gen68k_initvtop(kvm_t *kd)
 		ctx->ti[i].ti_shift = curshift;
 		ctx->ti[i].ti_mask = (count - 1);
 		/*
+		 * N.B. the mask twe calculate here is the valid address
+		 * bits **for our own table level**.  When we extract the
+		 * address from the table entry, we care about the valid
+		 * address bits for **the next table level**.
+		 *
 		 * XXX Doesn't deal with entries that point to long
 		 * XXX descriptors.
 		 */
