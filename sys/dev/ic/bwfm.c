@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.51 2026/12/21 21:49:25 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.52 2026/12/21 22:49:45 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -653,12 +653,6 @@ bwfm_start(struct ifnet *ifp)
 
 	/* TODO: return if no link? */
 
-	if (sc->sc_setpm && !cpu_softintr_p()) {
-		sc->sc_setpm = false;
-		if (bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_PM, sc->sc_pm))
-			printf("%s: could not set power\n", DEVNAME(sc));
-	}
-
 	for (;;) {
 		/* Discard management packets (fw handles this for us) */
 		IF_DEQUEUE(&ic->ic_mgtq, m);
@@ -701,6 +695,7 @@ bwfm_init(struct ifnet *ifp)
 	struct bwfm_join_pref_params join_pref[2];
 	uint32_t roam_trigger[2];
 	uint32_t roam_delta[2];
+	int pm;
 
 	if (bwfm_fwvar_var_set_int(sc, "mpc", 1)) {
 		printf("%s: could not set mpc\n", DEVNAME(sc));
@@ -806,15 +801,18 @@ bwfm_init(struct ifnet *ifp)
 	 * otherwise use fast power saving.
 	 */
 	if (ic->ic_flags & IEEE80211_F_PMGTON) {
-		sc->sc_pm = BWFM_PM_FAST_PS;
+		pm = BWFM_PM_FAST_PS;
 #ifndef IEEE80211_STA_ONLY
 		if (ic->ic_opmode == IEEE80211_M_HOSTAP)
-			sc->sc_pm = BWFM_PM_CAM;
+			pm = BWFM_PM_CAM;
 #endif
 	} else {
-		sc->sc_pm = BWFM_PM_CAM;
+		pm = BWFM_PM_CAM;
 	}
-	sc->sc_setpm = true;
+	if (bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_PM, pm)) {
+		printf("%s: could not set power\n", DEVNAME(sc));
+		return EIO;
+	}
 
 	bwfm_fwvar_var_set_int(sc, "txbf", 1);
 	bwfm_fwvar_cmd_set_int(sc, BWFM_C_UP, 0);
@@ -901,8 +899,6 @@ bwfm_stop(struct ifnet *ifp, int disable)
 
 	if (sc->sc_bus_ops->bs_stop)
 		sc->sc_bus_ops->bs_stop(sc);
-
-	sc->sc_setpm = true;
 }
 
 void
@@ -970,6 +966,9 @@ bwfm_ioctl(struct ifnet *ifp, u_long cmd, void *data)
 
 	default:
 		error = ieee80211_ioctl(ic, cmd, data);
+		if (error == 0 && cmd == SIOCS80211POWER) {
+			error = ENETRESET;
+		}
 	}
 
 	if (error == ENETRESET) {

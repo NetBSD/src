@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.19 2026/12/19 14:02:00 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.20 2026/12/21 22:49:45 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -246,9 +246,6 @@ struct bwfm_softc {
 	size_t			sc_txcapsize;
 	uint8_t			*sc_cal;
 	size_t			sc_calsize;
-
-	int			sc_pm;
-	bool			sc_setpm;
 
 	struct sysctllog	*sc_sysctllog;
 	char			*sc_fwcaps;
