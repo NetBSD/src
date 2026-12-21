@@ -1,4 +1,4 @@
-/*	$NetBSD: vfs_cache.c,v 1.159 2024/12/07 02:27:38 riastradh Exp $	*/
+/*	$NetBSD: vfs_cache.c,v 1.160 2026/12/21 19:24:44 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2008, 2019, 2020, 2023 The NetBSD Foundation, Inc.
@@ -91,7 +91,7 @@
  *	that is known NOT to exist) the vnode pointer will be NULL.
  *
  *	In practice this implementation is not any slower than the hash
- *	table that preceeded it and in some cases it significantly
+ *	table that preceded it and in some cases it significantly
  *	outperforms the hash table.  Some reasons why this might be:
  *
  *	- natural partitioning provided by the file system structure, which
@@ -184,7 +184,7 @@
 #define __NAMECACHE_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: vfs_cache.c,v 1.159 2024/12/07 02:27:38 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: vfs_cache.c,v 1.160 2026/12/21 19:24:44 andvar Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_ddb.h"
