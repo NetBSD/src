@@ -1,4 +1,4 @@
-/*	$NetBSD: dt.c,v 1.16 2021/08/07 16:19:02 thorpej Exp $	*/
+/*	$NetBSD: dt.c,v 1.17 2026/12/21 17:45:35 andvar Exp $	*/
 
 /*-
  * Copyright (c) 2002, 2003 The NetBSD Foundation, Inc.
@@ -125,7 +125,7 @@ SOFTWARE.
  *
  * Since we do not know how to drive the hardware (the only reference being
  * Mach), we can't identify which devices are connected to the system by
- * sending idenfication requests.  With only a mouse and keyboard attached
+ * sending identification requests.  With only a mouse and keyboard attached
  * to the system, we do know which two slave addresses will be in use. 
  * However, we don't know which is the mouse, and which is the keyboard. 
  * So, we resort to inspecting device reports and making an educated guess
@@ -133,7 +133,7 @@ SOFTWARE.
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dt.c,v 1.16 2021/08/07 16:19:02 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dt.c,v 1.17 2026/12/21 17:45:35 andvar Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
