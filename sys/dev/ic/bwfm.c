@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.50 2026/12/20 20:21:25 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.51 2026/12/21 21:49:25 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -699,6 +699,8 @@ bwfm_init(struct ifnet *ifp)
 	struct ieee80211com *ic = &sc->sc_ic;
 	uint8_t evmask[BWFM_EVENT_MASK_LEN];
 	struct bwfm_join_pref_params join_pref[2];
+	uint32_t roam_trigger[2];
+	uint32_t roam_delta[2];
 
 	if (bwfm_fwvar_var_set_int(sc, "mpc", 1)) {
 		printf("%s: could not set mpc\n", DEVNAME(sc));
@@ -749,7 +751,6 @@ bwfm_init(struct ifnet *ifp)
 		ENABLE_EVENT(BWFM_E_REASSOC_IND);
 		ENABLE_EVENT(BWFM_E_DEAUTH_IND);
 		ENABLE_EVENT(BWFM_E_DISASSOC_IND);
-		ENABLE_EVENT(BWFM_E_ESCAN_RESULT);
 		ENABLE_EVENT(BWFM_E_ESCAN_RESULT);
 		break;
 #endif
@@ -819,6 +820,29 @@ bwfm_init(struct ifnet *ifp)
 	bwfm_fwvar_cmd_set_int(sc, BWFM_C_UP, 0);
 	bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_INFRA, 1);
 	bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_AP, 0);
+
+	/*
+	 * Disable internal roaming engine.
+	 *
+	 * For firmware roaming to work properly, wpa_supplicant needs
+	 * to be made aware of the device capabilities. net80211 doesn't
+	 * have a way to advertise this capability yet.
+	 */
+#ifdef BWFM_FIRMWARE_ROAM
+	bwfm_fwvar_var_set_int(sc, "bcn_timeout", 2);
+	bwfm_fwvar_var_set_int(sc, "roam_off", 0);
+#else
+	bwfm_fwvar_var_set_int(sc, "bcn_timeout", 4);
+	bwfm_fwvar_var_set_int(sc, "roam_off", 1);
+#endif
+	roam_trigger[0] = htole32(-75);	/* RSSI threshold in dBm */
+	roam_trigger[1] = htole32(BWFM_BAND_ALL);
+	bwfm_fwvar_cmd_set_data(sc, BWFM_C_SET_ROAM_TRIGGER,
+	    roam_trigger, sizeof(roam_trigger));
+	roam_delta[0] = htole32(20); /* delta required before roaming */
+	roam_delta[1] = htole32(BWFM_BAND_ALL);
+	bwfm_fwvar_cmd_set_data(sc, BWFM_C_SET_ROAM_DELTA,
+	    roam_delta, sizeof(roam_delta));
 
 	/* Disable all offloading (ARP, NDP, TCP/UDP cksum). */
 	bwfm_fwvar_var_set_int(sc, "arp_ol", 0);
@@ -2596,6 +2620,12 @@ bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 
 	for (frm = sfrm; frm < efrm; frm += frm[1] + 2) {
 		switch (frm[0]) {
+		case IEEE80211_ELEMID_SSID:
+			scan.sp_ssid = frm;
+			break;
+		case IEEE80211_ELEMID_RATES:
+			scan.sp_rates = frm;
+			break;
 		case IEEE80211_ELEMID_COUNTRY:
 			scan.sp_country = frm;
 			break;
