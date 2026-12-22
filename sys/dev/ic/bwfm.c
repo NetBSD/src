@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.54 2026/12/22 11:28:26 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.55 2026/12/22 11:45:33 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1915,7 +1915,7 @@ bwfm_proto_bcdc_query_dcmd(struct bwfm_softc *sc, int ifidx,
 {
 	struct bwfm_proto_bcdc_dcmd *dcmd;
 	size_t size = sizeof(dcmd->hdr) + *len;
-	int reqid;
+	uint16_t reqid;
 	int ret = 1;
 
 	reqid = sc->sc_bcdc_reqid++;
@@ -2012,8 +2012,10 @@ bwfm_proto_bcdc_set_dcmd(struct bwfm_softc *sc, int ifidx,
 		goto err;
 	}
 
-	if (dcmd->hdr.flags & BWFM_BCDC_DCMD_ERROR)
-		return dcmd->hdr.status;
+	if (dcmd->hdr.flags & BWFM_BCDC_DCMD_ERROR) {
+		ret = dcmd->hdr.status;
+		goto err;
+	}
 
 	ret = 0;
 err:
