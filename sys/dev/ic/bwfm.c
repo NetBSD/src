@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.56 2026/12/22 12:23:49 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.57 2026/12/22 13:11:03 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2361,6 +2361,12 @@ bwfm_connect(struct bwfm_softc *sc)
 	}
 }
 
+static uint8_t
+bwfm_rssi2net80211(int16_t rssi)
+{
+	return imax(1, imin(rssi + 100, 100));
+}
+
 void
 bwfm_get_sta_info(struct bwfm_softc *sc, struct ifmediareq *ifmr)
 {
@@ -2397,7 +2403,7 @@ bwfm_get_sta_info(struct bwfm_softc *sc, struct ifmediareq *ifmr)
 			}
 		}
 		if (rssi) {
-			ni->ni_rssi = rssi;
+			ni->ni_rssi = bwfm_rssi2net80211(rssi);
 		}
 	}
 
@@ -2750,5 +2756,5 @@ bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 
 	if (ic->ic_flags & IEEE80211_F_SCAN)
 		ieee80211_add_scan(ic, &scan, &wh, IEEE80211_FC0_SUBTYPE_BEACON,
-		    le16toh(bss->rssi), 0);
+		    bwfm_rssi2net80211(le16toh(bss->rssi)), 0);
 }
