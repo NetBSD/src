@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.211 2026/12/21 00:03:54 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.212 2026/12/22 16:46:11 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.211 2026/12/21 00:03:54 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.212 2026/12/22 16:46:11 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -339,11 +339,12 @@ dumpsys(void)
 			 * Map to a VA and write it
 			 */
 			if (maddr != 0) { /* XXX kvtop chokes on this	*/
-				pmap_enter(pmap_kernel(), dumpspace, maddr,
-				    VM_PROT_READ, VM_PROT_READ|PMAP_WIRED);
+				pmap_kenter_pa(dumpspace, maddr, VM_PROT_READ, 0);
 				pmap_update(pmap_kernel());
 				error = (*dump)(dumpdev, blkno,
 				    (void *)dumpspace, n);
+				pmap_kremove(dumpspace, PAGE_SIZE);
+				pmap_update(pmap_kernel());
 				if (error)
 					break;
 			}
