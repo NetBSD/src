@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.57 2026/12/22 13:11:03 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.58 2026/12/22 13:51:45 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -813,6 +813,9 @@ bwfm_init(struct ifnet *ifp)
 		printf("%s: could not set power\n", DEVNAME(sc));
 		return EIO;
 	}
+
+	/* Disable 802.11v in firmware. Not supported by our stack yet. */
+	bwfm_fwvar_var_set_int(sc, "wnm", 0);
 
 	bwfm_fwvar_var_set_int(sc, "txbf", 1);
 	bwfm_fwvar_cmd_set_int(sc, BWFM_C_UP, 0);
