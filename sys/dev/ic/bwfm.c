@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.53 2026/12/22 11:01:41 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.54 2026/12/22 11:28:26 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1078,6 +1078,11 @@ bwfm_key_set_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 		printf("%s: %s: cipher %s not supported\n", DEVNAME(sc),
 		    __func__, wk->wk_cipher->ic_name);
 		goto done;
+	}
+
+	if (sc->sc_bus_ops->bs_eapol_drain != NULL) {
+		/* Wait for 4-way handshake to complete before setting key. */
+		sc->sc_bus_ops->bs_eapol_drain(sc);
 	}
 
 	if (bwfm_fwvar_var_set_data(sc, "wsec_key", &wsec_key, sizeof(wsec_key)))

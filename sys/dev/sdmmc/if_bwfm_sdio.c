@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.43 2026/12/19 21:17:49 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.44 2026/12/22 11:28:26 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -100,6 +100,9 @@ struct bwfm_sdio_softc {
 #define TXCOUNT_BURST		32
 	MBUFQ_HEAD()		sc_txctrl_queue;
 	MBUFQ_HEAD()		sc_txdata_queue;
+	uint32_t		sc_eapol_pending;
+	kcondvar_t		sc_eapol_cv;
+#define	EAPOL_DRAIN_MS		1000
 
 	uint8_t			sc_rx_seq;
 	struct mbuf		*sc_rxctl_queue;
@@ -184,6 +187,7 @@ static int	bwfm_sdio_txcheck(struct bwfm_softc *);
 static int	bwfm_sdio_txdata(struct bwfm_softc *, struct mbuf **);
 static int	bwfm_sdio_txctl(struct bwfm_softc *, char *, size_t);
 static int	bwfm_sdio_rxctl(struct bwfm_softc *, char *, size_t *);
+static void	bwfm_sdio_eapol_drain(struct bwfm_softc *);
 
 static int	bwfm_sdio_tx_ok(struct bwfm_sdio_softc *);
 static int	bwfm_sdio_tx_dataok(struct bwfm_sdio_softc *);
@@ -270,6 +274,7 @@ static const struct bwfm_bus_ops bwfm_sdio_bus_ops = {
 	.bs_txdata = bwfm_sdio_txdata,
 	.bs_txctl = bwfm_sdio_txctl,
 	.bs_rxctl = bwfm_sdio_rxctl,
+	.bs_eapol_drain = bwfm_sdio_eapol_drain,
 };
 
 static const struct bwfm_buscore_ops bwfm_sdio_buscore_ops = {
@@ -385,6 +390,7 @@ bwfm_sdio_attach(device_t parent, device_t self, void *aux)
 
 	mutex_init(&sc->sc_lock, MUTEX_DEFAULT, IPL_NONE);
 	cv_init(&sc->sc_rxctl_cv, "bwfmctl");
+	cv_init(&sc->sc_eapol_cv, "bwfmeap");
 
 	sdmmc_init_task(&sc->sc_task, bwfm_sdio_task, sc);
 
@@ -682,6 +688,7 @@ bwfm_sdio_detach(device_t self, int flags)
 	kmem_free(sc->sc_sf, sc->sc_sf_size);
 	kmem_free(sc->sc_bounce_buf, sc->sc_bounce_size);
 
+	cv_destroy(&sc->sc_eapol_cv);
 	cv_destroy(&sc->sc_rxctl_cv);
 	mutex_destroy(&sc->sc_lock);
 
@@ -1068,6 +1075,8 @@ bwfm_sdio_stop(struct bwfm_softc *bwfm)
 		m_freem(m);
 	}
 	sc->sc_tx_count = 0;
+	sc->sc_eapol_pending = 0;
+	cv_broadcast(&sc->sc_eapol_cv);
 	mutex_exit(&sc->sc_lock);
 }
 
@@ -1085,6 +1094,31 @@ bwfm_sdio_txcheck(struct bwfm_softc *bwfm)
 	return error;
 }
 
+static bool
+bwfm_sdio_is_eapol(struct mbuf *m)
+{
+	struct ether_header *eh = mtod(m, struct ether_header *);
+
+	return eh->ether_type == htons(ETHERTYPE_PAE);
+}
+
+static void
+bwfm_sdio_eapol_drain(struct bwfm_softc *bwfm)
+{
+	struct bwfm_sdio_softc *sc = (void *)bwfm;
+	int error = 0;
+
+	mutex_enter(&sc->sc_lock);
+	while (sc->sc_eapol_pending > 0 && error == 0) {
+		error = cv_timedwait(&sc->sc_eapol_cv, &sc->sc_lock,
+		    mstohz(EAPOL_DRAIN_MS));
+	}
+	if (sc->sc_eapol_pending != 0) {
+		printf("%s: timeout waiting for %u EAPOL frame(s)\n",
+		    DEVNAME(sc), sc->sc_eapol_pending);
+	}
+	mutex_exit(&sc->sc_lock);
+}
 
 static int
 bwfm_sdio_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
@@ -1097,6 +1131,9 @@ bwfm_sdio_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 		return ENOBUFS;
 	}
 
+	if (bwfm_sdio_is_eapol(*mp)) {
+		sc->sc_eapol_pending++;
+	}
 	MBUFQ_ENQUEUE(&sc->sc_txdata_queue, *mp);
 	mutex_exit(&sc->sc_lock);
 
@@ -1658,6 +1695,12 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 			if_statinc(ifp, if_opackets);
 		} else {
 			if_statinc(ifp, if_oerrors);
+		}
+		if (bwfm_sdio_is_eapol(m)) {
+			KASSERT(sc->sc_eapol_pending > 0);
+			if (--sc->sc_eapol_pending == 0) {
+				cv_broadcast(&sc->sc_eapol_cv);
+			}
 		}
 		sc->sc_tx_count--;
 		ifstart = true;

@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.20 2026/12/21 22:49:45 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.21 2026/12/22 11:28:26 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -160,6 +160,7 @@ struct bwfm_bus_ops {
 	int (*bs_txdata)(struct bwfm_softc *, struct mbuf **);
 	int (*bs_txctl)(struct bwfm_softc *, char *, size_t);
 	int (*bs_rxctl)(struct bwfm_softc *, char *, size_t *);
+	void (*bs_eapol_drain)(struct bwfm_softc *);
 };
 
 struct bwfm_buscore_ops {
@@ -192,7 +193,7 @@ struct bwfm_cmd_newstate {
 };
 
 struct bwfm_cmd_key {
-	const struct ieee80211_key *key;
+	struct ieee80211_key	 key;
 	uint8_t			 mac[IEEE80211_ADDR_LEN];
 };
 
