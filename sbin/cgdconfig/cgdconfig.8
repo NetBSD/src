@@ -1,4 +1,4 @@
-.\" $NetBSD: cgdconfig.8,v 1.59 2024/10/09 19:44:17 riastradh Exp $
+.\" $NetBSD: cgdconfig.8,v 1.60 2026/12/22 07:40:19 riastradh Exp $
 .\"
 .\" Copyright (c) 2002, The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -197,7 +197,7 @@ To generate the key which it will use,
 evaluates all of the key generation methods in the parameters file
 and uses the exclusive-or of the outputs of all the methods.
 The methods and descriptions are as follows:
-.Bl -tag -width indentxxxxxxxxxxx
+.Bl -tag -width "pkcs5_pbkdf2/sha1"
 .It argon2id
 This method requires a passphrase which is entered at configuration
 time.
@@ -247,6 +247,8 @@ or seed.
 This method executes a shell command via
 .Xr popen 3
 and reads the key from stdout.
+The command must write exactly as many bytes to stdout as the
+configured key length.
 .El
 .Ss Verification Method
 The verification method is how
@@ -259,7 +261,7 @@ It only makes sense to specify a verification method if at least one of the
 key generation methods is error prone, e.g., uses a user-entered passphrase.
 The following verification methods are supported:
 .Pp
-.Bl -tag -width indentxxx -compact
+.Bl -tag -width "disklabel" -compact
 .It none
 perform no verification.
 .It disklabel
@@ -458,20 +460,22 @@ single unadorned statement, or a brace-enclosed list of semicolon
 terminated statements.
 Three types of data are understood:
 .Pp
-.Bl -tag -compact -width integerxx
+.Bl -tag -compact -width "integer"
 .It integer
-a 32 bit signed integer.
+a 32-bit signed integer in decimal.
 .It string
-a string.
+a string enclosed in double-quotes (without escapes).
 .It base64
-a length-encoded base64 string.
+a length-encoded base64 string, where the first four bytes of the
+decoded content are a big-endian length in bits of the remainder of the
+content.
 .El
 .Pp
 The following statements are defined:
-.Bl -tag -width indentxx
-.It algorithm Ar string
+.Bl -tag -width Ic
+.It Ic algorithm Ar string
 Defines the cryptographic algorithm.
-.It iv-method Ar string
+.It Ic iv-method Ar string
 Defines the IV generation method.
 This should always be
 .Sq encblkno1
@@ -482,11 +486,11 @@ from before
 released in 2010; see
 .Xr cgd 4
 for details.
-.It keylength Ar integer
-Defines the length of the key.
-.It verify_method Ar string
+.It Ic keylength Ar integer
+Defines the length of the key in bits.
+.It Ic verify_method Ar string
 Defines the verification method.
-.It keygen Ar string Ar statement_block
+.It Ic keygen Ar string Ar statement_block
 Defines a key generation method.
 The
 .Ar statement_block
@@ -494,32 +498,32 @@ contains statements that are specific to the key generation method.
 .El
 .Pp
 The keygen statement's statement block may contain the following statements:
-.Bl -tag -width indentxx
-.It key Ar string
-The key.
+.Bl -tag -width Ic
+.It Ic key Ar base64
+The key, written in length-encoded base64.
 Only used for the storedkey key generation method.
-.It cmd Ar string
-The command to execute.
+.It Ic cmd Ar string
+The command to execute to generate the key.
 Only used for the shell_cmd key generation method.
-.It iterations Ar integer
+.It Ic iterations Ar integer
 The number of iterations.
 Only used for argon2id, pkcs5_pbkdf2/sha1, and pkcs5_pbkdf2.
-.It salt Ar base64
-The salt.
+.It Ic salt Ar base64
+The salt, written in length-encoded base64.
 Only used for argon2id, pkcs5_pbkdf2/sha1, and pkcs5_pbkdf2.
-.It memory Ar integer
+.It Ic memory Ar integer
 Memory consumption in kilobytes.
 Only used for argon2id.
-.It parallelism Ar integer
+.It Ic parallelism Ar integer
 Number of threads to use to compute the password hash.
 Should be equivalent to the number of CPUs/hardware threads.
 Only used for argon2id.
-.It version Ar integer
+.It Ic version Ar integer
 Version of Argon2 to use.
 Should be the most recent version, currently
 .Dv 19 .
 Only used for argon2id.
-.It shared Ar name No algorithm Ar kdf No subkey Ar info
+.It Ic shared Ar name No algorithm Ar kdf No subkey Ar info
 Makes the key generation take an extra step to derive a subkey from the
 main key using the key derivation function
 .Ar kdf
@@ -561,7 +565,7 @@ between parameters files used by a single
 configuration file.
 .El
 .Sh FILES
-.Bl -tag -width indentxxxxxxxxxxxxxxxxxx -compact
+.Bl -tag -width Pa -compact
 .It Pa /etc/cgd/
 configuration directory, used to store paramsfiles.
 .It Pa /etc/cgd/cgd.conf
@@ -620,7 +624,7 @@ shared password-based key:
 Listing these in the same
 .Pa /etc/cgd/cgd.conf
 will allow you to enter a password once to decrypt both disks with
-.Cm cgdconfig -C .
+.Ic cgdconfig -C .
 .Pp
 To configure a cgd that uses aes-cbc with a 192 bit key that it
 reads from stdin:
