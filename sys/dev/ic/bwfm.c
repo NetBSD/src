@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.55 2026/12/22 11:45:33 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.56 2026/12/22 12:23:49 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1090,7 +1090,10 @@ bwfm_key_set_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 
 	bwfm_fwvar_var_set_int(sc, "wpa_auth", BWFM_WPA_AUTH_WPA2_PSK);
 
-	bwfm_fwvar_var_get_int(sc, "wsec", &wsec);
+	if (bwfm_fwvar_var_get_int(sc, "wsec", &wsec)) {
+		printf("%s: failed to get wsec\n", DEVNAME(sc));
+		wsec = 0;
+	}
 	wsec |= wsec_enable;
 	bwfm_fwvar_var_set_int(sc, "wsec", wsec);
 
@@ -2246,6 +2249,35 @@ bwfm_get_wsec(struct bwfm_softc *sc)
 	}
 }
 
+static uint16_t
+bwfm_chan2spec(struct bwfm_softc *sc, struct ieee80211_channel *c)
+{
+	uint16_t spec;
+
+	spec = ieee80211_chan2ieee(&sc->sc_ic, c) & BWFM_CHANSPEC_CHAN_MASK;
+	if (spec == 0) {
+		return 0;
+	}
+
+	if (sc->sc_io_type == BWFM_IO_TYPE_D11N) {
+		spec |= BWFM_CHANSPEC_D11N_SB_N | BWFM_CHANSPEC_D11N_BW_20;
+		if (IEEE80211_IS_CHAN_2GHZ(c)) {
+			spec |= BWFM_CHANSPEC_D11N_BND_2G;
+		} else {
+			spec |= BWFM_CHANSPEC_D11N_BND_5G;
+		}
+	} else {
+		spec |= BWFM_CHANSPEC_D11AC_SB_LLL | BWFM_CHANSPEC_D11AC_BW_20;
+		if (IEEE80211_IS_CHAN_2GHZ(c)) {
+			spec |= BWFM_CHANSPEC_D11AC_BND_2G;
+		} else {
+			spec |= BWFM_CHANSPEC_D11AC_BND_5G;
+		}
+	}
+
+	return spec;
+}
+
 void
 bwfm_connect(struct bwfm_softc *sc)
 {
@@ -2281,25 +2313,51 @@ bwfm_connect(struct bwfm_softc *sc)
 	bwfm_fwvar_var_set_int(sc, "mfp", BWFM_MFP_NONE);
 
 	if (ni->ni_esslen && ni->ni_esslen < BWFM_MAX_SSID_LEN) {
-		params = kmem_zalloc(sizeof(*params), KM_SLEEP);
+		size_t params_size = sizeof(*params);
+		uint16_t chan;
+
+		chan = bwfm_chan2spec(sc, ni->ni_chan);
+		if (chan != 0) {
+			params_size += sizeof(uint16_t);
+		}
+
+		params = kmem_zalloc(params_size, KM_SLEEP);
 		memcpy(params->ssid.ssid, ni->ni_essid, ni->ni_esslen);
 		params->ssid.len = htole32(ni->ni_esslen);
 		memcpy(params->assoc.bssid, ni->ni_bssid, sizeof(params->assoc.bssid));
 		params->scan.scan_type = -1;
-		params->scan.nprobes = htole32(-1);
-		params->scan.active_time = htole32(-1);
-		params->scan.passive_time = htole32(-1);
 		params->scan.home_time = htole32(-1);
-		if (bwfm_fwvar_var_set_data(sc, "join", params, sizeof(*params))) {
-			struct bwfm_join_params join;
-			memset(&join, 0, sizeof(join));
-			memcpy(join.ssid.ssid, ni->ni_essid, ni->ni_esslen);
-			join.ssid.len = htole32(ni->ni_esslen);
-			memcpy(join.assoc.bssid, ni->ni_bssid, sizeof(join.assoc.bssid));
-			bwfm_fwvar_cmd_set_data(sc, BWFM_C_SET_SSID, &join,
-			    sizeof(join));
+		if (chan != 0) {
+			params->assoc.chanspec_num = htole32(1);
+			params->assoc.chanspec_list[0] = htole16(chan);
+			params->scan.active_time = htole32(320);
+			params->scan.passive_time = htole32(400);
+			params->scan.nprobes = htole32(16);
+		} else {
+			params->scan.active_time = htole32(-1);
+			params->scan.passive_time = htole32(-1);
+			params->scan.nprobes = htole32(-1);
 		}
-		kmem_free(params, sizeof(*params));
+		if (bwfm_fwvar_var_set_data(sc, "join", params, params_size)) {
+			struct {
+				struct bwfm_join_params join;
+				uint16_t chanspec_list[1];
+			} join;
+			size_t join_size = sizeof(struct bwfm_join_params) +
+			    (chan == 0 ? 0 : sizeof(uint16_t));
+			memset(&join, 0, sizeof(join));
+			memcpy(join.join.ssid.ssid, ni->ni_essid, ni->ni_esslen);
+			join.join.ssid.len = htole32(ni->ni_esslen);
+			memcpy(join.join.assoc.bssid, ni->ni_bssid,
+			    sizeof(join.join.assoc.bssid));
+			if (chan != 0) {
+				join.join.assoc.chanspec_num = htole32(1);
+				join.join.assoc.chanspec_list[0] = htole16(chan);
+			}
+			bwfm_fwvar_cmd_set_data(sc, BWFM_C_SET_SSID, &join,
+			    join_size);
+		}
+		kmem_free(params, params_size);
 	}
 }
 
@@ -2587,7 +2645,6 @@ bwfm_spec2chan(struct bwfm_softc *sc, uint32_t chanspec)
 		return bwfm_spec2chan_d11ac(sc, chanspec);
 	}
 }
-
 
 void
 bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
