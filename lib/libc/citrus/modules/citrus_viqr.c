@@ -1,4 +1,4 @@
-/* $NetBSD: citrus_viqr.c,v 1.14 2026/12/17 01:42:02 riastradh Exp $ */
+/* $NetBSD: citrus_viqr.c,v 1.15 2026/12/22 04:57:08 riastradh Exp $ */
 
 /*-
  * Copyright (c)2006 Citrus Project,
@@ -27,9 +27,37 @@
  *
  */
 
+/*
+ * VIQR: VIetnamese Quoted-Readable, a convention for writing
+ * Vietnamese letters using 7-bit ASCII which arose out of Usenet in
+ * the early 1990s.
+ *
+ * Viest-Std Group, _Vietnamese Character Encoding Standardization
+ * Report: VISCII and VIQR 1.1 Character Encoding Specification_,
+ * September 1992
+ * https://vietstd.sourceforge.net/report/rep92.htm
+ * https://web.archive.org/web/20250612060714/https://vietstd.sourceforge.net/report/rep92.htm
+ *
+ * More information:
+ *
+ * Viet-Std Group, _The VIQR Convention_, 2014-12-17
+ * https://vietstd.sourceforge.net/document/viqr.htm
+ * https://web.archive.org/web/20251116161959/https://vietstd.sourceforge.net/document/viqr.htm
+ *
+ * IETF RFC 1456: _Conventions for Encoding the Vietnamese Language,
+ * VISCII: VIetnamese Standard Code for Information Interchange, VIQR:
+ * VIetnamese Quoted-Readable Specification, Revision 1.1_, May 1993
+ * https://www.rfc-editor.org/rfc/rfc1456.html
+ *
+ * This module does not implement all of VIQR -- it is missing the
+ * shift sequences \L, \M, and \V, as well as a number of mnemonics
+ * such as dd for đ (LATIN SMALL LETTER D WITH STROKE), and the closure
+ * byte <CLS> \x01.
+ */
+
 #include <sys/cdefs.h>
 #if defined(LIBC_SCCS) && !defined(lint)
-__RCSID("$NetBSD: citrus_viqr.c,v 1.14 2026/12/17 01:42:02 riastradh Exp $");
+__RCSID("$NetBSD: citrus_viqr.c,v 1.15 2026/12/22 04:57:08 riastradh Exp $");
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/queue.h>
