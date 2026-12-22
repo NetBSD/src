@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.148 2026/11/14 22:40:14 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.149 2026/12/22 16:56:27 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -68,12 +68,17 @@
  * of the kernel text segment (not necessarily the same as kernbase).
  */
 	.text
+#ifndef __HAVE_NEW_PMAP_68K
 	GLOBAL(kernel_text)
+#endif
 
 /*
  * Clear & skip page zero, it will not be mapped
  */
 	.fill	PAGE_SIZE/4,4,0
+#ifdef __HAVE_NEW_PMAP_68K
+	GLOBAL(kernel_text)
+#endif
 
 #include <atari/atari/vectors.s>
 

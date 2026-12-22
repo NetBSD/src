@@ -1,4 +1,4 @@
-/*	$NetBSD: atari_init.c,v 1.130 2026/11/13 23:48:34 thorpej Exp $	*/
+/*	$NetBSD: atari_init.c,v 1.131 2026/12/22 16:56:27 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1995 Leo Weppelman
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.130 2026/11/13 23:48:34 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.131 2026/12/22 16:56:27 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -79,7 +79,9 @@ __KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.130 2026/11/13 23:48:34 thorpej Exp
 #include "pci.h"
 
 /* Temporary cross-file declarations for the NEW_PMAP transition. */
+#ifndef __HAVE_NEW_PMAP_68K
 void cpu_init_kcorehdr(paddr_t, paddr_t);
+#endif
 
 void *start_c(int, u_int, u_int, u_int, char *);
 static void atari_hwinit(void);
@@ -155,7 +157,179 @@ vaddr_t	pci_mem_uncached;	/* KVA base of an uncached PCI mem-page	*/
 #ifndef	RELOC_KERNEL
 #define	RELOC_KERNEL	0
 #endif
+#ifdef __HAVE_NEW_PMAP_68K
+#if RELOC_KERNEL != 0
+#error "RELOC_KERNEL is not supported (yet) with __HAVE_NEW_PMAP_68K"
+#endif
+#endif
 int	reloc_kernel = RELOC_KERNEL;		/* Patchable	*/
+
+#ifndef __HAVE_NEW_PMAP_68K
+struct pmap_bootmap machine_bootmap[] = {
+	/* XXX */
+	{ .pmbm_vaddr = -1 },
+};
+
+#else
+static vaddr_t pci_conf_pages[PCI_CONFIG_SIZE / PAGE_SIZE];
+static vaddr_t bootm_va, dump_va;
+
+static const struct pmap_bootmap hades_pci_config[] = {
+	{
+		.pmbm_vaddr_ptr = &pci_conf_pages[0],
+		.pmbm_paddr = PCI_CONFB_PHYS | PCI_CONFM_PHYS,
+		.pmbm_size = PAGE_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+	{
+		.pmbm_vaddr_ptr = &pci_conf_pages[1],
+		.pmbm_paddr = PCI_CONFB_PHYS | (PCI_CONFM_PHYS << 1),
+		.pmbm_size = PAGE_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+	{
+		.pmbm_vaddr_ptr = &pci_conf_pages[2],
+		.pmbm_paddr = PCI_CONFB_PHYS | (PCI_CONFM_PHYS << 2),
+		.pmbm_size = PAGE_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+	{
+		.pmbm_vaddr_ptr = &pci_conf_pages[3],
+		.pmbm_paddr = PCI_CONFB_PHYS | (PCI_CONFM_PHYS << 3),
+		.pmbm_size = PAGE_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+};
+
+static const struct pmap_bootmap pci_spaces[] = {
+	{
+		.pmbm_vaddr_ptr = &pci_io_addr,
+		.pmbm_paddr = PCI_IO_PHYS,
+		.pmbm_size = PCI_IO_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+	{
+		.pmbm_vaddr_ptr = &pci_mem_addr,
+		.pmbm_paddr = PCI_VGA_PHYS,
+		.pmbm_size = PCI_MEM_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+};
+
+enum {
+	BOOTMAP_ST_POOL,
+	BOOTMAP_REBOOT,
+	BOOTMAP_BOOTM,
+	BOOTMAP_DUMP,
+	BOOTMAP_STIO,
+	NBOOTMAP_COMMON
+};
+
+#define NBOOTMAP_HADESPCI	__arraycount(hades_pci_config)
+#define NBOOTMAP_COMMONPCI	__arraycount(pci_spaces)
+
+#define NBOOTMAP	\
+	(NBOOTMAP_COMMON + NBOOTMAP_HADESPCI + NBOOTMAP_COMMONPCI + 1)
+
+struct pmap_bootmap machine_bootmap[NBOOTMAP] = {
+	[BOOTMAP_ST_POOL] = {
+		.pmbm_vaddr_ptr = &st_pool_virt,
+		.pmbm_flags = PMBM_F_CI,
+	},
+	[BOOTMAP_REBOOT] = {
+		.pmbm_vaddr_ptr = &page_zero,
+		.pmbm_size = 2 * PAGE_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+	[BOOTMAP_BOOTM] = {
+		.pmbm_vaddr_ptr = &bootm_va,
+		.pmbm_size = BOOTM_VA_POOL,
+		.pmbm_flags = PMBM_F_VAONLY,
+	},
+	[BOOTMAP_DUMP] = {
+		.pmbm_vaddr_ptr = &dump_va,
+		.pmbm_size = PAGE_SIZE,
+		.pmbm_flags = PMBM_F_VAONLY,
+	},
+	[BOOTMAP_STIO] = {
+		.pmbm_vaddr_ptr = &stio_addr,
+		.pmbm_size = STIO_SIZE,
+		.pmbm_flags = PMBM_F_CI,
+	},
+};
+
+static void __attribute__((no_instrument_function))
+atari_bootmap_init(void)
+{
+	size_t next = NBOOTMAP_COMMON;
+	u_int i;
+
+	machine_bootmap[BOOTMAP_ST_POOL].pmbm_paddr = st_pool_phys;
+	machine_bootmap[BOOTMAP_ST_POOL].pmbm_size = st_pool_size;
+
+	machine_bootmap[BOOTMAP_STIO].pmbm_paddr = STIO_PHYS;
+	if (machineid & ATARI_MILAN)
+		machine_bootmap[BOOTMAP_STIO].pmbm_flags |= PMBM_F_U0;
+
+	if (machineid & ATARI_HADES) {
+		for (i = 0; i < NBOOTMAP_HADESPCI; i++)
+			machine_bootmap[next++] = hades_pci_config[i];
+	}
+
+	if (machineid & (ATARI_HADES | ATARI_MILAN)) {
+		for (i = 0; i < NBOOTMAP_COMMONPCI; i++)
+			machine_bootmap[next++] = pci_spaces[i];
+	}
+
+	machine_bootmap[next].pmbm_vaddr = (vaddr_t)-1;
+}
+
+static void __attribute__((no_instrument_function))
+atari_memory_init(void)
+{
+	int i;
+	extern paddr_t avail_start, avail_end, msgbufpa;
+
+	/*
+	 * Announce page-size to the VM-system
+	 */
+	uvmexp.pagesize = PAGE_SIZE;
+	uvm_md_init();
+
+	/*
+	 * Setup physical address ranges
+	 */
+	for (i = 0; i < NMEM_SEGS && usable_segs[i].start; i++)
+		continue;
+	/* XXX: allow for msgbuf */
+	usable_segs[i - 1].end -= m68k_round_page(MSGBUFSIZE);
+	msgbufpa = usable_segs[i - 1].end;
+
+	/*
+	 * Count physical memory
+	 */
+	extern vsize_t mem_size;
+	mem_size = 0;
+	for (i = 0; i < NMEM_SEGS; i++) {
+		if (boot_segs[i].start == boot_segs[i].end)
+			break;
+		mem_size += boot_segs[i].end - boot_segs[i].start;
+	}
+
+	/*
+	 * Announce available memory to the VM-system
+	 */
+	for (i = 0; i < NMEM_SEGS && usable_segs[i].start; i++)
+		uvm_page_physload(atop(usable_segs[i].start),
+				atop(usable_segs[i].end),
+				atop(usable_segs[i].start),
+				atop(usable_segs[i].end),
+				usable_segs[i].free_list);
+
+	avail_start = usable_segs[0].start;
+	avail_end   = usable_segs[i - 1].end;
+}
+#endif	/* __HAVE_NEW_PMAP_68K */
 
 /*
  * this is the C-level entry function, it's called from locore.s.
@@ -286,6 +460,9 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	 * If we have enough fast-memory to put the kernel in and the
 	 * RELOC_KERNEL option is set, do it!
 	 */
+#ifdef __HAVE_NEW_PMAP_68K	/* RELOC on NEW_PMAP is not yet implemented */
+	KASSERT(reloc_kernel == 0);
+#endif
 	if ((reloc_kernel != 0) && (ttphysize >= end_loaded))
 		kbase = ttphystart;
 	else
@@ -302,7 +479,16 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	 */
 	initcpu();
 
+#ifdef __HAVE_NEW_PMAP_68K
+	atari_bootmap_init();
+#endif
 	pstart = pmap_bootstrap1(end_loaded, kbase);
+#ifdef __HAVE_NEW_PMAP_68K
+	if (machineid & ATARI_HADES)
+		pci_conf_addr = pci_conf_pages[0];
+	if (machineid & (ATARI_HADES | ATARI_MILAN))
+		pci_mem_uncached = pci_mem_addr;
+#endif
 
 	lowram  = 0 >> PGSHIFT; /* XXX */
 
@@ -358,7 +544,17 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	/*
 	 * get the pmap module in sync with reality.
 	 */
+#ifndef __HAVE_NEW_PMAP_68K
 	pmap_bootstrap();
+#else
+	/* Count physical memory and announce to the VM-system */
+	atari_memory_init();
+
+	/* Initialize bootstrap device mappings */
+	bootm_init(bootm_va, 0, BOOTM_VA_POOL);
+
+	reserve_dumppages(dump_va);
+#endif
 
 #if defined(M68030)
 	/*
@@ -369,7 +565,9 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	protorp[1] = Sysseg_pa;
 #endif
 
+#ifndef __HAVE_NEW_PMAP_68K
 	cpu_init_kcorehdr(kbase, Sysseg_pa);
+#endif
 
 	/*
 	 * copy over the kernel (and all now initialized variables)

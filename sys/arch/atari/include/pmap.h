@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.h,v 1.45 2026/11/08 08:39:10 tsutsui Exp $	*/
+/*	$NetBSD: pmap.h,v 1.46 2026/12/22 16:56:27 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1991 Regents of the University of California.
@@ -76,9 +76,14 @@
 #ifndef	_MACHINE_PMAP_H_
 #define	_MACHINE_PMAP_H_
 
+#ifdef __HAVE_NEW_PMAP_68K
+#include <m68k/pmap_68k.h>
+extern paddr_t Sysseg_pa;
+#else
 #define	VM_KERNEL_PT_PAGES	((vsize_t)4)
 
 #include <m68k/pmap_motorola.h>
+#endif
 
 /*
  * Description of the memory segments. Build in atari_init/start_c().
@@ -105,8 +110,10 @@ struct memseg {
 extern struct memseg	boot_segs[NMEM_SEGS];
 extern struct memseg	usable_segs[NMEM_SEGS];
 
+#ifndef __HAVE_NEW_PMAP_68K
 void	pmap_bootstrap(void);
 paddr_t pmap_bootstrap1(paddr_t, paddr_t);
+#endif
 
 #endif	/* _KERNEL */
 

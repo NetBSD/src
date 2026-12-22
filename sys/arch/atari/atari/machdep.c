@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.212 2026/12/22 16:46:11 tsutsui Exp $	*/
+/*	$NetBSD: machdep.c,v 1.213 2026/12/22 16:56:27 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.212 2026/12/22 16:46:11 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.213 2026/12/22 16:56:27 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -96,7 +96,11 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.212 2026/12/22 16:46:11 tsutsui Exp $"
 
 #define	DEV_NVRAM	11	/* Nvram minor-number */
 
+#ifndef __HAVE_NEW_PMAP_68K
 void cpu_init_kcorehdr(paddr_t, paddr_t);
+#else
+static void cpu_init_kcorehdr(void);
+#endif
 static int cpu_dumpsize(void);
 static int cpu_dump(int (*)(dev_t, daddr_t, void *, size_t), daddr_t *);
 
@@ -110,11 +114,6 @@ void	nmihandler(void);
 extern  int   freebufspace;
 extern	u_int lowram;
 
-struct pmap_bootmap machine_bootmap[] = {
-	/* XXX */
-	{ .pmbm_vaddr = -1 },
-};
-
 /*
  * Console initialization: called early on from main,
  * before vm init or startup.  Do enough configuration
@@ -126,9 +125,7 @@ consinit(void)
 	int i;
 
 	/*
-	 * Initialize error message buffer. pmap_bootstrap() has
-	 * positioned this at the end of kernel memory segment - map
-	 * and initialize it now.
+	 * Initialize the error message buffer reserved during bootstrap.
 	 */
 	extern paddr_t msgbufpa;
 	for (i = 0; i < btoc(MSGBUFSIZE); i++)
@@ -660,18 +657,39 @@ cpu_dump(int (*dump)(dev_t, daddr_t, void *, size_t), daddr_t *p_blkno)
 	/*
 	 * Add the md header
 	 */
+#ifdef __HAVE_NEW_PMAP_68K
+	cpu_init_kcorehdr();
+#endif
 	*chdr_p = cpu_kcore_hdr;
 	error = dump(dumpdev, *p_blkno, (void *)buf, sizeof(buf));
 	*p_blkno += btodb(sizeof(buf));
 	return (error);
 }
 
+#ifdef __HAVE_NEW_PMAP_68K
+#if (GEN68K_NPHYS_RAM_SEGS < NMEM_SEGS)
+#error "Configuration error: GEN68K_NPHYS_RAM_SEGS < NMEM_SEGS"
+#endif
+#else
 #if (M68K_NPHYS_RAM_SEGS < NMEM_SEGS)
 #error "Configuration error: M68K_NPHYS_RAM_SEGS < NMEM_SEGS"
+#endif
 #endif
 /*
  * Initialize the cpu_kcore_header.
  */
+#ifdef __HAVE_NEW_PMAP_68K
+static void
+cpu_init_kcorehdr(void)
+{
+	phys_ram_seg_t *segs = pmap_init_kcore_hdr(&cpu_kcore_hdr);
+
+	for (u_int i = 0; i < NMEM_SEGS; i++) {
+		segs[i].start = boot_segs[i].start;
+		segs[i].size = boot_segs[i].end - boot_segs[i].start;
+	}
+}
+#else
 void __attribute__((no_instrument_function))
 cpu_init_kcorehdr(paddr_t kbase, paddr_t sysseg_pa)
 {
@@ -730,3 +748,4 @@ cpu_init_kcorehdr(paddr_t kbase, paddr_t sysseg_pa)
 		    boot_segs[i].start;
 	}
 }
+#endif
