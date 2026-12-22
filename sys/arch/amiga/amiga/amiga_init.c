@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.149 2026/12/20 01:40:14 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.150 2026/12/22 13:28:13 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.149 2026/12/20 01:40:14 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.150 2026/12/22 13:28:13 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -111,6 +111,8 @@ vaddr_t chipmem_end;
 vaddr_t z2mem_start;		/* XXX */
 static vaddr_t z2mem_end;		/* XXX */
 int use_z2_mem = 1;			/* XXX */
+
+vaddr_t gayle_pcmcia_vaddr;
 
 u_long boot_fphystart, boot_fphysize, boot_cphysize;
 static u_int start_c_fphystart;
@@ -417,7 +419,10 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 #endif
 	ptextra = NCHIPMEMPG + NCIAPG + NZTWOROMPG +
 	    RELOC(ztwomem_npgs, u_int) +
-	    btoc(RELOC(zbus_avail, u_int)) + NPCMCIAPG;
+	    btoc(RELOC(zbus_avail, u_int));
+	if ((id >> 16) == 1200 || (id >> 16) == 600) {
+		ptextra += NPCMCIAPG;
+	}
 
 	ptsize = (RELOC(Sysptsize, u_int) +
 	    howmany(ptextra, NPTEPG)) << PGSHIFT;
@@ -689,6 +694,15 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		RELOC(cia_vaddr, vaddr_t) += PAGE_SIZE/2;
 		RELOC(custom_vaddr, vaddr_t)  =
 		    RELOC(ztworom_vaddr, vaddr_t) - ZTWOROMBASE + CUSTOMBASE;
+	}
+	if ((id >> 16) == 1200 || (id >> 16) == 600) {
+		RELOC(gayle_pcmcia_vaddr, vaddr_t) = vstart;
+		pg_proto = GAYLE_PCMCIA_START | PG_RW | PG_CI | PG_V;
+		while (pg_proto < GAYLE_PCMCIA_END) {
+			*pg++     = pg_proto;
+			pg_proto += PAGE_SIZE;
+			vstart   += PAGE_SIZE;
+		}
 	}
 
 	/*

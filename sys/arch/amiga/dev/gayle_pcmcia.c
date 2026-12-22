@@ -1,9 +1,9 @@
-/*	$NetBSD: gayle_pcmcia.c,v 1.34 2021/08/07 16:18:41 thorpej Exp $ */
+/*	$NetBSD: gayle_pcmcia.c,v 1.35 2026/12/22 13:28:13 thorpej Exp $ */
 
 /* public domain */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: gayle_pcmcia.c,v 1.34 2021/08/07 16:18:41 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: gayle_pcmcia.c,v 1.35 2026/12/22 13:28:13 thorpej Exp $");
 
 /* PCMCIA front-end driver for A1200's and A600's. */
 
@@ -107,28 +107,13 @@ pccard_probe(device_t parent, cfdata_t cf, void *aux)
 static void
 pccard_attach(device_t parent, device_t self, void *aux)
 {
+	extern vaddr_t gayle_pcmcia_vaddr;
 	struct pccard_softc *sc = device_private(self);
 	struct pcmciabus_attach_args paa;
-	vaddr_t pcmcia_base;
-	vaddr_t i;
 
 	printf("\n");
 
 	gayle_init();
-
-	pcmcia_base = uvm_km_alloc(kernel_map,
-				   GAYLE_PCMCIA_END - GAYLE_PCMCIA_START,
-				   0, UVM_KMF_VAONLY | UVM_KMF_NOWAIT);
-	if (pcmcia_base == 0) {
-		printf("attach failed (no virtual memory)\n");
-		return;
-	}
-
-	for (i = GAYLE_PCMCIA_START; i < GAYLE_PCMCIA_END; i += PAGE_SIZE)
-		pmap_enter(vm_map_pmap(kernel_map),
-		    i - GAYLE_PCMCIA_START + pcmcia_base, i,
-		    VM_PROT_READ | VM_PROT_WRITE, true);
-	pmap_update(vm_map_pmap(kernel_map));
 
 	/* override the one-byte access methods for I/O space */
 	pcmio_bs_methods = amiga_bus_stride_1swap;
@@ -141,14 +126,14 @@ pccard_attach(device_t parent, device_t self, void *aux)
 	pcmio_bs_methods.bssr1 = pcmio_bssr1;
 	pcmio_bs_methods.bscr1 = pcmio_bscr1;
 
-	reset_card_reg = (u_int8_t *) pcmcia_base +
+	reset_card_reg = (u_int8_t *) gayle_pcmcia_vaddr +
 	    (GAYLE_PCMCIA_RESET - GAYLE_PCMCIA_START);
 
-	sc->io_space.base = (bus_addr_t) pcmcia_base +
+	sc->io_space.base = (bus_addr_t) gayle_pcmcia_vaddr +
 	    (GAYLE_PCMCIA_IO_START - GAYLE_PCMCIA_START);
 	sc->io_space.absm = &pcmio_bs_methods;
 
-	sc->attr_space.base = (bus_addr_t) pcmcia_base +
+	sc->attr_space.base = (bus_addr_t) gayle_pcmcia_vaddr +
 	    (GAYLE_PCMCIA_ATTR_START - GAYLE_PCMCIA_START);
 	sc->attr_space.absm = &amiga_bus_stride_1;
 
@@ -157,7 +142,7 @@ pccard_attach(device_t parent, device_t self, void *aux)
 	 * For now, we just do as if the 4M were RAM and make common memory
 	 * point to attribute memory, which is OK for some I/O cards.
 	 */
-	sc->mem_space.base = (bus_addr_t) pcmcia_base;
+	sc->mem_space.base = (bus_addr_t) gayle_pcmcia_vaddr;
 	sc->mem_space.absm = &amiga_bus_stride_1;
 
 	sc->devs[0].sc = sc;
@@ -177,11 +162,6 @@ pccard_attach(device_t parent, device_t self, void *aux)
 	    CFARGS_NONE);
 	if (sc->devs[0].card == NULL) {
 		printf("attach failed, config_found() returned NULL\n");
-		pmap_remove(kernel_map->pmap, pcmcia_base,
-		    pcmcia_base + (GAYLE_PCMCIA_END - GAYLE_PCMCIA_START));
-		pmap_update(kernel_map->pmap);
-		uvm_deallocate(kernel_map, pcmcia_base,
-			GAYLE_PCMCIA_END - GAYLE_PCMCIA_START);
 		return;
 	}
 
