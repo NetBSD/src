@@ -1,4 +1,4 @@
-/* $NetBSD: cgdconfig.c,v 1.65 2026/12/22 07:14:45 riastradh Exp $ */
+/* $NetBSD: cgdconfig.c,v 1.66 2026/12/22 07:44:17 riastradh Exp $ */
 
 /*-
  * Copyright (c) 2002, 2003 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #ifndef lint
 __COPYRIGHT("@(#) Copyright (c) 2002, 2003\
  The NetBSD Foundation, Inc.  All rights reserved.");
-__RCSID("$NetBSD: cgdconfig.c,v 1.65 2026/12/22 07:14:45 riastradh Exp $");
+__RCSID("$NetBSD: cgdconfig.c,v 1.66 2026/12/22 07:44:17 riastradh Exp $");
 #endif
 
 #ifdef HAVE_ARGON2
@@ -68,6 +68,7 @@ __RCSID("$NetBSD: cgdconfig.c,v 1.65 2026/12/22 07:14:45 riastradh Exp $");
 #include <sys/statvfs.h>
 #include <sys/bitops.h>
 #include <sys/queue.h>
+#include <sys/wait.h>
 
 #include <dev/cgdvar.h>
 
@@ -684,8 +685,15 @@ getkey_shell_cmd(const char *target, struct keygen *kg, size_t keylen)
 		errx(1, "command output too short");
 	if ((status = pclose(f)) == -1)
 		err(1, "pclose");
-	if (status != 0)
-		errx(1, "command failed with status %d", status);
+	if (WIFSIGNALED(status)) {
+		const int sig = WTERMSIG(status);
+		errx(1, "command terminated on signal %d (%s)", sig,
+		    strsignal(sig));
+	}
+	if (!WIFEXITED(status))
+		errx(1, "command terminated mysteriously: 0x%x", status);
+	if (WEXITSTATUS(status) != 0)
+		errx(1, "command failed with status %d", WEXITSTATUS(status));
 
 	return ret;
 }
