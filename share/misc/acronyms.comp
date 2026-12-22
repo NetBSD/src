@@ -1,4 +1,4 @@
-$NetBSD: acronyms.comp,v 1.429 2026/09/08 13:13:43 jschauma Exp $
+$NetBSD: acronyms.comp,v 1.430 2026/12/22 18:25:07 jschauma Exp $
 3WHS	three-way handshake
 8VSB	8-state vestigial side band modulation
 AA	anti-aliasing
@@ -1862,6 +1862,7 @@ UMA	upper memory area
 UMB	upper memory block
 UML	unified modeling language
 UMPC	ultra-mobile PC
+UOV	unbalanced oil and vinegar (digital signature scheme)
 UPNP	universal plug and play
 UPS	uninterruptible power supply
 URI	uniform resource identifier
