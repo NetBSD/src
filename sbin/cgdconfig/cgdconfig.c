@@ -1,4 +1,4 @@
-/* $NetBSD: cgdconfig.c,v 1.64 2026/03/17 17:24:47 christos Exp $ */
+/* $NetBSD: cgdconfig.c,v 1.65 2026/12/22 07:14:45 riastradh Exp $ */
 
 /*-
  * Copyright (c) 2002, 2003 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #ifndef lint
 __COPYRIGHT("@(#) Copyright (c) 2002, 2003\
  The NetBSD Foundation, Inc.  All rights reserved.");
-__RCSID("$NetBSD: cgdconfig.c,v 1.64 2026/03/17 17:24:47 christos Exp $");
+__RCSID("$NetBSD: cgdconfig.c,v 1.65 2026/12/22 07:14:45 riastradh Exp $");
 #endif
 
 #ifdef HAVE_ARGON2
@@ -679,11 +679,13 @@ getkey_shell_cmd(const char *target, struct keygen *kg, size_t keylen)
 	int	status;
 
 	if ((f = popen(string_tocharstar(kg->kg_cmd), "r")) == NULL)
-		errx(1, "command failed");
+		err(1, "command failed");
 	if ((ret = bits_fget(f, keylen)) == NULL)
 		errx(1, "command output too short");
-	if ((status = pclose(f)) != 0)
-		err(1, "command failed with status %d", status);
+	if ((status = pclose(f)) == -1)
+		err(1, "pclose");
+	if (status != 0)
+		errx(1, "command failed with status %d", status);
 
 	return ret;
 }
