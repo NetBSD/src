@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.52 2026/12/21 22:49:45 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.53 2026/12/22 11:01:41 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1012,7 +1012,7 @@ bwfm_key_set(struct ieee80211com *ic, const struct ieee80211_key *wk,
 
 	t->t_sc = sc;
 	t->t_cmd = BWFM_TASK_KEY_SET;
-	t->t_key.key = wk;
+	t->t_key.key = *wk;
 	memcpy(t->t_key.mac, mac, sizeof(t->t_key.mac));
 	workqueue_enqueue(sc->sc_taskq, (struct work *)t, NULL);
 	return 1;
@@ -1021,7 +1021,7 @@ bwfm_key_set(struct ieee80211com *ic, const struct ieee80211_key *wk,
 static void
 bwfm_key_set_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 {
-	const struct ieee80211_key *wk = ck->key;
+	const struct ieee80211_key *wk = &ck->key;
 	const uint8_t *mac = ck->mac;
 	struct bwfm_wsec_key wsec_key;
 	uint32_t wsec_enable, wsec;
@@ -1063,7 +1063,7 @@ bwfm_key_set_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 		else if (wk->wk_keylen == 13)
 			wsec_key.algo = htole32(BWFM_CRYPTO_ALGO_WEP128);
 		else
-			return;
+			goto done;
 		wsec_enable = BWFM_WSEC_WEP;
 		break;
 	case IEEE80211_CIPHER_TKIP:
@@ -1077,17 +1077,21 @@ bwfm_key_set_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 	default:
 		printf("%s: %s: cipher %s not supported\n", DEVNAME(sc),
 		    __func__, wk->wk_cipher->ic_name);
-		return;
+		goto done;
 	}
 
 	if (bwfm_fwvar_var_set_data(sc, "wsec_key", &wsec_key, sizeof(wsec_key)))
-		return;
+		goto done;
 
 	bwfm_fwvar_var_set_int(sc, "wpa_auth", BWFM_WPA_AUTH_WPA2_PSK);
 
 	bwfm_fwvar_var_get_int(sc, "wsec", &wsec);
 	wsec |= wsec_enable;
 	bwfm_fwvar_var_set_int(sc, "wsec", wsec);
+
+done:
+	explicit_memset(&wsec_key, 0, sizeof(wsec_key));
+	explicit_memset(ck, 0, sizeof(*ck));
 }
 
 int
@@ -1104,7 +1108,7 @@ bwfm_key_delete(struct ieee80211com *ic, const struct ieee80211_key *wk)
 
 	t->t_sc = sc;
 	t->t_cmd = BWFM_TASK_KEY_DELETE;
-	t->t_key.key = wk;
+	t->t_key.key = *wk;
 	memset(t->t_key.mac, 0, sizeof(t->t_key.mac));
 	workqueue_enqueue(sc->sc_taskq, (struct work *)t, NULL);
 
@@ -1114,7 +1118,7 @@ bwfm_key_delete(struct ieee80211com *ic, const struct ieee80211_key *wk)
 static void
 bwfm_key_delete_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 {
-	const struct ieee80211_key *wk = ck->key;
+	const struct ieee80211_key *wk = &ck->key;
 	struct bwfm_wsec_key wsec_key;
 
 	memset(&wsec_key, 0, sizeof(wsec_key));
@@ -1122,7 +1126,11 @@ bwfm_key_delete_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 	wsec_key.flags = htole32(BWFM_WSEC_PRIMARY_KEY);
 
 	if (bwfm_fwvar_var_set_data(sc, "wsec_key", &wsec_key, sizeof(wsec_key)))
-		return;
+		goto done;
+
+done:
+	/* wsec_key does not contain any secrets */
+	explicit_memset(ck, 0, sizeof(*ck));
 }
 
 int
