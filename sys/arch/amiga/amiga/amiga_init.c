@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.150 2026/12/22 13:28:13 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.151 2026/12/22 18:39:47 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.150 2026/12/22 13:28:13 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.151 2026/12/22 18:39:47 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -70,7 +70,8 @@ __KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.150 2026/12/22 13:28:13 thorpej Exp
 #include <amiga/dev/zbusvar.h>
 #include <amiga/dev/z3rambdvar.h>
 
-#define RELOC(v, t)	*((t*)((u_int)&(v) + loadbase))
+#define	RELOC_ADDR(v, t) ((t*)((u_int)&(v) + loadbase))
+#define RELOC(v, t)	*RELOC_ADDR(v, t)
 
 extern u_int	lowram;
 extern u_int	Umap;
@@ -133,8 +134,95 @@ void rollcolor(int);
 extern void etext(void);
 void *start_c_finish(void);
 
+//#define TABLE_DRIVEN_MAPPING
+
+#ifdef TABLE_DRIVEN_MAPPING
+#define	PMBM_I_ZTWOMEM		0
+#define	PMBM_I_ZBUS		1
+#define	PMBM_I_CHIPMEM		2
+#define	PMBM_I_CIA		3
+#define	PMBM_I_ZTWOROM		4
+#define	PMBM_I_PCMCIA		5
+#define	PMBM_I_DRACO_STARTZAP	PMBM_I_CHIPMEM
+#define	PMBM_I_DRACO_START	6
+#define	PMBM_I_DRCC		7
+#define	PMBM_I_DRSCSI		8
+#endif /* TABLE_DRIVEN_MAPPING */
+
 struct pmap_bootmap machine_bootmap[] = {
-	/* XXX */
+#ifdef TABLE_DRIVEN_MAPPING
+[PMBM_I_ZTWOMEM] = {
+	  .pmbm_vaddr_ptr = &ztwomem_vaddr,
+	  .pmbm_paddr     = 0,		/* filled in later */
+	  .pmbm_size      = 0,		/*     (ditto)     */
+	  .pmbm_flags     = 0,
+	},
+
+[PMBM_I_ZBUS] = {
+	  .pmbm_vaddr_ptr = &zbus_vaddr,
+	  .pmbm_size      = 0,		/* filled in later */
+	  .pmbm_flags     = PMBM_F_VAONLY,
+	},
+
+	/*
+	 * The ones up to DRACO_START are zapped if we're
+	 * on a DraCo.
+	 */
+[PMBM_I_CHIPMEM] = {
+	  .pmbm_vaddr_ptr = &chipmem_vaddr,
+	  .pmbm_paddr     = CHIPMEMBASE,
+	  .pmbm_size      = (CHIPMEMTOP - CHIPMEMBASE),
+	  .pmbm_flags     = PMBM_F_CI,		/* CI needed here?? */
+	},
+
+[PMBM_I_CIA] = {
+	  .pmbm_vaddr_ptr = &cia_vaddr,
+	  .pmbm_paddr     = CIABASE,
+	  .pmbm_size      = (CIATOP - CIABASE),
+	  .pmbm_flags     = PMBM_F_CI,
+	},
+
+[PMBM_I_ZTWOROM] = {
+	  .pmbm_vaddr_ptr = &ztworom_vaddr,
+	  .pmbm_paddr     = ZTWOROMBASE,
+	  .pmbm_size      = (ZTWOROMTOP - ZTWOROMBASE),
+	  .pmbm_flags     = PMBM_F_CI,
+	},
+
+	/* This entry zapped if not A1200 / A600. */
+[PMBM_I_PCMCIA] = {
+	  .pmbm_vaddr_ptr = &gayle_pcmcia_vaddr,
+	  .pmbm_paddr     = GAYLE_PCMCIA_START,
+	  .pmbm_size      = (GAYLE_PCMCIA_END - GAYLE_PCMCIA_START),
+	  .pmbm_flags     = PMBM_F_CI,
+	},
+
+#ifdef DRACO
+	/*
+	 * Early list termination.  If the machine is a DraCo,
+	 * we'll come back and set pmbm_vaddr to 0 so that it
+	 * can skip past the entry and then process the DraCo
+	 * specific bits.
+	 */
+[PMBM_I_DRACO_START] = {
+	  .pmbm_vaddr = -1,
+	},
+
+[PMBM_I_DRCC] = {
+	  .pmbm_vaddr_ptr = &drcc_vaddr,
+	  .pmbm_paddr     = DRCCBASE,
+	  .pmbm_size      = (DRZ2BASE - DRCCBASE),
+	  .pmbm_flags     = PMBM_F_CI,
+	},
+
+[PMBM_I_DRSCSI] = {
+	  .pmbm_vaddr_ptr = &drscsi_vaddr,
+	  .pmbm_paddr     = DRSCSIBASE,
+	  .pmbm_size      = PAGE_SIZE,
+	},
+#endif /* DRACO */
+#endif /* TABLE_DRIVEN_MAPPING */
+
 	{ .pmbm_vaddr = -1 },
 };
 
@@ -360,6 +448,57 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		RELOC(zbus_avail, u_int) += m68k_round_page(cd->size);
 	}
 
+#ifdef TABLE_DRIVEN_MAPPING
+	/*
+	 * Now that we know sizes of the Z2MEM bounce buffer area and
+	 * the Zbus I/O area, fill in the entries in machine_bootmap[].
+	 */
+	struct pmap_bootmap *pmbm_base;
+
+	pmbm_base = RELOC_ADDR(machine_bootmap[0], struct pmap_bootmap);
+	if (RELOC(z2mem_end, paddr_t)) {
+		pmbm_base[PMBM_I_ZTWOMEM].pmbm_paddr =
+		    RELOC(z2mem_start, paddr_t);
+		pmbm_base[PMBM_I_ZTWOMEM].pmbm_size =
+		    RELOC(z2mem_end, paddr_t) -
+		    RELOC(z2mem_start, paddr_t);
+	}
+	if (RELOC(zbus_avail, u_int)) {
+		pmbm_base[PMBM_I_ZBUS].pmbm_size = RELOC(zbus_avail, u_int);
+	}
+#ifdef DRACO
+	if ((id >> 24) == 0x7D) {
+		/*
+		 * Zap the entries that don't apply to DraCo.
+		 */
+		for (i = PMBM_I_DRACO_STARTZAP; i < PMBM_I_DRACO_START; i++) {
+			pmbm_base[i].pmbm_size = 0;
+		}
+		/*
+		 * Now clear the early-list termination so that the
+		 * DraCo entries will be found.  The size of this
+		 * enty is 0, so it will be skipped.
+		 */
+		pmbm_base[PMBM_I_DRACO_START].pmbm_vaddr = 0;
+	}
+#endif /* DRACO */
+	if ((id >> 16) != 1200 && (id >> 16) != 600) {
+		pmbm_base[PMBM_I_PCMCIA].pmbm_size = 0;
+	}
+
+	/*
+	 * Now count up the number of PTEs that are needed for all of
+	 * these static mappings so it can be factored into the initial
+	 * kernel PT size.
+	 */
+	for (i = 0, ptextra = 0; pmbm_base[i].pmbm_vaddr != -1; i++) {
+		if (pmbm_base[i].pmbm_size == 0) {
+			continue;
+		}
+		ptextra += m68k_btop(pmbm_base[i].pmbm_size);
+	}
+#endif /* TABLE_DRIVEN_MAPPING */
+
 	/*
 	 * assume KVA_MIN == 0.  We subtract the kernel code (and
 	 * the configdev's and memlists) from the virtual and
@@ -410,6 +549,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * allocate initial page table pages
 	 */
 	ptpa = pstart;
+#ifndef TABLE_DRIVEN_MAPPING
 #ifdef DRACO
 	if ((id>>24)==0x7D) {
 		ptextra = NDRCCPG
@@ -423,6 +563,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	if ((id >> 16) == 1200 || (id >> 16) == 600) {
 		ptextra += NPCMCIAPG;
 	}
+#endif /* ! TABLE_DRIVEN_MAPPING */
 
 	ptsize = (RELOC(Sysptsize, u_int) +
 	    howmany(ptextra, NPTEPG)) << PGSHIFT;
