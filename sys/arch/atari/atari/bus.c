@@ -1,4 +1,4 @@
-/*	$NetBSD: bus.c,v 1.71 2025/11/29 19:34:20 thorpej Exp $	*/
+/*	$NetBSD: bus.c,v 1.72 2026/12/22 16:43:06 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1998 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #include "opt_m68k_arch.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: bus.c,v 1.71 2025/11/29 19:34:20 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: bus.c,v 1.72 2026/12/22 16:43:06 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -232,9 +232,10 @@ bus_space_map(bus_space_tag_t t, bus_addr_t bpa, bus_size_t size, int flags,
 int
 bus_space_alloc(bus_space_tag_t t, bus_addr_t rstart, bus_addr_t rend,
     bus_size_t size, bus_size_t alignment, bus_size_t boundary, int flags,
-    bus_addr_t *bpap, bus_space_handle_t *bshp)
+    bus_addr_t *baddrp, bus_space_handle_t *bshp)
 {
 	vmem_addr_t bpa;
+	bus_addr_t baddr;
 	int error;
 
 	/*
@@ -253,13 +254,16 @@ bus_space_alloc(bus_space_tag_t t, bus_addr_t rstart, bus_addr_t rend,
 
 	/*
 	 * Map the bus physical address to a kernel virtual address.
+	 * Note the vmem arena returns a physical address, and the mapper
+	 * and caller use bus_addr_t that are relative from the bus space tag.
 	 */
-	error = bus_mem_add_mapping(t, bpa, size, flags, bshp);
+	baddr = bpa - t->base;
+	error = bus_mem_add_mapping(t, baddr, size, flags, bshp);
 	if (error != 0) {
 		vmem_xfree(iomem_arena, bpa, size);
 	}
 
-	*bpap = bpa;
+	*baddrp = baddr;
 
 	return error;
 }
