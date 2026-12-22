@@ -1,4 +1,4 @@
-# $NetBSD: varmod-scope.mk,v 1.1 2026/12/20 16:22:54 sjg Exp $
+# $NetBSD: varmod-scope.mk,v 1.2 2026/12/22 06:05:20 sjg Exp $
 #
 # Tests for :scope=
 #
@@ -10,7 +10,7 @@ all: one two
 
 one two:
 	@echo $@: src=${>:scope=$@}
-	@echo -e "\tall src = ${.ALLSRC:scope=all}"
+	@echo "> all src = ${.ALLSRC:scope=all}"
 
 all: five
 two: one
@@ -22,8 +22,8 @@ VAR = this is global scope
 five: three
 five: VAR = this is target local scope
 	@echo $@:
-	@echo -e "\tlocal  VAR=${VAR}"
-	@echo -e "\tglobal VAR=${VAR:scope=global}"
+	@echo "> local  VAR=${VAR}"
+	@echo "> global VAR=${VAR:scope=global}"
 
 # expect+1: all src = one two five
 .info all src = ${.ALLSRC:scope=all}
