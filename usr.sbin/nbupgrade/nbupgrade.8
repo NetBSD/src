@@ -1,4 +1,4 @@
-.\"     $NetBSD: nbupgrade.8,v 1.1 2026/12/21 11:39:42 nia Exp $
+.\"     $NetBSD: nbupgrade.8,v 1.2 2026/12/22 14:16:17 nia Exp $
 .\"
 .\" Copyright (c) 2024, 2026 The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -63,13 +63,17 @@ branch.
 .Pp
 The following options are available:
 .Bl -tag -width indent
-.It Fl r Ar version
-Specify the target version for the upgrade.
+.It Fl c
+Clean up files after an upgrade.
+.Nm
+saves some temporary files on the system, and old kernel modules
+and system files may linger after a successful upgrade.
 .Pp
-This may be a version number (e.g. "11.3"), a stable branch name (e.g.
-"netbsd-11"), or "head" to target the unstable version.
-.Pp
-By default, the version number of the currently running kernel is used.
+This should be the last upgrade-related command you run, after checking
+the full output of
+.Xr uname 1 ,
+including the release version with
+.Li -r .
 .It Fl f
 Do not perform an upgrade, only fetch the files required to do so.
 .It Fl k
@@ -91,17 +95,13 @@ and
 .Xr postinstall 8
 checks.
 These require user input, so are not performed automatically.
-.It Fl c
-Clean up files after an upgrade.
-.Nm
-saves some temporary files on the system, and old kernel modules
-and system files may linger after a successful upgrade.
+.It Fl r Ar version
+Specify the target version for the upgrade.
 .Pp
-This should be the last upgrade-related command you run, after checking
-the full output of
-.Xr uname 1 ,
-including the release version with
-.Li -r .
+This may be a version number (e.g. "11.3"), a stable branch name (e.g.
+"netbsd-11"), or "head" to target the unstable version.
+.Pp
+By default, the version number of the currently running kernel is used.
 .It Fl s Ar set
 Install extra sets.
 Usually,
