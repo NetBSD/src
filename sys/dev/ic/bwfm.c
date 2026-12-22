@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.59 2026/12/22 17:44:00 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.60 2026/12/22 18:30:04 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -80,8 +80,6 @@ int	 bwfm_media_change(struct ifnet *);
 
 int	 bwfm_send_mgmt(struct ieee80211com *, struct ieee80211_node *,
 	     int, int);
-void	 bwfm_recv_mgmt(struct ieee80211com *, struct mbuf *,
-	     struct ieee80211_node *, int, int, uint32_t);
 int	 bwfm_key_set(struct ieee80211com *, const struct ieee80211_key *,
 	     const uint8_t[IEEE80211_ADDR_LEN]);
 int	 bwfm_key_delete(struct ieee80211com *, const struct ieee80211_key *);
@@ -599,7 +597,6 @@ bwfm_attach(struct bwfm_softc *sc)
 	ic->ic_newstate = bwfm_newstate;
 	ic->ic_newassoc = bwfm_newassoc;
 	ic->ic_send_mgmt = bwfm_send_mgmt;
-	ic->ic_recv_mgmt = bwfm_recv_mgmt;
 	ic->ic_crypto.cs_key_set = bwfm_key_set;
 	ic->ic_crypto.cs_key_delete = bwfm_key_delete;
 
@@ -992,12 +989,6 @@ bwfm_send_mgmt(struct ieee80211com *ic, struct ieee80211_node *ni,
     int type, int arg)
 {
 	return 0;
-}
-
-void
-bwfm_recv_mgmt(struct ieee80211com *ic, struct mbuf *m0,
-    struct ieee80211_node *ni, int subtype, int rssi, uint32_t rstamp)
-{
 }
 
 int
@@ -2659,105 +2650,71 @@ void
 bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 {
 	struct ieee80211com *ic = &sc->sc_ic;
-	struct ieee80211_frame wh;
-	struct ieee80211_scanparams scan;
-	uint8_t rates[sizeof(bss->rates) + 2];
-	uint8_t ssid[sizeof(bss->ssid) + 2];
-	uint8_t *frm, *sfrm, *efrm;
-	uint64_t tsf;
+	struct ieee80211_frame *wh;
+	struct ieee80211_node *ni;
+	struct ieee80211_channel *prevchan;
+	struct mbuf *m;
+	uint32_t pktlen, ieslen;
+	uint16_t iesoff;
+	int chanidx, s;
 
-	tsf = 0;
-	sfrm = ((uint8_t *)bss) + le16toh(bss->ie_offset);
-	efrm = sfrm + le32toh(bss->ie_length);
-
-	/* Fake a wireless header with the scan result's BSSID */
-	memset(&wh, 0, sizeof(wh));
-	IEEE80211_ADDR_COPY(wh.i_addr2, bss->bssid);
-	IEEE80211_ADDR_COPY(wh.i_addr3, bss->bssid);
-
-	if (efrm - sfrm < 12) {
-		ic->ic_stats.is_rx_elem_toosmall++;
+	iesoff = le16toh(bss->ie_offset);
+	ieslen = le32toh(bss->ie_length);
+	if (iesoff > len || ieslen > len - iesoff) {
+		ic->ic_stats.is_rx_elem_toobig++;
 		return;
 	}
 
-	rates[0] = 0;
-	rates[1] = le32toh(bss->nrates);
-	memcpy(&rates[2], bss->rates, sizeof(bss->rates));
-
-	ssid[0] = 0;
-	ssid[1] = bss->ssid_len;
-	memcpy(&ssid[2], bss->ssid, sizeof(bss->ssid));
-
-	/* Build scan result */
-	memset(&scan, 0, sizeof(scan));
-	scan.sp_tstamp  = (uint8_t *)&tsf;
-	scan.sp_bintval = le16toh(bss->beacon_period);
-	scan.sp_capinfo = le16toh(bss->capability);
-	scan.sp_bchan   = bwfm_spec2chan(sc, le16toh(bss->chanspec));
-	scan.sp_chan    = scan.sp_bchan;
-	scan.sp_rates   = rates;
-	scan.sp_ssid    = ssid;
-
-	for (frm = sfrm; frm < efrm; frm += frm[1] + 2) {
-		switch (frm[0]) {
-		case IEEE80211_ELEMID_SSID:
-			scan.sp_ssid = frm;
-			break;
-		case IEEE80211_ELEMID_RATES:
-			scan.sp_rates = frm;
-			break;
-		case IEEE80211_ELEMID_COUNTRY:
-			scan.sp_country = frm;
-			break;
-		case IEEE80211_ELEMID_FHPARMS:
-			if (ic->ic_phytype == IEEE80211_T_FH) {
-				if (frm + 6 >= efrm)
-					break;
-				scan.sp_fhdwell = le16dec(&frm[2]);
-				scan.sp_chan = IEEE80211_FH_CHAN(frm[4], frm[5]);
-				scan.sp_fhindex = frm[6];
-			}
-			break;
-		case IEEE80211_ELEMID_DSPARMS:
-			if (ic->ic_phytype != IEEE80211_T_FH) {
-				if (frm + 2 >= efrm)
-					break;
-				scan.sp_chan = frm[2];
-			}
-			break;
-		case IEEE80211_ELEMID_TIM:
-			scan.sp_tim = frm;
-			scan.sp_timoff = frm - sfrm;
-			break;
-		case IEEE80211_ELEMID_XRATES:
-			scan.sp_xrates = frm;
-			break;
-		case IEEE80211_ELEMID_ERP:
-			if (frm + 1 >= efrm)
-				break;
-			if (frm[1] != 1) {
-				ic->ic_stats.is_rx_elem_toobig++;
-				break;
-			}
-			scan.sp_erp = frm[2];
-			break;
-		case IEEE80211_ELEMID_RSN:
-			scan.sp_wpa = frm;
-			break;
-		case IEEE80211_ELEMID_VENDOR:
-			if (frm + 1 >= efrm)
-				break;
-			if (frm + frm[1] + 2 >= efrm)
-				break;
-			if (bwfm_iswpaoui(frm))
-				scan.sp_wpa = frm;
-			break;
-		}
-		if (frm + 1 >= efrm)
-			break;
+	/* Build a fake beacon frame to let net80211 do all the parsing. */
+	pktlen = sizeof(*wh) + ieslen + 12;
+	if (pktlen > MCLBYTES) {
+		ic->ic_stats.is_rx_elem_toobig++;
+		return;
 	}
 
-	if (ic->ic_flags & IEEE80211_F_SCAN)
-		ieee80211_add_scan(ic, &scan, &wh, IEEE80211_FC0_SUBTYPE_BEACON,
-		    bwfm_rssi2net80211(le16toh(bss->rssi)), 0);
+	m = bwfm_newbuf();
+	if (m == NULL) {
+		ic->ic_stats.is_rx_nobuf++;
+		return;
+	}
+
+	wh = mtod(m, struct ieee80211_frame *);
+	wh->i_fc[0] = IEEE80211_FC0_VERSION_0 | IEEE80211_FC0_TYPE_MGT |
+	    IEEE80211_FC0_SUBTYPE_BEACON;
+	wh->i_fc[1] = IEEE80211_FC1_DIR_NODS;
+	*(uint16_t *)wh->i_dur = 0;
+	IEEE80211_ADDR_COPY(wh->i_addr1, etherbroadcastaddr);
+	IEEE80211_ADDR_COPY(wh->i_addr2, bss->bssid);
+	IEEE80211_ADDR_COPY(wh->i_addr3, bss->bssid);
+	*(uint16_t *)wh->i_seq = 0;
+	memset(&wh[1], 0, 12);
+	((uint16_t *)(&wh[1]))[4] = bss->beacon_period;
+	((uint16_t *)(&wh[1]))[5] = bss->capability;
+	memcpy(((uint8_t *)&wh[1]) + 12, ((uint8_t *)bss) + iesoff, ieslen);
+
+	/* Finalize mbuf. */
+	m->m_pkthdr.len = m->m_len = pktlen;
+
+	/* Channel mask equals IEEE80211_CHAN_MAX */
+	chanidx = bwfm_spec2chan(sc, le32toh(bss->chanspec));
+	if (chanidx > IEEE80211_CHAN_MAX) {
+		ic->ic_stats.is_rx_badchan++;
+		return;
+	}
+
+	s = splnet();
+	ni = ieee80211_find_rxnode(ic, (struct ieee80211_frame_min *)wh);
+	/*
+	 * Ugh. ieee80211_input assumes ic_curchan represents the channel
+	 * this beacon came from. It doesn't for us, and we can't pass
+	 * the channel as a parameter like in OpenBSD, so swap it and
+	 * hope for the best.
+	 */
+	prevchan = ic->ic_curchan;
+	ic->ic_curchan = &ic->ic_channels[chanidx];
+	ieee80211_input(ic, m, ni, bwfm_rssi2net80211(le16toh(bss->rssi)), 0);
+	ic->ic_curchan = prevchan;
+	/* Node is no longer needed. */
+	ieee80211_free_node(ni);
+	splx(s);
 }

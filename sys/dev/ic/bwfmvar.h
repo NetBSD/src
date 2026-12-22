@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.22 2026/12/22 12:21:32 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.23 2026/12/22 18:30:04 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -281,5 +281,26 @@ void	bwfm_firmware_close(struct bwfm_firmware_context *);
 void *	bwfm_firmware_data(struct bwfm_firmware_context *,
 	    unsigned int, size_t *);
 const char *bwfm_firmware_description(unsigned int);
+
+static inline struct mbuf *
+bwfm_newbuf(void)
+{
+	struct mbuf *m;
+
+	MGETHDR(m, M_DONTWAIT, MT_DATA);
+	if (m == NULL) {
+		return NULL;
+	}
+
+	MCLGET(m, M_DONTWAIT);
+	if ((m->m_flags & M_EXT) == 0) {
+		m_freem(m);
+		return NULL;
+	}
+
+	m->m_len = m->m_pkthdr.len = MCLBYTES;
+
+	return m;
+}
 
 #endif	/* _DEV_IC_BWFMVAR_H */
