@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.125 2026/12/21 14:53:28 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.126 2026/12/22 00:37:59 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -256,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.125 2026/12/21 14:53:28 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.126 2026/12/22 00:37:59 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -2577,6 +2577,7 @@ pmap_table_insert(pmap_t pmap, struct pmap_table *t1, unsigned int stidx,
 		 * to drop to zero, and we want things to blow up
 		 * loudly if it does!
 		 */
+		KASSERT(t1->pt_holdcnt > 1);
 		pmap_table_release(pmap, t1, NULL);
 		return t2;
 	}
@@ -2588,6 +2589,7 @@ pmap_table_insert(pmap_t pmap, struct pmap_table *t1, unsigned int stidx,
 	 */
 	t2 = pmap_table_alloc(pmap, segtab, nowait);
 	if (__predict_false(t2 == NULL)) {
+		KASSERT(t1->pt_holdcnt != 0);
 		pmap_table_release(pmap, t1, &pmap->pm_garbage);
 		return NULL;
 	}
@@ -2608,7 +2610,9 @@ pmap_table_insert(pmap_t pmap, struct pmap_table *t1, unsigned int stidx,
 		 * a retain count on it.
 		 */
 		pmap_table_retain(ret_t);
+		KASSERT(t2->pt_holdcnt != 0);
 		pmap_table_release(pmap, t2, &pmap->pm_garbage);
+		KASSERT(t1->pt_holdcnt > 1);
 		pmap_table_release(pmap, t1, NULL);
 		return ret_t;
 	}
@@ -2926,6 +2930,7 @@ pmap_pte_alloc(pmap_t pmap, vaddr_t va, struct pmap_table **out_pt, bool nowait)
 		/* Re-validate that we still need the segment table. */
 		if (__predict_false(pmap->pm_lev1map != NULL)) {
 			/* Raced and lost. */
+			KASSERT(st->pt_holdcnt != 0);
 			pmap_table_release(pmap, st, &pmap->pm_garbage);
 			st = pmap->pm_lev1map;
 			pmap_table_retain(st);
@@ -2946,6 +2951,7 @@ pmap_pte_alloc(pmap_t pmap, vaddr_t va, struct pmap_table **out_pt, bool nowait)
 		st = pmap_table_insert(pmap, st1, pmap_st1_index(va),
 		    pmap_st1_index(va), true/*segtab*/, nowait);
 		if (__predict_false(st == NULL)) {
+			KASSERT(st1->pt_holdcnt != 0);
 			pmap_table_release(pmap, st1, &pmap->pm_garbage);
 			return NULL;
 		}
@@ -3939,6 +3945,7 @@ pmap_enter(pmap_t pmap, vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 		error = ENOMEM;
 		goto out;
 	}
+	KASSERT(pt == NULL || pt->pt_holdcnt != 0);
 
 	/* Compute the new PTE. */
 	npte = pmap_make_pte(pa, prot, flags);
@@ -4044,6 +4051,7 @@ pmap_enter(pmap_t pmap, vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 		}
 		pmap_remove_mapping(pmap, va, ptep, pt, pg, 0,
 		    &pmap->pm_garbage);
+		KASSERT(pt == NULL || pt->pt_holdcnt != 0);
 		if (pg != NULL) {
 			PVH_UNLOCK(pg);
 		}
