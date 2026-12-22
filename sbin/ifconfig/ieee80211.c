@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.31 2021/08/13 20:47:55 andvar Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.32 2026/12/22 21:32:09 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.31 2021/08/13 20:47:55 andvar Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.32 2026/12/22 21:32:09 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -650,6 +650,45 @@ ieee80211_status(prop_dictionary_t env, prop_dictionary_t oenv)
 	else if (vflag)
 		printf(" -frag");
 
+	ireq.i_type = IEEE80211_IOC_AUTHMODE;
+	if (direct_ioctl(env, SIOCG80211, &ireq) == -1) {
+		printf("SIOCG80211(IEEE80211_IOC_AUTHMODE) failed: %s\n", strerror(errno));
+		goto skip_authmode;
+	}
+	printf(" authmode ");
+	switch (ireq.i_val) {
+	case IEEE80211_AUTH_NONE:
+		printf("NONE");
+		break;
+	case IEEE80211_AUTH_OPEN:
+		printf("OPEN");
+		break;
+	case IEEE80211_AUTH_SHARED:
+		printf("SHARED");
+		break;
+	case IEEE80211_AUTH_8021X:
+		printf("802.1x");
+		break;
+	case IEEE80211_AUTH_AUTO:
+		printf("AUTO");
+		break;
+	case IEEE80211_AUTH_WPA:
+		ireq.i_type = IEEE80211_IOC_WPA;
+		if (direct_ioctl(env, SIOCG80211, &ireq) == -1)
+			ireq.i_val = 1;
+		if (ireq.i_val == 2) {
+			printf("WPA2/802.11i");
+		} else if (ireq.i_val == 3) {
+			printf("WPA1+WPA2/802.11i");
+		} else {
+			printf("WPA");
+		}
+		break;
+	default:
+		printf("UNKNOWN (0x%x)", ireq.i_val);
+	}
+
+ skip_authmode:
 	memset(&nwkey, 0, sizeof(nwkey));
 	/* show nwkey only when WEP is enabled */
 	if (direct_ioctl(env, SIOCG80211NWKEY, &nwkey) == -1 ||
