@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.21 2026/12/22 11:28:26 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.22 2026/12/22 12:21:32 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -234,7 +234,7 @@ struct bwfm_softc {
 	int			(*sc_newstate)(struct ieee80211com *,
 				    enum ieee80211_state, int);
 
-	int			 sc_bcdc_reqid;
+	uint16_t		sc_bcdc_reqid;
 
 	union {
 		struct bwfm_bss_info bss_info;
