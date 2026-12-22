@@ -1,4 +1,4 @@
-/*	$NetBSD: xencons.c,v 1.54 2026/11/10 03:05:00 thorpej Exp $	*/
+/*	$NetBSD: xencons.c,v 1.55 2026/12/22 04:10:37 riastradh Exp $	*/
 
 /*
  * Copyright (c) 2006 Manuel Bouyer.
@@ -53,7 +53,7 @@
 
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: xencons.c,v 1.54 2026/11/10 03:05:00 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: xencons.c,v 1.55 2026/12/22 04:10:37 riastradh Exp $");
 
 #include "opt_xen.h"
 
@@ -200,11 +200,12 @@ xencons_attach(device_t parent, device_t self, void *aux)
 		xencons_console_device = sc;
 
 		xencons_resume(self, PMF_Q_NONE);
+		pmf_device_register(self, xencons_suspend, xencons_resume);
+	} else {
+		pmf_device_register(self, NULL, NULL);
 	}
-	sc->polling = 0;
 
-	if (!pmf_device_register(self, xencons_suspend, xencons_resume))
-		aprint_error_dev(self, "couldn't establish power handler\n");
+	sc->polling = 0;
 }
 
 static bool
