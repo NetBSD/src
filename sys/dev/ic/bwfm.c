@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.58 2026/12/22 13:51:45 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.59 2026/12/22 17:44:00 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2315,7 +2315,7 @@ bwfm_connect(struct bwfm_softc *sc)
 	bwfm_fwvar_var_set_int(sc, "auth", BWFM_AUTH_OPEN);
 	bwfm_fwvar_var_set_int(sc, "mfp", BWFM_MFP_NONE);
 
-	if (ni->ni_esslen && ni->ni_esslen < BWFM_MAX_SSID_LEN) {
+	if (ni->ni_esslen && ni->ni_esslen <= BWFM_MAX_SSID_LEN) {
 		size_t params_size = sizeof(*params);
 		uint16_t chan;
 
