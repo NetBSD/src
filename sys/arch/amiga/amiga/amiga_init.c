@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.152 2026/12/23 15:50:17 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.153 2026/12/23 16:18:05 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.152 2026/12/23 15:50:17 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.153 2026/12/23 16:18:05 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -1237,7 +1237,6 @@ void __attribute__((no_instrument_function))
 amiga_pmap_bootstrap(paddr_t firstaddr)
 {
 	vaddr_t va;
-	int i;
 	struct boot_memseg *sp, *esp;
 	paddr_t fromads, toads;
 
@@ -1263,7 +1262,6 @@ amiga_pmap_bootstrap(paddr_t firstaddr)
 
 	sp = memlist->m_seg;
 	esp = sp + memlist->m_nseg;
-	i = 1;
 	for (; noncontig_enable && sp < esp; sp++) {
 		if ((sp->ms_attrib & MEMF_FAST) == 0)
 			continue;		/* skip if not FastMem */
@@ -1303,7 +1301,6 @@ amiga_pmap_bootstrap(paddr_t firstaddr)
 		    atop(fromads), atop(toads), (fromads & 0xff000000) ?
 		    VM_FREELIST_DEFAULT : VM_FREELIST_ZORROII);
 		physmem += (toads - fromads) / PAGE_SIZE;
-		++i;
 		if (noncontig_enable == 1)
 			break;		/* Only two segments enabled */
 	}
