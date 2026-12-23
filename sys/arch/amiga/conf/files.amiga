@@ -1,4 +1,4 @@
-#	$NetBSD: files.amiga,v 1.201 2026/12/23 15:50:17 thorpej Exp $
+#	$NetBSD: files.amiga,v 1.202 2026/12/23 20:28:12 thorpej Exp $
 
 # maxpartitions must be first item in files.${ARCH}.newconf
 maxpartitions 16			# NOTE THAT AMIGA IS SPECIAL!
@@ -488,6 +488,7 @@ file	arch/amiga/amiga/machdep.c
 file	arch/amiga/amiga/cc.c
 file	dev/md_root.c			memory_disk_hooks
 file	arch/m68k/m68k/delay.s
+file	arch/m68k/m68k/dumpsys.c
 file	arch/m68k/m68k/bus_dma.c
 
 define	gayle

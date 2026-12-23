@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.154 2026/12/23 18:35:24 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.155 2026/12/23 20:28:12 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.154 2026/12/23 18:35:24 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.155 2026/12/23 20:28:12 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -937,6 +937,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		while (lp < le)
 			*fp++ = *lp++;
 	}
+	RELOC(kernel_reloc_offset, paddr_t) = fphystart;
 
 #ifdef DEBUG_KERNEL_START
 	if ((id>>24)==0x7D) {
@@ -1255,8 +1256,6 @@ mm_md_readwrite(dev_t dev, struct uio *uio)
  *	@(#)pmap.c	7.5 (Berkeley) 5/10/91
  */
 
-extern vaddr_t reserve_dumppages(vaddr_t);
-
 void	*CADDR1, *CADDR2;
 
 void __attribute__((no_instrument_function))
@@ -1279,5 +1278,5 @@ amiga_pmap_bootstrap(paddr_t firstaddr)
 
 	DCIS();
 
-	virtual_avail = reserve_dumppages(va);
+	virtual_avail = va;
 }
