@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.69 2026/12/23 22:14:29 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.70 2026/12/23 22:17:58 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -395,6 +395,10 @@ bwfm_get_txrate(struct bwfm_softc *sc)
 	struct ieee80211_node *ni = ic->ic_bss;
 	struct bwfm_sta_info sta;
 
+	if (ni == NULL) {
+		return 0;
+	}
+
 	memset(&sta, 0, sizeof(sta));
 	memcpy(&sta, ni->ni_macaddr, sizeof(ni->ni_macaddr));
 
@@ -416,6 +420,10 @@ bwfm_get_rxrate(struct bwfm_softc *sc)
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct ieee80211_node *ni = ic->ic_bss;
 	struct bwfm_sta_info sta;
+
+	if (ni == NULL) {
+		return 0;
+	}
 
 	memset(&sta, 0, sizeof(sta));
 	memcpy(&sta, ni->ni_macaddr, sizeof(ni->ni_macaddr));
