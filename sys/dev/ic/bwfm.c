@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.72 2026/12/23 22:32:48 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.73 2026/12/23 22:36:03 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -935,6 +935,7 @@ bwfm_stop(struct ifnet *ifp, int disable)
 	ifp->if_timer = 0;
 	ifp->if_flags &= ~(IFF_RUNNING | IFF_OACTIVE);
 
+	sc->sc_link_up = false;
 	ieee80211_new_state(ic, IEEE80211_S_INIT, -1);
 
 	memset(&join, 0, sizeof(join));
