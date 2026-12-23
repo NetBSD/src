@@ -1,4 +1,4 @@
-.\"	$NetBSD: wm.4,v 1.44 2024/05/01 11:22:06 andvar Exp $
+.\"	$NetBSD: wm.4,v 1.45 2026/12/23 00:24:30 gutteridge Exp $
 .\"
 .\" Copyright 2002, 2003 Wasabi Systems, Inc.
 .\" All rights reserved.
@@ -33,7 +33,7 @@
 .\" ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 .\" POSSIBILITY OF SUCH DAMAGE.
 .\"
-.Dd February 17, 2021
+.Dd December 23, 2026
 .Dt WM 4
 .Os
 .Sh NAME
@@ -167,7 +167,7 @@ in hardware.
 The
 .Nm
 driver supports these features of the chip.
-At least for some chips (e.g. I219) hardware TCP segmentation is slow,
+At least for some chips (e.g., I219) hardware TCP segmentation is slow,
 and slows down transmit performance when turned on.
 See
 .Xr ifconfig 8
@@ -176,7 +176,7 @@ for information on how to enable this feature.
 Many chips supported by the
 .Nm
 driver support jumbo frames, however several chips do not support
-jumbo frames, e.g. i82542, i82081H and 82567V.
+jumbo frames, e.g., i82542, i82081H, and 82567V.
 Jumbo frames can be configured via the interface MTU setting.
 Selecting an MTU larger than 1500 bytes with the
 .Xr ifconfig 8
@@ -189,7 +189,7 @@ which reduces the CPU time available to user processes when under
 heavy network load. The 
 .Em hw.wmX.txrx_workqueue
 .Xr sysctl 8
-alters this behavior so that packets are handled by a kernel thread, 
+alters this behavior so that packets are handled by a kernel thread,
 which executes at a lower priority. This gives user processes more
 opportunity to be executed, at the expense of network throughput.
 .Pp
@@ -244,8 +244,8 @@ the driver keep processing received packets until
 Polling mode increases latency a little, however it suppresses
 performance degradation at high load very well.
 .Pp
-If you want to disable polling mode (to use traditional interrupt
-driven mode), you should set
+If you want to disable polling mode (to use traditional interrupt-driven
+mode), you should set
 .Dv WM_RX_PROCESS_LIMIT_DEFAULT
 to zero and set
 .Dv WM_RX_INTR_PROCESS_LIMIT_DEFAULT
@@ -270,4 +270,4 @@ The
 driver was written by
 .An Jason R. Thorpe Aq Mt thorpej@wasabisystems.com .
 .Sh BUGS
-EEE (Energy Efficiency Ethernet) is not currently supported.
+EEE (Energy-Efficient Ethernet) is not currently supported on the I354.
