@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.126 2026/12/22 00:37:59 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.127 2026/12/23 20:26:53 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -256,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.126 2026/12/22 00:37:59 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.127 2026/12/23 20:26:53 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -5193,7 +5193,7 @@ pmap_write_text_exit(struct pmap_write_text_context *ctx)
 	ICIA();
 }
 
-static paddr_t kernel_reloc_offset __read_mostly;
+       paddr_t kernel_reloc_offset __read_mostly;
 static vaddr_t kernel_reloc_end __read_mostly;
 
 /*

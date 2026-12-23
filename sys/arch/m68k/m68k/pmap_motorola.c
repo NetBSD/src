@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_motorola.c,v 1.115 2026/11/16 22:56:33 thorpej Exp $        */
+/*	$NetBSD: pmap_motorola.c,v 1.116 2026/12/23 20:26:53 thorpej Exp $        */
 
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
@@ -122,7 +122,7 @@
 #include "opt_m68k_arch.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.115 2026/11/16 22:56:33 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.116 2026/12/23 20:26:53 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -2980,7 +2980,7 @@ _pmap_page_is_cacheable(pmap_t pmap, vaddr_t va)
 	return (pmap_pte_ci(pmap_pte(pmap, va)) == 0) ? 1 : 0;
 }
 
-vaddr_t kernel_reloc_offset;
+paddr_t kernel_reloc_offset;
 
 /*
  * pmap_init_kcore_hdr:

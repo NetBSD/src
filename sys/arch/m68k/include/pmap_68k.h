@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.h,v 1.38 2026/12/21 14:53:28 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.h,v 1.39 2026/12/23 20:26:53 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025 The NetBSD Foundation, Inc.
@@ -527,6 +527,7 @@ paddr_t		vtophys(vaddr_t);
 
 extern paddr_t	lwp0upa;
 extern void *	msgbufaddr;
+extern paddr_t	kernel_reloc_offset;
 
 /* Support functions for HP MMU. */
 void	pmap_init_vac(size_t);

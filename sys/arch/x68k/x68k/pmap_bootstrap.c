@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.73 2026/11/15 15:16:25 thorpej Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.74 2026/12/23 20:26:53 thorpej Exp $	*/
 
 /* 
  * Copyright (c) 1991, 1993
@@ -36,7 +36,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.73 2026/11/15 15:16:25 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.74 2026/12/23 20:26:53 thorpej Exp $");
 
 #include "opt_m68k_arch.h"
 
@@ -53,7 +53,6 @@ __KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.73 2026/11/15 15:16:25 thorpej 
 extern char *etext;
 
 extern psize_t physmem;
-extern vaddr_t kernel_reloc_offset;
 
 /*
  * Special purpose kernel virtual addresses, used for mapping

@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_motorola.h,v 1.68 2026/12/21 14:53:28 thorpej Exp $	*/
+/*	$NetBSD: pmap_motorola.h,v 1.69 2026/12/23 20:26:53 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1991, 1993
@@ -245,6 +245,7 @@ extern u_int		protostfree;
 
 extern void		*CADDR1, *CADDR2;
 extern void		*msgbufaddr;
+extern paddr_t		kernel_reloc_offset;
 
 /* for lwp0 uarea initialization after MMU enabled */
 extern vaddr_t		lwp0uarea;
