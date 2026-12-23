@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.70 2026/12/23 22:17:58 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.71 2026/12/23 22:19:01 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1156,7 +1156,6 @@ bwfm_key_set_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 		printf("%s: failed to get wsec\n", DEVNAME(sc));
 		wsec = 0;
 	}
-	wsec &= ~(BWFM_WSEC_WEP | BWFM_WSEC_TKIP | BWFM_WSEC_AES);
 	wsec |= wsec_enable;
 	bwfm_fwvar_var_set_int(sc, "wsec", wsec);
 
