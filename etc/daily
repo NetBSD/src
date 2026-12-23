@@ -1,6 +1,6 @@
 #!/bin/sh -
 #
-#	$NetBSD: daily,v 1.93 2018/09/23 23:16:34 kre Exp $
+#	$NetBSD: daily,v 1.94 2026/12/23 19:07:02 brook Exp $
 #	@(#)daily	8.2 (Berkeley) 1/25/94
 #
 
@@ -244,6 +244,32 @@ if checkyesno check_network; then
 	if [ "$t" != '/var/rwho/*' ]; then
 		ruptime
 	fi
+fi
+
+if checkyesno check_blocklist_summary; then
+	echo ""
+	echo "blocklist summary:"
+	(echo "service	blocked";
+		blocklistctl dump -b \
+		| sed -e 's/:/ /' \
+		| awk 'NR>1 {a[$3]++;} END { for (i in a) printf "%d\t%d\n", i, a[i]; }' \
+		| sort -k 1,1n;
+	)
+fi
+
+if checkyesno check_blocklist; then
+	echo ""
+	echo "blocklist:"
+	blocklistctl dump ${check_blocklist_flags}
+	echo ""
+fi
+
+if checkyesno check_npf; then
+	for npf_ruleset in ${check_npf_rulesets}; do
+		echo "NPF ruleset: ${npf_ruleset}"
+		npfctl rule "${npf_ruleset}" list
+		echo ""
+	done
 fi
 
 if checkyesno run_fsck; then
