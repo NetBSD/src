@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.67 2026/12/23 21:06:17 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.68 2026/12/23 21:06:45 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -429,7 +429,7 @@ bwfm_get_rxrate(struct bwfm_softc *sc)
 		return 0;
 	}
 
-	return le32toh(sta.tx_rate);
+	return le32toh(sta.rx_rate);
 }
 
 static int
