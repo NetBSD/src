@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.68 2026/12/23 21:06:45 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.69 2026/12/23 22:14:29 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -136,7 +136,6 @@ void	 bwfm_get_sta_info(struct bwfm_softc *, struct ifmediareq *);
 uint32_t bwfm_get_txrate(struct bwfm_softc *);
 uint32_t bwfm_get_rxrate(struct bwfm_softc *);
 
-void	 bwfm_rx(struct bwfm_softc *, struct mbuf *);
 void	 bwfm_rx_event(struct bwfm_softc *, struct mbuf *);
 void	 bwfm_rx_event_cb(struct bwfm_softc *, struct mbuf *);
 void	 bwfm_scan_node(struct bwfm_softc *, struct bwfm_bss_info *, size_t);
@@ -2508,18 +2507,30 @@ bwfm_get_sta_info(struct bwfm_softc *sc, struct ifmediareq *ifmr)
 }
 
 void
-bwfm_rx(struct bwfm_softc *sc, struct mbuf *m)
+bwfm_rx(struct bwfm_softc *sc, struct mbuf *m, enum bwfm_rx_type rx_type)
 {
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct ifnet *ifp = ic->ic_ifp;
 	struct bwfm_event *e = mtod(m, struct bwfm_event *);
 
-	if (m->m_len >= sizeof(e->ehdr) &&
+	if ((rx_type == BWFM_RX_ANY || rx_type == BWFM_RX_FW_EVENT) &&
+	    m->m_len >= sizeof(*e) &&
 	    ntohs(e->ehdr.ether_type) == BWFM_ETHERTYPE_LINK_CTL &&
 	    memcmp(BWFM_BRCM_OUI, e->hdr.oui, sizeof(e->hdr.oui)) == 0 &&
 	    ntohs(e->hdr.usr_subtype) == BWFM_BRCM_SUBTYPE_EVENT) {
 		bwfm_rx_event(sc, m);
 		// m_freem(m);
+		return;
+	}
+
+	/*
+	 * If possible, drop forged firmware event messages which
+	 * did in fact arrive on data frame Rx rings. PCI and SDIO
+	 * devices provide this information, but USB devices do not.
+	 */
+	if (rx_type != BWFM_RX_ANY && rx_type != BWFM_RX_FRAME) {
+		m_freem(m);
+		if_statinc(ifp, if_ierrors);
 		return;
 	}
 

@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.24 2026/12/23 11:58:12 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.25 2026/12/23 22:14:29 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -172,6 +172,12 @@ struct bwfm_buscore_ops {
 	void (*bc_activate)(struct bwfm_softc *, const uint32_t);
 };
 
+enum bwfm_rx_type {
+	BWFM_RX_ANY,
+	BWFM_RX_FRAME,
+	BWFM_RX_FW_EVENT,
+};
+
 struct bwfm_proto_ops {
 	int (*proto_query_dcmd)(struct bwfm_softc *, int, int,
 	    char *, size_t *);
@@ -271,7 +277,7 @@ void bwfm_chip_set_passive(struct bwfm_softc *);
 int bwfm_chip_sr_capable(struct bwfm_softc *);
 struct bwfm_core *bwfm_chip_get_core(struct bwfm_softc *, int);
 struct bwfm_core *bwfm_chip_get_pmu(struct bwfm_softc *);
-void bwfm_rx(struct bwfm_softc *, struct mbuf *m);
+void bwfm_rx(struct bwfm_softc *, struct mbuf *, enum bwfm_rx_type);
 uint32_t bwfm_get_txrate(struct bwfm_softc *);
 
 void	bwfm_firmware_context_init(struct bwfm_firmware_context *,

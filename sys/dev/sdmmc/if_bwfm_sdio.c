@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.46 2026/12/23 21:38:51 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.47 2026/12/23 22:14:29 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1903,6 +1903,7 @@ bwfm_sdio_rx_frames(struct bwfm_sdio_softc *sc)
 	size_t flen, off, hoff;
 	char *data;
 	int nsub;
+	uint8_t chanflag;
 	size_t subsize, len;
 	const size_t hdrlen = sizeof(*hwhdr) + sizeof(*swhdr);
 
@@ -1991,7 +1992,8 @@ bwfm_sdio_rx_frames(struct bwfm_sdio_softc *sc)
 			break;
 		}
 
-		switch (swhdr->chanflag & BWFM_SDIO_SWHDR_CHANNEL_MASK) {
+		chanflag = swhdr->chanflag & BWFM_SDIO_SWHDR_CHANNEL_MASK;
+		switch (chanflag) {
 		case BWFM_SDIO_SWHDR_CHANNEL_CONTROL:
 			m = bwfm_sdio_newbuf();
 			if (m == NULL) {
@@ -2042,7 +2044,9 @@ bwfm_sdio_rx_frames(struct bwfm_sdio_softc *sc)
 			m_adj(m, hoff);
 			/* don't pass empty packet to stack */
 			if (m->m_len > 0)
-				bwfm_rx(&sc->sc_sc, m);
+				bwfm_rx(&sc->sc_sc, m,
+				    chanflag == BWFM_SDIO_SWHDR_CHANNEL_DATA ?
+				    BWFM_RX_FRAME : BWFM_RX_FW_EVENT);
 			else
 				m_freem(m);
 			nextlen = swhdr->nextlen << 4;
@@ -2084,6 +2088,7 @@ bwfm_sdio_rx_glom(struct bwfm_sdio_softc *sc, uint16_t *sublen, int nsub,
 	struct mbuf *m, *m0;
 	size_t flen, off, hoff, slen;
 	int i;
+	uint8_t chanflag;
 	const size_t hdrlen = sizeof(hwhdr) + sizeof(swhdr);
 
 	if (nsub == 0) {
@@ -2188,7 +2193,8 @@ bwfm_sdio_rx_glom(struct bwfm_sdio_softc *sc, uint16_t *sublen, int nsub,
 		m_adj(m, (int)hwhdr.frmlen - m->m_len);
 		*nextlen = (uint16_t)swhdr.nextlen << 4;
 
-		switch (swhdr.chanflag & BWFM_SDIO_SWHDR_CHANNEL_MASK) {
+		chanflag = swhdr.chanflag & BWFM_SDIO_SWHDR_CHANNEL_MASK;
+		switch (chanflag) {
 		case BWFM_SDIO_SWHDR_CHANNEL_CONTROL:
 			printf("%s: control channel not allowed in glom\n",
 			    DEVNAME(sc));
@@ -2211,7 +2217,9 @@ bwfm_sdio_rx_glom(struct bwfm_sdio_softc *sc, uint16_t *sublen, int nsub,
 				m_freem(m);
 				break;
 			}
-			bwfm_rx(&sc->sc_sc, m);
+			bwfm_rx(&sc->sc_sc, m,
+			    chanflag == BWFM_SDIO_SWHDR_CHANNEL_DATA ?
+			    BWFM_RX_FRAME : BWFM_RX_FW_EVENT);
 			break;
 		case BWFM_SDIO_SWHDR_CHANNEL_GLOM:
 			printf("%s: glom not allowed in glom\n",

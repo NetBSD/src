@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_usb.c,v 1.16 2026/12/23 18:20:28 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_usb.c,v 1.17 2026/12/23 22:14:30 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_usb.c,v 1.2 2017/10/15 14:55:13 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -18,7 +18,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_bwfm_usb.c,v 1.16 2026/12/23 18:20:28 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_bwfm_usb.c,v 1.17 2026/12/23 22:14:30 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -459,6 +459,12 @@ bwfm_usb_rxeof(struct usbd_xfer *xfer, void *priv, usbd_status status)
 	usbd_status error;
 	uint32_t len, off;
 	struct mbuf *m;
+	/*
+	 * XXX USB devices don't provide out-of-band information to tell
+	 * us whether a packet contains a firmware event or a data frame.
+	 * Firmware events might be forged, but we cannot detect this.
+	 */ 
+	enum bwfm_rx_type rx_type = BWFM_RX_ANY;
 
 	DPRINTFN(2, ("%s: %s status %s\n", DEVNAME(sc), __func__,
 	    usbd_errstr(status)));
@@ -489,7 +495,7 @@ bwfm_usb_rxeof(struct usbd_xfer *xfer, void *priv, usbd_status status)
 	memcpy(mtod(m, char *), data->buf + off, len);
 	m->m_len = m->m_pkthdr.len = len;
 	mutex_enter(&sc->sc_rx_lock); /* XXX */
-	bwfm_rx(&sc->sc_sc, m);
+	bwfm_rx(&sc->sc_sc, m, rx_type);
 	mutex_exit(&sc->sc_rx_lock);
 
 resubmit:

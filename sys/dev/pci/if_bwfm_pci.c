@@ -1,4 +1,4 @@
-/*	$NetBSD: if_bwfm_pci.c,v 1.15 2026/12/23 18:20:28 jmcneill Exp $	*/
+/*	$NetBSD: if_bwfm_pci.c,v 1.16 2026/12/23 22:14:30 jmcneill Exp $	*/
 /*	$OpenBSD: if_bwfm_pci.c,v 1.18 2018/02/08 05:00:38 patrick Exp $	*/
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -18,7 +18,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_bwfm_pci.c,v 1.15 2026/12/23 18:20:28 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_bwfm_pci.c,v 1.16 2026/12/23 22:14:30 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -1493,7 +1493,7 @@ bwfm_pci_msg_rx(struct bwfm_pci_softc *sc, void *buf)
 			break;
 		m_adj(m, sc->sc_rx_dataoffset);
 		m->m_len = m->m_pkthdr.len = letoh16(event->event_data_len);
-		bwfm_rx(&sc->sc_sc, m);
+		bwfm_rx(&sc->sc_sc, m, BWFM_RX_FW_EVENT);
 		if_rxr_put(&sc->sc_event_ring, 1);
 		bwfm_pci_fill_rx_rings(sc);
 		break;
@@ -1521,7 +1521,7 @@ bwfm_pci_msg_rx(struct bwfm_pci_softc *sc, void *buf)
 		else if (sc->sc_rx_dataoffset)
 			m_adj(m, sc->sc_rx_dataoffset);
 		m->m_len = m->m_pkthdr.len = letoh16(rx->data_len);
-		bwfm_rx(&sc->sc_sc, m);
+		bwfm_rx(&sc->sc_sc, m, BWFM_RX_FRAME);
 		if_rxr_put(&sc->sc_rxbuf_ring, 1);
 		bwfm_pci_fill_rx_rings(sc);
 		break;
