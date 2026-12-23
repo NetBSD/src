@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.66 2026/12/23 18:20:28 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.67 2026/12/23 21:06:17 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2276,7 +2276,9 @@ bwfm_get_wsec(struct bwfm_softc *sc)
 	}
 
 	while (len >= 2) {
-		if (frm[1] > len - 2) {
+		ssize_t ielen = 2 + frm[1];
+
+		if (ielen > len) {
 			break;
 		}
 
@@ -2322,8 +2324,8 @@ bwfm_get_wsec(struct bwfm_softc *sc)
 			break;
 		}
 
-		frm += 2 * frm[1];
-		len -= 2 * frm[1];
+		frm += ielen;
+		len -= ielen;
 	}
 
 	return wsec;
