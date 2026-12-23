@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.45 2026/12/23 18:20:28 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.46 2026/12/23 21:38:51 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1951,8 +1951,8 @@ bwfm_sdio_rx_frames(struct bwfm_sdio_softc *sc)
 		}
 
 		if (swhdr->seqnr != sc->sc_rx_seq) {
-			printf("%s: rx seqnr expected %d got %d\n",
-				DEVNAME(sc), sc->sc_rx_seq, swhdr->seqnr);
+			DPRINTF(("%s: rx seqnr expected %d got %d\n",
+			    DEVNAME(sc), sc->sc_rx_seq, swhdr->seqnr));
 			sc->sc_rx_seq = swhdr->seqnr;
 		}
 		sc->sc_rx_seq++;
