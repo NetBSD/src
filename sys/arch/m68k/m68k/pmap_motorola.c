@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_motorola.c,v 1.116 2026/12/23 20:26:53 thorpej Exp $        */
+/*	$NetBSD: pmap_motorola.c,v 1.117 2026/12/23 22:49:17 thorpej Exp $        */
 
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
@@ -122,7 +122,7 @@
 #include "opt_m68k_arch.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.116 2026/12/23 20:26:53 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.117 2026/12/23 22:49:17 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -295,6 +295,7 @@ static u_int	pmap_aliasmask;	/* separation at which VA aliasing ok */
 u_int		protostfree;	/* prototype (default) free ST map */
 #endif
 
+void		*CADDR1, *CADDR2;
 pt_entry_t	*caddr1_pte;	/* PTE for CADDR1 */
 pt_entry_t	*caddr2_pte;	/* PTE for CADDR2 */
 

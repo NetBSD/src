@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.15 2026/11/15 15:16:23 thorpej Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.16 2026/12/23 22:49:17 thorpej Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -139,11 +139,6 @@ extern paddr_t	avail_start;
 extern paddr_t	avail_end;
 
 extern paddr_t	msgbufpa;
-
-/*
- * All those kernel PT submaps that BSD is so fond of
- */
-void		*CADDR1, *CADDR2;
 
 paddr_t __attribute__((no_instrument_function))
 pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)

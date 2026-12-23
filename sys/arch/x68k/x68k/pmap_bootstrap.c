@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.74 2026/12/23 20:26:53 thorpej Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.75 2026/12/23 22:49:17 thorpej Exp $	*/
 
 /* 
  * Copyright (c) 1991, 1993
@@ -36,7 +36,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.74 2026/12/23 20:26:53 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.75 2026/12/23 22:49:17 thorpej Exp $");
 
 #include "opt_m68k_arch.h"
 
@@ -53,15 +53,6 @@ __KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.74 2026/12/23 20:26:53 thorpej 
 extern char *etext;
 
 extern psize_t physmem;
-
-/*
- * Special purpose kernel virtual addresses, used for mapping
- * physical pages for a variety of temporary or permanent purposes:
- *
- *	CADDR1, CADDR2:	pmap zero/copy operations
- *	msgbufaddr:	kernel message buffer
- */
-void *CADDR1, *CADDR2;
 extern void *msgbufaddr;
 
 paddr_t pmap_bootstrap1(paddr_t, paddr_t);

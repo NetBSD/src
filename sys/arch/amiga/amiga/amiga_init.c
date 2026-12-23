@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.157 2026/12/23 22:39:03 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.158 2026/12/23 22:49:17 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.157 2026/12/23 22:39:03 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.158 2026/12/23 22:49:17 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -283,8 +283,6 @@ alloc_z2mem(long amount)
  * Very crude 68040 support by Michael L. Hitch.
  *
  */
-
-void	*CADDR1, *CADDR2;
 
 int kernel_copyback = 1;
 
