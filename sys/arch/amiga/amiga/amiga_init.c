@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.153 2026/12/23 16:18:05 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.154 2026/12/23 18:35:24 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.153 2026/12/23 16:18:05 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.154 2026/12/23 18:35:24 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -58,6 +58,7 @@ __KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.153 2026/12/23 16:18:05 thorpej Exp
 #include <uvm/uvm_extern.h>
 
 #include <m68k/cacheops.h>
+#include <m68k/seglist.h>
 
 #include <machine/pte.h>
 #include <machine/cpu.h>
@@ -380,9 +381,9 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * Get ZorroII (16-bit) memory if there is any and it's not where the
 	 * kernel is loaded.
 	 */
-	if (ml->m_nseg > 0 && ml->m_nseg < 16 && RELOC(use_z2_mem, int)) {
-		struct boot_memseg *sp, *esp;
-
+	struct boot_memseg *sp, *esp;
+	if (ml->m_nseg > 0 && ml->m_nseg < VM_PHYSSEG_MAX &&
+	    RELOC(use_z2_mem, int)) {
 		sp = ml->m_seg;
 		esp = sp + ml->m_nseg;
 		for (; sp < esp; sp++) {
@@ -408,6 +409,44 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 			}
 			break;
 		}
+	}
+
+	/*
+	 * Now populate the phys_seg_list[] for loading the pages into
+	 * UVM later.
+	 */
+	phys_seg_list_t *ps = RELOC_ADDR(phys_seg_list[0], phys_seg_list_t);
+	for (sp = ml->m_seg, esp = sp + ml->m_nseg, i = 0;
+	     sp < esp && i < VM_PHYSSEG_MAX; sp++) {
+		if ((sp->ms_attrib & MEMF_FAST) == 0) {
+			/* skip if not FastMem */
+			continue;
+		}
+		if (sp->ms_size == 0) {
+			/* skip zero size segments */
+			continue;
+		}
+
+		/* segment containing kernel is accounted for later. */
+
+		ps->ps_start = ps->ps_avail_start = sp->ms_start;
+		ps->ps_end = ps->ps_avail_end = sp->ms_start + sp->ms_size;
+
+		RELOC(physmem, psize_t) += m68k_btop(sp->ms_size);
+
+		/*
+		 * Adjust ps_avail_end if this was the segment that
+		 * Zorro II DMA bounce buffers were stolen from.
+		 * Per above, z2mem_end will be equal to ps_end
+		 * if this is that segment, and the bounce buffers
+		 * are stolen from the end of the segment, so we
+		 * adjust ps_avail_end to z2mem_start.
+		 */
+		if (ps->ps_end == RELOC(z2mem_end, paddr_t)) {
+			ps->ps_avail_end = RELOC(z2mem_start, paddr_t);
+		}
+		ps++;
+		i++;
 	}
 
 	/*
@@ -861,7 +900,6 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 */
 	RELOC(maxmem, u_int)  = pend >> PGSHIFT;
 	RELOC(lowram, u_int)  = fphystart;
-	RELOC(physmem, psize_t) = fphysize >> PGSHIFT;
 
 	RELOC(virtual_avail, u_int) = vstart;
 
@@ -1001,16 +1039,7 @@ start_c_finish(void)
 	amiga_pmap_bootstrap(start_c_pstart);
 	void *ksp = pmap_bootstrap2();
 
-	/*
-	 * Initialize the kernel message buffer.
-	 */
-	for (int i = 0; i < btoc(round_page(MSGBUFSIZE)); i++) {
-		pmap_kenter_pa((vaddr_t)msgbufaddr + i * PAGE_SIZE,
-			       msgbufpa + i * PAGE_SIZE,
-			       VM_PROT_READ|VM_PROT_WRITE, 0);
-	}
-	pmap_update(pmap_kernel());
-	initmsgbuf(msgbufaddr, round_page(MSGBUFSIZE));
+	machine_init_common(start_c_pstart);
 
 	/*
 	 * to make life easier in locore.s, set these addresses explicitly
@@ -1226,9 +1255,6 @@ mm_md_readwrite(dev_t dev, struct uio *uio)
  *	@(#)pmap.c	7.5 (Berkeley) 5/10/91
  */
 
-extern paddr_t		avail_start;
-extern paddr_t		avail_end;
-
 extern vaddr_t reserve_dumppages(vaddr_t);
 
 void	*CADDR1, *CADDR2;
@@ -1236,78 +1262,6 @@ void	*CADDR1, *CADDR2;
 void __attribute__((no_instrument_function))
 amiga_pmap_bootstrap(paddr_t firstaddr)
 {
-	vaddr_t va;
-	struct boot_memseg *sp, *esp;
-	paddr_t fromads, toads;
-
-	fromads = firstaddr;
-	toads = maxmem << PGSHIFT;
-
-	/* XXX: allow for msgbuf */
-	toads -= m68k_round_page(MSGBUFSIZE);
-	msgbufpa = toads;
-	/*
-	 * first segment of memory is always the one loadbsd found
-	 * for loading the kernel into.
-	 */
-
-	uvmexp.pagesize = NBPG;
-	uvm_md_init();
-
-	/*
-	 * May want to check if first segment is Zorro-II?
-	 */
-	uvm_page_physload(atop(fromads), atop(toads),
-	    atop(fromads), atop(toads), VM_FREELIST_DEFAULT);
-
-	sp = memlist->m_seg;
-	esp = sp + memlist->m_nseg;
-	for (; noncontig_enable && sp < esp; sp++) {
-		if ((sp->ms_attrib & MEMF_FAST) == 0)
-			continue;		/* skip if not FastMem */
-		if (firstaddr >= sp->ms_start &&
-		    firstaddr < sp->ms_start + sp->ms_size)
-			continue;		/* skip kernel segment */
-		if (sp->ms_size == 0)
-			continue;		/* skip zero size segments */
-		fromads = sp->ms_start;
-		toads = sp->ms_start + sp->ms_size;
-#ifdef DEBUG_A4000
-		/*
-		 * My A4000 doesn't seem to like Zorro II memory - this
-		 * hack is to skip the motherboard memory and use the
-		 * Zorro II memory.  Only for trying to debug the problem.
-		 * Michael L. Hitch
-		 */
-		if (toads == 0x08000000)
-			continue;	/* skip A4000 motherboard mem */
-#endif
-		/*
-		 * Deal with Zorro II memory stolen for DMA bounce buffers.
-		 * This needs to be handled better.
-		 *
-		 * XXX is: disabled. This is handled now in amiga_init.c
-		 * by removing the stolen memory from the memlist.
-		 *
-		 * XXX is: enabled again, but check real size and position.
-		 * We check z2mem_start is in this segment, and set its end
-		 * to the z2mem_start.
-		 *
-		 */
-		if ((fromads <= z2mem_start) && (toads > z2mem_start))
-			toads = z2mem_start;
-
-		uvm_page_physload(atop(fromads), atop(toads),
-		    atop(fromads), atop(toads), (fromads & 0xff000000) ?
-		    VM_FREELIST_DEFAULT : VM_FREELIST_ZORROII);
-		physmem += (toads - fromads) / PAGE_SIZE;
-		if (noncontig_enable == 1)
-			break;		/* Only two segments enabled */
-	}
-
-	avail_start = firstaddr;
-	avail_end   = toads;
-
 	virtual_end = VM_MAX_KERNEL_ADDRESS;
 
 	/*
@@ -1316,7 +1270,7 @@ amiga_pmap_bootstrap(paddr_t firstaddr)
 #define	SYSMAP(c, v, n)	\
 	v = (c)va; va += ((n)*PAGE_SIZE);
 
-	va = virtual_avail;
+	vaddr_t va = virtual_avail;
 
 	SYSMAP(void *	,CADDR1	 ,1					)
 	SYSMAP(void *	,CADDR2	 ,1					)
