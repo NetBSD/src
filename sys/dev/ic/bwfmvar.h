@@ -1,4 +1,4 @@
-/* $NetBSD: bwfmvar.h,v 1.23 2026/12/22 18:30:04 jmcneill Exp $ */
+/* $NetBSD: bwfmvar.h,v 1.24 2026/12/23 11:58:12 jmcneill Exp $ */
 /* $OpenBSD: bwfmvar.h,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -250,6 +250,8 @@ struct bwfm_softc {
 
 	struct sysctllog	*sc_sysctllog;
 	char			*sc_fwcaps;
+	int32_t			sc_sta_info_txrate;
+	int32_t			sc_sta_info_rxrate;
 
 	bool			sc_link_up;
 

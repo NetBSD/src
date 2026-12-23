@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.60 2026/12/22 18:30:04 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.61 2026/12/23 11:58:12 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -48,6 +48,8 @@
 
 #include <dev/ic/bwfmreg.h>
 #include <dev/ic/bwfmvar.h>
+
+#include <dev/ic/wi_ieee.h>
 
 #if defined(EFI_RUNTIME) && NEFI > 0
 #define EFI_NVRAM
@@ -131,6 +133,8 @@ struct ieee80211_channel *bwfm_bss2chan(struct bwfm_softc *, struct bwfm_bss_inf
 void	 bwfm_scan(struct bwfm_softc *);
 void	 bwfm_connect(struct bwfm_softc *);
 void	 bwfm_get_sta_info(struct bwfm_softc *, struct ifmediareq *);
+uint32_t bwfm_get_txrate(struct bwfm_softc *);
+uint32_t bwfm_get_rxrate(struct bwfm_softc *);
 
 void	 bwfm_rx(struct bwfm_softc *, struct mbuf *);
 void	 bwfm_rx_event(struct bwfm_softc *, struct mbuf *);
@@ -384,15 +388,13 @@ bwfm_firmware_description(unsigned int const which)
 	return bwfm_firmware_filetypes[which].description;
 }
 
-static int
-bwfm_sysctl_txrate(SYSCTLFN_ARGS)
+/* Returns the current TX rate in kbps */
+uint32_t
+bwfm_get_txrate(struct bwfm_softc *sc)
 {
-	struct sysctlnode node = *rnode;
-	struct bwfm_softc *sc = (struct bwfm_softc *)node.sysctl_data;
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct ieee80211_node *ni = ic->ic_bss;
 	struct bwfm_sta_info sta;
-	uint32_t txrate;
 
 	memset(&sta, 0, sizeof(sta));
 	memcpy(&sta, ni->ni_macaddr, sizeof(ni->ni_macaddr));
@@ -402,19 +404,55 @@ bwfm_sysctl_txrate(SYSCTLFN_ARGS)
 	    le16toh(sta.ver) < 3 ||
 	    (le32toh(sta.flags) & BWFM_STA_SCBSTATS) == 0 ||
 	    le32toh(sta.tx_rate) == 0xffffffff) {
-		txrate = 0;
-	} else {
-		txrate = le32toh(sta.tx_rate) / 500;
+		return 0;
 	}
 
-	node.sysctl_data = &txrate;
+	return le32toh(sta.tx_rate);
+}
+
+/* Returns the current RX rate in kbps */
+uint32_t
+bwfm_get_rxrate(struct bwfm_softc *sc)
+{
+	struct ieee80211com *ic = &sc->sc_ic;
+	struct ieee80211_node *ni = ic->ic_bss;
+	struct bwfm_sta_info sta;
+
+	memset(&sta, 0, sizeof(sta));
+	memcpy(&sta, ni->ni_macaddr, sizeof(ni->ni_macaddr));
+
+	if (bwfm_fwvar_var_get_data(sc, "sta_info", &sta, sizeof(sta)) ||
+	    !IEEE80211_ADDR_EQ(ni->ni_macaddr, sta.ea) ||
+	    le16toh(sta.ver) < 3 ||
+	    (le32toh(sta.flags) & BWFM_STA_SCBSTATS) == 0 ||
+	    le32toh(sta.rx_rate) == 0xffffffff) {
+		return 0;
+	}
+
+	return le32toh(sta.tx_rate);
+}
+
+static int
+bwfm_sysctl_sta_info(SYSCTLFN_ARGS)
+{
+	struct sysctlnode node = *rnode;
+	struct bwfm_softc *sc = (struct bwfm_softc *)node.sysctl_data;
+	uint32_t val;
+
+	if (node.sysctl_num == sc->sc_sta_info_txrate) {
+		val = bwfm_get_txrate(sc);
+	} else if (node.sysctl_num == sc->sc_sta_info_rxrate) {
+		val = bwfm_get_rxrate(sc);
+	}
+
+	node.sysctl_data = &val;
 	return sysctl_lookup(SYSCTLFN_CALL(&node));
 }
 
 static void
 bwfm_sysctl_attach(struct bwfm_softc *sc)
 {
-	const struct sysctlnode *rnode;
+	const struct sysctlnode *rnode, *node;
 	int error;
 
 	/* hw.bwfm# */
@@ -437,14 +475,26 @@ bwfm_sysctl_attach(struct bwfm_softc *sc)
 	}
 
 	/* hw.bwfm#.txrate */
-	error = sysctl_createv(&sc->sc_sysctllog, 0, &rnode, NULL,
+	error = sysctl_createv(&sc->sc_sysctllog, 0, &rnode, &node,
 	    CTLFLAG_READONLY, CTLTYPE_INT, "txrate",
-	    SYSCTL_DESCR("current TX rate"),
-	    bwfm_sysctl_txrate, 0, (void *)sc, 0,
+	    SYSCTL_DESCR("rate of last successful tx frame (kbps)"),
+	    bwfm_sysctl_sta_info, 0, (void *)sc, 0,
 	    CTL_CREATE, CTL_EOL);
 	if (error) {
 		goto fail;
 	}
+	sc->sc_sta_info_txrate = node->sysctl_num;
+
+	/* hw.bwfm#.rxrate */
+	error = sysctl_createv(&sc->sc_sysctllog, 0, &rnode, &node,
+	    CTLFLAG_READONLY, CTLTYPE_INT, "rxrate",
+	    SYSCTL_DESCR("rate of last successful rx frame (kbps)"),
+	    bwfm_sysctl_sta_info, 0, (void *)sc, 0,
+	    CTL_CREATE, CTL_EOL);
+	if (error) {
+		goto fail;
+	}
+	sc->sc_sta_info_rxrate = node->sysctl_num;
 
 	return;
 
@@ -925,6 +975,8 @@ bwfm_ioctl(struct ifnet *ifp, u_long cmd, void *data)
 {
 	struct bwfm_softc *sc = ifp->if_softc;
 	struct ieee80211com *ic = &sc->sc_ic;
+	struct ifreq *ifr;
+	struct wi_req *wreq = NULL;
 	int s, error = 0, oflags;
 
 	s = splnet();
@@ -964,6 +1016,20 @@ bwfm_ioctl(struct ifnet *ifp, u_long cmd, void *data)
 			bwfm_get_sta_info(sc, (struct ifmediareq *)data);
 		break;
 
+	case SIOCGIFGENERIC:
+		ifr = data;
+		wreq = kmem_alloc(sizeof(*wreq), KM_SLEEP);
+		error = copyin(ifr->ifr_data, wreq, sizeof(*wreq));
+		if (error) {
+			break;
+		}
+		if (wreq->wi_type == WI_RID_CUR_TX_RATE) {
+			wreq->wi_val[0] = htole16(bwfm_get_txrate(sc) / 1000);
+			wreq->wi_len = 2;
+			error = copyout(wreq, ifr->ifr_data, sizeof(*wreq));
+			break;
+		}
+		/* FALLTHROUGH */
 	default:
 		error = ieee80211_ioctl(ic, cmd, data);
 		if (error == 0 && cmd == SIOCS80211POWER) {
@@ -980,6 +1046,10 @@ bwfm_ioctl(struct ifnet *ifp, u_long cmd, void *data)
 	}
 
 	splx(s);
+
+	if (wreq != NULL) {
+		kmem_free(wreq, sizeof(*wreq));
+	}
 
 	return error;
 }
