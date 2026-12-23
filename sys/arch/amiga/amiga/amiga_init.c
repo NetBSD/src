@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.155 2026/12/23 20:28:12 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.156 2026/12/23 22:18:14 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.155 2026/12/23 20:28:12 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.156 2026/12/23 22:18:14 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -902,15 +902,6 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	RELOC(lowram, u_int)  = fphystart;
 
 	RELOC(virtual_avail, u_int) = vstart;
-
-	/*
-	 * Put user page tables starting at next 16MB boundary, to make kernel
-	 * dumps more readable, with guaranteed 16MB of.
-	 * XXX 16 MB instead of 256 MB should be enough, but...
-	 * we need to fix the fastmem loading first. (see comment at line 375)
-	 */
-	RELOC(m68k_uptbase, vaddr_t) =
-	    roundup(vstart + 0x10000000, 0x10000000);
 
 #if defined(M68020) || defined(M68030)
 	/*
