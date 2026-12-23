@@ -1,4 +1,4 @@
-/*	$NetBSD: sig.c,v 1.29 2025/06/14 13:43:50 christos Exp $	*/
+/*	$NetBSD: sig.c,v 1.30 2026/12/23 19:49:40 christos Exp $	*/
 
 /*-
  * Copyright (c) 1992, 1993
@@ -37,7 +37,7 @@
 #if 0
 static char sccsid[] = "@(#)sig.c	8.1 (Berkeley) 6/4/93";
 #else
-__RCSID("$NetBSD: sig.c,v 1.29 2025/06/14 13:43:50 christos Exp $");
+__RCSID("$NetBSD: sig.c,v 1.30 2026/12/23 19:49:40 christos Exp $");
 #endif
 #endif /* not lint && not SCCSID */
 
@@ -60,6 +60,41 @@ static const int sighdl[] = {
 #undef	_DO
 	- 1
 };
+
+/* sig_print():
+ *	Print the control character if needed that has delivered the signal.
+ */
+static void
+sig_print(int signo)
+{
+	wchar_t s[2] = { 0, 0 };
+	char d[10];
+	size_t i, l;
+	struct termios *t = &sel->el_tty.t_ts;
+
+	if ((t->c_lflag & ECHOCTL) == 0) 
+		return;
+
+	switch (signo) {
+	case SIGINT:
+		s[0] = t->c_cc[VINTR];
+		break;
+	case SIGTSTP:
+		s[0] = t->c_cc[VSUSP];
+		break;
+	case SIGQUIT:
+		s[0] = t->c_cc[VQUIT];
+		break;
+	default:
+		return;
+	}
+	l = keymacro__decode_str(s, d, sizeof(d), "");
+	for (i = 0; i < l; i++)
+		terminal__putc(sel, d[i]);
+	terminal__flush(sel);
+	terminal__putc(sel, '\r');
+}
+
 
 static void sig_handler(int);
 
@@ -92,6 +127,12 @@ sig_handler(int signo)
 	case SIGWINCH:
 		el_resize(sel);
 		break;
+
+	case SIGINT:
+	case SIGTSTP:
+	case SIGQUIT:
+		sig_print(signo);
+		/*FALLTHROUGH*/
 
 	default:
 		tty_cookedmode(sel);
