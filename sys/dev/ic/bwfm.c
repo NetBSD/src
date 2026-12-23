@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.64 2026/12/23 17:45:21 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.65 2026/12/23 18:00:00 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2756,6 +2756,13 @@ bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 		return;
 	}
 
+	/* Channel mask equals IEEE80211_CHAN_MAX */
+	chanidx = bwfm_spec2chan(sc, le16toh(bss->chanspec));
+	if (chanidx < 0 || chanidx > IEEE80211_CHAN_MAX) {
+		ic->ic_stats.is_rx_badchan++;
+		return;
+	}
+
 	/* Build a fake beacon frame to let net80211 do all the parsing. */
 	pktlen = sizeof(*wh) + ieslen + 12;
 	if (pktlen > MCLBYTES) {
@@ -2785,13 +2792,6 @@ bwfm_scan_node(struct bwfm_softc *sc, struct bwfm_bss_info *bss, size_t len)
 
 	/* Finalize mbuf. */
 	m->m_pkthdr.len = m->m_len = pktlen;
-
-	/* Channel mask equals IEEE80211_CHAN_MAX */
-	chanidx = bwfm_spec2chan(sc, le32toh(bss->chanspec));
-	if (chanidx > IEEE80211_CHAN_MAX) {
-		ic->ic_stats.is_rx_badchan++;
-		return;
-	}
 
 	s = splnet();
 	ni = ieee80211_find_rxnode(ic, (struct ieee80211_frame_min *)wh);
