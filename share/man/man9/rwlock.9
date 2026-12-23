@@ -1,4 +1,4 @@
-.\"	$NetBSD: rwlock.9,v 1.20 2020/02/22 21:24:45 ad Exp $
+.\"	$NetBSD: rwlock.9,v 1.21 2026/12/23 22:17:43 riastradh Exp $
 .\"
 .\" Copyright (c) 2006, 2007, 2009, 2020 The NetBSD Foundation, Inc.
 .\" All rights reserved.
@@ -78,7 +78,7 @@ to an object among LWPs (lightweight processes) and soft interrupt handlers.
 In addition to the capabilities provided by mutexes, RW locks distinguish
 between read (shared) and write (exclusive) access.
 .Pp
-RW locks are in one of three distinct states at any given time:
+RW locks are in one of four distinct states at any given time:
 .Bl -tag -width cdosrunrundo
 .It Dv Unlocked
 The lock is not held.
@@ -87,11 +87,30 @@ The lock holders intend to read the protected object.
 Multiple callers may hold a RW lock with
 .Dq read intent
 simultaneously.
+.It Dv Read locked, write wanted
+There are lock holders with
+.Dq read intent ,
+and at least one thread waiting to take the lock with
+.Dq write intent .
 .It Dv Write locked
 The lock holder intends to update the protected object.
 Only one caller may hold a RW lock with
 .Dq write intent .
 .El
+.Pp
+.Nm
+provides
+.Dq writer priority
+semantics: when a lock is held by readers, and a writer wants to take
+it, the lock will be next held by a writer.
+In this state, no
+.Em new
+readers can take the lock until after all
+.Em existing
+readers drop, a writer takes it, and the writer then drops it.
+This avoids writer starvation, but means it is forbidden for a thread
+that already holds a read lock to take another one, because this could
+deadlock.
 .Pp
 The
 .Vt krwlock_t
