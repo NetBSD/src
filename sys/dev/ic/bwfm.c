@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.61 2026/12/23 11:58:12 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.62 2026/12/23 13:28:26 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1152,12 +1152,11 @@ bwfm_key_set_cb(struct bwfm_softc *sc, struct bwfm_cmd_key *ck)
 	if (bwfm_fwvar_var_set_data(sc, "wsec_key", &wsec_key, sizeof(wsec_key)))
 		goto done;
 
-	bwfm_fwvar_var_set_int(sc, "wpa_auth", BWFM_WPA_AUTH_WPA2_PSK);
-
 	if (bwfm_fwvar_var_get_int(sc, "wsec", &wsec)) {
 		printf("%s: failed to get wsec\n", DEVNAME(sc));
 		wsec = 0;
 	}
+	wsec &= ~(BWFM_WSEC_WEP | BWFM_WSEC_TKIP | BWFM_WSEC_AES);
 	wsec |= wsec_enable;
 	bwfm_fwvar_var_set_int(sc, "wsec", wsec);
 
@@ -2187,7 +2186,9 @@ bwfm_fwvar_var_set_data(struct bwfm_softc *sc, const char *name, void *data, siz
 
 	buf = kmem_alloc(strlen(name) + 1 + len, KM_SLEEP);
 	memcpy(buf, name, strlen(name) + 1);
-	memcpy(buf + strlen(name) + 1, data, len);
+	if (len > 0) {
+		memcpy(buf + strlen(name) + 1, data, len);
+	}
 	ret = bwfm_fwvar_cmd_set_data(sc, BWFM_C_SET_VAR,
 	    buf, strlen(name) + 1 + len);
 	kmem_free(buf, strlen(name) + 1 + len);
@@ -2270,47 +2271,69 @@ static uint32_t
 bwfm_get_wsec(struct bwfm_softc *sc)
 {
 	struct ieee80211com *ic = &sc->sc_ic;
-	uint8_t *wpa = ic->ic_opt_ie;
+	const uint8_t *frm = ic->ic_opt_ie;
+	ssize_t len = ic->ic_opt_ie_len;
+	uint32_t wsec = BWFM_WSEC_NONE;
 
-	KASSERT(ic->ic_opt_ie_len > 0);
-
-	if (wpa[0] != IEEE80211_ELEMID_RSN) {
-		if (ic->ic_opt_ie_len < 12)
-			return BWFM_WSEC_NONE;
-
-		/* non-RSN IE, expect that we are doing WPA1 */
-		if ((ic->ic_flags & IEEE80211_F_WPA1) == 0)
-			return BWFM_WSEC_NONE;
-
-		/* Must contain WPA OUI */
-		if (!bwfm_iswpaoui(wpa))
-			return BWFM_WSEC_NONE;
-
-		switch (le32dec(wpa + 8)) {
-		case ((WPA_CSE_TKIP<<24)|WPA_OUI):
-			return BWFM_WSEC_TKIP;
-		case ((WPA_CSE_CCMP<<24)|WPA_OUI):
-			return BWFM_WSEC_AES;
-		default:
-			return BWFM_WSEC_NONE;
+	if (len == 0) {
+		if ((ic->ic_flags & IEEE80211_F_PRIVACY) != 0) {
+			wsec |= BWFM_WSEC_WEP;
 		}
-	} else {
-		if (ic->ic_opt_ie_len < 14)
-			return BWFM_WSEC_NONE;
-
-		/* RSN IE, expect that we are doing WPA2 */
-		if ((ic->ic_flags & IEEE80211_F_WPA2) == 0)
-			return BWFM_WSEC_NONE;
-
-		switch (le32dec(wpa + 10)) {
-		case ((RSN_CSE_TKIP<<24)|RSN_OUI):
-			return BWFM_WSEC_TKIP;
-		case ((RSN_CSE_CCMP<<24)|RSN_OUI):
-			return BWFM_WSEC_AES;
-		default:
-			return BWFM_WSEC_NONE;
-		}
+		return wsec;
 	}
+
+	while (len >= 2) {
+		if (frm[1] > len - 2) {
+			break;
+		}
+
+		switch (frm[0]) {
+		case IEEE80211_ELEMID_VENDOR:
+			if (frm[1] < 12) {
+				break;
+			}
+			/* non-RSN IE, expect that we are doing WPA1 */
+			if ((ic->ic_flags & IEEE80211_F_WPA1) == 0) {
+				break;
+			}
+			/* Must contain WPA OUI */
+			if (!bwfm_iswpaoui(frm)) {
+				break;
+			}
+			switch (le32dec(frm + 8)) {
+			case WPA_OUI | WPA_CSE_TKIP << 24:
+				wsec |= BWFM_WSEC_TKIP;
+				break;
+			case WPA_OUI | WPA_CSE_CCMP << 24:
+				wsec |= BWFM_WSEC_AES;
+				break;
+			}
+			break;
+
+		case IEEE80211_ELEMID_RSN:
+			if (frm[1] < 14) {
+				break;
+			}
+			/* RSN IE, expect that we are doing WPA2 */
+			if ((ic->ic_flags & IEEE80211_F_WPA2) == 0) {
+				break;
+			}
+			switch (le32dec(frm + 10)) {
+			case RSN_OUI | RSN_CSE_TKIP << 24:
+				wsec |= BWFM_WSEC_TKIP;
+				break;
+			case RSN_OUI | RSN_CSE_CCMP << 24:
+				wsec |= BWFM_WSEC_AES;
+				break;
+			} 
+			break;
+		}
+
+		frm += 2 * frm[1];
+		len -= 2 * frm[1];
+	}
+
+	return wsec;
 }
 
 static uint16_t
@@ -2348,31 +2371,29 @@ bwfm_connect(struct bwfm_softc *sc)
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct ieee80211_node *ni = ic->ic_bss;
 	struct bwfm_ext_join_params *params;
+	uint32_t wsec, wpa_auth;
+
+	wsec = bwfm_get_wsec(sc);
 
 	if (ic->ic_flags & IEEE80211_F_WPA) {
-		uint32_t wsec = 0;
-		uint32_t wpa = 0;
+		bwfm_fwvar_var_set_data(sc, "wpaie", ic->ic_opt_ie,
+		    ic->ic_opt_ie_len);
 
-		if (ic->ic_opt_ie_len)
-			bwfm_fwvar_var_set_data(sc, "wpaie", ic->ic_opt_ie, ic->ic_opt_ie_len);
-
+		wpa_auth = 0;
 		if (ic->ic_flags & IEEE80211_F_WPA1)
-			wpa |= BWFM_WPA_AUTH_WPA_PSK;
+			wpa_auth |= BWFM_WPA_AUTH_WPA_PSK;
 		if (ic->ic_flags & IEEE80211_F_WPA2)
-			wpa |= BWFM_WPA_AUTH_WPA2_PSK;
-
-		wsec |= bwfm_get_wsec(sc);
-
-		DPRINTF(("%s: WPA enabled, ic_flags = 0x%x, wpa 0x%x, wsec 0x%x\n",
-		    DEVNAME(sc), ic->ic_flags, wpa, wsec));
-
-		bwfm_fwvar_var_set_int(sc, "wpa_auth", wpa);
-		bwfm_fwvar_var_set_int(sc, "wsec", wsec);
+			wpa_auth |= BWFM_WPA_AUTH_WPA2_PSK;
 	} else {
-		bwfm_fwvar_var_set_int(sc, "wpa_auth", BWFM_WPA_AUTH_DISABLED);
-		bwfm_fwvar_var_set_int(sc, "wsec", BWFM_WSEC_NONE);
+		bwfm_fwvar_var_set_data(sc, "wpaie", NULL, 0);
+		wpa_auth = BWFM_WPA_AUTH_DISABLED;
 	}
 
+	DPRINTF(("%s: connect, ic_flags = 0x%x, wpa 0x%x, wsec 0x%x\n",
+	    DEVNAME(sc), ic->ic_flags, wpa_auth, wsec));
+
+	bwfm_fwvar_var_set_int(sc, "wpa_auth", wpa_auth);
+	bwfm_fwvar_var_set_int(sc, "wsec", wsec);
 	bwfm_fwvar_var_set_int(sc, "auth", BWFM_AUTH_OPEN);
 	bwfm_fwvar_var_set_int(sc, "mfp", BWFM_MFP_NONE);
 
