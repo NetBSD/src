@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.71 2026/12/23 22:19:01 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.72 2026/12/23 22:32:48 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2571,15 +2571,15 @@ bwfm_rx_event_cb(struct bwfm_softc *sc, struct mbuf *m)
 	size_t len = m->m_len;
 	int s;
 
+	if (len < sizeof(*e) || ntohl(e->msg.event_type) >= BWFM_E_LAST) {
+		m_freem(m);
+		return;
+	}
+
 	DPRINTF(("%s: event %p len %lu datalen %u code %u status %u"
 	    " reason %u\n", __func__, e, len, ntohl(e->msg.datalen),
 	    ntohl(e->msg.event_type), ntohl(e->msg.status),
 	    ntohl(e->msg.reason)));
-
-	if (ntohl(e->msg.event_type) >= BWFM_E_LAST) {
-		m_freem(m);
-		return;
-	}
 
 	switch (ntohl(e->msg.event_type)) {
 	case BWFM_E_ESCAN_RESULT: {
@@ -2612,18 +2612,21 @@ bwfm_rx_event_cb(struct bwfm_softc *sc, struct mbuf *m)
 		}
 		bss = &res->bss_info[0];
 		for (i = 0; i < le16toh(res->bss_count); i++) {
-			/* Fix alignment of bss_info */
-			if (len > sizeof(sc->sc_bss_buf)) {
-				printf("%s: bss_info buffer too big\n", DEVNAME(sc));
-			} else {
-				memcpy(&sc->sc_bss_buf, &res->bss_info[i], len);
-				bwfm_scan_node(sc, &sc->sc_bss_buf.bss_info,
-				    len);
-			}
-			len -= sizeof(*bss) + le32toh(bss->length);
-			bss = (void *)(((uintptr_t)bss) + le32toh(bss->length));
-			if (len <= 0)
+			uint32_t bsslen;
+
+			if (len < sizeof(*bss)) {
 				break;
+			}
+			bsslen = le32dec(&bss->length);
+			if (bsslen < sizeof(*bss) || bsslen > len ||
+			    bsslen > sizeof(sc->sc_bss_buf)) {
+				break;
+			}
+			/* Fix alignment of bss_info */
+			memcpy(&sc->sc_bss_buf, bss, bsslen);
+			bwfm_scan_node(sc, &sc->sc_bss_buf.bss_info, bsslen);
+			len -= bsslen;
+			bss = (void *)((uintptr_t)bss + bsslen);
 		}
 		break;
 		}
