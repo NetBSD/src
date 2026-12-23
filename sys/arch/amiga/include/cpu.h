@@ -1,4 +1,4 @@
-/*	$NetBSD: cpu.h,v 1.89 2026/04/26 12:49:36 thorpej Exp $	*/
+/*	$NetBSD: cpu.h,v 1.90 2026/12/23 15:50:18 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -107,11 +107,6 @@ u_int	probeva(u_int, u_int);
  * Prototypes from machdep.c
  */
 void	bootsync(void);
-
-/*
- * Prototypes from pmap.c:
- */
-void	pmap_bootstrap(vm_offset_t, vm_offset_t);
 
 #endif /* _KERNEL */
 
