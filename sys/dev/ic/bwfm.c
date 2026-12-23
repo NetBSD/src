@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.63 2026/12/23 16:35:46 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.64 2026/12/23 17:45:21 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2215,12 +2215,15 @@ bwfm_fwvar_var_set_int(struct bwfm_softc *sc, const char *name, uint32_t data)
 void
 bwfm_scan(struct bwfm_softc *sc)
 {
-	struct ieee80211com *ic = &sc->sc_ic;
 	struct bwfm_escan_params *params;
 	uint32_t nssid = 0, nchannel = 0;
 	size_t params_size;
 
-	/* TODO: Scan specific SSIDs and/or channels. */
+#if 0
+	/* Active scan is used for scanning for an SSID */
+	bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_PASSIVE_SCAN, 0);
+#endif
+	bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_PASSIVE_SCAN, 1);
 
 	params_size = sizeof(*params);
 	params_size += sizeof(uint32_t) * ((nchannel + 1) / 2);
@@ -2230,11 +2233,6 @@ bwfm_scan(struct bwfm_softc *sc)
 	memset(params->scan_params.bssid, 0xff,
 	    sizeof(params->scan_params.bssid));
 	params->scan_params.bss_type = 2;
-	if ((ic->ic_flags & IEEE80211_F_ASCAN) != 0) {
-		params->scan_params.scan_type = htole32(BWFM_SCANTYPE_ACTIVE);
-	} else {
-		params->scan_params.scan_type = htole32(BWFM_SCANTYPE_PASSIVE);
-	}
 	params->scan_params.nprobes = htole32(-1);
 	params->scan_params.active_time = htole32(-1);
 	params->scan_params.passive_time = htole32(-1);
@@ -2242,6 +2240,19 @@ bwfm_scan(struct bwfm_softc *sc)
 	params->version = htole32(BWFM_ESCAN_REQ_VERSION);
 	params->action = htole16(WL_ESCAN_ACTION_START);
 	params->sync_id = htole16(0x1234);
+
+#if 0
+	/* Scan a specific channel */
+	params->scan_params.channel_list[0] = htole16(
+	    (1 & 0xff) << 0 |
+	    (3 & 0x3) << 8 |
+	    (2 & 0x3) << 10 |
+	    (2 & 0x3) << 12
+	    );
+	params->scan_params.channel_num = htole32(
+	    (1 & 0xffff) << 0
+	    );
+#endif
 
 	bwfm_fwvar_var_set_data(sc, "escan", params, params_size);
 	kmem_free(params, params_size);
