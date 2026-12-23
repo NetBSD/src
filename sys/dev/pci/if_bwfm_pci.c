@@ -1,4 +1,4 @@
-/*	$NetBSD: if_bwfm_pci.c,v 1.14 2024/07/05 04:31:51 rin Exp $	*/
+/*	$NetBSD: if_bwfm_pci.c,v 1.15 2026/12/23 18:20:28 jmcneill Exp $	*/
 /*	$OpenBSD: if_bwfm_pci.c,v 1.18 2018/02/08 05:00:38 patrick Exp $	*/
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -18,7 +18,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_bwfm_pci.c,v 1.14 2024/07/05 04:31:51 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_bwfm_pci.c,v 1.15 2026/12/23 18:20:28 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -1915,6 +1915,7 @@ int
 bwfm_pci_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 {
 	struct bwfm_pci_softc *sc = (void *)bwfm;
+	struct ifnet *ifp = sc->sc_sc.sc_ic.ic_ifp;
 	struct bwfm_pci_msgring *ring;
 	struct msgbuf_tx_msghdr *tx;
 	uint32_t pktid;
@@ -1980,6 +1981,8 @@ bwfm_pci_txdata(struct bwfm_softc *bwfm, struct mbuf **mp)
 	tx->data_len = htole16((*mp)->m_len - ETHER_HDR_LEN);
 	tx->data_buf_addr.high_addr = htole32(devaddr >> 32);
 	tx->data_buf_addr.low_addr = htole32(devaddr & 0xffffffff);
+
+	bpf_mtap(ifp, *mp, BPF_D_OUT);
 
 	bwfm_pci_ring_write_commit(sc, ring);
 	return 0;

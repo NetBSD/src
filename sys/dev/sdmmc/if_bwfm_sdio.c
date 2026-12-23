@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_sdio.c,v 1.44 2026/12/22 11:28:26 jmcneill Exp $ */
+/* $NetBSD: if_bwfm_sdio.c,v 1.45 2026/12/23 18:20:28 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_sdio.c,v 1.1 2017/10/11 17:19:50 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1693,6 +1693,7 @@ bwfm_sdio_tx_frames(struct bwfm_sdio_softc *sc)
 		KASSERT(m->m_type != MT_CONTROL);
 		if (bwfm_sdio_tx_dataframe(sc, m) == 0) {
 			if_statinc(ifp, if_opackets);
+			bpf_mtap(ifp, m, BPF_D_OUT);
 		} else {
 			if_statinc(ifp, if_oerrors);
 		}

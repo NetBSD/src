@@ -1,4 +1,4 @@
-/* $NetBSD: if_bwfm_usb.c,v 1.15 2020/07/22 17:18:10 riastradh Exp $ */
+/* $NetBSD: if_bwfm_usb.c,v 1.16 2026/12/23 18:20:28 jmcneill Exp $ */
 /* $OpenBSD: if_bwfm_usb.c,v 1.2 2017/10/15 14:55:13 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -18,7 +18,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: if_bwfm_usb.c,v 1.15 2020/07/22 17:18:10 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: if_bwfm_usb.c,v 1.16 2026/12/23 18:20:28 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -592,6 +592,8 @@ bwfm_usb_txeof(struct usbd_xfer *xfer, void *priv, usbd_status status)
 
 	DPRINTFN(2, ("%s: %s status %s\n", DEVNAME(sc), __func__,
 	    usbd_errstr(status)));
+
+	bpf_mtap(ifp, data->mbuf, BPF_D_OUT);
 
 	m_freem(data->mbuf);
 	data->mbuf = NULL;

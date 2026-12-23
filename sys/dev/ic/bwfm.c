@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.65 2026/12/23 18:00:00 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.66 2026/12/23 18:20:28 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -718,18 +718,11 @@ bwfm_start(struct ifnet *ifp)
 			break;
 
 		error = sc->sc_bus_ops->bs_txdata(sc, &m);
-		if (error == ENOBUFS) {
-			IF_PREPEND(&ifp->if_snd, m);
-			ifp->if_flags |= IFF_OACTIVE;
-			break;
-		}
 		if (error != 0) {
 			if_statinc(ifp, if_oerrors);
 			m_freem(m);
 			continue;
 		}
-
-		bpf_mtap(ifp, m, BPF_D_OUT);
 	}
 }
 
