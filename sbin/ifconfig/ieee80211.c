@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.32 2026/12/22 21:32:09 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.33 2026/12/23 10:09:44 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.32 2026/12/22 21:32:09 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.33 2026/12/23 10:09:44 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -652,7 +652,6 @@ ieee80211_status(prop_dictionary_t env, prop_dictionary_t oenv)
 
 	ireq.i_type = IEEE80211_IOC_AUTHMODE;
 	if (direct_ioctl(env, SIOCG80211, &ireq) == -1) {
-		printf("SIOCG80211(IEEE80211_IOC_AUTHMODE) failed: %s\n", strerror(errno));
 		goto skip_authmode;
 	}
 	printf(" authmode ");
