@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211_node.c,v 1.85 2025/10/18 07:38:17 mlelstv Exp $	*/
+/*	$NetBSD: ieee80211_node.c,v 1.86 2026/12/24 17:58:27 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 2001 Atsushi Onoe
@@ -37,7 +37,7 @@
 __FBSDID("$FreeBSD: src/sys/net80211/ieee80211_node.c,v 1.65 2005/08/13 17:50:21 sam Exp $");
 #endif
 #ifdef __NetBSD__
-__KERNEL_RCSID(0, "$NetBSD: ieee80211_node.c,v 1.85 2025/10/18 07:38:17 mlelstv Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ieee80211_node.c,v 1.86 2026/12/24 17:58:27 jmcneill Exp $");
 #endif
 
 #ifdef _KERNEL_OPT
@@ -1038,10 +1038,17 @@ node_free(struct ieee80211_node *ni)
 	struct ieee80211com *ic = ni->ni_ic;
 
 	ic->ic_node_cleanup(ni);
-	if (ni->ni_wpa_ie != NULL)
-		free(ni->ni_wpa_ie, M_DEVBUF);
-	if (ni->ni_wme_ie != NULL)
-		free(ni->ni_wme_ie, M_DEVBUF);
+#define FREEIE(n)							\
+	if (ni->ni_##n##_ie != NULL) {					\
+		free(ni->ni_##n##_ie, M_DEVBUF);			\
+	}
+	FREEIE(wpa)
+	FREEIE(wme)
+	FREEIE(htcap)
+	FREEIE(htinfo)
+	FREEIE(vhtcap)
+	FREEIE(vhtop)
+#undef FREEIE
 	IEEE80211_NODE_SAVEQ_DESTROY(ni);
 	free(ni, M_80211_NODE);
 }
@@ -1356,8 +1363,14 @@ ieee80211_add_scan(struct ieee80211com *ic,
 	 * Record optional information elements that might be
 	 * used by applications or drivers.
 	 */
-	saveie(&ni->ni_wme_ie, sp->sp_wme);
-	saveie(&ni->ni_wpa_ie, sp->sp_wpa);
+#define SAVEIE(n)	saveie(&ni->ni_##n##_ie, sp->sp_##n);
+	SAVEIE(wme)
+	SAVEIE(wpa)
+	SAVEIE(htcap)
+	SAVEIE(htinfo)
+	SAVEIE(vhtcap)
+	SAVEIE(vhtop)
+#undef SAVEIE
 
 	/* NB: must be after ni_chan is setup */
 	ieee80211_setup_rates(ni, sp->sp_rates, sp->sp_xrates,
@@ -1384,10 +1397,17 @@ ieee80211_init_neighbor(struct ieee80211com *ic, struct ieee80211_node *ni,
 	ni->ni_fhindex = sp->sp_fhindex;
 	ni->ni_erp = sp->sp_erp;
 	ni->ni_timoff = sp->sp_timoff;
-	if (sp->sp_wme != NULL)
-		ieee80211_saveie(&ni->ni_wme_ie, sp->sp_wme);
-	if (sp->sp_wpa != NULL)
-		ieee80211_saveie(&ni->ni_wpa_ie, sp->sp_wpa);
+#define SAVEIE(n)							\
+	if (sp->sp_##n != NULL) {					\
+		ieee80211_saveie(&ni->ni_##n##_ie, sp->sp_##n);		\
+	}
+	SAVEIE(wme)
+	SAVEIE(wpa)
+	SAVEIE(htcap)
+	SAVEIE(htinfo)
+	SAVEIE(vhtcap)
+	SAVEIE(vhtop)
+#undef SAVEIE
 
 	/* NB: must be after ni_chan is setup */
 	ieee80211_setup_rates(ni, sp->sp_rates, sp->sp_xrates,

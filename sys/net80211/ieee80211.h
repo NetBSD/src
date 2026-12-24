@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.h,v 1.28 2016/09/16 09:25:30 mlelstv Exp $	*/
+/*	$NetBSD: ieee80211.h,v 1.29 2026/12/24 17:58:27 jmcneill Exp $	*/
 /*-
  * Copyright (c) 2001 Atsushi Onoe
  * Copyright (c) 2002-2005 Sam Leffler, Errno Consulting
@@ -515,6 +515,8 @@ enum {
 	IEEE80211_ELEMID_MMIE		= 76,	/* 11w */
 	IEEE80211_ELEMID_TPC		= 150,
 	IEEE80211_ELEMID_CCKM		= 156,
+	IEEE80211_ELEMID_VHTCAP		= 191,	/* 11ac */
+	IEEE80211_ELEMID_VHTOP		= 192,	/* 11ac */
 	IEEE80211_ELEMID_VENDOR		= 221	/* vendor private */
 };
 

@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211_ioctl.c,v 1.69 2021/09/21 15:00:34 christos Exp $	*/
+/*	$NetBSD: ieee80211_ioctl.c,v 1.70 2026/12/24 17:58:27 jmcneill Exp $	*/
 /*-
  * Copyright (c) 2001 Atsushi Onoe
  * Copyright (c) 2002-2005 Sam Leffler, Errno Consulting
@@ -36,7 +36,7 @@
 __FBSDID("$FreeBSD: src/sys/net80211/ieee80211_ioctl.c,v 1.35 2005/08/30 14:27:47 avatar Exp $");
 #endif
 #ifdef __NetBSD__
-__KERNEL_RCSID(0, "$NetBSD: ieee80211_ioctl.c,v 1.69 2021/09/21 15:00:34 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ieee80211_ioctl.c,v 1.70 2026/12/24 17:58:27 jmcneill Exp $");
 #endif
 
 /*
@@ -1026,7 +1026,8 @@ ieee80211_ioctl_getstastats(struct ieee80211com *ic, struct ieee80211req *ireq)
 
 static void
 get_scan_result(struct ieee80211req_scan_result *sr,
-	const struct ieee80211_node *ni)
+	const struct ieee80211_node *ni, bool *has_htcap, bool *has_htinfo,
+	bool *has_vhtcap, bool *has_vhtop)
 {
 	struct ieee80211com *ic = ni->ni_ic;
 	u_int ielen = 0;
@@ -1037,6 +1038,24 @@ get_scan_result(struct ieee80211req_scan_result *sr,
 		ielen += 2+ni->ni_wpa_ie[1];
 	if (ni->ni_wme_ie != NULL)
 		ielen += 2+ni->ni_wme_ie[1];
+
+	/*
+	 * HT and VHT capabilities are used for ranking scan results,
+	 * so only add them if there is space.
+	 */
+#define ADDIE(n)							\
+	if (ni->ni_##n##_ie != NULL &&					\
+	    ielen + 2 + ni->ni_##n##_ie[1] <= 255) {			\
+		ielen += 2+ni->ni_##n##_ie[1];				\
+		*has_##n = true;					\
+	} else {							\
+		*has_##n = false;					\
+	}
+	ADDIE(htcap)
+	ADDIE(htinfo)
+	ADDIE(vhtcap)
+	ADDIE(vhtop)
+#undef ADDIE
 
 	/*
 	 * The value sr->isr_ie_len is defined as a uint8_t, so we
@@ -1085,10 +1104,13 @@ ieee80211_ioctl_getscanresults(struct ieee80211com *ic, struct ieee80211req *ire
 	/* XXX locking */
 	nt =  &ic->ic_scan;
 	TAILQ_FOREACH(ni, &nt->nt_node, ni_list) {
+		bool has_htcap, has_htinfo, has_vhtcap, has_vhtop;
+
 		/* NB: skip pre-scan node state */ 
 		if (ni->ni_chan == IEEE80211_CHAN_ANYC)
 			continue;
-		get_scan_result(sr, ni);
+		get_scan_result(sr, ni,
+		    &has_htcap, &has_htinfo, &has_vhtcap, &has_vhtop);
 		if (sr->isr_len > sizeof(u))
 			continue;		/* XXX */
 		if (space < sr->isr_len)
@@ -1104,6 +1126,17 @@ ieee80211_ioctl_getscanresults(struct ieee80211com *ic, struct ieee80211req *ire
 			memcpy(cp, ni->ni_wme_ie, 2+ni->ni_wme_ie[1]);
 			cp += 2+ni->ni_wme_ie[1];
 		}
+#define ADDIE(n)							   \
+		if (sr->isr_ie_len > 0 && has_##n) {			   \
+			memcpy(cp, ni->ni_##n##_ie, 2+ni->ni_##n##_ie[1]); \
+			cp += 2+ni->ni_##n##_ie[1];			   \
+		}
+		ADDIE(htcap)
+		ADDIE(htinfo)
+		ADDIE(vhtcap)
+		ADDIE(vhtop)
+#undef ADDIE
+		    
 		error = copyout(sr, p, sr->isr_len);
 		if (error)
 			break;

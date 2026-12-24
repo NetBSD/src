@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211_input.c,v 1.118 2025/10/18 07:35:33 mlelstv Exp $	*/
+/*	$NetBSD: ieee80211_input.c,v 1.119 2026/12/24 17:58:27 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 2001 Atsushi Onoe
@@ -37,7 +37,7 @@
 __FBSDID("$FreeBSD: src/sys/net80211/ieee80211_input.c,v 1.81 2005/08/10 16:22:29 sam Exp $");
 #endif
 #ifdef __NetBSD__
-__KERNEL_RCSID(0, "$NetBSD: ieee80211_input.c,v 1.118 2025/10/18 07:35:33 mlelstv Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ieee80211_input.c,v 1.119 2026/12/24 17:58:27 jmcneill Exp $");
 #endif
 
 #ifdef _KERNEL_OPT
@@ -588,8 +588,15 @@ ieee80211_input(struct ieee80211com *ic, struct mbuf *m,
 			if (!IEEE80211_IS_MULTICAST(wh->i_addr1) &&
 			    !IEEE80211_ADDR_EQ(wh->i_addr1, ic->ic_myaddr)) {
 				IEEE80211_DISCARD_MAC(ic, IEEE80211_MSG_INPUT,
-				    bssid, NULL, "not to cur sta: lladdr=%6D, addr1=%6D",
-				    ic->ic_myaddr, ":", wh->i_addr1, ":");
+				    bssid, NULL, "not to cur sta: "
+				    "lladdr=%02x:%02x:%02x:%02x:%02x:%02x, "
+				    "addr1=%02x:%02x:%02x:%02x:%02x:%02x",
+				    ic->ic_myaddr[0], ic->ic_myaddr[1],
+				    ic->ic_myaddr[2], ic->ic_myaddr[3],
+				    ic->ic_myaddr[4], ic->ic_myaddr[5],
+				    wh->i_addr1[0], wh->i_addr1[1],
+				    wh->i_addr1[2], wh->i_addr1[3],
+				    wh->i_addr1[4], wh->i_addr1[5]);
 				ic->ic_stats.is_rx_wrongbss++;
 				goto out;
 			}
@@ -2164,9 +2171,25 @@ ieee80211_recv_mgmt_beacon(struct ieee80211com *ic, struct mbuf *m0,
 			}
 			scan.sp_erp = frm[2];
 			break;
+		case IEEE80211_ELEMID_HTCAP:
+			IEEE80211_VERIFY_LENGTH(frm[1], 26);
+			scan.sp_htcap = frm;
+			break;
 		case IEEE80211_ELEMID_RSN:
 			/* no length check needed */
 			scan.sp_wpa = frm;
+			break;
+		case IEEE80211_ELEMID_HTINFO:
+			IEEE80211_VERIFY_LENGTH(frm[1], 22);
+			scan.sp_htinfo = frm;
+			break;
+		case IEEE80211_ELEMID_VHTCAP:
+			IEEE80211_VERIFY_LENGTH(frm[1], 12);
+			scan.sp_vhtcap = frm;
+			break;
+		case IEEE80211_ELEMID_VHTOP:
+			IEEE80211_VERIFY_LENGTH(frm[1], 5);
+			scan.sp_vhtop = frm;
 			break;
 		case IEEE80211_ELEMID_VENDOR:
 			/* no length check needed */
@@ -2534,7 +2557,8 @@ ieee80211_recv_mgmt_assoc_req(struct ieee80211com *ic, struct mbuf *m0,
 {
 	struct ieee80211_frame *wh;
 	u_int8_t *frm, *efrm;
-	u_int8_t *ssid, *rates, *xrates, *wpa, *wme;
+	u_int8_t *ssid, *rates, *xrates, *wpa, *wme, *htcap, *htinfo,
+		 *vhtcap, *vhtop;
 	int reassoc, resp;
 	u_int8_t rate;
 	IEEE80211_DEBUGVAR(char ebuf[3 * ETHER_ADDR_LEN]);
@@ -2587,6 +2611,7 @@ ieee80211_recv_mgmt_assoc_req(struct ieee80211com *ic, struct mbuf *m0,
 		frm += 6;	/* ignore current AP info */
 
 	ssid = rates = xrates = wpa = wme = NULL;
+	htcap = htinfo = vhtcap = vhtop = NULL;
 	while (frm + 1 < efrm) {
 		IEEE80211_VERIFY_LENGTH(efrm - frm, frm[1] + 2);
 
@@ -2600,9 +2625,21 @@ ieee80211_recv_mgmt_assoc_req(struct ieee80211com *ic, struct mbuf *m0,
 		case IEEE80211_ELEMID_XRATES:
 			xrates = frm;
 			break;
+		case IEEE80211_ELEMID_HTCAP:
+			htcap = frm;
+			break;
 		/* XXX verify only one of RSN and WPA ie's? */
 		case IEEE80211_ELEMID_RSN:
 			wpa = frm;
+			break;
+		case IEEE80211_ELEMID_HTINFO:
+			htinfo = frm;
+			break;
+		case IEEE80211_ELEMID_VHTCAP:
+			vhtcap = frm;
+			break;
+		case IEEE80211_ELEMID_VHTOP:
+			vhtop = frm;
 			break;
 		case IEEE80211_ELEMID_VENDOR:
 			if (iswpaoui(frm))
@@ -2765,6 +2802,19 @@ ieee80211_recv_mgmt_assoc_req(struct ieee80211com *ic, struct mbuf *m0,
 		ni->ni_wme_ie = NULL;
 		ni->ni_flags &= ~IEEE80211_NODE_QOS;
 	}
+
+#define UPDATEIE(n)						\
+	if (n != NULL) {					\
+		ieee80211_saveie(&ni->ni_##n##_ie, n);		\
+	} else if (ni->ni_##n##_ie != NULL) {			\
+		free(ni->ni_##n##_ie, M_DEVBUF);		\
+		ni->ni_##n##_ie = NULL;				\
+	}
+	UPDATEIE(htcap)
+	UPDATEIE(htinfo)
+	UPDATEIE(vhtcap)
+	UPDATEIE(vhtop)
+#undef UPDATEIE
 
 	ieee80211_node_join(ic, ni, resp);
 }

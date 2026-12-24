@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211_node.h,v 1.32 2023/08/01 07:04:16 mrg Exp $	*/
+/*	$NetBSD: ieee80211_node.h,v 1.33 2026/12/24 17:58:27 jmcneill Exp $	*/
 /*-
  * Copyright (c) 2001 Atsushi Onoe
  * Copyright (c) 2002-2005 Sam Leffler, Errno Consulting
@@ -111,6 +111,10 @@ struct ieee80211_node {
 	u_int32_t		*ni_challenge;	/* shared-key challenge */
 	u_int8_t		*ni_wpa_ie;	/* captured WPA/RSN ie */
 	u_int8_t		*ni_wme_ie;	/* captured WME ie */
+	u_int8_t		*ni_htcap_ie;	/* captured HT cap ie */
+	u_int8_t		*ni_htinfo_ie;	/* captured HT info ie */
+	u_int8_t		*ni_vhtcap_ie;	/* captured VHT cap ie */
+	u_int8_t		*ni_vhtop_ie;	/* captured VHT op ie */
 	u_int16_t		ni_txseqs[17];	/* tx seq per-tid */
 	u_int16_t		ni_rxseqs[17];	/* rx seq previous per-tid*/
 	u_int32_t		ni_rxfragstamp;	/* time stamp of last rx frag */
@@ -313,6 +317,10 @@ struct ieee80211_scanparams {
 	u_int8_t	*sp_xrates;
 	u_int8_t	*sp_wpa;
 	u_int8_t	*sp_wme;
+	u_int8_t	*sp_htcap;
+	u_int8_t	*sp_htinfo;
+	u_int8_t	*sp_vhtcap;
+	u_int8_t	*sp_vhtop;
 };
 
 /*
