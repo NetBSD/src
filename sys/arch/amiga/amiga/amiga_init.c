@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.160 2026/12/24 00:34:12 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.161 2026/12/24 02:04:49 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.160 2026/12/24 00:34:12 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.161 2026/12/24 02:04:49 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -538,6 +538,22 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		}
 		ptextra += m68k_btop(pmbm_base[i].pmbm_size);
 	}
+#else /* ! TABLE_DRIVEN_MAPPING */
+#ifdef DRACO
+	if ((id>>24)==0x7D) {
+		ptextra = NDRCCPG
+		    + RELOC(ztwomem_npgs, u_int)
+		    + btoc(RELOC(zbus_avail, u_int));
+	} else
+#endif
+	{
+		ptextra = NCHIPMEMPG + NCIAPG + NZTWOROMPG +
+		    RELOC(ztwomem_npgs, u_int) +
+		    btoc(RELOC(zbus_avail, u_int));
+		if ((id >> 16) == 1200 || (id >> 16) == 600) {
+			ptextra += NPCMCIAPG;
+		}
+	}
 #endif /* TABLE_DRIVEN_MAPPING */
 
 	/*
@@ -583,24 +599,8 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * allocate initial page table pages
 	 */
 	ptpa = nextpa;
-#ifndef TABLE_DRIVEN_MAPPING
-#ifdef DRACO
-	if ((id>>24)==0x7D) {
-		ptextra = NDRCCPG
-		    + RELOC(ztwomem_npgs, u_int)
-		    + btoc(RELOC(zbus_avail, u_int));
-	} else
-#endif
-	ptextra = NCHIPMEMPG + NCIAPG + NZTWOROMPG +
-	    RELOC(ztwomem_npgs, u_int) +
-	    btoc(RELOC(zbus_avail, u_int));
-	if ((id >> 16) == 1200 || (id >> 16) == 600) {
-		ptextra += NPCMCIAPG;
-	}
-#endif /* ! TABLE_DRIVEN_MAPPING */
-
-	ptsize = (RELOC(Sysptsize, u_int) +
-	    howmany(ptextra, NPTEPG)) << PGSHIFT;
+	ptsize =
+	    (RELOC(Sysptsize, u_int) + howmany(ptextra, NPTEPG)) << PGSHIFT;
 
 	nextva += ptsize;
 	nextpa += ptsize;
