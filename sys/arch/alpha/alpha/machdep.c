@@ -1,4 +1,4 @@
-/* $NetBSD: machdep.c,v 1.386 2026/10/22 10:47:30 rin Exp $ */
+/* $NetBSD: machdep.c,v 1.387 2026/12/24 01:52:47 thorpej Exp $ */
 
 /*-
  * Copyright (c) 1998, 1999, 2000, 2019, 2020 The NetBSD Foundation, Inc.
@@ -69,7 +69,7 @@
 
 #include <sys/cdefs.h>			/* RCS ID & Copyright macro defns */
 
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.386 2026/10/22 10:47:30 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.387 2026/12/24 01:52:47 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -147,8 +147,6 @@ __CTASSERT(RW_HAS_WAITERS == 1);
 struct vm_map *phys_map = NULL;
 
 void *msgbufaddr;
-
-int	maxmem;			/* max memory per process */
 
 int	totalphysmem;		/* total amount of physical memory in system */
 int	resvmem;		/* amount of memory reserved for PROM */
@@ -657,7 +655,6 @@ nobootinfo:
 
 	if (totalphysmem == 0)
 		panic("can't happen: system seems to have no memory!");
-	maxmem = physmem;
 #if 0
 	printf("totalphysmem = %d\n", totalphysmem);
 	printf("physmem = %lu\n", physmem);

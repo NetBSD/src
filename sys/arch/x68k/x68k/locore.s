@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.167 2026/11/14 22:40:16 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.168 2026/12/24 01:52:47 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -184,9 +184,7 @@ Lstart1:
 /* initialize memory sizes (for pmap_bootstrap) */
 	movl	%d5,%d1			| last page
 	moveq	#PGSHIFT,%d2
-	lsrl	%d2,%d1			| convert to page (click) number
-	RELOC(maxmem, %a0)
-	movl	%d1,%a0@		| save as maxmem
+	lsrl	%d2,%d1			| convert to page number
 	movl	%a5,%d0			| lowram value from ROM via boot
 	lsrl	%d2,%d0			| convert to page number
 	subl	%d0,%d1			| compute amount of RAM present

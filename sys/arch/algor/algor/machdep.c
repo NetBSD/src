@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.61 2025/12/21 07:00:25 skrll Exp $	*/
+/*	$NetBSD: machdep.c,v 1.62 2026/12/24 01:52:47 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 2001 The NetBSD Foundation, Inc.
@@ -68,7 +68,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.61 2025/12/21 07:00:25 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.62 2026/12/24 01:52:47 thorpej Exp $");
 
 #include "opt_algor_p4032.h"
 #include "opt_algor_p5064.h"
@@ -152,8 +152,6 @@ struct p6032_config p6032_configuration;
 
 /* Maps for VM objects. */
 struct vm_map *phys_map = NULL;
-
-int	maxmem;			/* max memory per process */
 
 int	mem_cluster_cnt;
 phys_ram_seg_t mem_clusters[VM_PHYSSEG_MAX];
@@ -463,7 +461,6 @@ mach_init(int argc, char *argv[], char *envp[])
 	}
 	if (physmem == 0)
 		panic("can't happen: system seems to have no memory!");
-	maxmem = physmem;
 
 	static const struct mips_vmfreelist isadma = {
 		.fl_start = 8*1024*1024,

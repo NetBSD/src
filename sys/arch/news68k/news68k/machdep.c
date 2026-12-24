@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.146 2026/12/21 00:03:55 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.147 2026/12/24 01:52:47 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.146 2026/12/21 00:03:55 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.147 2026/12/24 01:52:47 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_modular.h"
@@ -111,11 +111,8 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.146 2026/12/21 00:03:55 thorpej Exp $"
 #include "romcons.h"
 /* XXX etc. etc. */
 
-int	maxmem;			/* max memory per process */
-
 extern paddr_t avail_start, avail_end;
 extern int end, *esym;
-extern u_int lowram;
 
 #ifdef news1700
 static void news1700_init(void);
@@ -157,8 +154,8 @@ machine_init(paddr_t nextpa)
 	PCIA();
 	ecacheon();
 
-	phys_seg_list[0].ps_start = lowram;
-	phys_seg_list[0].ps_end = m68k_ptob(maxmem);
+	phys_seg_list[0].ps_start = 0;	/* RAM starts at 0 */
+	phys_seg_list[0].ps_end = m68k_ptob(physmem);
 
 	machine_init_common(nextpa);
 

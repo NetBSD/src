@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.136 2025/12/21 07:00:26 skrll Exp $	*/
+/*	$NetBSD: machdep.c,v 1.137 2026/12/24 01:52:47 thorpej Exp $	*/
 /*	$OpenBSD: machdep.c,v 1.36 1999/05/22 21:22:19 weingart Exp $	*/
 
 /*
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.136 2025/12/21 07:00:26 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.137 2026/12/24 01:52:47 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_ddbparam.h"
@@ -124,7 +124,6 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.136 2025/12/21 07:00:26 skrll Exp $");
 /* maps for VM objects */
 struct vm_map *phys_map = NULL;
 
-int	maxmem;			/* max memory per process */
 int	cpuspeed = 150;		/* approx CPU clock [MHz] */
 vsize_t kseg2iobufsize = 0;	/* to reserve PTEs for KSEG2 I/O space */
 struct arc_bus_space arc_bus_io;/* Bus tag for bus.h macros */
@@ -359,8 +358,6 @@ mach_init(int argc, char *argv[], u_int bim, void *bip)
 	if (esym)
 		ksyms_addsyms_elf(esym - ssym, ssym, esym);
 #endif
-
-	maxmem = physmem;
 
 	/* XXX: revisit here */
 

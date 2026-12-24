@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.123 2026/11/14 22:40:15 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.124 2026/12/24 01:52:47 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -95,7 +95,6 @@ ASLOCAL(monitor)
  * On entry, args on stack are boot device, boot filename, console unit,
  * boot flags (howto), boot device name, filesystem type name.
  */
-BSS(lowram,4)
 BSS(esym,4)
 
 /*
@@ -142,8 +141,7 @@ ASENTRY_NOPROFILE(start)
 	clrl	%a0@
 #endif
 	/* %d2 now free */
-	RELOC(lowram, %a0)
-	movl	%a5,%a0			| store start of physical memory
+
 	movl	#CACHE_OFF,%d0
 	movc	%d0,%cacr		| clear and disable on-chip cache(s)
 
@@ -257,16 +255,9 @@ Lnot1200:
 	movl	#0xe1900000,%a0@	| cache clear port for news1700
 Lcom030:
 
-	movl	%d4,%d1
-	addl	%a5,%d1
+	movl	%d4,%d1			| mem size from ROM / loader
 	moveq	#PGSHIFT,%d2
-	lsrl	%d2,%d1			| convert to page (click) number
-	RELOC(maxmem, %a0)
-	movl	%d1,%a0@		| save as maxmem
-
-	movl	%d4,%d1			|
-	moveq	#PGSHIFT,%d2
-	lsrl	%d2,%d1			| convert to page (click) number
+	lsrl	%d2,%d1			| convert to page number
 	RELOC(physmem, %a0)
 	movl	%d1,%a0@		| save as physmem
 
