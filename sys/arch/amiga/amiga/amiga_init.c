@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.162 2026/12/24 18:01:09 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.163 2026/12/24 18:42:35 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.162 2026/12/24 18:01:09 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.163 2026/12/24 18:42:35 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -73,7 +73,7 @@ __KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.162 2026/12/24 18:01:09 thorpej Exp
 #include <amiga/dev/zbusvar.h>
 #include <amiga/dev/z3rambdvar.h>
 
-#define	RELOC_ADDR(v, t) ((t*)((u_int)&(v) + loadbase))
+#define	RELOC_ADDR(v, t) ((t*)((u_int)&(v) + reloff))
 #define RELOC(v, t)	*RELOC_ADDR(v, t)
 
 extern u_int	lowram;
@@ -349,7 +349,7 @@ __attribute__ ((no_instrument_function))
 void
 start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	char *esym_addr, u_int flags, u_long inh_sync, u_long boot_part,
-	u_int loadbase)
+	u_int reloff)
 {
 	extern char end[];
 	struct cfdev *cd;
@@ -578,7 +578,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		/*
 		 * Fixup the CIA entry.
 		 */
-		pmbm_base[PMBM_I_CIA].pmbm_addr = DRACO_CIA;
+		pmbm_base[PMBM_I_CIA].pmbm_paddr = DRACO_CIA;
 		pmbm_base[PMBM_I_CIA].pmbm_size = 0x2000;
 
 		/*
@@ -589,6 +589,9 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		pmbm_base[PMBM_I_DRACO_START].pmbm_vaddr = 0;
 	}
 #endif /* DRACO */
+	/*
+	 * Zap the PCMCIA region if we're not on an A1200 or A600.
+	 */
 	if ((id >> 16) != 1200 && (id >> 16) != 600) {
 		pmbm_base[PMBM_I_PCMCIA].pmbm_size = 0;
 	}
@@ -859,6 +862,31 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * validate internal IO PTEs following current nextva
 	 */
 	pg = &((u_int *)ptpa)[nextva >> PGSHIFT];
+#ifdef TABLE_DRIVEN_MAPPING
+	for (struct pmap_bootmap *pmbm = pmbm_base; pmbm->pmbm_vaddr != -1;
+	     pmbm++) {
+		if (pmbm->pmbm_size == 0) {
+			continue;
+		}
+		*(vaddr_t *)PMAP_BOOTSTRAP_RELOC_GLOB(pmbm->pmbm_vaddr_ptr) =
+		    nextva + (pmbm->pmbm_paddr & PAGE_MASK);
+		if (pmbm->pmbm_flags & PMBM_F_VAONLY) {
+			nextva += pmbm->pmbm_size;
+			pg     += m68k_btop(pmbm->pmbm_size);
+			continue;
+		}
+		pg_proto = m68k_trunc_page(pmbm->pmbm_paddr) | PG_RW | PG_V;
+		if (pmbm->pmbm_flags & PMBM_F_CI) {
+			pg_proto = PG_CI;
+		}
+		for (psize_t size = pmbm->pmbm_size; size != 0;
+		     size -= PAGE_SIZE) {
+			*pg++     = pg_proto;
+			pg_proto += PAGE_SIZE;
+			nextva   += PAGE_SIZE;
+		}
+	}
+#else /* ! TABLE_DRIVEN_MAPPING */
 #ifdef DRACO
 	if ((id >> 24) == 0x7D) {
 		pg_proto = PG_RW | PG_CI | PG_V;
@@ -966,6 +994,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 */
 	zbus_vaddr = nextva;
 	nextva += RELOC(zbus_avail, u_int);
+#endif /* TABLE_DRIVEN_MAPPING */
 
 #define	SYSMAP(c, v, n)	\
 	RELOC(v, c) = (c)nextva; nextva += ((n)*PAGE_SIZE);
@@ -1003,7 +1032,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * to fastram.  DONT use bcopy(), this beast is much larger
 	 * than 128k !
 	 */
-	if (loadbase == 0) {
+	if (reloff == 0) {
 		register paddr_t *lp, *le, *fp;
 
 		lp = (paddr_t *)0;
