@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.73 2026/12/23 22:36:03 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.74 2026/12/24 11:38:19 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1231,6 +1231,8 @@ bwfm_newstate_cb(struct bwfm_softc *sc, struct bwfm_cmd_newstate *cmd)
 	struct ieee80211com *ic = &sc->sc_ic;
 	enum ieee80211_state ostate = ic->ic_state;
 	enum ieee80211_state nstate = cmd->state;
+	bool need_newstate = true;
+	bool start_scan = false;
 	int s;
 
 	DPRINTF(("%s: newstate %d -> %d\n", DEVNAME(sc), ostate, nstate));
@@ -1242,10 +1244,8 @@ bwfm_newstate_cb(struct bwfm_softc *sc, struct bwfm_cmd_newstate *cmd)
 		break;
 
 	case IEEE80211_S_SCAN:
-		if (ostate != IEEE80211_S_SCAN) {
-			/* Start of scanning */
-			bwfm_scan(sc);
-		}
+		need_newstate = ostate != IEEE80211_S_SCAN;
+		start_scan = ostate != IEEE80211_S_SCAN;
 		break;
 
 	case IEEE80211_S_AUTH:
@@ -1259,7 +1259,12 @@ bwfm_newstate_cb(struct bwfm_softc *sc, struct bwfm_cmd_newstate *cmd)
 		break;
 	}
 
-	sc->sc_newstate(ic, nstate, cmd->arg);
+	if (need_newstate) {
+		sc->sc_newstate(ic, nstate, cmd->arg);
+	}
+	if (start_scan) {
+		bwfm_scan(sc);
+	}
 
 	splx(s);
 }
@@ -2215,15 +2220,11 @@ bwfm_fwvar_var_set_int(struct bwfm_softc *sc, const char *name, uint32_t data)
 void
 bwfm_scan(struct bwfm_softc *sc)
 {
+	struct ieee80211com *ic = &sc->sc_ic;
 	struct bwfm_escan_params *params;
 	uint32_t nssid = 0, nchannel = 0;
 	size_t params_size;
-
-#if 0
-	/* Active scan is used for scanning for an SSID */
-	bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_PASSIVE_SCAN, 0);
-#endif
-	bwfm_fwvar_cmd_set_int(sc, BWFM_C_SET_PASSIVE_SCAN, 1);
+	int err, s;
 
 	params_size = sizeof(*params);
 	params_size += sizeof(uint32_t) * ((nchannel + 1) / 2);
@@ -2237,24 +2238,32 @@ bwfm_scan(struct bwfm_softc *sc)
 	params->scan_params.active_time = htole32(-1);
 	params->scan_params.passive_time = htole32(-1);
 	params->scan_params.home_time = htole32(-1);
+	if ((ic->ic_flags & IEEE80211_F_ASCAN) != 0) {
+		params->scan_params.scan_type = BWFM_SCANTYPE_ACTIVE;
+		params->scan_params.ssid.len = htole32(ic->ic_des_esslen);
+		memcpy(params->scan_params.ssid.ssid, ic->ic_des_essid,
+		    ic->ic_des_esslen);
+		DPRINTF(("%s: active scan\n", DEVNAME(sc)));
+	} else {
+		params->scan_params.scan_type = BWFM_SCANTYPE_PASSIVE;
+		DPRINTF(("%s: passive scan\n", DEVNAME(sc)));
+	}
 	params->version = htole32(BWFM_ESCAN_REQ_VERSION);
 	params->action = htole16(WL_ESCAN_ACTION_START);
 	params->sync_id = htole16(0x1234);
 
-#if 0
-	/* Scan a specific channel */
-	params->scan_params.channel_list[0] = htole16(
-	    (1 & 0xff) << 0 |
-	    (3 & 0x3) << 8 |
-	    (2 & 0x3) << 10 |
-	    (2 & 0x3) << 12
-	    );
-	params->scan_params.channel_num = htole32(
-	    (1 & 0xffff) << 0
-	    );
-#endif
-
-	bwfm_fwvar_var_set_data(sc, "escan", params, params_size);
+	err = bwfm_fwvar_var_set_data(sc, "escan", params, params_size);
+	if (err) {
+		DPRINTF(("%s: scan failed: %d\n", DEVNAME(sc), err));
+		s = splnet();
+		if (ic->ic_opmode != IEEE80211_M_MONITOR) {
+			ieee80211_end_scan(ic);
+			if (sc->sc_link_up) {
+				ic->ic_state = IEEE80211_S_RUN;
+			}
+		}
+		splx(s);
+	}
 	kmem_free(params, params_size);
 }
 
