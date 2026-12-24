@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.164 2026/12/24 19:44:12 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.165 2026/12/24 19:50:38 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.164 2026/12/24 19:44:12 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.165 2026/12/24 19:50:38 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -138,7 +138,7 @@ void rollcolor(int);
 extern void etext(void);
 void *start_c_finish(void);
 
-//#define TABLE_DRIVEN_MAPPING
+#define TABLE_DRIVEN_MAPPING
 
 #ifdef TABLE_DRIVEN_MAPPING
 #define	PMBM_I_ZTWOMEM		0
