@@ -1,8 +1,7 @@
 /*
- * $NetBSD: drcustom.h,v 1.10 2026/12/20 01:40:14 thorpej Exp $
+ * $NetBSD: drcustom.h,v 1.11 2026/12/24 18:01:09 thorpej Exp $
  *
  * Motherboard addresses for the DraCo.
- *
  */
 
 #ifndef _DRACO_HARDWARE
@@ -12,6 +11,25 @@
  * CIA-B is available only in very early models.
  * CIA-A is available only up to revision 3.
  */
+
+#define	DRACO_INTENA	0x01000001
+#define	DRACO_INTPEN	0x01400001
+#define	DRACO_INTFRC	0x01800001
+#define	DRACO_MISC	0x01c00001
+
+#define	DRACO_IOCT	0x02000000
+
+#define	DRACO_SUPIO	0x02400000
+
+#define	DRACO_CIA	0x02800000
+
+#define	DRACO_KS	0x02c00000
+
+#define	DRACO_Z2	0x03000000
+
+#define	DRACO_SCSI	0x04000000
+
+#define	DRACO_BLT	0x20000000	/* XXX assumes Altais in slot 0 */
 
 #define DRCIABASE 0x02800000
 #define DRCIATOP  0x02802000
@@ -53,8 +71,8 @@
 #ifdef _KERNEL
 #ifndef _LOCORE
 
-extern vaddr_t drcc_vaddr;
 extern vaddr_t drscsi_vaddr;
+extern vaddr_t drsupio_vaddr;
 
 extern volatile u_int8_t *draco_intena, *draco_intpen, *draco_intfrc;
 extern volatile u_int8_t *draco_misc;
