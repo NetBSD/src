@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_motorola.c,v 1.117 2026/12/23 22:49:17 thorpej Exp $        */
+/*	$NetBSD: pmap_motorola.c,v 1.118 2026/12/24 06:48:23 thorpej Exp $        */
 
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
@@ -122,7 +122,7 @@
 #include "opt_m68k_arch.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.117 2026/12/23 22:49:17 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.118 2026/12/24 06:48:23 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -3183,6 +3183,7 @@ pmap_pa_has_static_mapping(paddr_t pa, size_t len, vm_prot_t prot,
 	paddr_t firstpg = m68k_btop(pa);
 	paddr_t tfirst, tlast;
 	vaddr_t tblva;
+	paddr_t tblpa;
 	bool need_write = !!(prot & UVM_PROT_WRITE);
 
 	for (; pmbm->pmbm_vaddr != (vaddr_t)-1; pmbm++) {
@@ -3194,15 +3195,17 @@ pmap_pa_has_static_mapping(paddr_t pa, size_t len, vm_prot_t prot,
 		} else {
 			tblva = *pmbm->pmbm_vaddr_ptr;
 		}
-		tfirst = m68k_btop(pmbm->pmbm_paddr);
-		tlast = m68k_btop(pmbm->pmbm_paddr + (pmbm->pmbm_size - 1));
+		tblva = m68k_trunc_page(tblva);
+		tblpa = m68k_trunc_page(pmbm->pmbm_paddr);
+		tfirst = m68k_btop(tblpa);
+		tlast = m68k_btop(tblpa + (pmbm->pmbm_size - 1));
 
 		if (firstpg >= tfirst && lastpg <= tlast) {
 			if (need_write &&
 			    (pmbm->pmbm_flags & PMBM_F_RO) != 0) {
 				return false;
 			}
-			*vap = tblva + (pa - pmbm->pmbm_paddr);
+			*vap = tblva + (pa - tblpa);
 			if (pmbm->pmbm_flags & PMBM_F_CI) {
 				*flagsp = PMAP_NOCACHE;
 			} else {
@@ -3249,6 +3252,7 @@ pmap_va_is_static_mapping(vaddr_t va, size_t len)
 		} else {
 			tblva = *pmbm->pmbm_vaddr_ptr;
 		}
+		tblva = m68k_trunc_page(tblva);
 		tfirst = m68k_btop(tblva);
 		tlast = m68k_btop(tblva + (pmbm->pmbm_size - 1));
 

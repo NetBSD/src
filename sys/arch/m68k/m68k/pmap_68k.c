@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.127 2026/12/23 20:26:53 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.128 2026/12/24 06:48:23 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -256,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.127 2026/12/23 20:26:53 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.128 2026/12/24 06:48:23 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -5311,6 +5311,7 @@ pmap_pa_has_static_mapping(paddr_t pa, size_t len, vm_prot_t prot,
 	paddr_t firstpg = m68k_btop(pa);
 	paddr_t tfirst, tlast;
 	vaddr_t tblva;
+	paddr_t tblpa;
 	bool need_write = !!(prot & UVM_PROT_WRITE);
 
 	for (; pmbm->pmbm_vaddr != (vaddr_t)-1; pmbm++) {
@@ -5322,15 +5323,17 @@ pmap_pa_has_static_mapping(paddr_t pa, size_t len, vm_prot_t prot,
 		} else {
 			tblva = *pmbm->pmbm_vaddr_ptr;
 		}
-		tfirst = m68k_btop(pmbm->pmbm_paddr);
-		tlast = m68k_btop(pmbm->pmbm_paddr + (pmbm->pmbm_size - 1));
+		tblva = m68k_trunc_page(tblva);
+		tblpa = m68k_trunc_page(pmbm->pmbm_paddr);
+		tfirst = m68k_btop(tblpa);
+		tlast = m68k_btop(tblpa + (pmbm->pmbm_size - 1));
 
 		if (firstpg >= tfirst && lastpg <= tlast) {
 			if (need_write &&
 			    (pmbm->pmbm_flags & PMBM_F_RO) != 0) {
 				return false;
 			}
-			*vap = tblva + (pa - pmbm->pmbm_paddr);
+			*vap = tblva + (pa - tblpa);
 			if (pmbm->pmbm_flags & PMBM_F_CI) {
 				*flagsp = PMAP_NOCACHE;
 			} else {
@@ -5377,6 +5380,7 @@ pmap_va_is_static_mapping(vaddr_t va, size_t len)
 		} else {
 			tblva = *pmbm->pmbm_vaddr_ptr;
 		}
+		tblva = m68k_trunc_page(tblva);
 		tfirst = m68k_btop(tblva);
 		tlast = m68k_btop(tblva + (pmbm->pmbm_size - 1));
 
@@ -5713,9 +5717,14 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 				RELOC(kernel_virtual_max, vaddr_t) = va;
 			}
 		} else {
+			/*
+			 * We allow the stored vaddr to have a bias matching
+			 * the page offset of the provided phys address.
+			 */
 			*(vaddr_t *)
 			    PMAP_BOOTSTRAP_RELOC_GLOB(pmbm->pmbm_vaddr_ptr) =
-			    nextva;
+			    nextva | ((pmbm->pmbm_flags & PMBM_F_VAONLY)
+				      ? 0 : (pmbm->pmbm_paddr & PAGE_MASK));
 			nextva += m68k_round_page(pmbm->pmbm_size);
 		}
 	}
@@ -5928,13 +5937,14 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 			va = *(vaddr_t *)
 			    PMAP_BOOTSTRAP_RELOC_GLOB(pmbm->pmbm_vaddr_ptr);
 		}
+		va = m68k_trunc_page(va);
 		for (r = 0; r < nranges; r++) {
 			var = &va_ranges[r];
 			if (VA_IN_RANGE(va, var)) {
 				break;
 			}
 		}
-		pa = pmbm->pmbm_paddr;
+		pa = m68k_trunc_page(pmbm->pmbm_paddr);
 		pte = VA_PTE_BASE(va, var);
 		switch (pmbm->pmbm_flags & (PMBM_F_CI|PMBM_F_CWT|PMBM_F_RO)) {
 		case PMBM_F_CI|PMBM_F_RO:
