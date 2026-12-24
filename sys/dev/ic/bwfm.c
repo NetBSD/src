@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.74 2026/12/24 11:38:19 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.75 2026/12/24 17:51:54 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -588,8 +588,12 @@ bwfm_attach(struct bwfm_softc *sc)
 
 	if (bwfm_fwvar_var_get_int(sc, "nmode", &nmode))
 		nmode = 0;
+	if (nmode)
+		ic->ic_caps |= IEEE80211_C_HT;
 	if (bwfm_fwvar_var_get_int(sc, "vhtmode", &vhtmode))
 		vhtmode = 0;
+	if (vhtmode)
+		ic->ic_caps |= IEEE80211_C_VHT;
 	if (bwfm_fwvar_cmd_get_data(sc, BWFM_C_GET_BANDLIST, bandlist,
 	    sizeof(bandlist))) {
 		printf("%s: couldn't get supported band list\n", DEVNAME(sc));

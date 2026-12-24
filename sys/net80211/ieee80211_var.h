@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211_var.h,v 1.35 2023/06/24 05:12:03 msaitoh Exp $	*/
+/*	$NetBSD: ieee80211_var.h,v 1.36 2026/12/24 17:51:54 jmcneill Exp $	*/
 /*-
  * Copyright (c) 2001 Atsushi Onoe
  * Copyright (c) 2002-2005 Sam Leffler, Errno Consulting
@@ -276,9 +276,11 @@ extern struct ieee80211com_head ieee80211com_head;
 #define	IEEE80211_C_SHPREAMBLE	0x00008000	/* CAPABILITY: short preamble */
 #define	IEEE80211_C_MONITOR	0x00010000	/* CAPABILITY: monitor mode */
 #define	IEEE80211_C_TKIPMIC	0x00020000	/* CAPABILITY: TKIP MIC avail */
-#define IEEE80211_C_WME_TKIPMIC 0x00040000      /* CAPABILITY: TKIP MIC for QoS
+#define	IEEE80211_C_WME_TKIPMIC 0x00040000      /* CAPABILITY: TKIP MIC for QoS
 						   frame */
-/* 0x780000 available */
+#define	IEEE80211_C_HT		0x00080000	/* CAPABILITY: HT available */
+#define	IEEE80211_C_VHT		0x00100000	/* CAPABILITY: VHT available */
+/* 0x600000 available */
 #define	IEEE80211_C_WPA1	0x00800000	/* CAPABILITY: WPA1 avail */
 #define	IEEE80211_C_WPA2	0x01000000	/* CAPABILITY: WPA2 avail */
 #define	IEEE80211_C_WPA		0x01800000	/* CAPABILITY: WPA1+WPA2 avail*/
