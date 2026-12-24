@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.129 2026/12/24 17:40:06 tsutsui Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.130 2026/12/24 18:40:01 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -236,7 +236,7 @@
  *
  * XXX TODO XXX
  *
- * - Adapt amiga (hard).
+ * - Adapt amiga (hard, in-progress).
  * - Test on real HP MMU.
  * - More rigorous testing in various emulators (Nono, UAE?).
  * - Convert '851 / '030 to 3-level (maybe?).
@@ -256,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.129 2026/12/24 17:40:06 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.130 2026/12/24 18:40:01 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
