@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.163 2026/12/24 18:42:35 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.164 2026/12/24 19:44:12 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.163 2026/12/24 18:42:35 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.164 2026/12/24 19:44:12 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -877,7 +877,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		}
 		pg_proto = m68k_trunc_page(pmbm->pmbm_paddr) | PG_RW | PG_V;
 		if (pmbm->pmbm_flags & PMBM_F_CI) {
-			pg_proto = PG_CI;
+			pg_proto |= PG_CI;
 		}
 		for (psize_t size = pmbm->pmbm_size; size != 0;
 		     size -= PAGE_SIZE) {
