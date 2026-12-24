@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.158 2026/12/23 22:49:17 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.159 2026/12/24 00:31:46 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.158 2026/12/23 22:49:17 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.159 2026/12/24 00:31:46 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -119,7 +119,7 @@ int use_z2_mem = 1;			/* XXX */
 vaddr_t gayle_pcmcia_vaddr;
 
 u_long boot_fphystart, boot_fphysize, boot_cphysize;
-static u_int start_c_pstart;
+static u_int start_c_nextpa;
 
 static u_long boot_flags;
 
@@ -294,9 +294,8 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 {
 	extern char end[];
 	struct cfdev *cd;
-	paddr_t pstart, pend;
-	vaddr_t vstart, vend;
-	psize_t avail;
+	paddr_t nextpa;
+	vaddr_t nextva;
 	paddr_t ptpa;
 	psize_t ptsize;
 	u_int ptextra, kstsize;
@@ -546,21 +545,16 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * the configdev's and memlists) from the virtual and
 	 * physical starts and ends.
 	 */
-	vend   = fphysize;
-	avail  = vend;
-	vstart = end_loaded;
-	vstart = m68k_round_page(vstart);
-	pstart = (paddr_t)vstart + fphystart;
-	pend   = vend   + fphystart;
-	avail -= vstart;
+	nextva = end_loaded;
+	nextva = m68k_round_page(nextva);
+	nextpa = (paddr_t)nextva + fphystart;
 
 	/*
 	 * save KVA of lwp0 u-area and allocate it.
 	 */
-	RELOC(lwp0uarea, vaddr_t) = vstart;
-	pstart += USPACE;
-	vstart += USPACE;
-	avail -= USPACE;
+	RELOC(lwp0uarea, vaddr_t) = nextva;
+	nextpa += USPACE;
+	nextva += USPACE;
 
 #if defined(M68040) || defined(M68060)
 	if (RELOC(mmutype, int) == MMU_68040)
@@ -572,25 +566,23 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	/*
 	 * allocate the kernel segment table
 	 */
-	RELOC(Sysseg_pa, u_int) = pstart;
-	RELOC(Sysseg, u_int) = vstart;
-	vstart += PAGE_SIZE * kstsize;
-	pstart += PAGE_SIZE * kstsize;
-	avail -= PAGE_SIZE * kstsize;
+	RELOC(Sysseg_pa, u_int) = nextpa;
+	RELOC(Sysseg, u_int) = nextva;
+	nextva += PAGE_SIZE * kstsize;
+	nextpa += PAGE_SIZE * kstsize;
 
 	/*
 	 * allocate kernel page table map
 	 */
-	RELOC(Sysptmap, u_int) = vstart;
-	Sysptmap_pa = pstart;
-	vstart += PAGE_SIZE;
-	pstart += PAGE_SIZE;
-	avail -= PAGE_SIZE;
+	RELOC(Sysptmap, u_int) = nextva;
+	Sysptmap_pa = nextpa;
+	nextva += PAGE_SIZE;
+	nextpa += PAGE_SIZE;
 
 	/*
 	 * allocate initial page table pages
 	 */
-	ptpa = pstart;
+	ptpa = nextpa;
 #ifndef TABLE_DRIVEN_MAPPING
 #ifdef DRACO
 	if ((id>>24)==0x7D) {
@@ -610,9 +602,8 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	ptsize = (RELOC(Sysptsize, u_int) +
 	    howmany(ptextra, NPTEPG)) << PGSHIFT;
 
-	vstart += ptsize;
-	pstart += ptsize;
-	avail -= ptsize;
+	nextva += ptsize;
+	nextpa += ptsize;
 
 	/*
 	 * Sysmap is now placed at the end of Supervisor virtual address space.
@@ -771,14 +762,14 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		/*
 		 * ASSUME: segment table and statically allocated page tables
 		 * of the kernel are contiguously allocated, start at
-		 * Sysseg and end at the current value of vstart.
+		 * Sysseg and end at the current value of nextva.
 		 */
 		for (; kva < RELOC(Sysseg, u_int);
 		     kva += PAGE_SIZE, pg_proto += PAGE_SIZE)
 			*pg++ = pg_proto;
 
 		pg_proto = (pg_proto & ~PG_CCB) | PG_CI;
-		for (; kva < vstart; kva += PAGE_SIZE, pg_proto += PAGE_SIZE)
+		for (; kva < nextva; kva += PAGE_SIZE, pg_proto += PAGE_SIZE)
 			*pg++ = pg_proto;
 
 		pg_proto = (pg_proto & ~PG_CI);
@@ -790,7 +781,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * go till end of data allocated so far
 	 * plus lwp0 u-area (to be allocated)
 	 */
-	for (; kva < vstart; kva += PAGE_SIZE, pg_proto += PAGE_SIZE)
+	for (; kva < nextva; kva += PAGE_SIZE, pg_proto += PAGE_SIZE)
 		*pg++ = pg_proto;
 	/*
 	 * invalidate remainder of kernel PT
@@ -799,12 +790,12 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		*pg++ = PG_NV;
 
 	/*
-	 * validate internal IO PTEs following current vstart
+	 * validate internal IO PTEs following current nextva
 	 */
-	pg = &((u_int *)ptpa)[vstart >> PGSHIFT];
+	pg = &((u_int *)ptpa)[nextva >> PGSHIFT];
 #ifdef DRACO
 	if ((id >> 24) == 0x7D) {
-		RELOC(drcc_vaddr, u_int) = vstart;
+		RELOC(drcc_vaddr, u_int) = nextva;
 		RELOC(cia_vaddr, vaddr_t) =
 		    RELOC(drcc_vaddr, u_int) + DRCIAPG * PAGE_SIZE;
 		if (RELOC(z2mem_end, vaddr_t) == 0)
@@ -814,13 +805,13 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		while (pg_proto < DRZ2BASE) {
 			*pg++ = pg_proto;
 			pg_proto += DRCCSTRIDE;
-			vstart += PAGE_SIZE;
+			nextva += PAGE_SIZE;
 		}
 
 		/* NCR 53C710 chip */
-		drscsi_vaddr = vstart;
+		drscsi_vaddr = nextva;
 		*pg++ = DRSCSIBASE | PG_RW | PG_CI | PG_V;
-		vstart += PAGE_SIZE;
+		nextva += PAGE_SIZE;
 
 #ifdef DEBUG_KERNEL_START
 		/*
@@ -828,22 +819,22 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		 * XXX (only works if in slot 0)
 		 */
 		*pg++ = 0x20000000 | PG_RW | PG_CI | PG_V;
-		vstart += PAGE_SIZE;
+		nextva += PAGE_SIZE;
 #endif
 	} else
 #endif
 	{
-		RELOC(chipmem_vaddr, vaddr_t) = vstart;
+		RELOC(chipmem_vaddr, vaddr_t) = nextva;
 		pg_proto = CHIPMEMBASE | PG_RW | PG_CI | PG_V;
 						/* CI needed here?? */
 		while (pg_proto < CHIPMEMTOP) {
 			*pg++     = pg_proto;
 			pg_proto += PAGE_SIZE;
-			vstart   += PAGE_SIZE;
+			nextva   += PAGE_SIZE;
 		}
 	}
 	if (RELOC(z2mem_end, paddr_t)) {			/* XXX */
-		RELOC(ztwomem_vaddr, vaddr_t) = vstart;
+		RELOC(ztwomem_vaddr, vaddr_t) = nextva;
 		RELOC(zbus_vaddr, vaddr_t) = RELOC(ztwomem_vaddr, vaddr_t) +
 		    RELOC(ztwomem_npgs, u_int) * PAGE_SIZE;
 		pg_proto = RELOC(z2mem_start, paddr_t) |	/* XXX */
@@ -851,40 +842,40 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		while (pg_proto < RELOC(z2mem_end, paddr_t)) { /* XXX */
 			*pg++ = pg_proto;			/* XXX */
 			pg_proto += PAGE_SIZE;			/* XXX */
-			vstart   += PAGE_SIZE;
+			nextva   += PAGE_SIZE;
 		}						/* XXX */
 	}							/* XXX */
 #ifdef DRACO
 	if ((id >> 24) != 0x7D)
 #endif
 	{
-		RELOC(cia_vaddr, vaddr_t) = vstart;
+		RELOC(cia_vaddr, vaddr_t) = nextva;
 		pg_proto = CIABASE | PG_RW | PG_CI | PG_V;
 		while (pg_proto < CIATOP) {
 			*pg++     = pg_proto;
 			pg_proto += PAGE_SIZE;
-			vstart   += PAGE_SIZE;
+			nextva   += PAGE_SIZE;
 		}
-		RELOC(ztworom_vaddr, vaddr_t) = vstart;
+		RELOC(ztworom_vaddr, vaddr_t) = nextva;
 		pg_proto  = ZTWOROMBASE | PG_RW | PG_CI | PG_V;
 		while (pg_proto < ZTWOROMTOP) {
 			*pg++     = pg_proto;
 			pg_proto += PAGE_SIZE;
-			vstart   += PAGE_SIZE;
+			nextva   += PAGE_SIZE;
 		}
-		RELOC(zbus_vaddr, vaddr_t) = vstart;
+		RELOC(zbus_vaddr, vaddr_t) = nextva;
 		/* not on 8k boundary :-( */
 		RELOC(cia_vaddr, vaddr_t) += PAGE_SIZE/2;
 		RELOC(custom_vaddr, vaddr_t)  =
 		    RELOC(ztworom_vaddr, vaddr_t) - ZTWOROMBASE + CUSTOMBASE;
 	}
 	if ((id >> 16) == 1200 || (id >> 16) == 600) {
-		RELOC(gayle_pcmcia_vaddr, vaddr_t) = vstart;
+		RELOC(gayle_pcmcia_vaddr, vaddr_t) = nextva;
 		pg_proto = GAYLE_PCMCIA_START | PG_RW | PG_CI | PG_V;
 		while (pg_proto < GAYLE_PCMCIA_END) {
 			*pg++     = pg_proto;
 			pg_proto += PAGE_SIZE;
-			vstart   += PAGE_SIZE;
+			nextva   += PAGE_SIZE;
 		}
 	}
 
@@ -892,23 +883,17 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 *[ following page tables MAY be allocated to ZORRO3 space,
 	 * but they're then later mapped in autoconf.c ]
 	 */
-	vstart += RELOC(zbus_avail, u_int);
-
-	/*
-	 * init mem sizes
-	 */
-	RELOC(maxmem, u_int)  = pend >> PGSHIFT;
-	RELOC(lowram, u_int)  = fphystart;
+	nextva += RELOC(zbus_avail, u_int);
 
 #define	SYSMAP(c, v, n)	\
-	RELOC(v, c) = (c)vstart; vstart += ((n)*PAGE_SIZE);
+	RELOC(v, c) = (c)nextva; nextva += ((n)*PAGE_SIZE);
 
 	SYSMAP(void *	,CADDR1	 ,1					)
 	SYSMAP(void *	,CADDR2	 ,1					)
 	SYSMAP(vaddr_t	,cpu_info_primary.ci_tmpva_vmmap,1		)
 	SYSMAP(void *	,msgbufaddr ,btoc(m68k_round_page(MSGBUFSIZE))	)
 
-	RELOC(virtual_avail, u_int) = vstart;
+	RELOC(virtual_avail, u_int) = nextva;
 	RELOC(virtual_end, u_int) = VM_MAX_KERNEL_ADDRESS;
 
 #if defined(M68020) || defined(M68030)
@@ -920,7 +905,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	RELOC(protorp[1], u_int) = RELOC(Sysseg_pa, u_int);
 #endif
 
-	RELOC(start_c_pstart, u_int) = pstart;
+	RELOC(start_c_nextpa, u_int) = nextpa;
 
 	/*
 	 * copy over the kernel (and all now initialized variables)
@@ -1038,7 +1023,7 @@ start_c_finish(void)
 
 	void *ksp = pmap_bootstrap2();
 
-	machine_init_common(start_c_pstart);
+	machine_init_common(start_c_nextpa);
 
 	/*
 	 * to make life easier in locore.s, set these addresses explicitly

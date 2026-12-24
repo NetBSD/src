@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.288 2026/12/24 00:30:00 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.289 2026/12/24 00:31:46 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -49,7 +49,7 @@
 #include "empm.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.288 2026/12/24 00:30:00 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.289 2026/12/24 00:31:46 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -129,10 +129,8 @@ void fdintr(int);
 #endif
 
 int	machineid;
-int	maxmem;			/* max memory per process */
 
 extern  int   freebufspace;
-extern	u_int lowram;
 
 /*
  * current open serial device speed;  used by some SCSI drivers to reduce

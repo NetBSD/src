@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.196 2026/12/19 16:59:11 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.197 2026/12/24 00:31:46 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -348,7 +348,6 @@ BSS(esym,4)
  * exceptions vector thru our table, that's bad.. just hope nothing exceptional
  * happens till we had time to initialize ourselves..
  */
-BSS(lowram,4)
 
 #define	RELOC(var, ar)			\
 	lea	_C_LABEL(var),ar;	\
