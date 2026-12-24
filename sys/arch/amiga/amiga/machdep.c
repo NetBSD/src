@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.287 2026/12/23 20:28:12 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.288 2026/12/24 00:30:00 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -49,7 +49,7 @@
 #include "empm.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.287 2026/12/23 20:28:12 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.288 2026/12/24 00:30:00 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -607,10 +607,3 @@ int ipl2spl_table[_NIPL] = {
 	[IPL_HIGH] = PSL_IPL7|PSL_S,
 #endif /* defined(LEV6_DEFER) */
 };
-
-int
-mm_md_physacc(paddr_t pa, vm_prot_t prot)
-{
-
-	return (pa >= 0xfffffffc || pa < lowram) ? EFAULT : 0;
-}
