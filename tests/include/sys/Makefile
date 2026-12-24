@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.17 2024/11/01 18:35:12 riastradh Exp $
+# $NetBSD: Makefile,v 1.18 2026/12/24 17:40:11 riastradh Exp $
 
 NOMAN=		# defined
 
@@ -33,6 +33,7 @@ TESTS_C+= t_socket
 CPPFLAGS.t_socket.c+=	-D_KERNTYPES
 LDADD.t_socket+=	-lrumpnet_local -lrumpnet_net -lrumpnet
 LDADD.t_socket+=	${LIBRUMPBASE}
+LDADD.t_socket+=	-pthread
 .endif
 
 .include <bsd.test.mk>
