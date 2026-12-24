@@ -1,4 +1,4 @@
-/* $NetBSD: iscsi-target.c,v 1.2 2009/06/30 02:44:53 agc Exp $ */
+/* $NetBSD: iscsi-target.c,v 1.3 2026/12/24 16:56:59 riastradh Exp $ */
 
 /*-
  * Copyright (c) 2009 The NetBSD Foundation, Inc.
@@ -51,7 +51,6 @@ int
 main(int argc, char **argv)
 {
 	iscsi_target_t	tgt;
-	char		buf[32];
 	int		detach_me_harder;
 	int		i;
 
@@ -60,9 +59,10 @@ main(int argc, char **argv)
 	while ((i = getopt(argc, argv, "46b:Df:p:s:t:Vv:")) != -1) {
 		switch (i) {
 		case '4':
+			iscsi_target_setvar(&tgt, "address family", "4");
+			break;
 		case '6':
-			(void) snprintf(buf, sizeof(buf), "%d", i);
-			iscsi_target_setvar(&tgt, "address family", buf);
+			iscsi_target_setvar(&tgt, "address family", "6");
 			break;
 		case 'b':
 			iscsi_target_setvar(&tgt, "blocklen", optarg);
