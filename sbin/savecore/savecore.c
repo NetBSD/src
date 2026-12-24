@@ -1,4 +1,4 @@
-/*	$NetBSD: savecore.c,v 1.90 2020/04/03 19:09:43 maxv Exp $	*/
+/*	$NetBSD: savecore.c,v 1.91 2026/12/24 00:09:41 alnsn Exp $	*/
 
 /*-
  * Copyright (c) 1986, 1992, 1993
@@ -39,7 +39,7 @@ __COPYRIGHT("@(#) Copyright (c) 1986, 1992, 1993\
 #if 0
 static char sccsid[] = "@(#)savecore.c	8.5 (Berkeley) 4/28/95";
 #else
-__RCSID("$NetBSD: savecore.c,v 1.90 2020/04/03 19:09:43 maxv Exp $");
+__RCSID("$NetBSD: savecore.c,v 1.91 2026/12/24 00:09:41 alnsn Exp $");
 #endif
 #endif /* not lint */
 
@@ -275,12 +275,20 @@ main(int argc, char *argv[])
 }
 
 static void
-read_string(kvm_t *kd, u_long kva, char *buf, size_t size)
+read_string(kvm_t *kd, u_long kva, char *buf, size_t size, const char *what)
 {
 	size_t i;
 
 	for (i = 0; i < size - 1; i++) {
-		(void)kvm_read(kd, kva + i, buf + i, 1);
+		int nread = kvm_read(kd, kva + i, buf + i, 1);
+
+		if (nread != 1) {
+			syslog(LOG_WARNING,
+			    "warning: invalid read at %zu in %s(%s): %s",
+			    i, __func__, what,
+			    nread == 0 ? "short kvm_read" : kvm_geterr(kd));
+			buf[i] = '\0';
+		}
 		if (buf[i] == '\0')
 			return;
 	}
@@ -346,7 +354,7 @@ kmem_setup(int verbose)
 	KREAD_LOGWARN(kd_kern, current_nl[X_DUMPMAG].n_value, dumpmag, exit(1));
 
 	read_string(kd_kern, current_nl[X_VERSION].n_value, vers,
-	    sizeof(vers));
+	    sizeof(vers), "vers");
 
 	if (current_nl[X_DUMPCDEV].n_value != 0) {
 		KREAD_LOGWARN(kd_kern, current_nl[X_DUMPCDEV].n_value, dumpcdev,
@@ -409,7 +417,7 @@ check_kmem(void)
 	char core_vers[1024];
 
 	read_string(kd_dump, dump_nl[X_VERSION].n_value, core_vers,
-	    sizeof(core_vers));
+	    sizeof(core_vers), "core_vers");
 
 	if (strcmp(vers, core_vers) != 0)
 		syslog(LOG_WARNING,
