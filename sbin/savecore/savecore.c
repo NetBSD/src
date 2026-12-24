@@ -1,4 +1,4 @@
-/*	$NetBSD: savecore.c,v 1.91 2026/12/24 00:09:41 alnsn Exp $	*/
+/*	$NetBSD: savecore.c,v 1.92 2026/12/24 00:31:13 alnsn Exp $	*/
 
 /*-
  * Copyright (c) 1986, 1992, 1993
@@ -39,7 +39,7 @@ __COPYRIGHT("@(#) Copyright (c) 1986, 1992, 1993\
 #if 0
 static char sccsid[] = "@(#)savecore.c	8.5 (Berkeley) 4/28/95";
 #else
-__RCSID("$NetBSD: savecore.c,v 1.91 2026/12/24 00:09:41 alnsn Exp $");
+__RCSID("$NetBSD: savecore.c,v 1.92 2026/12/24 00:31:13 alnsn Exp $");
 #endif
 #endif /* not lint */
 
@@ -628,7 +628,7 @@ save_ksyms(FILE *fp, char *path)
 		if (ksymsget((u_long)stptr, &st, sizeof(st)))
 			return 1;
 		stptr = TAILQ_NEXT(&st, sd_queue);
-		if ((p = malloc(st.sd_symsize)) == NULL)
+		if ((p = malloc(st.sd_strsize)) == NULL)
 			return 1;
 		if (ksymsget((u_long)st.sd_strstart, p, st.sd_strsize)) {
 			free(p);
