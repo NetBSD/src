@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.33 2026/12/23 10:09:44 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.34 2026/12/24 17:59:30 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.33 2026/12/23 10:09:44 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.34 2026/12/24 17:59:30 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -1193,6 +1193,31 @@ printrsnie(const char *tag, const u_int8_t *ie, size_t ielen, int maxlen)
 	printf(">");
 }
 
+static void
+printhtcapie(const char *tag, const u_int8_t *ie, size_t ielen, int maxlen)
+{
+	if ((ie[2] & 0x5) == 0x5) {
+		printf("%s40%c", tag, (ie[2] & 0x2) ? '+' : '-');
+	} else {
+		printf("%s20", tag);
+	}
+
+	/* TODO: more fields */
+}
+
+static void
+printvhtcapie(const char *tag, const u_int8_t *ie, size_t ielen, int maxlen)
+{
+	printf("%s20/VHT40/VHT80", tag);
+	if ((ie[2] & 0xc) == 0x4) {
+		printf("/VHT160");
+	} else if ((ie[2] & 0xc) == 0x8) {
+		printf("/VHT160/VIT80+80");
+	}
+
+	/* TODO: more fields */
+}
+
 /*
  * Copy the ssid string contents into buf, truncating to fit.  If the
  * ssid is entirely printable then just copy intact.  Otherwise convert
@@ -1333,6 +1358,8 @@ iename(int elemid)
 	case IEEE80211_ELEMID_IBSSDFS:	return " IBSSDFS";
 	case IEEE80211_ELEMID_TPC:	return " TPC";
 	case IEEE80211_ELEMID_CCKM:	return " CCKM";
+	case IEEE80211_ELEMID_HTINFO:	return " HTINFO";
+	case IEEE80211_ELEMID_VHTOP:	return " VHTOP";
 	}
 	return " ???";
 }
@@ -1376,6 +1403,12 @@ printies(const u_int8_t *vp, int ielen, int maxcols)
 			break;
 		case IEEE80211_ELEMID_RSN:
 			printrsnie(" RSN", vp, 2+vp[1], maxcols);
+			break;
+		case IEEE80211_ELEMID_HTCAP:
+			printhtcapie(" HT", vp, 2+vp[1], maxcols);
+			break;
+		case IEEE80211_ELEMID_VHTCAP:
+			printvhtcapie(" VHT", vp, 2+vp[1], maxcols);
 			break;
 		default:
 			if (vflag)
