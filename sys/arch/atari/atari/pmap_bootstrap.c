@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.16 2026/12/23 22:49:17 thorpej Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.17 2026/12/24 17:29:32 tsutsui Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -158,7 +158,7 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 	 * pstart: start of usable ST memory
 	 * avail : size of ST memory available.
 	 */
-	vstart = (vaddr_t)nextpa;
+	vstart = (vaddr_t)(nextpa - reloff);
 	vstart = m68k_round_page(vstart);
 	pstart = (paddr_t)vstart;	/* pre-reloc PA == kernel VA here */
 	avail  = st_pool_phys - pstart;
@@ -363,7 +363,7 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 	}
 
 	bootstrap_vstart = vstart;
-	return pstart;
+	return pstart + reloff;
 }
 
 /*

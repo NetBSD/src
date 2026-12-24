@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.h,v 1.46 2026/12/22 16:56:27 tsutsui Exp $	*/
+/*	$NetBSD: pmap.h,v 1.47 2026/12/24 17:29:33 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1991 Regents of the University of California.
@@ -77,6 +77,17 @@
 #define	_MACHINE_PMAP_H_
 
 #ifdef __HAVE_NEW_PMAP_68K
+/*
+ * When RELOC_KERNEL moves the kernel from ST-RAM to TT-RAM,
+ * pmap_bootstrap1() still runs in low ST-RAM with the MMU off.
+ */
+
+/* Access global symbols at their link addresses in ST-RAM. */
+#define	PMAP_BOOTSTRAP_RELOC_GLOB(va)	((vaddr_t)(va))
+
+/* Convert a table's final PA to its address in ST-RAM. */
+#define	PMAP_BOOTSTRAP_RELOC_PA(pa)	((vaddr_t)((paddr_t)(pa) - reloff))
+
 #include <m68k/pmap_68k.h>
 extern paddr_t Sysseg_pa;
 #else

@@ -1,4 +1,4 @@
-/*	$NetBSD: atari_init.c,v 1.131 2026/12/22 16:56:27 tsutsui Exp $	*/
+/*	$NetBSD: atari_init.c,v 1.132 2026/12/24 17:29:32 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1995 Leo Weppelman
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.131 2026/12/22 16:56:27 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.132 2026/12/24 17:29:32 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -156,11 +156,6 @@ vaddr_t	pci_mem_uncached;	/* KVA base of an uncached PCI mem-page	*/
  */
 #ifndef	RELOC_KERNEL
 #define	RELOC_KERNEL	0
-#endif
-#ifdef __HAVE_NEW_PMAP_68K
-#if RELOC_KERNEL != 0
-#error "RELOC_KERNEL is not supported (yet) with __HAVE_NEW_PMAP_68K"
-#endif
 #endif
 int	reloc_kernel = RELOC_KERNEL;		/* Patchable	*/
 
@@ -359,7 +354,8 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	/* esym_addr:		 Address of kernel '_esym' symbol */
 {
 	extern char	end[];
-	paddr_t		pstart;		/* Next available physical address */
+	paddr_t		pstart;	/* End of bootstrap image in ST-RAM */
+	paddr_t		nextpa;	/* Next available PA at final location */
 	u_int		i;
 	vaddr_t		end_loaded;
 	paddr_t		kbase;
@@ -459,10 +455,12 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	/*
 	 * If we have enough fast-memory to put the kernel in and the
 	 * RELOC_KERNEL option is set, do it!
+	 *
+	 * Note this check covers only the loaded image. The old and
+	 * new pmaps can allocate different amounts of bootstrap memory.
+	 * Boot can fail if the full image does not fit in ST-RAM
+	 * before the copy or in TT-RAM after relocation.
 	 */
-#ifdef __HAVE_NEW_PMAP_68K	/* RELOC on NEW_PMAP is not yet implemented */
-	KASSERT(reloc_kernel == 0);
-#endif
 	if ((reloc_kernel != 0) && (ttphysize >= end_loaded))
 		kbase = ttphystart;
 	else
@@ -482,7 +480,14 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 #ifdef __HAVE_NEW_PMAP_68K
 	atari_bootmap_init();
 #endif
-	pstart = pmap_bootstrap1(end_loaded, kbase);
+	/*
+	 * Subtract kbase from the final allocation end returend from
+	 * pmap_bootstrap1() to get the number of bytes to copy from
+	 * PA 0 and reserve at the start of TT-RAM.
+	 */
+	nextpa = kbase + end_loaded;
+	nextpa = pmap_bootstrap1(nextpa, kbase);
+	pstart = nextpa - kbase;
 #ifdef __HAVE_NEW_PMAP_68K
 	if (machineid & ATARI_HADES)
 		pci_conf_addr = pci_conf_pages[0];
