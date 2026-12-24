@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.34 2026/12/24 17:59:30 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.35 2026/12/24 18:10:24 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.34 2026/12/24 17:59:30 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.35 2026/12/24 18:10:24 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -1208,11 +1208,11 @@ printhtcapie(const char *tag, const u_int8_t *ie, size_t ielen, int maxlen)
 static void
 printvhtcapie(const char *tag, const u_int8_t *ie, size_t ielen, int maxlen)
 {
-	printf("%s20/VHT40/VHT80", tag);
+	printf("%s20/40/80", tag);
 	if ((ie[2] & 0xc) == 0x4) {
-		printf("/VHT160");
+		printf("/160");
 	} else if ((ie[2] & 0xc) == 0x8) {
-		printf("/VHT160/VIT80+80");
+		printf("/160/80+80");
 	}
 
 	/* TODO: more fields */
