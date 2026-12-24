@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.159 2026/12/24 00:31:46 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.160 2026/12/24 00:34:12 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -39,7 +39,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.159 2026/12/24 00:31:46 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.160 2026/12/24 00:34:12 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -1051,7 +1051,6 @@ start_c_finish(void)
 	chipmem_start += chipmem_vaddr;
 	chipmem_end   += chipmem_vaddr;
 
-	/* XXX is: this MUST NOT BE DONE before the pmap_bootstrap() call */
 	if (z2mem_end) {
 		z2mem_start = ztwomem_vaddr;
 		z2mem_end = ztwomem_vaddr + ztwomem_npgs * PAGE_SIZE;
