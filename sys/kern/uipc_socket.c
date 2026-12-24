@@ -1,4 +1,4 @@
-/*	$NetBSD: uipc_socket.c,v 1.314 2025/07/16 19:14:13 kre Exp $	*/
+/*	$NetBSD: uipc_socket.c,v 1.315 2026/12/24 17:41:22 riastradh Exp $	*/
 
 /*
  * Copyright (c) 2002, 2007, 2008, 2009, 2023 The NetBSD Foundation, Inc.
@@ -71,7 +71,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: uipc_socket.c,v 1.314 2025/07/16 19:14:13 kre Exp $");
+__KERNEL_RCSID(0, "$NetBSD: uipc_socket.c,v 1.315 2026/12/24 17:41:22 riastradh Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_compat_netbsd.h"
@@ -653,7 +653,6 @@ int
 solisten(struct socket *so, int backlog, struct lwp *l)
 {
 	int error;
-	short oldopt, oldqlimit;
 
 	solock(so);
 	if ((so->so_state & (SS_ISCONNECTED | SS_ISCONNECTING |
@@ -661,21 +660,17 @@ solisten(struct socket *so, int backlog, struct lwp *l)
 		sounlock(so);
 		return SET_ERROR(EINVAL);
 	}
-	oldopt = so->so_options;
-	oldqlimit = so->so_qlimit;
+	error = (*so->so_proto->pr_usrreqs->pr_listen)(so, l);
+	if (error != 0) {
+		sounlock(so);
+		return error;
+	}
 	if (TAILQ_EMPTY(&so->so_q))
 		so->so_options |= SO_ACCEPTCONN;
 	if (backlog < 0)
 		backlog = 0;
 	so->so_qlimit = uimin(backlog, somaxconn);
 
-	error = (*so->so_proto->pr_usrreqs->pr_listen)(so, l);
-	if (error != 0) {
-		so->so_options = oldopt;
-		so->so_qlimit = oldqlimit;
-		sounlock(so);
-		return error;
-	}
 	sounlock(so);
 	return 0;
 }

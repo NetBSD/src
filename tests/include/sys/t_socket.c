@@ -1,4 +1,4 @@
-/*	$NetBSD: t_socket.c,v 1.7 2026/12/24 17:40:11 riastradh Exp $	*/
+/*	$NetBSD: t_socket.c,v 1.8 2026/12/24 17:41:22 riastradh Exp $	*/
 
 #include <sys/types.h>
 #include <sys/mount.h>
@@ -271,10 +271,6 @@ ATF_TC_BODY(listenconnect_race_local, tc)
 	memcpy(L->addr.sun.sun_path, path, strlen(path));
 	L->addrlen = offsetof(struct sockaddr_un, sun_path) + strlen(path);
 	RZ(pthread_barrier_init(&L->bar, NULL, 2));
-
-	atf_tc_expect_signal(SIGABRT,
-	    "PR kern/61237: AF_LOCAL listening socket:"
-	    " a connect racing listen(2) panics the kernel");
 
 	RZ(pthread_create(&t_listen, NULL, &race_listen, L));
 	RZ(pthread_create(&t_connect, NULL, &race_connect, L));
