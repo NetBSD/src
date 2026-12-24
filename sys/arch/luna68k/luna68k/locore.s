@@ -1,4 +1,4 @@
-/* $NetBSD: locore.s,v 1.119 2026/11/14 22:40:15 thorpej Exp $ */
+/* $NetBSD: locore.s,v 1.120 2026/12/24 00:24:13 thorpej Exp $ */
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -168,8 +168,6 @@ Lstart1:
 	movl	%a0@,%d1
 	moveq	#PGSHIFT,%d2
 	lsrl	%d2,%d1			| convert to page (click) number
-	RELOC(maxmem,%a0)
-	movl	%d1,%a0@		| save as maxmem
 	RELOC(physmem,%a0)
 	movl	%d1,%a0@		| and physmem
 

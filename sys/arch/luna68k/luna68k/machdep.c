@@ -1,4 +1,4 @@
-/* $NetBSD: machdep.c,v 1.135 2026/12/21 00:03:55 thorpej Exp $ */
+/* $NetBSD: machdep.c,v 1.136 2026/12/24 00:24:13 thorpej Exp $ */
 
 /*-
  * Copyright (c) 2000 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>			/* RCS ID & Copyright macro defns */
 
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.135 2026/12/21 00:03:55 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.136 2026/12/24 00:24:13 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_kgdb.h"
@@ -96,8 +96,6 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.135 2026/12/21 00:03:55 thorpej Exp $"
 
 #include "ksyms.h"
 
-int	maxmem;			/* max memory per process */
-
 extern	u_int lowram;
 
 void machine_init(paddr_t);
@@ -155,8 +153,8 @@ machine_init(paddr_t nextpa)
 	cn_tab = &romcons;
 #endif
 
-	phys_seg_list[0].ps_start = 0;	/* XXX lowram? */
-	phys_seg_list[0].ps_end = m68k_ptob(maxmem);
+	phys_seg_list[0].ps_start = 0;
+	phys_seg_list[0].ps_end = m68k_ptob(physmem);
 
 	machine_init_common(nextpa);
 

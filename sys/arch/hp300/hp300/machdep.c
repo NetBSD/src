@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.275 2026/12/21 00:03:55 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.276 2026/12/24 00:24:13 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.275 2026/12/21 00:03:55 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.276 2026/12/24 00:24:13 thorpej Exp $");
 
 #include "opt_ddb.h"
 #include "opt_fpu_emulate.h"
@@ -118,8 +118,6 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.275 2026/12/21 00:03:55 thorpej Exp $"
  */
 paddr_t	bootinfo_pa;
 vaddr_t	bootinfo_va;
-
-int	maxmem;			/* max memory per process */
 
 extern	u_int lowram;
 
