@@ -1661,6 +1661,118 @@ wpa_driver_bsd_get_capa(void *priv, struct wpa_driver_capa *capa)
 	os_memcpy(capa, &drv->capa, sizeof(*capa));
 	return 0;
 }
+
+#ifdef __NetBSD__
+static void
+bsd_add_rates(struct bsd_driver_data *drv, struct hostapd_hw_modes *mode,
+    int ifmode)
+{
+	static const struct ifmedia_baudrate desc[] =
+	    IFM_BAUDRATE_DESCRIPTIONS;
+	struct ifmediareq ifmr;
+	int words[64], w, d;
+
+	os_memset(&ifmr, 0, sizeof(ifmr));
+	os_strlcpy(ifmr.ifm_name, drv->ifname, sizeof(ifmr.ifm_name));
+	ifmr.ifm_count = ARRAY_SIZE(words);
+	ifmr.ifm_ulist = words;
+	if (ioctl(drv->global->sock, SIOCGIFMEDIA, &ifmr) < 0)
+		return;
+
+	mode->rates = os_calloc(ARRAY_SIZE(words), sizeof(words[0]));
+	if (mode->rates == NULL)
+		return;
+
+	mode->num_rates = 0;
+	for (w = 0; w < ifmr.ifm_count && w < ARRAY_SIZE(words); w++) {
+		for (d = 0; desc[d].ifmb_word != 0; d++) {
+			if (words[w] == (desc[d].ifmb_word | ifmode)) {
+				/* rates are stored in 100 Kbps units */
+				mode->rates[mode->num_rates++] =
+				    desc[d].ifmb_baudrate / 100000;
+			}
+		}
+	}
+}
+
+static struct hostapd_hw_modes *
+wpa_driver_bsd_get_hw_feature_data(void *priv, u16 *num_modes, u16 *flags,
+				   u8* dfs_domain, char *alpha2,
+				   size_t alpha2_len)
+{
+	struct bsd_driver_data *drv = priv;
+	struct ieee80211req_chaninfo ic;
+	struct ieee80211req ireq;
+	struct hostapd_hw_modes *modes, *m;
+	u32 caps = 0;
+	int i;
+
+#define IEEE80211_C_HT		0x00080000	/* CAPABILITY: HT available */
+#define IEEE80211_C_VHT		0x00100000	/* CAPABILITY: VHT available */
+
+	*num_modes = 0;
+	*flags = 0;
+	*dfs_domain = 0;
+	if (alpha2 && alpha2_len)
+		alpha2[0] = '\0';
+
+	if (bsd_get80211(priv, &ireq, IEEE80211_IOC_DRIVER_CAPS, NULL, 0) == 0)
+		caps = ((u32)ireq.i_val << 16) | ireq.i_len;
+
+	os_memset(&ic, 0, sizeof(ic));
+	if (get80211var(priv, IEEE80211_IOC_CHANINFO, &ic, sizeof(ic)) < 0)
+		return NULL;
+	if (ic.ic_nchans == 0)
+		return NULL;
+
+	modes = os_calloc(2, sizeof(*modes));
+	if (modes == NULL)
+		return NULL;
+
+	modes[0].mode = HOSTAPD_MODE_IEEE80211G;
+	bsd_add_rates(drv, &modes[0], IFM_IEEE80211_11G);
+	modes[1].mode = HOSTAPD_MODE_IEEE80211A;
+	bsd_add_rates(drv, &modes[1], IFM_IEEE80211_11A);
+
+	for (i = 0; i < 2; i++) {
+		modes[i].channels = os_calloc(IEEE80211_CHAN_MAX,
+		    sizeof(*modes[i].channels));
+		if (modes[i].rates == NULL || modes[i].channels == NULL)
+			goto cleanup;
+	}
+
+	if (caps & IEEE80211_C_HT) {
+		modes[0].ht_capab |= HT_CAP_INFO_SMPS_DISABLED;
+		modes[1].ht_capab |= HT_CAP_INFO_SMPS_DISABLED;
+	}
+	if (caps & IEEE80211_C_VHT) {
+		modes[1].ht_capab |= HT_CAP_INFO_SUPP_CHANNEL_WIDTH_SET;
+		modes[1].vht_capab |= VHT_CAP_SHORT_GI_80;
+	}
+
+	for (i = 0; i < ic.ic_nchans && i < IEEE80211_CHAN_MAX; i++) {
+		int freq = ic.ic_chans[i].ic_freq;
+
+		m = &modes[freq >= 5000];
+		m->channels[m->num_channels].freq = freq;
+		m->channels[m->num_channels++].chan =
+		    (freq - (freq >= 5000 ? 5000 : 2407)) / 5;
+	}
+
+	*num_modes = 2;
+
+	return modes;
+
+cleanup:
+	for (i = 0; i < 2; i++) {
+		os_free(modes[i].rates);
+		os_free(modes[i].channels);
+	}
+	os_free(modes);
+	return NULL;
+}
+#endif /* __NetBSD__ */
+
 #endif /* HOSTAPD */
 
 static void *
@@ -1777,6 +1889,9 @@ const struct wpa_driver_ops wpa_driver_bsd_ops = {
 	.deauthenticate		= wpa_driver_bsd_deauthenticate,
 	.associate		= wpa_driver_bsd_associate,
 	.get_capa		= wpa_driver_bsd_get_capa,
+#ifdef __NetBSD__
+	.get_hw_feature_data	= wpa_driver_bsd_get_hw_feature_data,
+#endif
 #endif /* HOSTAPD */
 	.set_freq		= bsd_set_freq,
 	.set_key		= bsd_set_key,
