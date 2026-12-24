@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile.kern.m68k.inc,v 1.5 2026/11/07 01:13:16 thorpej Exp $
+#	$NetBSD: Makefile.kern.m68k.inc,v 1.6 2026/12/24 16:48:13 thorpej Exp $
 
 # Special make rule to build fpu files in the kernel and avoid passing
 # -msoft-float.  Use this with config(1) file, eg:
@@ -20,3 +20,8 @@ CFLAGS+=	-fno-omit-frame-pointer
 # kernel environment and add a lot of needless bulk.
 #
 CFLAGS+=	-fno-unwind-tables
+
+#
+# Builds of libkern for the kernel require assym.h.
+#
+__always_make_kernlib: assym.h
