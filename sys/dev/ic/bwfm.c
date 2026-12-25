@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.75 2026/12/24 17:51:54 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.76 2026/12/25 21:13:41 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -129,10 +129,11 @@ int	 bwfm_fwvar_var_set_data(struct bwfm_softc *, const char *, void *, size_t);
 int	 bwfm_fwvar_var_get_int(struct bwfm_softc *, const char *, uint32_t *);
 int	 bwfm_fwvar_var_set_int(struct bwfm_softc *, const char *, uint32_t);
 
-struct ieee80211_channel *bwfm_bss2chan(struct bwfm_softc *, struct bwfm_bss_info *);
+uint32_t bwfm_spec2chan(struct bwfm_softc *, uint32_t);
 void	 bwfm_scan(struct bwfm_softc *);
 void	 bwfm_connect(struct bwfm_softc *);
 void	 bwfm_get_sta_info(struct bwfm_softc *, struct ifmediareq *);
+void	 bwfm_get_bss_info(struct bwfm_softc *);
 uint32_t bwfm_get_txrate(struct bwfm_softc *);
 uint32_t bwfm_get_rxrate(struct bwfm_softc *);
 
@@ -1019,6 +1020,12 @@ bwfm_ioctl(struct ifnet *ifp, u_long cmd, void *data)
 		error = ieee80211_ioctl(ic, cmd, data);
 		if (error == 0 && ic->ic_state == IEEE80211_S_RUN)
 			bwfm_get_sta_info(sc, (struct ifmediareq *)data);
+		break;
+
+	case SIOCG80211CHANNEL:
+		error = ieee80211_ioctl(ic, cmd, data);
+		if (error == 0 && ic->ic_state == IEEE80211_S_RUN)
+			bwfm_get_bss_info(sc);
 		break;
 
 	case SIOCGIFGENERIC:
@@ -2528,6 +2535,37 @@ bwfm_get_sta_info(struct bwfm_softc *sc, struct ifmediareq *ifmr)
 }
 
 void
+bwfm_get_bss_info(struct bwfm_softc *sc)
+{
+	struct ieee80211com *ic = &sc->sc_ic;
+	struct {
+		uint32_t length;
+		struct bwfm_bss_info bss;
+	} *bss;
+	const size_t buflen = BWFM_DCMD_MEDLEN;
+	int chanidx;
+
+	if (ic->ic_state != IEEE80211_S_RUN) {
+		return;
+	}
+
+	bss = kmem_zalloc(buflen, KM_SLEEP);
+	bss->length = htole32(buflen);
+	if (bwfm_fwvar_cmd_get_data(sc, BWFM_C_GET_BSS_INFO, bss, buflen)) {
+		goto done;
+	}
+
+	chanidx = bwfm_spec2chan(sc, le16toh(bss->bss.chanspec));
+	if (chanidx < 0 || chanidx > IEEE80211_CHAN_MAX) {
+		goto done;
+	}
+	ic->ic_curchan = &ic->ic_channels[chanidx];
+
+done:
+	kmem_free(bss, buflen);
+}
+
+void
 bwfm_rx(struct bwfm_softc *sc, struct mbuf *m, enum bwfm_rx_type rx_type)
 {
 	struct ieee80211com *ic = &sc->sc_ic;
@@ -2757,7 +2795,7 @@ bwfm_spec2chan_d11ac(struct bwfm_softc *sc, uint32_t chanspec)
 	return chanidx;
 }
 
-static uint32_t
+uint32_t
 bwfm_spec2chan(struct bwfm_softc *sc, uint32_t chanspec)
 {
 	if (sc->sc_io_type == BWFM_IO_TYPE_D11N) {
