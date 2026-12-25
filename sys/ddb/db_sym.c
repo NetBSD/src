@@ -1,4 +1,4 @@
-/*	$NetBSD: db_sym.c,v 1.72 2026/12/25 16:16:11 alnsn Exp $	*/
+/*	$NetBSD: db_sym.c,v 1.73 2026/12/25 17:03:17 alnsn Exp $	*/
 
 /*
  * Mach Operating System
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_sym.c,v 1.72 2026/12/25 16:16:11 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_sym.c,v 1.73 2026/12/25 17:03:17 alnsn Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_ddbparam.h"
@@ -360,17 +360,20 @@ db_symstr(char *buf, size_t buflen, db_expr_t off, db_strategy_t strategy)
 			(void)ksyms_getval_unlocked(mod, name, NULL, &val, KSYMS_ANY);
 		}
 		if (((off - val) < db_maxoff) && val) {
+			size_t len;
+
 			snprintf(buf, buflen, "%s:%s", mod, name);
 			if (off - val) {
 				strlcat(buf, "+", buflen);
-				db_format_radix(buf+strlen(buf),
-				    24, off - val, true);
+				len = strlen(buf);
+				db_format_radix(buf + len, buflen - len,
+				    off - val, true);
 			}
 #ifdef notyet
 			if (strategy & KSYMS_PROC) {
 				if (ksyms_fmaddr(off, &filename, &linenum) == 0)
-					snprintf(buf + strlen(buf),
-					    buflen - strlen(buf),
+					len = strlen(buf);
+					snprintf(buf + len, buflen - len,
 					    " [%s:%d]", filename, linenum);
 			}
 #endif
