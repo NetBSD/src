@@ -1,4 +1,4 @@
-/*	$NetBSD: db_proc.c,v 1.18 2026/03/15 21:24:17 christos Exp $	*/
+/*	$NetBSD: db_proc.c,v 1.19 2026/12/25 12:49:55 alnsn Exp $	*/
 
 /*-
  * Copyright (c) 2009, 2020 The NetBSD Foundation, Inc.
@@ -61,7 +61,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_proc.c,v 1.18 2026/03/15 21:24:17 christos Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_proc.c,v 1.19 2026/12/25 12:49:55 alnsn Exp $");
 
 #ifndef _KERNEL
 #include <stdbool.h>
@@ -132,6 +132,7 @@ db_show_all_procs(db_expr_t addr, bool haddr, db_expr_t count,
 	char db_nbuf[MAXCOMLEN + 1], wbuf[MAXCOMLEN + 1];
 	bool run;
 	int cpuno;
+	pid_t ppid;
 
 	if (modif[0] == 0)
 		mode = "l";			/* default == lwp mode */
@@ -239,8 +240,15 @@ db_show_all_procs(db_expr_t addr, bool haddr, db_expr_t count,
 			} else {
 				wbuf[0] = '\0';
 			}
+			ppid = -1;
+			if (p.p_pptr != NULL) {
+				pid_t *paddr = &p.p_pptr->p_pid;
+
+				db_read_bytes((db_addr_t)paddr, sizeof(ppid),
+				    (char *)&ppid);
+			}
 			db_printf("%8d %8d %10d %d %#7x %4d %16s %7.7s\n",
-			    p.p_pptr != NULL ? p.p_pptr->p_pid : -1, pgrp.pg_id,
+			    ppid, pgrp.pg_id,
 #ifdef _KERNEL
 			    kauth_cred_getuid(p.p_cred),
 #else
