@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.188 2026/12/13 16:15:08 riastradh Exp $
+#	$NetBSD: special,v 1.189 2026/12/25 20:11:57 spz Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -354,7 +354,9 @@
 ./etc/syslog.conf		type=file mode=0644
 ./etc/ttyaction			type=file mode=0644 optional
 ./etc/ttys			type=file mode=0644
+./etc/unbound			type=dir  mode=0755 optional
 ./etc/unbound/unbound.conf	type=file mode=0644 optional
+./etc/unbound			type=link mode=0755 optional
 ./etc/usermgmt.conf		type=file mode=0644 optional
 ./etc/weekly			type=file mode=0644
 ./etc/weekly.conf		type=file mode=0644
@@ -433,20 +435,30 @@
 ./var/chroot/sshd		type=dir  mode=0755
 ./var/chroot/tcpdump		type=dir  mode=0755
 ./var/chroot/tftp-proxy		type=dir  mode=0755
+./var/chroot/unbound		type=dir  mode=0755 uname=_unbound gname=_unbound
+./var/chroot/unbound/etc	type=dir  mode=0755 uname=_unbound gname=_unbound
+./var/chroot/unbound/etc/unbound	type=dir  mode=0755 uname=_unbound gname=_unbound
+./var/chroot/unbound/etc/unbound/unbound.conf	type=file  mode=0644 optional
+./var/chroot/unbound/var	type=dir  mode=0755
+./var/chroot/unbound/var/run	type=dir  mode=0775 uname=_unbound gname=_unbound
 ./var/cron			type=dir  mode=0755
 ./var/cron/tabs			type=dir  mode=0700
 ./var/cron/tabs/root		type=file mode=0600 tags=nodiff
 ./var/db			type=dir  mode=0755
 ./var/db/locate.database	type=file mode=0644 tags=exclude
+./var/games			type=dir  mode=0775 uname=games gname=games
 ./var/games/atc_score		type=file mode=0664 uname=games gname=games tags=exclude
 ./var/games/battlestar.log	type=file mode=0664 uname=games gname=games tags=exclude
 ./var/games/cfscores		type=file mode=0664 uname=games gname=games tags=exclude
 ./var/games/criblog		type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/hackdir		type=dir  mode=0775 uname=games gname=games
 ./var/games/hackdir/perm	type=file mode=0660 uname=games gname=games tags=exclude
 ./var/games/hackdir/record	type=file mode=0660 uname=games gname=games tags=exclude
+./var/games/larn		type=dir  mode=0775 uname=games gname=games
 ./var/games/larn/llog12.0	type=file mode=0664 uname=games gname=games tags=exclude
 ./var/games/larn/lscore12.0	type=file mode=0664 uname=games gname=games tags=exclude
 ./var/games/larn/playerids	type=file mode=0664 uname=games gname=games tags=exclude
+./var/games/phantasia		type=dir  mode=0775 uname=games gname=games
 ./var/games/phantasia/characs	type=file mode=0660 uname=games gname=games tags=exclude
 ./var/games/phantasia/gold	type=file mode=0660 uname=games gname=games tags=exclude
 ./var/games/phantasia/lastdead	type=file mode=0660 uname=games gname=games tags=exclude
@@ -474,6 +486,7 @@
 ./var/log/wtmpx			type=file mode=0664 gname=utmp tags=exclude
 ./var/log/xferlog		type=file mode=0600 tags=exclude
 ./var/mail			type=dir  mode=1777 ignore
+./var/msgs			type=dir  mode=0755 uname=daemon gname=wheel
 ./var/msgs/bounds		type=file mode=0664 uname=daemon gname=staff tags=exclude
 ./var/preserve			type=dir  mode=0755 ignore
 ./var/run			type=dir  mode=0755
