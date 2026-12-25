@@ -1,4 +1,4 @@
-/*	$NetBSD: db_command.c,v 1.197 2026/12/25 15:43:53 alnsn Exp $	*/
+/*	$NetBSD: db_command.c,v 1.198 2026/12/25 20:16:07 alnsn Exp $	*/
 
 /*
  * Copyright (c) 1996, 1997, 1998, 1999, 2002, 2009, 2019
@@ -61,7 +61,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_command.c,v 1.197 2026/12/25 15:43:53 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_command.c,v 1.198 2026/12/25 20:16:07 alnsn Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_aio.h"
@@ -1177,6 +1177,8 @@ db_event_print_cmd(db_expr_t addr, bool have_addr,
 
 	evp = (struct evcnt *)db_read_ptr("allevents");
 	while (evp != NULL) {
+		int readsz;
+
 		db_read_bytes((db_addr_t)evp, sizeof(ev), (char *)&ev);
 		evp = ev.ev_list.tqe_next;
 		if (ev.ev_count == 0 && !showzero)
@@ -1187,10 +1189,14 @@ db_event_print_cmd(db_expr_t addr, bool have_addr,
 			continue;
 		if (ev.ev_type == EVCNT_TYPE_MISC && !showmisc)
 			continue;
-		db_read_bytes((db_addr_t)ev.ev_group, ev.ev_grouplen + 1, buf);
-		db_printf("evcnt type %d: %s ", ev.ev_type, buf);
-		db_read_bytes((db_addr_t)ev.ev_name, ev.ev_namelen + 1, buf);
-		db_printf("%s = %lld\n", buf, (long long)ev.ev_count);
+
+		readsz = MIN(ev.ev_grouplen + 1, (int)sizeof(buf));
+		db_read_bytes((db_addr_t)ev.ev_group, readsz, buf);
+		db_printf("evcnt type %d: %.*s ", ev.ev_type, readsz, buf);
+
+		readsz = MIN(ev.ev_namelen + 1, (int)sizeof(buf));
+		db_read_bytes((db_addr_t)ev.ev_name, readsz, buf);
+		db_printf("%.*s = %lld\n", readsz, buf, (long long)ev.ev_count);
 	}
 }
 
