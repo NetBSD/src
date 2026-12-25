@@ -1,4 +1,4 @@
-/*	$NetBSD: db_sym.c,v 1.71 2022/08/30 22:38:01 riastradh Exp $	*/
+/*	$NetBSD: db_sym.c,v 1.72 2026/12/25 16:16:11 alnsn Exp $	*/
 
 /*
  * Mach Operating System
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_sym.c,v 1.71 2022/08/30 22:38:01 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_sym.c,v 1.72 2026/12/25 16:16:11 alnsn Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_ddbparam.h"
@@ -325,15 +325,19 @@ db_symstr(char *buf, size_t buflen, db_expr_t off, db_strategy_t strategy)
 		db_symbol_values(cursym, &name, &value);
 		if (name != NULL && ((unsigned int)d < db_maxoff) &&
 		    value != 0) {
+			size_t len;
+
 			strlcpy(buf, name, buflen);
 			if (d) {
 				strlcat(buf, "+", buflen);
-				db_format_radix(buf + strlen(buf), 24, d, true);
+				len = strlen(buf);
+				db_format_radix(buf + len,
+				    buflen - len, d, true);
 			}
 			if (strategy == DB_STGY_PROC) {
 				if ((*db_symformat->sym_line_at_pc)
 				    (NULL, cursym, &filename, &linenum, off)) {
-					size_t len = strlen(buf);
+					len = strlen(buf);
 					snprintf(buf + len, buflen - len,
 					    " [%s:%d]", filename, linenum);
 				}
