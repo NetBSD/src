@@ -1,4 +1,4 @@
-#	$NetBSD: special,v 1.189 2026/12/25 20:11:57 spz Exp $
+#	$NetBSD: special,v 1.190 2026/12/25 21:23:12 kre Exp $
 #	@(#)special	8.2 (Berkeley) 1/23/94
 #
 # This file may be overwritten on upgrades.
@@ -356,7 +356,6 @@
 ./etc/ttys			type=file mode=0644
 ./etc/unbound			type=dir  mode=0755 optional
 ./etc/unbound/unbound.conf	type=file mode=0644 optional
-./etc/unbound			type=link mode=0755 optional
 ./etc/usermgmt.conf		type=file mode=0644 optional
 ./etc/weekly			type=file mode=0644
 ./etc/weekly.conf		type=file mode=0644
