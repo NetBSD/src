@@ -1,4 +1,4 @@
-/*	$NetBSD: db_command.c,v 1.196 2026/12/25 15:27:15 alnsn Exp $	*/
+/*	$NetBSD: db_command.c,v 1.197 2026/12/25 15:43:53 alnsn Exp $	*/
 
 /*
  * Copyright (c) 1996, 1997, 1998, 1999, 2002, 2009, 2019
@@ -61,7 +61,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_command.c,v 1.196 2026/12/25 15:27:15 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_command.c,v 1.197 2026/12/25 15:43:53 alnsn Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_aio.h"
@@ -1528,7 +1528,7 @@ db_show_all_tstiles(db_expr_t addr, bool have_addr,
 
 			owner = db_syncobj_owner(sobj, wchan);
 
-			db_printf("%5ld %5ld %16.16s %16lx %8s %16s\n",
+			db_printf("%5ld %5ld %16.16s %16lx %8.16s %16s\n",
 			    (long)pid,
 			    (long)lid,
 			    comm,
