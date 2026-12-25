@@ -1,4 +1,4 @@
-/*	$NetBSD: db_proc.c,v 1.19 2026/12/25 12:49:55 alnsn Exp $	*/
+/*	$NetBSD: db_proc.c,v 1.20 2026/12/25 15:27:15 alnsn Exp $	*/
 
 /*-
  * Copyright (c) 2009, 2020 The NetBSD Foundation, Inc.
@@ -61,7 +61,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: db_proc.c,v 1.19 2026/12/25 12:49:55 alnsn Exp $");
+__KERNEL_RCSID(0, "$NetBSD: db_proc.c,v 1.20 2026/12/25 15:27:15 alnsn Exp $");
 
 #ifndef _KERNEL
 #include <stdbool.h>
@@ -193,11 +193,11 @@ db_show_all_procs(db_expr_t addr, bool haddr, db_expr_t count,
 				if (l.l_name != NULL) {
 					db_read_string(l.l_name,
 					    MAXCOMLEN, db_nbuf);
-					db_nbuf[MAXCOMLEN] = '\0';
 				} else {
-					strlcpy(db_nbuf, p.p_comm,
+					strncpy(db_nbuf, p.p_comm,
 					    sizeof(db_nbuf));
 				}
+				db_nbuf[MAXCOMLEN] = '\0';
 				run = (l.l_stat == LSONPROC ||
 				    (l.l_pflag & LP_RUNNING) != 0);
 				if (l.l_cpu != NULL) {
@@ -247,7 +247,7 @@ db_show_all_procs(db_expr_t addr, bool haddr, db_expr_t count,
 				db_read_bytes((db_addr_t)paddr, sizeof(ppid),
 				    (char *)&ppid);
 			}
-			db_printf("%8d %8d %10d %d %#7x %4d %16s %7.7s\n",
+			db_printf("%8d %8d %10d %d %#7x %4d %16.16s %7.7s\n",
 			    ppid, pgrp.pg_id,
 #ifdef _KERNEL
 			    kauth_cred_getuid(p.p_cred),
@@ -277,7 +277,7 @@ db_show_all_procs(db_expr_t addr, bool haddr, db_expr_t count,
 				db_nbuf[MAXCOMLEN] = '\0';
 
 				db_printf(
-				    "%c%5d %16s %8s %4d %-16s %-18lx\n",
+				    "%c%5d %16.16s %8s %4d %-16s %-18lx\n",
 				    (run ? '>' : ' '), l.l_lid,
 				    p.p_comm, db_nbuf,
 				    l.l_priority, wbuf, (long)l.l_wchan);
@@ -340,7 +340,7 @@ db_show_proc(db_expr_t addr, bool haddr, db_expr_t count, const char *modif)
 	if (lp == NULL)
 		lp = p.p_lwps.lh_first;
 
-	db_printf("%s: pid %d proc %lx vmspace/map %lx flags %x\n",
+	db_printf("%.16s: pid %d proc %lx vmspace/map %lx flags %x\n",
 	    p.p_comm, p.p_pid, (long)pp, (long)p.p_vmspace, p.p_flag);
 
 	while (lp != NULL) {
