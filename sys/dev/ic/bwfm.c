@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.76 2026/12/25 21:13:41 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.77 2026/12/25 21:19:36 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -1023,9 +1023,9 @@ bwfm_ioctl(struct ifnet *ifp, u_long cmd, void *data)
 		break;
 
 	case SIOCG80211CHANNEL:
-		error = ieee80211_ioctl(ic, cmd, data);
-		if (error == 0 && ic->ic_state == IEEE80211_S_RUN)
+		if (ic->ic_state == IEEE80211_S_RUN)
 			bwfm_get_bss_info(sc);
+		error = ieee80211_ioctl(ic, cmd, data);
 		break;
 
 	case SIOCGIFGENERIC:
