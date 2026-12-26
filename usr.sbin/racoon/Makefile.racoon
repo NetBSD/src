@@ -1,13 +1,9 @@
-# $NetBSD: Makefile.racoon,v 1.5 2025/09/18 03:36:02 mrg Exp $
+# $NetBSD: Makefile.racoon,v 1.6 2026/12/26 16:05:29 riastradh Exp $
 
 DIST=   ${NETBSDSRCDIR}/crypto/dist/ipsec-tools
 CPPFLAGS+= -I${DIST}/src/racoon -I${DIST}/src/racoon/missing
 CPPFLAGS+= -I${DIST}/src/libipsec
 CPPFLAGS+= -I${NETBSDSRCDIR}/lib/libipsec -I. -DHAVE_CONFIG_H
-.if ${HAVE_OPENSSL} < 11
-CPPFLAGS+= -DHAVE_OPENSSL_RC5_H
-CPPFLAGS+= -DOPENSSL_API_COMPAT=0x10100000L
-.endif
 
 SRCS+=crypto_openssl.c genlist.c logger.c misc.c plog.c prsa_par.y \
     prsa_tok.l rsalist.c sockmisc.c vmbuf.c

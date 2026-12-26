@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.48 2025/03/08 16:40:44 christos Exp $
+# $NetBSD: Makefile,v 1.49 2026/12/26 16:05:29 riastradh Exp $
 
 USE_FORT?= yes	# network client and server
 WARNS=3
@@ -20,10 +20,6 @@ MAN=	racoon.8 racoon.conf.5
 CPPFLAGS+= -DIPSEC_DEBUG -DENABLE_WILDCARD_MATCH
 CPPFLAGS+= -DADMINPORTDIR=\"/var/run\"
 CPPFLAGS+= -DSYSCONFDIR=\"/etc/racoon\"
-.if ${HAVE_OPENSSL} < 11
-CPPFLAGS+= -DHAVE_OPENSSL_RC5_H
-CPPFLAGS+= -DOPENSSL_API_COMPAT=0x10100000L
-.endif
 
 LDADD+= -ll -ly -lipsec -lutil
 DPADD+= ${LIBL} ${LIBY} ${LIBIPSEC} ${LIBUTIL}
