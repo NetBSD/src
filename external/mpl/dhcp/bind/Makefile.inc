@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile.inc,v 1.2 2025/07/14 10:25:52 kre Exp $
+#	$NetBSD: Makefile.inc,v 1.3 2026/12/26 16:15:58 riastradh Exp $
 
 .if !defined(BIND9_MAKEFILE_INC)
 BIND9_MAKEFILE_INC=yes
@@ -107,9 +107,6 @@ LIBDPLIBS+=      pthread  ${NETBSDSRCDIR}/lib/libpthread
 
 .if ${NAMED_USE_OPENSSL} == "yes"
 CPPFLAGS+=-DOPENSSL -DUSE_ISC_SPNEGO
-.if ${HAVE_OPENSSL} == 10
-CPPFLAGS+=-DHAVE_OPENSSL_GOST
-.endif
 .if ${MKKERBEROS} != "no"
 CPPFLAGS+=-DGSSAPI
 .endif
