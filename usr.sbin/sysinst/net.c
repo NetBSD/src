@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.49 2026/12/26 15:16:17 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.50 2026/12/26 16:26:52 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -338,7 +338,7 @@ get_ifconfig_wlan_networks(char *ifname, struct ess_desc *ess)
 
 	/* Get ifconfig network list */
 	textsize = collect(T_OUTPUT, &textbuf,
-	    "/sbin/ifconfig %s list networks 2>/dev/null", ifname);
+	    "/sbin/ifconfig %s up list networks 2>/dev/null", ifname);
 	if (textsize < 0) {
 		return 0;
 	}
