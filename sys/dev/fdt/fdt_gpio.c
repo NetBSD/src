@@ -1,4 +1,4 @@
-/* $NetBSD: fdt_gpio.c,v 1.7 2020/12/23 04:07:34 thorpej Exp $ */
+/* $NetBSD: fdt_gpio.c,v 1.8 2026/12/26 23:14:24 yurix Exp $ */
 
 /*-
  * Copyright (c) 2015 Jared D. McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: fdt_gpio.c,v 1.7 2020/12/23 04:07:34 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: fdt_gpio.c,v 1.8 2026/12/26 23:14:24 yurix Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -58,6 +58,38 @@ fdtbus_register_gpio_controller(device_t dev, int phandle,
 	gc->gc_dev = dev;
 	gc->gc_phandle = phandle;
 	gc->gc_funcs = funcs;
+
+	/* process gpio hogs */
+	for (int child = OF_child(phandle); child; child = OF_peer(child)) {
+		if (!of_hasprop(child, "gpio-hog"))
+			continue;
+
+		bool input = of_hasprop(child, "input");
+		bool output_low = of_hasprop(child, "output-low");
+		bool output_high = of_hasprop(child, "output-high");
+
+		int flags = 0;
+		if (input) {
+			flags |= GPIO_PIN_INPUT;
+		} else if (output_low || output_high) {
+			flags |= GPIO_PIN_OUTPUT;
+		}
+
+		int num_gpios = fdtbus_gpio_count(child, "gpios");
+		for (int i = 0; i < num_gpios; i++) {
+			struct fdtbus_gpio_pin *pin = fdtbus_gpio_acquire_index(
+			    phandle, "gpios", i, flags);
+			if (pin == NULL) {
+				return EIO;
+			}
+
+			if (output_low || output_high) {
+				fdtbus_gpio_write(pin, output_high);
+			}
+
+			fdtbus_gpio_read(pin);
+		}
+	}
 
 	LIST_INSERT_HEAD(&fdtbus_gpio_controllers, gc, gc_next);
 
