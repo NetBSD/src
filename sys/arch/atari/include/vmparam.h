@@ -1,4 +1,4 @@
-/*	$NetBSD: vmparam.h,v 1.43 2026/05/03 19:10:40 thorpej Exp $	*/
+/*	$NetBSD: vmparam.h,v 1.44 2026/12/26 01:38:07 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -55,6 +55,10 @@
 #define	VM_FREELIST_DEFAULT	0
 #define	VM_FREELIST_TTRAM	VM_FREELIST_DEFAULT
 #define	VM_FREELIST_STRAM	1
+
+/* The first physical segment is ST-RAM. */
+#define	VM_PHYS_SEG_TO_FREELIST(seg) \
+	((seg) == 0 ? VM_FREELIST_STRAM : VM_FREELIST_TTRAM)
 
 #endif /* _KERNEL && !_MODULE */
 

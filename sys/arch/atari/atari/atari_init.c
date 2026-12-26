@@ -1,4 +1,4 @@
-/*	$NetBSD: atari_init.c,v 1.132 2026/12/24 17:29:32 tsutsui Exp $	*/
+/*	$NetBSD: atari_init.c,v 1.133 2026/12/26 01:38:07 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1995 Leo Weppelman
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.132 2026/12/24 17:29:32 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.133 2026/12/26 01:38:07 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -71,6 +71,7 @@ __KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.132 2026/12/24 17:29:32 tsutsui Exp
 #include <m68k/cpu.h>
 #include <m68k/cacheops.h>
 #include <m68k/pcr.h>
+#include <m68k/seglist.h>
 
 #include <atari/atari/stalloc.h>
 #include <atari/dev/clockvar.h>
@@ -279,31 +280,22 @@ atari_bootmap_init(void)
 	machine_bootmap[next].pmbm_vaddr = (vaddr_t)-1;
 }
 
+#endif	/* __HAVE_NEW_PMAP_68K */
+
 static void __attribute__((no_instrument_function))
 atari_memory_init(void)
 {
+	extern paddr_t msgbufpa;
+	extern vsize_t mem_size;
 	int i;
-	extern paddr_t avail_start, avail_end, msgbufpa;
 
-	/*
-	 * Announce page-size to the VM-system
-	 */
-	uvmexp.pagesize = PAGE_SIZE;
-	uvm_md_init();
-
-	/*
-	 * Setup physical address ranges
-	 */
+	/* Reserve the message buffer before computing avail_end */
 	for (i = 0; i < NMEM_SEGS && usable_segs[i].start; i++)
 		continue;
-	/* XXX: allow for msgbuf */
 	usable_segs[i - 1].end -= m68k_round_page(MSGBUFSIZE);
 	msgbufpa = usable_segs[i - 1].end;
 
-	/*
-	 * Count physical memory
-	 */
-	extern vsize_t mem_size;
+	/* Count physical memory, including pages reserved at bootstrap */
 	mem_size = 0;
 	for (i = 0; i < NMEM_SEGS; i++) {
 		if (boot_segs[i].start == boot_segs[i].end)
@@ -311,20 +303,14 @@ atari_memory_init(void)
 		mem_size += boot_segs[i].end - boot_segs[i].start;
 	}
 
-	/*
-	 * Announce available memory to the VM-system
-	 */
-	for (i = 0; i < NMEM_SEGS && usable_segs[i].start; i++)
-		uvm_page_physload(atop(usable_segs[i].start),
-				atop(usable_segs[i].end),
-				atop(usable_segs[i].start),
-				atop(usable_segs[i].end),
-				usable_segs[i].free_list);
-
-	avail_start = usable_segs[0].start;
-	avail_end   = usable_segs[i - 1].end;
+	/* Pass the usable ranges in the same order as the RAM banks */
+	for (i = 0; i < NMEM_SEGS && usable_segs[i].start; i++) {
+		phys_seg_list[i].ps_start = boot_segs[i].start;
+		phys_seg_list[i].ps_end = boot_segs[i].end;
+		phys_seg_list[i].ps_avail_start = usable_segs[i].start;
+		phys_seg_list[i].ps_avail_end = usable_segs[i].end;
+	}
 }
-#endif	/* __HAVE_NEW_PMAP_68K */
 
 /*
  * this is the C-level entry function, it's called from locore.s.
@@ -546,15 +532,12 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 		physmem += usable_segs[i].end - usable_segs[i].start;
 	physmem >>= PGSHIFT;
 
-	/*
-	 * get the pmap module in sync with reality.
-	 */
+	/* Prepare the physical memory ranges */
+	atari_memory_init();
+
 #ifndef __HAVE_NEW_PMAP_68K
 	pmap_bootstrap();
 #else
-	/* Count physical memory and announce to the VM-system */
-	atari_memory_init();
-
 	/* Initialize bootstrap device mappings */
 	bootm_init(bootm_va, 0, BOOTM_VA_POOL);
 
@@ -630,6 +613,9 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	 * Initialize the "u-area" pages etc.
 	 */
 	void *ksp = pmap_bootstrap2();
+
+	/* Register physical memory and map msgbuf */
+	machine_init_common(nextpa);
 
 	/*
 	 * Get the hardware into a defined state

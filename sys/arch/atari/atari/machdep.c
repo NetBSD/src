@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.213 2026/12/22 16:56:27 tsutsui Exp $	*/
+/*	$NetBSD: machdep.c,v 1.214 2026/12/26 01:38:07 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.213 2026/12/22 16:56:27 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.214 2026/12/26 01:38:07 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -58,7 +58,6 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.213 2026/12/22 16:56:27 tsutsui Exp $"
 #include <sys/device.h>
 #include <sys/kmem.h>
 #include <sys/mbuf.h>
-#include <sys/msgbuf.h>
 #include <sys/vnode.h>
 #include <sys/queue.h>
 #include <sys/mount.h>
@@ -122,17 +121,6 @@ extern	u_int lowram;
 void
 consinit(void)
 {
-	int i;
-
-	/*
-	 * Initialize the error message buffer reserved during bootstrap.
-	 */
-	extern paddr_t msgbufpa;
-	for (i = 0; i < btoc(MSGBUFSIZE); i++)
-		pmap_kenter_pa((vaddr_t)msgbufaddr + i * PAGE_SIZE,
-		    msgbufpa + i * PAGE_SIZE, VM_PROT_READ|VM_PROT_WRITE, 0);
-	pmap_update(pmap_kernel());
-	initmsgbuf(msgbufaddr, m68k_round_page(MSGBUFSIZE));
 
 	/*
 	 * Initialize hardware that support various console types like

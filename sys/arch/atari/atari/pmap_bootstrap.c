@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.17 2026/12/24 17:29:32 tsutsui Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.18 2026/12/26 01:38:07 tsutsui Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -134,11 +134,6 @@ static void map_io_areas(paddr_t, psize_t, u_int);
 #if defined(M68040) || defined(M68060)
 static void mmu040_setup(paddr_t, u_int, paddr_t, psize_t, paddr_t, paddr_t);
 #endif
-
-extern paddr_t	avail_start;
-extern paddr_t	avail_end;
-
-extern paddr_t	msgbufpa;
 
 paddr_t __attribute__((no_instrument_function))
 pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
@@ -653,56 +648,12 @@ dump_pagetable(u_int *ptp, u_int i, u_int n)
 #endif
 
 /*
- *	Bootstrap the system enough to run with virtual memory.
- *
- *	This is called after mapping has already been enabled
- *	and just syncs the pmap module with what has already been done.
+ * Set the fixed kernel VAs and the starting VA for later allocations.
  */
 void __attribute__((no_instrument_function))
 pmap_bootstrap(void)
 {
-	vaddr_t	va;
-	vaddr_t vstart = bootstrap_vstart;
-	int	i;
-
-	/*
-	 * Announce page-size to the VM-system
-	 */
-	uvmexp.pagesize = NBPG;
-	uvm_md_init();
-
-	/*
-	 * Setup physical address ranges
-	 */
-	for (i = 0; i < NMEM_SEGS && usable_segs[i].start; i++)
-		continue;
-	/* XXX: allow for msgbuf */
-	usable_segs[i - 1].end -= m68k_round_page(MSGBUFSIZE);
-	msgbufpa = usable_segs[i - 1].end;
-
-	/*
-	 * Count physical memory
-	 */
-	extern vsize_t mem_size;
-	mem_size = 0;
-	for (i = 0; i < NMEM_SEGS; i++) {
-		if (boot_segs[i].start == boot_segs[i].end)
-			break;
-		mem_size += boot_segs[i].end - boot_segs[i].start;
-	}
-
-	/*
-	 * Announce available memory to the VM-system
-	 */
-	for (i = 0; i < NMEM_SEGS && usable_segs[i].start; i++)
-		uvm_page_physload(atop(usable_segs[i].start),
-				 atop(usable_segs[i].end),
-				 atop(usable_segs[i].start),
-				 atop(usable_segs[i].end),
-				 usable_segs[i].free_list);
-
-	avail_start = usable_segs[0].start;
-	avail_end   = usable_segs[i - 1].end;
+	vaddr_t va, vstart = bootstrap_vstart;
 
 	virtual_avail = vstart;
 	virtual_end   = VM_MAX_KERNEL_ADDRESS;
