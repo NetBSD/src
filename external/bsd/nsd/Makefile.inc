@@ -1,4 +1,4 @@
-# $NetBSD: Makefile.inc,v 1.12 2026/01/15 21:35:17 christos Exp $
+# $NetBSD: Makefile.inc,v 1.13 2026/12/26 16:04:23 riastradh Exp $
 
 .include <bsd.own.mk>
 
@@ -13,10 +13,6 @@ CPPFLAGS+=-I${NSD} -I${NSD}/../include -I${NSD}/simdzone/include
 
 .if (${USE_INET6} != "no")
 CPPFLAGS+=      -DINET6
-.endif
-
-.if ${HAVE_OPENSSL} < 11
-CPPFLAGS+=	-DOPENSSL_API_COMPAT=0x10100000L
 .endif
 
 DPLIBS+= event ${NETBSDSRCDIR}/external/bsd/libevent/lib/libevent
