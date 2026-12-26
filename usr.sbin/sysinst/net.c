@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.51 2026/12/26 16:36:29 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.52 2026/12/26 19:53:01 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -75,6 +75,7 @@ struct net_desc {
 	char name[STRSIZE]; // TODO
 };
 
+#define MAX_ESS_RETRY 3
 #define MAX_ESS 15
 struct ess_desc {
 	char ssid[IEEE80211_NWID_LEN + 1];
@@ -1312,6 +1313,7 @@ config_wlan(char *inter)
 	int selected_ess;
 	int menu_no;
 	bool ask_pass = true;
+	int retry;
 
 	/* skip non-WLAN devices */
 	if (do_ifreq(&ifr, SIOCG80211NWID, &nwid) == -1)
@@ -1323,7 +1325,14 @@ config_wlan(char *inter)
 rescan:
 	msg_display(MSG_net_wlan_scan);
 
-	num_ess = get_ifconfig_wlan_networks(inter, ess);
+	/* Try scanning a few times before giving up. */
+	for (retry = 0; retry < MAX_ESS_RETRY; retry++) {
+		num_ess = get_ifconfig_wlan_networks(inter, ess);
+		if (num_ess > 0) {
+			break;
+		}
+		sleep(5);
+	}
 	ess_menu = calloc(num_ess + 3, sizeof(*ess_menu));
 	if (ess_menu == NULL) {
 		err_msg_win(err_outofmem);
