@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile.inc,v 1.146 2026/12/01 12:13:45 hkenken Exp $
+#	$NetBSD: Makefile.inc,v 1.147 2026/12/26 18:40:37 jmcneill Exp $
 #
 #	etc.evbarm/Makefile.inc -- evbarm-specific etc Makefile targets
 #
@@ -115,7 +115,7 @@ __mkbootimage: .USE
 
 __mkcompressed: .USE
 	@echo "===> Compressing image ${IMAGE.dir}/${.TARGET:R:S/smp_//}"
-	${TOOL_GZIP} -f ${GZIP_N_FLAG} -9 ${IMAGE.dir}/${.TARGET:R:S/smp_//}
+	${TOOL_GZIP} -f ${GZIP_N_FLAG} -6 ${IMAGE.dir}/${.TARGET:R:S/smp_//}
 .for hash in ${HASHES}
 	(cd ${IMAGE.dir} && ${TOOL_CKSUM} -a ${hash} ${.TARGET:S/smp_//} > ${.TARGET:S/smp_//}.${hash})
 .endfor

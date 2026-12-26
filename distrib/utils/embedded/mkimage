@@ -1,5 +1,5 @@
 #!/bin/sh
-# $NetBSD: mkimage,v 1.98 2026/08/02 02:59:14 brook Exp $
+# $NetBSD: mkimage,v 1.99 2026/12/26 18:40:37 jmcneill Exp $
 #
 # Copyright (c) 2013, 2014 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -421,7 +421,7 @@ fi
 if $compress; then
 	echo ${bar} Compressing image ${bar}
 	rm -f "${image}.gz"
-	${GZIP_CMD} -n -9 ${image}
+	${GZIP_CMD} -n -6 ${image}
 	image="${image}.gz"
 fi
 
