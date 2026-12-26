@@ -1,4 +1,4 @@
-/* $NetBSD: bwfm.c,v 1.77 2026/12/25 21:19:36 jmcneill Exp $ */
+/* $NetBSD: bwfm.c,v 1.78 2026/12/26 15:54:42 jmcneill Exp $ */
 /* $OpenBSD: bwfm.c,v 1.5 2017/10/16 22:27:16 patrick Exp $ */
 /*
  * Copyright (c) 2010-2016 Broadcom Corporation
@@ -2446,23 +2446,24 @@ bwfm_connect(struct bwfm_softc *sc)
 			params->scan.nprobes = htole32(-1);
 		}
 		if (bwfm_fwvar_var_set_data(sc, "join", params, params_size)) {
-			struct {
-				struct bwfm_join_params join;
-				uint16_t chanspec_list[1];
-			} join;
-			size_t join_size = sizeof(struct bwfm_join_params) +
+			struct bwfm_join_params *join;
+			size_t join_size;
+
+			join_size = sizeof(struct bwfm_join_params) +
 			    (chan == 0 ? 0 : sizeof(uint16_t));
-			memset(&join, 0, sizeof(join));
-			memcpy(join.join.ssid.ssid, ni->ni_essid, ni->ni_esslen);
-			join.join.ssid.len = htole32(ni->ni_esslen);
-			memcpy(join.join.assoc.bssid, ni->ni_bssid,
-			    sizeof(join.join.assoc.bssid));
+			join = kmem_zalloc(join_size, KM_SLEEP);
+
+			memcpy(join->ssid.ssid, ni->ni_essid, ni->ni_esslen);
+			join->ssid.len = htole32(ni->ni_esslen);
+			memcpy(join->assoc.bssid, ni->ni_bssid,
+			    sizeof(join->assoc.bssid));
 			if (chan != 0) {
-				join.join.assoc.chanspec_num = htole32(1);
-				join.join.assoc.chanspec_list[0] = htole16(chan);
+				join->assoc.chanspec_num = htole32(1);
+				join->assoc.chanspec_list[0] = htole16(chan);
 			}
-			bwfm_fwvar_cmd_set_data(sc, BWFM_C_SET_SSID, &join,
+			bwfm_fwvar_cmd_set_data(sc, BWFM_C_SET_SSID, join,
 			    join_size);
+			kmem_free(join, join_size);
 		}
 		kmem_free(params, params_size);
 	}
