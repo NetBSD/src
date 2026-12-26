@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.37 2026/12/26 15:14:36 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.38 2026/12/26 16:53:26 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.37 2026/12/26 15:14:36 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.38 2026/12/26 16:53:26 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -1042,9 +1042,10 @@ list_networks(prop_dictionary_t env)
 
 	ssidmax = IEEE80211_NWID_LEN;
 
-	printf("%-*.*s   %-4s %s\n"
+	printf("%-*.*s   %-4s  %-6s  %s\n"
 		, ssidmax, ssidmax, "SSID"
 		, "RSSI"
+		, "BAND"
 		, "CAPS"
 	);
 	cp = buf;
@@ -1068,11 +1069,28 @@ list_networks(prop_dictionary_t env)
 	}
 
 	for (n = 0; n < num_networks; n++) {
+		const char *band;
+
 		ni = &networks[n];
 
-		printf("%-*.*s   %-4u"
-			, ssidmax, ssidmax, ni->ssid,
-			ni->rssi
+		switch (ni->flags & (NETWORK_FLAG_2GHZ | NETWORK_FLAG_5GHZ)) {
+		case NETWORK_FLAG_2GHZ | NETWORK_FLAG_5GHZ:
+			band = "2.4/5G";
+			break;
+		case NETWORK_FLAG_2GHZ:
+			band = "2.4G";
+			break;
+		case NETWORK_FLAG_5GHZ:
+			band = "5G";
+			break;
+		default:
+			band = "";
+		}
+
+		printf("%-*.*s   %-4u  %-6s  "
+			, ssidmax, ssidmax, ni->ssid
+			, ni->rssi
+			, band
 		);
 		if ((ni->capinfo & IEEE80211_CAPINFO_PRIVACY) != 0) {
 			/*
@@ -1081,30 +1099,24 @@ list_networks(prop_dictionary_t env)
 			 */
 			bool wep = true;
 			if ((ni->flags & NETWORK_FLAG_RSN) != 0) {
-				printf(" RSN");
+				printf("RSN");
 				wep = false;
 			}
 			if ((ni->flags & NETWORK_FLAG_WPA) != 0) {
-				printf(" WPA");
+				printf("WPA");
 				wep = false;	
 			}
 			if (wep) {
-				printf(" WEP");
+				printf("WEP");
 			}
 		} else {
-			printf(" OPEN");
-		}
-		if (ni->flags & NETWORK_FLAG_2GHZ) {
-			printf(" 2.4GHz");
-		}
-		if (ni->flags & NETWORK_FLAG_5GHZ) {
-			printf(" 5GHz");
+			printf("OPEN");
 		}
 		if (ni->flags & NETWORK_FLAG_HT) {
-			printf(" HT");
+			printf("/HT");
 		}
 		if (ni->flags & NETWORK_FLAG_VHT) {
-			printf(" VHT");
+			printf("/VHT");
 		}
 		printf("\n");
 	}
