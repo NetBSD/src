@@ -1,4 +1,4 @@
-/*	$NetBSD: locore_el2.S,v 1.17 2026/11/30 13:27:17 skrll Exp $	*/
+/*	$NetBSD: locore_el2.S,v 1.18 2026/12/26 08:10:33 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2012-2014 Andrew Turner
@@ -31,7 +31,7 @@
 #include <aarch64/asm.h>
 #include "assym.h"
 
-RCSID("$NetBSD: locore_el2.S,v 1.17 2026/11/30 13:27:17 skrll Exp $")
+RCSID("$NetBSD: locore_el2.S,v 1.18 2026/12/26 08:10:33 skrll Exp $")
 
 /*
  * For use in #include "locore_el2.S".
@@ -41,10 +41,10 @@ RCSID("$NetBSD: locore_el2.S,v 1.17 2026/11/30 13:27:17 skrll Exp $")
 	.text
 
 drop_to_el1_inline:
-	mov	x8, lr
-	bl	drop_to_el1
-	mov	lr, x8
-	b	drop_to_el1_inline_done
+	/*
+	 * No need to preserve lr. Point it at drop_to_el1_inline_done for BP.
+	 */
+	adr	lr, drop_to_el1_inline_done
 
 	/*
 	 * If we are started in EL2, configure the required hypervisor
