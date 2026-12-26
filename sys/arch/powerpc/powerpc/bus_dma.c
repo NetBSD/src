@@ -1,4 +1,4 @@
-/*	$NetBSD: bus_dma.c,v 1.64 2026/12/26 03:41:29 rin Exp $	*/
+/*	$NetBSD: bus_dma.c,v 1.65 2026/12/26 03:42:10 rin Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 1998 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #define _POWERPC_BUS_DMA_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.64 2026/12/26 03:41:29 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.65 2026/12/26 03:42:10 rin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_ppcarch.h"
@@ -169,9 +169,6 @@ _bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf,
 	bus_addr_t curaddr, lastaddr, baddr, bmask;
 	vaddr_t vaddr = (vaddr_t)buf;
 	int seg;
-
-//	printf("%s(%p,%p,%p,%u,%p,%#x,%p,%p,%u)\n", __func__,
-//	    t, map, buf, buflen, vm, flags, lastaddrp, segp, first);
 
 	lastaddr = *lastaddrp;
 	bmask = ~(map->_dm_boundary - 1);
@@ -564,9 +561,6 @@ _bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset,
 {
 	const int dcache_line_size = curcpu()->ci_ci.dcache_line_size;
 	const bus_dma_segment_t *ds = map->dm_segs;
-
-//	printf("%s(%p,%p,%#x,%u,%#x) from %p\n", __func__,
-//	    t, map, offset, len, ops, __builtin_return_address(0));
 
 	if ((ops & (BUS_DMASYNC_PREREAD|BUS_DMASYNC_PREWRITE)) != 0 &&
 	    (ops & (BUS_DMASYNC_POSTREAD|BUS_DMASYNC_POSTWRITE)) != 0)
