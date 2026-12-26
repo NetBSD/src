@@ -1,4 +1,4 @@
-/*	$NetBSD: pmapboot.c,v 1.20 2024/12/14 07:43:09 skrll Exp $	*/
+/*	$NetBSD: pmapboot.c,v 1.21 2026/12/26 07:59:50 skrll Exp $	*/
 
 /*
  * Copyright (c) 2018 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmapboot.c,v 1.20 2024/12/14 07:43:09 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmapboot.c,v 1.21 2026/12/26 07:59:50 skrll Exp $");
 
 #include "opt_arm_debug.h"
 #include "opt_ddb.h"
@@ -461,8 +461,8 @@ pmapboot_pagealloc(void)
 	paddr_t pa = pmapboot_pagebase + kernend_extra;
 	kernend_extra += PAGE_SIZE;
 
-	char *s = (char *)pa;
-	char *e = s + PAGE_SIZE;
+	__uint128_t *s = (__uint128_t *)pa;
+	__uint128_t *e = s + (PAGE_SIZE / sizeof(__uint128_t));
 
 	while (s < e)
 		*s++ = 0;
