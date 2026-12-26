@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.35 2026/12/24 18:10:24 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.36 2026/12/26 12:35:33 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.35 2026/12/24 18:10:24 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.36 2026/12/26 12:35:33 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -1142,6 +1142,18 @@ rsn_keymgmt(const u_int8_t *sel)
 		return "8021X-UNSPEC";
 	case RSN_SEL(RSN_ASE_8021X_PSK):
 		return "8021X-PSK";
+	case RSN_SEL(RSN_ASE_FT_8021X):
+		return "FT-8021X";
+	case RSN_SEL(RSN_ASE_FT_PSK):
+		return "FT-PSK";
+	case RSN_SEL(RSN_ASE_8021X_SHA256):
+		return "8021X-SHA256";
+	case RSN_SEL(RSN_ASE_PSK_SHA256):
+		return "PSK-SHA256";
+	case RSN_SEL(RSN_ASE_SAE):
+		return "SAE";
+	case RSN_SEL(RSN_ASE_FT_SAE):
+		return "FT-SAE";
 	case RSN_SEL(RSN_ASE_NONE):
 		return "NONE";
 	}

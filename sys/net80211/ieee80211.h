@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.h,v 1.29 2026/12/24 17:58:27 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.h,v 1.30 2026/12/26 12:35:33 jmcneill Exp $	*/
 /*-
  * Copyright (c) 2001 Atsushi Onoe
  * Copyright (c) 2002-2005 Sam Leffler, Errno Consulting
@@ -590,6 +590,12 @@ struct ieee80211_country_ie {
 #define	RSN_ASE_NONE		0x00
 #define	RSN_ASE_8021X_UNSPEC	0x01
 #define	RSN_ASE_8021X_PSK	0x02
+#define	RSN_ASE_FT_8021X	0x03
+#define	RSN_ASE_FT_PSK		0x04
+#define	RSN_ASE_8021X_SHA256	0x05
+#define	RSN_ASE_PSK_SHA256	0x06
+#define	RSN_ASE_SAE		0x08
+#define	RSN_ASE_FT_SAE		0x09
 
 #define	RSN_CAP_PREAUTH		0x01
 
