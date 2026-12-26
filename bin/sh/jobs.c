@@ -1,4 +1,4 @@
-/*	$NetBSD: jobs.c,v 1.130 2026/07/19 19:18:13 kre Exp $	*/
+/*	$NetBSD: jobs.c,v 1.131 2026/12/26 06:36:42 kre Exp $	*/
 
 /*-
  * Copyright (c) 1991, 1993
@@ -37,7 +37,7 @@
 #if 0
 static char sccsid[] = "@(#)jobs.c	8.5 (Berkeley) 5/4/95";
 #else
-__RCSID("$NetBSD: jobs.c,v 1.130 2026/07/19 19:18:13 kre Exp $");
+__RCSID("$NetBSD: jobs.c,v 1.131 2026/12/26 06:36:42 kre Exp $");
 #endif
 #endif /* not lint */
 
@@ -187,12 +187,14 @@ setjobctl(int on)
 		ttyfd = to_upper_fd(ttyfd);	/* Move to a high fd */
 		register_sh_fd(ttyfd, ttyfd_change);
 #else
-		out2str("sh: Need FIOCLEX or FD_CLOEXEC to support job control");
+		out2str(
+		    "sh: Need FIOCLEX or FD_CLOEXEC to support job control");
 		goto out;
 #endif
 		if ((initialpgrp = tcgetpgrp(ttyfd)) < 0) {
- out:
-			out2str("sh: can't access tty; job control turned off\n");
+ out:;
+			out2str("sh: can't access tty; "
+				"job control turned off\n");
 			mflag = 0;
 			return;
 		}
@@ -204,7 +206,8 @@ setjobctl(int on)
 #ifdef OLD_TTY_DRIVER
 		if (ioctl(ttyfd, TIOCGETD, (char *)&ldisc) < 0
 		    || ldisc != NTTYDISC) {
-			out2str("sh: need new tty driver to run job control; job control turned off\n");
+			out2str("sh: need new tty driver to run job control; "
+				"job control turned off\n");
 			mflag = 0;
 			return;
 		}
@@ -437,6 +440,7 @@ showjob(struct output *out, struct job *jp, int mode)
 	int col;
 	char s[64];
 
+	CTRACE(DBG_JOBS, ("showjob(%%%d, %x) %d\n", JNUM(jp),mode,jp->nprocs));
 #if JOBS
 	if (mode & SHOW_PGID) {
 		/* output only the process group ID (lead process ID) */
@@ -566,6 +570,8 @@ jobscmd(int argc, char **argv)
 		}
 
 	if (mode == SHOW_PROCTITLE) {
+		CTRACE(DBG_JOBS, ("jobscmd -Z '%s'\n",
+		    *argptr ? *argptr : "*none*"));
 		if (*argptr && **argptr)
 			setproctitle("%s", *argptr);
 		else
@@ -576,6 +582,8 @@ jobscmd(int argc, char **argv)
 	if (!iflag && !posix)
 		mode |= SHOW_NO_FREE;
 
+	CTRACE(DBG_JOBS, ("jobscmd mode %x '%s'\n", mode,
+	    *argptr ? *argptr : "*none*"));
 	if (*argptr) {
 		do
 			showjob(out1, getjob(*argptr,0), mode);
@@ -1170,7 +1178,7 @@ getjob(const char *name, int noerror)
 			}
 		} else {
 			struct job *found;
-    check_pattern:
+ check_pattern:;
 			found = NULL;
 			for (jp = jobtab, i = njobs ; --i >= 0 ; jp++) {
 				if (!jp->used || jp->nprocs <= 0)
@@ -1992,7 +2000,7 @@ cmdtxt(union node *n, int top)
 		goto until;
 	case NUNTIL:
 		cmdputs("until ");
- until:
+ until:;
 		if (!cmdtxt(n->nbinary.ch1, 0))
 			cmdputs(";");
 		cmdputs(" do ");
@@ -2058,7 +2066,8 @@ cmdtxt(union node *n, int top)
 		p = "<&";  i = 0;  goto redir;
 	case NFROMTO:
 		p = "<>";  i = 0;  goto redir;
- redir:
+
+ redir:;
 		if (n->nfile.fd != i)
 			cmdputi(n->nfile.fd);
 		cmdputs(p);
