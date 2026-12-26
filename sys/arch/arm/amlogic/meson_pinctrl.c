@@ -1,4 +1,4 @@
-/* $NetBSD: meson_pinctrl.c,v 1.13 2021/08/07 16:18:43 thorpej Exp $ */
+/* $NetBSD: meson_pinctrl.c,v 1.14 2026/12/26 23:14:57 yurix Exp $ */
 
 /*-
  * Copyright (c) 2019 Jared D. McNeill <jmcneill@invisible.ca>
@@ -29,7 +29,7 @@
 #include "opt_soc.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: meson_pinctrl.c,v 1.13 2021/08/07 16:18:43 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: meson_pinctrl.c,v 1.14 2026/12/26 23:14:57 yurix Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -491,56 +491,9 @@ meson_pinctrl_initgpio(struct meson_pinctrl_softc *sc)
 	const struct meson_pinctrl_gpio *pin_def;
 	struct gpio_chipset_tag *gp;
 	struct gpiobus_attach_args gba;
-	int child, len, val;
 	u_int pin;
 
 	fdtbus_register_gpio_controller(sc->sc_dev, sc->sc_phandle_gpio, &meson_pinctrl_gpio_funcs);
-
-	for (child = OF_child(sc->sc_phandle_gpio); child; child = OF_peer(child)) {
-		if (!of_hasprop(child, "gpio-hog"))
-			continue;
-
-		const char *line_name = fdtbus_get_string(child, "line-name");
-		if (line_name == NULL)
-			line_name = fdtbus_get_string(child, "name");
-
-		const bool input = of_hasprop(child, "input");
-		const bool output_low = of_hasprop(child, "output-low");
-		const bool output_high = of_hasprop(child, "output-high");
-
-		if (!input && !output_low && !output_high) {
-			aprint_error_dev(sc->sc_dev, "no configuration for line %s\n", line_name);
-			continue;
-		}
-
-		const u_int *gpio = fdtbus_get_prop(child, "gpios", &len);
-		while (len >= 8) {
-			const u_int id = be32toh(gpio[0]);
-			const bool actlo = be32toh(gpio[1]) & 1;
-
-			pin_def = meson_pinctrl_gpio_lookup(sc, id);
-			if (pin_def != NULL) {
-				if (input) {
-					device_printf(sc->sc_dev, "%s %s set to input\n",
-					    line_name, pin_def->name);
-					meson_pinctrl_pin_ctl(sc, pin_def->id, GPIO_PIN_INPUT);
-				} else {
-					val = output_high;
-					if (actlo)
-						val = !val;
-					device_printf(sc->sc_dev, "%s %s set to output (%s)\n",
-					    line_name, pin_def->name, val ? "high" : "low");
-					meson_pinctrl_pin_write(sc, pin_def->id, val);
-					meson_pinctrl_pin_ctl(sc, pin_def->id, GPIO_PIN_OUTPUT);
-				}
-			} else {
-				aprint_error_dev(sc->sc_dev, "%s: unsupported pin %d\n", line_name, id);
-			}
-
-			len -= 8;
-			gpio += 8;
-		}
-	}
 
 	const u_int npins = sc->sc_conf->ngpios;
 	sc->sc_pins = kmem_zalloc(sizeof(*sc->sc_pins) * npins, KM_SLEEP);
