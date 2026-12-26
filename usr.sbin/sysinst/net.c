@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.50 2026/12/26 16:26:52 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.51 2026/12/26 16:36:29 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -628,8 +628,9 @@ config_network(int force)
 	int num_devs;
 	int selected_net;
 	int i;
+	int rv;
 #ifdef INET6
-	int v6config = 1, rv;
+	int v6config = 1;
 #endif
 
 	FILE *f;
@@ -707,7 +708,11 @@ again:
 		/* domain and host */
 		msg_display(MSG_netinfo);
 
-		if (!config_wlan(net_dev)) {
+		rv = config_wlan(net_dev);
+		if (rv == -1) {
+			goto again;
+		}
+		if (rv == 0) {
 			config_eth_medium(net_dev);
 		}
 
@@ -1352,7 +1357,7 @@ rescan:
 	if (selected_ess == -1) {
 		free_menu(menu_no);
 		free(ess_menu);
-		return 0;
+		return -1;
 	}
 
 	if (selected_ess == num_ess + 1) {
