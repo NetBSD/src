@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile.openssl,v 1.23 2026/01/27 21:29:17 christos Exp $
+#	$NetBSD: Makefile.openssl,v 1.24 2026/12/26 16:02:26 riastradh Exp $
 
 .ifndef _MAKEFILE_OPENSSL_INCLUDED
 _MAKEFILE_OPENSSL_INCLUDED=1
@@ -36,17 +36,13 @@ LINTFLAGS+=	-X 275	# cast discards 'const' from pointer
 LINTFLAGS+=	-X 298	# argument conversion may lose accuracy
 
 
-.if ${HAVE_OPENSSL} <= 11
-OSSL_ENGINESDIR=/usr/lib/openssl
-.else
-.	if defined(MLIBDIR)
+.if defined(MLIBDIR)
 OSSL_LIBDIR=/usr/lib/${MLIBDIR}/openssl
-.	else
+.else
 OSSL_LIBDIR=/usr/lib/openssl
-.	endif
+.endif
 OSSL_ENGINESDIR=${OSSL_LIBDIR}/engines
 OSSL_MODULESDIR=${OSSL_LIBDIR}/modules
-.endif
 
 OPENSSLSRC=	${CRYPTODIST}/external/${EXTERNAL_OPENSSL_SUBDIR}/dist
 CPPFLAGS+=	-DOPENSSLDIR=\"/etc/openssl\"
