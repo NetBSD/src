@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2292 2026/12/20 14:24:48 taca Exp $
+#	$NetBSD: 3RDPARTY,v 1.2293 2026/12/26 15:31:07 riastradh Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1189,9 +1189,9 @@ Notes:
 - copy the toplevel libFOO.ld files to our FOO.map linker files (the legacy.ld
   is in providers/), and sync the FOO.expsym files if there were changes
   remember to add the extra sha symbol renaming stuff to libcrypto.
-- run make in /usr/src/crypto/external/bsd/openssl/lib/libcrypto/man
+- run make in /usr/src/crypto/external/apache2/openssl/lib/libcrypto/man
   to regen man pages.
-- run make in /usr/src/crypto/external/bsd/openssl/lib/libcrypto/arch/*
+- run make in /usr/src/crypto/external/apache2/openssl/lib/libcrypto/arch/*
   to regen assembly files
 - make sure that the lib/libcrypto/gen script is up to date with
   util/perl/OpenSSL/stackhash.pm
