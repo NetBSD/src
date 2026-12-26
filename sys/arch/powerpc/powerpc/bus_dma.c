@@ -1,4 +1,4 @@
-/*	$NetBSD: bus_dma.c,v 1.62 2026/12/26 03:38:24 rin Exp $	*/
+/*	$NetBSD: bus_dma.c,v 1.63 2026/12/26 03:39:36 rin Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 1998 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #define _POWERPC_BUS_DMA_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.62 2026/12/26 03:38:24 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.63 2026/12/26 03:39:36 rin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_ppcarch.h"
@@ -71,6 +71,7 @@ static inline void
 dcbst(paddr_t pa, long len, int dcache_line_size)
 {
 	paddr_t epa;
+
 	for (epa = pa + len; pa < epa; pa += dcache_line_size)
 		__asm volatile("dcbst 0,%0" :: "r"(pa) : "memory");
 }
@@ -79,6 +80,7 @@ static inline void
 dcbi(paddr_t pa, long len, int dcache_line_size)
 {
 	paddr_t epa;
+
 	for (epa = pa + len; pa < epa; pa += dcache_line_size)
 		__asm volatile("dcbi 0,%0" :: "r"(pa) : "memory");
 }
@@ -87,6 +89,7 @@ static inline void
 dcbf(paddr_t pa, long len, int dcache_line_size)
 {
 	paddr_t epa;
+
 	for (epa = pa + len; pa < epa; pa += dcache_line_size)
 		__asm volatile("dcbf 0,%0" :: "r"(pa) : "memory");
 }
@@ -96,7 +99,8 @@ dcbf(paddr_t pa, long len, int dcache_line_size)
  * DMA map creation functions.
  */
 int
-_bus_dmamap_create(bus_dma_tag_t t, bus_size_t size, int nsegments, bus_size_t maxsegsz, bus_size_t boundary, int flags, bus_dmamap_t *dmamp)
+_bus_dmamap_create(bus_dma_tag_t t, bus_size_t size, int nsegments,
+    bus_size_t maxsegsz, bus_size_t boundary, int flags, bus_dmamap_t *dmamp)
 {
 	struct powerpc_bus_dmamap *map;
 	void *mapstore;
@@ -115,9 +119,10 @@ _bus_dmamap_create(bus_dma_tag_t t, bus_size_t size, int nsegments, bus_size_t m
 	 * the (nsegments - 1).
 	 */
 	mapsize = sizeof(*map) + sizeof(bus_dma_segment_t [nsegments - 1]);
-	if ((mapstore = kmem_intr_alloc(mapsize,
-	    (flags & BUS_DMA_NOWAIT) ? KM_NOSLEEP : KM_SLEEP)) == NULL)
-		return (ENOMEM);
+	mapstore = kmem_intr_alloc(mapsize, (flags & BUS_DMA_NOWAIT) != 0 ?
+	    KM_NOSLEEP : KM_SLEEP);
+	if (mapstore == NULL)
+		return ENOMEM;
 
 	memset(mapstore, 0, mapsize);
 	map = (struct powerpc_bus_dmamap *)mapstore;
@@ -133,7 +138,7 @@ _bus_dmamap_create(bus_dma_tag_t t, bus_size_t size, int nsegments, bus_size_t m
 	map->dm_nsegs = 0;
 
 	*dmamp = map;
-	return (0);
+	return 0;
 }
 
 /*
@@ -144,8 +149,8 @@ void
 _bus_dmamap_destroy(bus_dma_tag_t t, bus_dmamap_t map)
 {
 
-	size_t mapsize = sizeof(*map)
-	    + sizeof(bus_dma_segment_t [map->_dm_segcnt - 1]);
+	size_t mapsize = sizeof(*map) +
+	    sizeof(bus_dma_segment_t [map->_dm_segcnt - 1]);
 	kmem_intr_free(map, mapsize);
 }
 
@@ -156,7 +161,9 @@ _bus_dmamap_destroy(bus_dma_tag_t t, bus_dmamap_t map)
  * first indicates if this is the first invocation of this function.
  */
 int
-_bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t buflen, struct vmspace *vm, int flags, paddr_t *lastaddrp, int *segp, int first)
+_bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf,
+    bus_size_t buflen, struct vmspace *vm, int flags, paddr_t *lastaddrp,
+    int *segp, int first)
 {
 	bus_size_t sgsize;
 	bus_addr_t curaddr, lastaddr, baddr, bmask;
@@ -173,11 +180,12 @@ _bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t
 		/*
 		 * Get the physical address for this segment.
 		 */
-		if (!VMSPACE_IS_KERNEL_P(vm))
-			(void) pmap_extract(vm_map_pmap(&vm->vm_map),
+		if (!VMSPACE_IS_KERNEL_P(vm)) {
+			(void)pmap_extract(vm_map_pmap(&vm->vm_map),
 			    vaddr, (void *)&curaddr);
-		else
+		} else {
 			curaddr = vtophys(vaddr);
+		}
 
 		/*
 		 * If we're beyond the bounce threshold, notify
@@ -185,10 +193,10 @@ _bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t
 		 */
 		if (map->_dm_bounce_thresh_min != 0 &&
 		    curaddr < map->_dm_bounce_thresh_min)
-			return (EINVAL);
+			return EINVAL;
 		if (map->_dm_bounce_thresh_max != 0 &&
 		    curaddr >= map->_dm_bounce_thresh_max)
-			return (EINVAL);
+			return EINVAL;
 
 		/*
 		 * Compute the segment size, and adjust counts.
@@ -203,21 +211,21 @@ _bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t
 		 */
 		if (map->_dm_boundary > 0) {
 			baddr = (curaddr + map->_dm_boundary) & bmask;
-			if (sgsize > (baddr - curaddr))
-				sgsize = (baddr - curaddr);
+			if (sgsize > baddr - curaddr)
+				sgsize = baddr - curaddr;
 		}
 
 		/*
 		 * Insert chunk into a segment, coalescing with
 		 * the previous segment if possible.
 		 */
-		if (first) {
+		if (first != 0) {
 			map->dm_segs[seg].ds_addr = PHYS_TO_BUS_MEM(t, curaddr);
 			map->dm_segs[seg].ds_len = sgsize;
 			first = 0;
 		} else {
 			if (curaddr == lastaddr &&
-			    (map->dm_segs[seg].ds_len + sgsize) <=
+			    map->dm_segs[seg].ds_len + sgsize <=
 			     map->dm_maxsegsz &&
 			    (map->_dm_boundary == 0 ||
 			     (map->dm_segs[seg].ds_addr & bmask) ==
@@ -244,9 +252,9 @@ _bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t
 	 * Did we fit?
 	 */
 	if (buflen != 0)
-		return (EFBIG);		/* XXX better return value here? */
+		return EFBIG;		/* XXX better return value here? */
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -254,7 +262,8 @@ _bus_dmamap_load_buffer(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t
  * be called by bus-specific DMA map load functions.
  */
 int
-_bus_dmamap_load(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t buflen, struct proc *p, int flags)
+_bus_dmamap_load(bus_dma_tag_t t, bus_dmamap_t map, void *buf,
+    bus_size_t buflen, struct proc *p, int flags)
 {
 	paddr_t lastaddr = 0;
 	int seg, error;
@@ -268,29 +277,29 @@ _bus_dmamap_load(bus_dma_tag_t t, bus_dmamap_t map, void *buf, bus_size_t buflen
 	KASSERT(map->dm_maxsegsz <= map->_dm_maxmaxsegsz);
 
 	if (buflen > map->_dm_size)
-		return (EINVAL);
+		return EINVAL;
 
-	if (p != NULL) {
+	if (p != NULL)
 		vm = p->p_vmspace;
-	} else {
+	else
 		vm = vmspace_kernel();
-	}
 
 	seg = 0;
 	error = _bus_dmamap_load_buffer(t, map, buf, buflen, vm, flags,
-		&lastaddr, &seg, 1);
+	    &lastaddr, &seg, 1);
 	if (error == 0) {
 		map->dm_mapsize = buflen;
 		map->dm_nsegs = seg + 1;
 	}
-	return (error);
+	return error;
 }
 
 /*
  * Like _bus_dmamap_load(), but for mbufs.
  */
 int
-_bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0, int flags)
+_bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0,
+    int flags)
 {
 	paddr_t lastaddr = 0;
 	int seg, error, first;
@@ -309,7 +318,7 @@ _bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0, int fl
 #endif
 
 	if (m0->m_pkthdr.len > map->_dm_size)
-		return (EINVAL);
+		return EINVAL;
 
 	first = 1;
 	seg = 0;
@@ -361,22 +370,23 @@ _bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0, int fl
 			break;
 		}
 #endif
-		error = _bus_dmamap_load_buffer(t, map, m->m_data,
-		    m->m_len, vmspace_kernel(), flags, &lastaddr, &seg, first);
+		error = _bus_dmamap_load_buffer(t, map, m->m_data, m->m_len,
+		    vmspace_kernel(), flags, &lastaddr, &seg, first);
 		first = 0;
 	}
 	if (error == 0) {
 		map->dm_mapsize = m0->m_pkthdr.len;
 		map->dm_nsegs = seg + 1;
 	}
-	return (error);
+	return error;
 }
 
 /*
  * Like _bus_dmamap_load(), but for uios.
  */
 int
-_bus_dmamap_load_uio(bus_dma_tag_t t, bus_dmamap_t map, struct uio *uio, int flags)
+_bus_dmamap_load_uio(bus_dma_tag_t t, bus_dmamap_t map, struct uio *uio,
+    int flags)
 {
 	paddr_t lastaddr = 0;
 	int seg, i, error, first;
@@ -415,7 +425,7 @@ _bus_dmamap_load_uio(bus_dma_tag_t t, bus_dmamap_t map, struct uio *uio, int fla
 		map->dm_mapsize = uio->uio_resid;
 		map->dm_nsegs = seg + 1;
 	}
-	return (error);
+	return error;
 }
 
 /*
@@ -473,28 +483,28 @@ _bus_dmamap_load_raw(bus_dma_tag_t t, bus_dmamap_t map,
 		 */
 		if (map->_dm_boundary > 0) {
 			baddr = (curaddr + map->_dm_boundary) & bmask;
-			if (sgsize > (baddr - curaddr))
-				sgsize = (baddr - curaddr);
+			if (sgsize > baddr - curaddr)
+				sgsize = baddr - curaddr;
 		}
 
 		/*
 		 * Insert chunk into a segment, coalescing with
 		 * the previous segment if possible.
 		 */
-		if (first) {
+		if (first != 0) {
 			map->dm_segs[seg].ds_addr =
 			    PHYS_TO_BUS_MEM(t, curaddr);
 			map->dm_segs[seg].ds_len = sgsize;
 			first = 0;
 		} else {
 			if (curaddr == lastaddr &&
-			    (map->dm_segs[seg].ds_len + sgsize) <=
+			    map->dm_segs[seg].ds_len + sgsize <=
 			     map->dm_maxsegsz &&
 			    (map->_dm_boundary == 0 ||
 			     (map->dm_segs[seg].ds_addr & bmask) ==
-			     (PHYS_TO_BUS_MEM(t, curaddr) & bmask)))
+			     (PHYS_TO_BUS_MEM(t, curaddr) & bmask))) {
 				map->dm_segs[seg].ds_len += sgsize;
-			else {
+			} else {
 				if (++seg >= map->_dm_segcnt)
 					break;
 				map->dm_segs[seg].ds_addr =
@@ -506,7 +516,8 @@ _bus_dmamap_load_raw(bus_dma_tag_t t, bus_dmamap_t map,
 		lastaddr = curaddr + sgsize;
 		busaddr += sgsize;
 		size -= sgsize;
-		if ((isgsize -= sgsize) == 0) {
+		isgsize -= sgsize;
+		if (isgsize == 0) {
 			if (++iseg == nsegs) {
 				++seg;
 				break;
@@ -551,7 +562,8 @@ _bus_dmamap_unload(bus_dma_tag_t t, bus_dmamap_t map)
  * by chipset-specific DMA map synchronization functions.
  */
 void
-_bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset, bus_size_t len, int ops)
+_bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset,
+    bus_size_t len, int ops)
 {
 	const int dcache_line_size = curcpu()->ci_ci.dcache_line_size;
 	const bus_dma_segment_t *ds = map->dm_segs;
@@ -564,8 +576,10 @@ _bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset, bus_size_
 		panic("_bus_dmamap_sync: invalid ops %#x", ops);
 
 #ifdef DIAGNOSTIC
-	if (offset + len > map->dm_mapsize)
-		panic("%s: ops %#x mapsize %u: bad offset (%u) and/or length (%u)", __func__, ops, map->dm_mapsize, offset, len);
+	if (offset + len > map->dm_mapsize) {
+		panic("%s: ops %#x mapsize %u: bad offset (%u) and/or "
+		    "length (%u)", __func__, ops, map->dm_mapsize, offset, len);
+	}
 #endif
 
 	/*
@@ -586,7 +600,7 @@ _bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset, bus_size_
 		/*
 		 * Readjust things to start on cacheline boundarys
 		 */
-		offset = (addr & (dcache_line_size-1));
+		offset = (addr & (dcache_line_size - 1));
 		seglen += offset;
 		addr -= offset;
 		/*
@@ -605,7 +619,7 @@ _bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset, bus_size_
 			 * cacheline boundary, flush that cacheline so we
 			 * preserve the leading content.
 			 */
-			if (offset) {
+			if (offset != 0) {
 				dcbf(addr, 1, 1);
 				/*
 				 * If we are doing <= one cache line, stop now.
@@ -624,7 +638,7 @@ _bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset, bus_size_
 			 * doesn't fall on cacheline boundary, flush that
 			 * cacheline so we preserve the trailing content.
 			 */
-			if (seglen & (dcache_line_size-1)) {
+			if ((seglen & (dcache_line_size - 1)) != 0) {
 				dcbf(addr + seglen, 1, 1);
 				if (seglen <= dcache_line_size)
 					break;
@@ -671,7 +685,9 @@ _bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset, bus_size_
  * by bus-specific DMA memory allocation functions.
  */
 int
-_bus_dmamem_alloc(bus_dma_tag_t t, bus_size_t size, bus_size_t alignment, bus_size_t boundary, bus_dma_segment_t *segs, int nsegs, int *rsegs, int flags)
+_bus_dmamem_alloc(bus_dma_tag_t t, bus_size_t size, bus_size_t alignment,
+    bus_size_t boundary, bus_dma_segment_t *segs, int nsegs, int *rsegs,
+    int flags)
 {
 	paddr_t start = 0xffffffff, end = 0;
 	uvm_physseg_t bank;
@@ -707,8 +723,8 @@ _bus_dmamem_free(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs)
 	TAILQ_INIT(&mlist);
 	for (curseg = 0; curseg < nsegs; curseg++) {
 		for (addr = BUS_MEM_TO_PHYS(t, segs[curseg].ds_addr);
-		    addr < (BUS_MEM_TO_PHYS(t, segs[curseg].ds_addr)
-			+ segs[curseg].ds_len);
+		    addr < (BUS_MEM_TO_PHYS(t, segs[curseg].ds_addr) +
+			segs[curseg].ds_len);
 		    addr += PAGE_SIZE) {
 			m = PHYS_TO_VM_PAGE(addr);
 			TAILQ_INSERT_TAIL(&mlist, m, pageq.queue);
@@ -739,13 +755,14 @@ _bus_dmamem_free(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs)
  * bus-specific DMA memory map functions.
  */
 int
-_bus_dmamem_map(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, size_t size, void **kvap, int flags)
+_bus_dmamem_map(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs,
+    size_t size, void **kvap, int flags)
 {
 	vaddr_t va;
 	bus_addr_t addr;
 	int curseg;
-	const uvm_flag_t kmflags =
-	    (flags & BUS_DMA_NOWAIT) != 0 ? UVM_KMF_NOWAIT : 0;
+	const uvm_flag_t kmflags = (flags & BUS_DMA_NOWAIT) != 0 ?
+	    UVM_KMF_NOWAIT : 0;
 
 	size = round_page(size);
 
@@ -767,14 +784,14 @@ _bus_dmamem_map(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, size_t size
 	va = uvm_km_alloc(kernel_map, size, 0, UVM_KMF_VAONLY | kmflags);
 
 	if (va == 0)
-		return (ENOMEM);
+		return ENOMEM;
 
 	*kvap = (void *)va;
 
 	for (curseg = 0; curseg < nsegs; curseg++) {
 		for (addr = BUS_MEM_TO_PHYS(t, segs[curseg].ds_addr);
-		    addr < (BUS_MEM_TO_PHYS(t, segs[curseg].ds_addr)
-			+ segs[curseg].ds_len);
+		    addr < (BUS_MEM_TO_PHYS(t, segs[curseg].ds_addr) +
+			segs[curseg].ds_len);
 		    addr += PAGE_SIZE, va += PAGE_SIZE, size -= PAGE_SIZE) {
 			if (size == 0)
 				panic("_bus_dmamem_map: size botch");
@@ -782,9 +799,10 @@ _bus_dmamem_map(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, size_t size
 			 * If we are mapping uncached, flush the page from
 			 * cache before we map it.
 			 */
-			if (PPC_DMAMEM_UNCACHED(flags))
+			if (PPC_DMAMEM_UNCACHED(flags)) {
 				dcbf(addr, PAGE_SIZE,
 				    curcpu()->ci_ci.dcache_line_size);
+			}
 			pmap_kenter_pa(va, addr,
 			    VM_PROT_READ | VM_PROT_WRITE,
 			    PMAP_WIRED |
@@ -792,7 +810,7 @@ _bus_dmamem_map(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, size_t size
 		}
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -802,10 +820,10 @@ _bus_dmamem_map(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, size_t size
 void
 _bus_dmamem_unmap(bus_dma_tag_t t, void *kva, size_t size)
 {
-	vaddr_t va = (vaddr_t) kva;
+	vaddr_t va = (vaddr_t)kva;
 
 #ifdef DIAGNOSTIC
-	if (va & PGOFSET)
+	if ((va & PGOFSET) != 0)
 		panic("_bus_dmamem_unmap");
 #endif
 
@@ -821,17 +839,18 @@ _bus_dmamem_unmap(bus_dma_tag_t t, void *kva, size_t size)
  * bus-specific DMA mmap(2)'ing functions.
  */
 paddr_t
-_bus_dmamem_mmap(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, off_t off, int prot, int flags)
+_bus_dmamem_mmap(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs,
+    off_t off, int prot, int flags)
 {
 	int i;
 
 	for (i = 0; i < nsegs; i++) {
 #ifdef DIAGNOSTIC
-		if (off & PGOFSET)
+		if ((off & PGOFSET) != 0)
 			panic("_bus_dmamem_mmap: offset unaligned");
-		if (BUS_MEM_TO_PHYS(t, segs[i].ds_addr) & PGOFSET)
+		if ((BUS_MEM_TO_PHYS(t, segs[i].ds_addr) & PGOFSET) != 0)
 			panic("_bus_dmamem_mmap: segment unaligned");
-		if (segs[i].ds_len & PGOFSET)
+		if ((segs[i].ds_len & PGOFSET) != 0)
 			panic("_bus_dmamem_mmap: segment size not multiple"
 			    " of page size");
 #endif
@@ -840,8 +859,7 @@ _bus_dmamem_mmap(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, off_t off,
 			continue;
 		}
 
-		paddr_t mmapcookie =
-		    BUS_MEM_TO_PHYS(t, segs[i].ds_addr) + off;
+		paddr_t mmapcookie = BUS_MEM_TO_PHYS(t, segs[i].ds_addr) + off;
 #if defined(PPC_IBM4XX)
 		/*
 		 * This probably could be the default on OEA too,
@@ -850,11 +868,11 @@ _bus_dmamem_mmap(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, off_t off,
 		if (!PPC_DMAMEM_UNCACHED(flags))
 			mmapcookie |= POWERPC_MMAP_FLAG_CACHEABLE;
 #endif
-		return (mmapcookie);
+		return mmapcookie;
 	}
 
 	/* Page not found. */
-	return (-1);
+	return -1;
 }
 
 /*
@@ -862,17 +880,9 @@ _bus_dmamem_mmap(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs, off_t off,
  * Called by DMA-safe memory allocation methods.
  */
 int
-_bus_dmamem_alloc_range(
-	bus_dma_tag_t t,
-	bus_size_t size,
-	bus_size_t alignment,
-	bus_size_t boundary,
-	bus_dma_segment_t *segs,
-	int nsegs,
-	int *rsegs,
-	int flags,
-	paddr_t low,
-	paddr_t high)
+_bus_dmamem_alloc_range(bus_dma_tag_t t, bus_size_t size, bus_size_t alignment,
+    bus_size_t boundary, bus_dma_segment_t *segs, int nsegs, int *rsegs,
+    int flags, paddr_t low, paddr_t high)
 {
 	paddr_t curaddr, lastaddr;
 	struct vm_page *m;
@@ -887,8 +897,8 @@ _bus_dmamem_alloc_range(
 	 */
 	error = uvm_pglistalloc(size, low, high, alignment, boundary,
 	    &mlist, nsegs, (flags & BUS_DMA_NOWAIT) == 0);
-	if (error)
-		return (error);
+	if (error != 0)
+		return error;
 
 	/*
 	 * Compute the location, size, and number of segments actually
@@ -910,9 +920,9 @@ _bus_dmamem_alloc_range(
 			panic("_bus_dmamem_alloc_range");
 		}
 #endif
-		if (curaddr == (lastaddr + PAGE_SIZE))
+		if (curaddr == lastaddr + PAGE_SIZE) {
 			segs[curseg].ds_len += PAGE_SIZE;
-		else {
+		} else {
 			curseg++;
 			segs[curseg].ds_addr = PHYS_TO_BUS_MEM(t, curaddr);
 			segs[curseg].ds_len = PAGE_SIZE;
@@ -922,7 +932,7 @@ _bus_dmamem_alloc_range(
 
 	*rsegs = curseg + 1;
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -932,7 +942,7 @@ bus_addr_t
 _bus_dma_phys_to_bus_mem_generic(bus_dma_tag_t t, bus_addr_t addr)
 {
 
-	return (addr);
+	return addr;
 }
 
 /*
@@ -942,5 +952,5 @@ bus_addr_t
 _bus_dma_bus_mem_to_phys_generic(bus_dma_tag_t t, bus_addr_t addr)
 {
 
-	return (addr);
+	return addr;
 }
