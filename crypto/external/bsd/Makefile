@@ -1,10 +1,7 @@
-#	$NetBSD: Makefile,v 1.16 2025/12/28 18:43:24 thorpej Exp $
+#	$NetBSD: Makefile,v 1.17 2026/12/26 16:03:15 riastradh Exp $
 
 .include <bsd.own.mk>
 
-.if ${HAVE_OPENSSL} < 35
-SUBDIR+= ${EXTERNAL_OPENSSL_SUBDIR:T} 
-.endif
 SUBDIR+= .WAIT heimdal netpgp .WAIT libsaslc
 
 .if (${MKSSH} != "no")
