@@ -1,4 +1,4 @@
-/*	$NetBSD: bus.h,v 1.30 2019/09/23 16:17:54 skrll Exp $	*/
+/*	$NetBSD: bus.h,v 1.31 2026/12/26 19:10:30 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1996 Leo Weppelman.  All rights reserved.
@@ -35,12 +35,12 @@
  * Memory addresses (in bus space)
  */
 
-typedef u_int32_t bus_addr_t;
-typedef u_int32_t bus_size_t;
+typedef u_long bus_addr_t;
+typedef u_long bus_size_t;
 
-#define PRIxBUSADDR	"x"
-#define PRIxBUSSIZE	"x"
-#define PRIuBUSSIZE	"u"
+#define PRIxBUSADDR	"lx"
+#define PRIxBUSSIZE	"lx"
+#define PRIuBUSSIZE	"lu"
 
 /*
  * Access methods for bus resources and address space.

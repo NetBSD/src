@@ -1,4 +1,4 @@
-/*      $NetBSD: gencp.c,v 1.4 2026/10/11 17:23:13 rkujawa Exp $ */
+/*      $NetBSD: gencp.c,v 1.5 2026/12/26 19:10:30 thorpej Exp $ */
 
 /*-
  * Copyright (c) 2012 The NetBSD Foundation, Inc.
@@ -51,7 +51,7 @@
 void
 gencp_attach(struct gencp_softc *gsc)
 {
-	aprint_normal(": generic clockport pa 0x%x\n",
+	aprint_normal(": generic clockport pa 0x%" PRIxBUSADDR "\n",
 	    (bus_addr_t) kvtop((void*) gsc->cpb_aa.cp_iot->base));
 
 	gsc->cpb_aa.cp_intr_establish = clockport_generic_intr_establish;
