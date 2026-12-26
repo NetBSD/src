@@ -1,9 +1,9 @@
-# $NetBSD: DRACO,v 1.207 2026/12/19 16:58:11 thorpej Exp $
+# $NetBSD: DRACO,v 1.208 2026/12/26 23:53:56 thorpej Exp $
 #
 # This file was automatically created.
 # Changes will be lost when make is run in this directory.
 #
-# Created from: # NetBSD: GENERIC.in,v 1.156 2026/12/19 16:57:28 thorpej Exp $
+# Created from: # NetBSD: GENERIC.in,v 1.157 2026/12/26 23:53:23 thorpej Exp $
 #
 ##
 # GENERIC machine description file
@@ -29,9 +29,7 @@ include "arch/amiga/conf/std.amiga"
 
 options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"GENERIC-$Revision: 1.207 $"
-
-makeoptions	COPTS="-O2 -fno-reorder-blocks"
+#ident 		"GENERIC-$Revision: 1.208 $"
 
 maxusers	8
 options 	RTC_OFFSET=0
