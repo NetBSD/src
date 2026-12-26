@@ -1,4 +1,4 @@
-/*	$NetBSD: version.h,v 1.25 2026/02/28 10:40:55 bsiegert Exp $	*/
+/*	$NetBSD: version.h,v 1.26 2026/12/26 17:42:19 wiz Exp $	*/
 
 /*
  * Copyright (c) 2001 Thomas Klausner.  All rights reserved.
@@ -27,6 +27,6 @@
 #ifndef _INST_LIB_VERSION_H_
 #define _INST_LIB_VERSION_H_
 
-#define PKGTOOLS_VERSION 20260227
+#define PKGTOOLS_VERSION 20261226
 
 #endif /* _INST_LIB_VERSION_H_ */
