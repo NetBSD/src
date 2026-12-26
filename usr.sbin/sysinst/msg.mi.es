@@ -1,4 +1,4 @@
-/*	$NetBSD: msg.mi.es,v 1.52 2026/07/12 20:07:45 martin Exp $	*/
+/*	$NetBSD: msg.mi.es,v 1.53 2026/12/26 15:16:17 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -637,6 +637,18 @@ message net_defroute
 
 message net_media
 {Tipo de medio de la red}
+
+message net_wlan_scan
+{Scanning for networks...}
+
+message net_wlan_networks
+{Available networks}
+
+message net_wlan_rescan
+{Rescan networks}
+
+message net_wlan_other
+{Other...}
 
 message net_ssid
 {Wi-Fi SSID?}

@@ -1,4 +1,4 @@
-/*	$NetBSD: msg.mi.pl,v 1.58 2026/07/12 20:07:45 martin Exp $	*/
+/*	$NetBSD: msg.mi.pl,v 1.59 2026/12/26 15:16:17 jmcneill Exp $	*/
 /*	Based on english version: */
 /*	NetBSD: msg.mi.pl,v 1.36 2004/04/17 18:55:35 atatat Exp       */
 
@@ -616,6 +616,18 @@ message net_defroute
 
 message net_media
 {Typ interfejsu sieciowego}
+
+message net_wlan_scan
+{Scanning for networks...}
+
+message net_wlan_networks
+{Available networks}
+
+message net_wlan_rescan
+{Rescan networks}
+
+message net_wlan_other
+{Other...}
 
 message net_ssid
 {Wi-Fi SSID?}

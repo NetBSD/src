@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.48 2026/06/26 19:03:49 martin Exp $	*/
+/*	$NetBSD: net.c,v 1.49 2026/12/26 15:16:17 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -75,6 +75,12 @@ struct net_desc {
 	char name[STRSIZE]; // TODO
 };
 
+#define MAX_ESS 15
+struct ess_desc {
+	char ssid[IEEE80211_NWID_LEN + 1];
+	bool is_open;
+};
+
 static char net_dev[STRSIZE];
 static char net_domain[STRSIZE];
 static char net_host[STRSIZE];
@@ -96,7 +102,6 @@ static int net_dhcpconf;
 static char net_ip6[STRSIZE];
 #define IP6CONF_AUTOHOST        0x01
 #endif
-
 
 /* URL encode unsafe characters.  */
 
@@ -319,6 +324,80 @@ get_ifconfig_info(struct net_desc *devs)
 
 	free(buf);
 	free(buf_in);
+	return i;
+}
+
+static int
+get_ifconfig_wlan_networks(char *ifname, struct ess_desc *ess)
+{
+	char *textbuf, *t, *p;
+	int textsize;
+	int i = 0;
+	int rssi_col;
+	int caps_col;
+
+	/* Get ifconfig network list */
+	textsize = collect(T_OUTPUT, &textbuf,
+	    "/sbin/ifconfig %s list networks 2>/dev/null", ifname);
+	if (textsize < 0) {
+		return 0;
+	}
+
+	/*
+	 * The first row of output is a header row. Find where the
+	 * RSSI column starts so we know where SSIDs end and the rest
+	 * of the fields begin.
+	 */
+	t = strtok(textbuf, "\n");
+	if (t == NULL) {
+		goto done;
+	}
+	p = strstr(t, "SSID");
+	if (p == NULL) {
+		goto done;
+	}
+	p = strstr(t, "RSSI");
+	if (p == NULL) {
+		goto done;
+	}
+	rssi_col = (int)(p - t);
+	p = strstr(t, "CAPS");
+	if (p == NULL) {
+		goto done;
+	}
+	caps_col = (int)(p - t);
+
+	/* Now parse the network list. */
+	while ((t = strtok(NULL, "\n")) != NULL) {
+		size_t len;
+		size_t max_ssid;
+
+		max_ssid = sizeof(ess[i].ssid);
+		if (rssi_col - 1 < (int)max_ssid) {
+			max_ssid = rssi_col - 1;
+		}
+
+		snprintf(ess[i].ssid, max_ssid, "%s", t);
+
+		/* Trim trailing spaces. */
+		len = strlen(ess[i].ssid);
+		while (len > 0 && ess[i].ssid[len - 1] == ' ') {
+			len--;
+		}
+		ess[i].ssid[len] = '\0';
+
+		p = t + caps_col - 1;
+		ess[i].is_open = strstr(p, " OPEN") != NULL;
+
+		i++;
+		if (i == MAX_ESS) {
+			break;
+		}
+	}
+
+done:
+	free(textbuf);
+
 	return i;
 }
 
@@ -1222,6 +1301,12 @@ config_wlan(char *inter)
 	char wpa_cmd[256];
 	struct ifreq ifr = {0};
 	struct ieee80211_nwid nwid = {0};
+	menu_ent *ess_menu;
+	struct ess_desc ess[MAX_ESS];
+	int num_ess, i;
+	int selected_ess;
+	int menu_no;
+	bool ask_pass = true;
 
 	/* skip non-WLAN devices */
 	if (do_ifreq(&ifr, SIOCG80211NWID, &nwid) == -1)
@@ -1230,13 +1315,70 @@ config_wlan(char *inter)
 	if (!file_mode_match(WPA_SUPPLICANT, S_IFREG))
 		return 0;
 
-	msg_prompt_add(MSG_net_ssid, net_ssid, net_ssid,
-			sizeof net_ssid);
+rescan:
+	msg_display(MSG_net_wlan_scan);
+
+	num_ess = get_ifconfig_wlan_networks(inter, ess);
+	ess_menu = calloc(num_ess + 3, sizeof(*ess_menu));
+	if (ess_menu == NULL) {
+		err_msg_win(err_outofmem);
+		return -1;
+	}
+
+	for (i = 0; i < num_ess; i++) {
+		ess_menu[i].opt_name = ess[i].ssid;
+		ess_menu[i].opt_flags = OPT_EXIT;
+		ess_menu[i].opt_action = set_menu_select;
+	}
+	ess_menu[i].opt_name = "";
+	ess_menu[i].opt_menu = OPT_NOMENU;
+	ess_menu[i].opt_flags = OPT_IGNORE | OPT_NOSHORT;
+	ess_menu[i++].opt_action = NULL;
+	ess_menu[i].opt_name = MSG_net_wlan_other;
+	ess_menu[i].opt_flags = OPT_EXIT;
+	ess_menu[i++].opt_action = set_menu_select;
+	ess_menu[i].opt_name = MSG_net_wlan_rescan;
+	ess_menu[i].opt_flags = OPT_EXIT;
+	ess_menu[i++].opt_action = set_menu_select;
+
+	menu_no = new_menu(MSG_net_wlan_networks,
+		ess_menu, num_ess + 3, -1, 4, 0, 0,
+		MC_SCROLL,
+		NULL, NULL, NULL, NULL, MSG_cancel);
+	selected_ess = -1;
+	process_menu(menu_no, &selected_ess);
+	msg_clear();
+
+	if (selected_ess == -1) {
+		free_menu(menu_no);
+		free(ess_menu);
+		return 0;
+	}
+
+	if (selected_ess == num_ess + 1) {
+		msg_prompt_add(MSG_net_ssid, net_ssid, net_ssid,
+				sizeof net_ssid);
+	} else if (selected_ess == num_ess + 2) {
+		free_menu(menu_no);
+		free(ess_menu);
+		goto rescan;
+	} else if (selected_ess < num_ess) {
+		strlcpy(net_ssid, ess[selected_ess].ssid, sizeof(net_ssid));
+		ask_pass = !ess[selected_ess].is_open;
+	}
+
+	free_menu(menu_no);
+	free(ess_menu);
+
 	if (net_ssid[0] == '\0')
 		return 0;
 
-	msg_prompt_noecho(MSG_net_passphrase, net_passphrase, net_passphrase,
-			sizeof net_passphrase);
+	if (ask_pass) {
+		msg_prompt_noecho(MSG_net_passphrase, net_passphrase,
+			net_passphrase, sizeof net_passphrase);
+	} else {
+		net_passphrase[0] = '\0';
+	}
 
 	wpa_conf = fopen("/etc/wpa_supplicant.conf", "a");
 	if (wpa_conf == NULL)
