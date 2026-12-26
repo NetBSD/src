@@ -1,4 +1,4 @@
-/*	$NetBSD: bus_dma.c,v 1.61 2026/09/28 20:41:01 rkujawa Exp $	*/
+/*	$NetBSD: bus_dma.c,v 1.62 2026/12/26 03:38:24 rin Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 1998 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #define _POWERPC_BUS_DMA_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.61 2026/09/28 20:41:01 rkujawa Exp $");
+__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.62 2026/12/26 03:38:24 rin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_ppcarch.h"
@@ -314,7 +314,7 @@ _bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0, int fl
 	first = 1;
 	seg = 0;
 	error = 0;
-	for (m = m0; m != NULL && error == 0; m = m->m_next, first = 0) {
+	for (m = m0; m != NULL && error == 0; m = m->m_next) {
 		if (m->m_len == 0)
 			continue;
 #ifdef POOL_VTOPHYS
@@ -349,6 +349,7 @@ _bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0, int fl
 			    PHYS_TO_BUS_MEM(t, lastaddr);
 			map->dm_segs[seg].ds_len = m->m_len;
 			lastaddr += m->m_len;
+			first = 0;
 			continue;
 
 		case 0:
@@ -362,6 +363,7 @@ _bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0, int fl
 #endif
 		error = _bus_dmamap_load_buffer(t, map, m->m_data,
 		    m->m_len, vmspace_kernel(), flags, &lastaddr, &seg, first);
+		first = 0;
 	}
 	if (error == 0) {
 		map->dm_mapsize = m0->m_pkthdr.len;
