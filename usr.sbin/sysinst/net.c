@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.52 2026/12/26 19:53:01 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.53 2026/12/26 23:37:32 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -279,6 +279,36 @@ have_working_ipv6(void)
 #define	have_working_ipv6()	false
 #endif
 
+static char *
+get_ifconfig_address(char *ifname)
+{
+	char *textbuf;
+	int textsize;
+	char *t;
+	char *eaddr = NULL;
+	const char *match = "\taddress: ";
+	size_t matchlen = strlen(match);
+
+	textsize = collect(T_OUTPUT, &textbuf, "/sbin/ifconfig %s 2>/dev/null",
+	    ifname);
+	if (textsize < 0) {
+		return NULL;
+	}
+
+	t = strtok(textbuf, "\n");
+	if (t == NULL) {
+		return NULL;
+	}
+	while ((t = strtok(NULL, "\n")) != NULL) {
+		if (strncmp(t, match, matchlen) == 0) {
+			eaddr = strdup(t + matchlen);
+			break;
+		}
+	}
+
+	return eaddr;
+}
+
 static int
 get_ifconfig_info(struct net_desc *devs)
 {
@@ -287,6 +317,7 @@ get_ifconfig_info(struct net_desc *devs)
 	const char **ignore;
 	char *buf;
 	char *tmp;
+	char *eaddr;
 	int textsize;
 	int i;
 
@@ -317,7 +348,16 @@ get_ifconfig_info(struct net_desc *devs)
 		if (*ignore != NULL)
 			continue;
 
-		strlcpy (devs[i].if_dev, buf, STRSIZE);
+		strlcpy(devs[i].if_dev, buf, STRSIZE);
+
+		eaddr = get_ifconfig_address(devs[i].if_dev);
+		if (eaddr == NULL || eaddr[0] == '\0') {
+			strlcpy(devs[i].name, devs[i].if_dev, STRSIZE);
+		} else {
+			snprintf(devs[i].name, STRSIZE, "%-16s  %s",
+			    devs[i].if_dev, eaddr);
+		}
+		free(eaddr);
 		i++;
 	}
 	if (i < MAX_NETS)
@@ -662,7 +702,7 @@ config_network(int force)
 	}
 
 	for (i = 0; i < num_devs; i++) {
-		net_menu[i].opt_name = net_devs[i].if_dev;
+		net_menu[i].opt_name = net_devs[i].name;
 		net_menu[i].opt_flags = OPT_EXIT;
 		net_menu[i].opt_action = set_menu_select;
 	}
