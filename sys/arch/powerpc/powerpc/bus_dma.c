@@ -1,4 +1,4 @@
-/*	$NetBSD: bus_dma.c,v 1.63 2026/12/26 03:39:36 rin Exp $	*/
+/*	$NetBSD: bus_dma.c,v 1.64 2026/12/26 03:41:29 rin Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 1998 The NetBSD Foundation, Inc.
@@ -33,7 +33,7 @@
 #define _POWERPC_BUS_DMA_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.63 2026/12/26 03:39:36 rin Exp $");
+__KERNEL_RCSID(0, "$NetBSD: bus_dma.c,v 1.64 2026/12/26 03:41:29 rin Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_ppcarch.h"
@@ -312,10 +312,7 @@ _bus_dmamap_load_mbuf(bus_dma_tag_t t, bus_dmamap_t map, struct mbuf *m0,
 	map->dm_nsegs = 0;
 	KASSERT(map->dm_maxsegsz <= map->_dm_maxmaxsegsz);
 
-#ifdef DIAGNOSTIC
-	if ((m0->m_flags & M_PKTHDR) == 0)
-		panic("_bus_dmamap_load_mbuf: no packet header");
-#endif
+	KASSERT((m0->m_flags & M_PKTHDR) != 0);
 
 	if (m0->m_pkthdr.len > map->_dm_size)
 		return EINVAL;
@@ -575,12 +572,9 @@ _bus_dmamap_sync(bus_dma_tag_t t, bus_dmamap_t map, bus_addr_t offset,
 	    (ops & (BUS_DMASYNC_POSTREAD|BUS_DMASYNC_POSTWRITE)) != 0)
 		panic("_bus_dmamap_sync: invalid ops %#x", ops);
 
-#ifdef DIAGNOSTIC
-	if (offset + len > map->dm_mapsize) {
-		panic("%s: ops %#x mapsize %u: bad offset (%u) and/or "
-		    "length (%u)", __func__, ops, map->dm_mapsize, offset, len);
-	}
-#endif
+	KASSERTMSG(offset + len <= map->dm_mapsize,
+	    "%s: ops %#x mapsize %u: bad offset (%u) and/or length (%u)",
+	    __func__, ops, map->dm_mapsize, offset, len);
 
 	/*
 	 * Skip leading amount
@@ -822,10 +816,7 @@ _bus_dmamem_unmap(bus_dma_tag_t t, void *kva, size_t size)
 {
 	vaddr_t va = (vaddr_t)kva;
 
-#ifdef DIAGNOSTIC
-	if ((va & PGOFSET) != 0)
-		panic("_bus_dmamem_unmap");
-#endif
+	KASSERT((va & PGOFSET) == 0);
 
 	if (va >= VM_MIN_KERNEL_ADDRESS && va < VM_MAX_KERNEL_ADDRESS) {
 		size = round_page(size);
@@ -845,15 +836,9 @@ _bus_dmamem_mmap(bus_dma_tag_t t, bus_dma_segment_t *segs, int nsegs,
 	int i;
 
 	for (i = 0; i < nsegs; i++) {
-#ifdef DIAGNOSTIC
-		if ((off & PGOFSET) != 0)
-			panic("_bus_dmamem_mmap: offset unaligned");
-		if ((BUS_MEM_TO_PHYS(t, segs[i].ds_addr) & PGOFSET) != 0)
-			panic("_bus_dmamem_mmap: segment unaligned");
-		if ((segs[i].ds_len & PGOFSET) != 0)
-			panic("_bus_dmamem_mmap: segment size not multiple"
-			    " of page size");
-#endif
+		KASSERT((off & PGOFSET) == 0);
+		KASSERT((BUS_MEM_TO_PHYS(t, segs[i].ds_addr) & PGOFSET) == 0);
+		KASSERT((segs[i].ds_len & PGOFSET) == 0);
 		if (off >= segs[i].ds_len) {
 			off -= segs[i].ds_len;
 			continue;
@@ -913,13 +898,9 @@ _bus_dmamem_alloc_range(bus_dma_tag_t t, bus_size_t size, bus_size_t alignment,
 
 	for (; m != NULL; m = m->pageq.queue.tqe_next) {
 		curaddr = VM_PAGE_TO_PHYS(m);
-#ifdef DIAGNOSTIC
-		if (curaddr < low || curaddr >= high) {
-			printf("vm_page_alloc_memory returned non-sensical"
-			    " address 0x%lx\n", curaddr);
-			panic("_bus_dmamem_alloc_range");
-		}
-#endif
+		KASSERTMSG(curaddr >= low && curaddr < high,
+		    "vm_page_alloc_memory returned non-sensical address 0x%lx",
+		    curaddr);
 		if (curaddr == lastaddr + PAGE_SIZE) {
 			segs[curseg].ds_len += PAGE_SIZE;
 		} else {
