@@ -1,21 +1,9 @@
-# $NetBSD: Makefile,v 1.4 2023/05/13 17:46:09 riastradh Exp $
+# $NetBSD: Makefile,v 1.5 2026/12/26 16:12:02 riastradh Exp $
 
 .include <bsd.own.mk>
 HELPER_NAME=	evp_test
 HELPER_DIR=	evp
 
-.if ${HAVE_OPENSSL} <= 11
-FILES+= \
-evpcase.txt \
-evpciph.txt \
-evpdigest.txt \
-evpencod.txt \
-evpkdf.txt \
-evpmac.txt \
-evppbe.txt \
-evppkey.txt \
-evppkey_ecc.txt
-.else
 FILES+= \
 evpciph_aes_ccm_cavs.txt \
 evpciph_aes_common.txt \
@@ -87,7 +75,6 @@ evppkey_rsa_common.txt \
 evppkey_sm2.txt \
 evprand.txt
 COPTS.evp_test.c+=	-Wno-missing-field-initializers
-.endif
 
 .include <bsd.init.mk>
 .PATH: ${OPENSSLSRC}/test/recipes/30-test_evp_data

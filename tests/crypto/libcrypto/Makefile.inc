@@ -1,4 +1,4 @@
-# $NetBSD: Makefile.inc,v 1.14 2025/10/19 00:59:59 riastradh Exp $
+# $NetBSD: Makefile.inc,v 1.15 2026/12/26 16:12:02 riastradh Exp $
 
 .include <bsd.own.mk>
 .include "../Makefile.inc"
@@ -23,11 +23,7 @@ CPPFLAGS+=	-I${OPENSSLSRC}/crypto/include
 CPPFLAGS+=	-I${OPENSSLSRC}/apps/include
 CRYPTODIST=	${NETBSDSRCDIR}/crypto
 .include "${NETBSDSRCDIR}/crypto/Makefile.openssl"
-.if ${HAVE_OPENSSL} != 10
 .PATH:	${OPENSSLSRC}/test ${OPENSSLSRC}/test/testutil
-.else
-.PATH: ${OPENSSLSRC}/crypto/${HELPER_DIR}
-.endif
 PROGDPLIBS+=	cryptotest ${OPENSSLSRC}/../lib/libcryptotest
 .if ${HELPER_NAME} != "threadstest"
 PROGDPLIBS+=	crypto ${OPENSSLSRC}/../lib/libcrypto

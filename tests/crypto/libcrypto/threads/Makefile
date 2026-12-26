@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.10 2026/01/28 16:10:26 christos Exp $
+# $NetBSD: Makefile,v 1.11 2026/12/26 16:12:02 riastradh Exp $
 
 .include <bsd.own.mk>
 HELPER_NAME=	threadstest
@@ -18,15 +18,13 @@ FILES=			server.pem
 FILESNAME_server.pem=	d_server.pem
 FILES+=			client.pem
 FILESNAME_client.pem=	d_client.pem
-.if ${HAVE_OPENSSL} > 11
 FILES+=rsakey.pem
 FILES+=default.cnf
-.endif
 
 FILES+=8489a545.0
 FILESDIR_8489a545.0=	${TESTSDIR}/store
 
-HELPER_SRCS=	${${HAVE_OPENSSL} == 10 :? mttest.c : threadstest.c}
+HELPER_SRCS=	threadstest.c
 
 .include <bsd.init.mk>
 
