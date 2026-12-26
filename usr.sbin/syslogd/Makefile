@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.40 2026/04/18 22:06:15 rillig Exp $
+#	$NetBSD: Makefile,v 1.41 2026/12/26 16:05:57 riastradh Exp $
 #	from: @(#)Makefile	8.1 (Berkeley) 6/6/93
 .include <bsd.own.mk>
 
@@ -26,9 +26,6 @@ CPPFLAGS+=-DINET6
 .endif
 
 CPPFLAGS+=-DLIBWRAP
-.if ${HAVE_OPENSSL} < 11
-CPPFLAGS+=-DOPENSSL_API_COMPAT=0x10100000L
-.endif
 LDADD+=	-lwrap -lblocklist 
 DPADD+=	${LIBWRAP} ${LIBBLOCKLIST} 
 
