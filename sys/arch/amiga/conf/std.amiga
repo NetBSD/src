@@ -1,10 +1,17 @@
-#	$NetBSD: std.amiga,v 1.24 2026/07/08 05:09:40 thorpej Exp $
+#	$NetBSD: std.amiga,v 1.25 2026/12/26 23:53:23 thorpej Exp $
 
 # standard amiga information
 
 machine amiga m68k
 include		"conf/std"			# MI standard options
 include		"arch/m68k/conf/std.m68k"	# m68k standard options
+
+#
+# We always use -Os here; smaller code is critical on constrained systems
+# and often beneficial on 68020 and 68030 because the I-cache is quite
+# small (256 bytes).
+#
+makeoptions	COPTS="-Os"
 
 # All Amigas that NetBSD runs on have a Motorola MMU.  For 68030, 68040,
 # and 68060, this is inferred from the CPU.  But if the kernel only includes
