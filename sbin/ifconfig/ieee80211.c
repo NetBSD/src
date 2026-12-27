@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.40 2026/12/27 11:47:20 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.41 2026/12/27 14:20:48 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.40 2026/12/27 11:47:20 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.41 2026/12/27 14:20:48 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -910,9 +910,67 @@ struct network_info {
 #define	NETWORK_FLAG_5GHZ	(1<<1)
 #define	NETWORK_FLAG_WPA	(1<<2)
 #define	NETWORK_FLAG_RSN	(1<<3)
-#define	NETWORK_FLAG_HT		(1<<4)
-#define	NETWORK_FLAG_VHT	(1<<5)
+#define	NETWORK_FLAG_WPA2	(1<<4)
+#define	NETWORK_FLAG_WPA3	(1<<5)
 };
+
+#define LE_READ_2(p)					\
+	((u_int16_t)					\
+	 ((((const u_int8_t *)(p))[0]      ) |		\
+	  (((const u_int8_t *)(p))[1] <<  8)))
+#define LE_READ_4(p)					\
+	((u_int32_t)					\
+	 ((((const u_int8_t *)(p))[0]      ) |		\
+	  (((const u_int8_t *)(p))[1] <<  8) |		\
+	  (((const u_int8_t *)(p))[2] << 16) |		\
+	  (((const u_int8_t *)(p))[3] << 24)))
+
+static void
+parse_rsnie(struct network_info *ni, const uint8_t *ie, size_t ielen)
+{
+	int n;
+
+	if (ielen < 12) {
+		return;
+	}
+
+	ie += 8;
+	ielen -= 8;
+
+	/* unicast ciphers */
+	n = LE_READ_2(ie);
+	ie += 2, ielen -= 2;
+	for (; n > 0 && ielen >= 4; n--) {
+		ie += 4, ielen -= 4;
+	}
+
+	/* key management algorithms */
+	if (ielen < 2) {
+		return;
+	}
+	n = LE_READ_2(ie);
+	ie += 2, ielen -= 2;
+	for (; n > 0 && ielen >= 4; n--) {
+#define RSN_SEL(x)	(((x)<<24)|RSN_OUI)
+		uint32_t w = LE_READ_4(ie);
+		switch (w) {
+		case RSN_SEL(RSN_ASE_8021X_UNSPEC):
+		case RSN_SEL(RSN_ASE_8021X_PSK):
+		case RSN_SEL(RSN_ASE_FT_8021X):
+		case RSN_SEL(RSN_ASE_FT_PSK):
+		case RSN_SEL(RSN_ASE_8021X_SHA256):
+		case RSN_SEL(RSN_ASE_PSK_SHA256):
+			ni->flags |= NETWORK_FLAG_WPA2;
+			break;
+		case RSN_SEL(RSN_ASE_SAE):
+		case RSN_SEL(RSN_ASE_FT_SAE):
+			ni->flags |= NETWORK_FLAG_WPA3;
+			break;
+		}
+		ie += 4, ielen -= 4;
+#undef RSN_SEL
+	}
+}
 
 static void
 update_network_flags(struct network_info *ni, const uint8_t *vp, size_t ielen,
@@ -933,15 +991,7 @@ update_network_flags(struct network_info *ni, const uint8_t *vp, size_t ielen,
 			break;
 		case IEEE80211_ELEMID_RSN:
 			ni->flags |= NETWORK_FLAG_RSN;
-			break;
-		case IEEE80211_ELEMID_HTCAP:
-			ni->flags |= NETWORK_FLAG_HT;
-			break;
-		case IEEE80211_ELEMID_VHTCAP:
-			/* VHT only applies to 5GHz. */
-			if (freq >= 5000 && freq < 6000) {
-				ni->flags |= NETWORK_FLAG_VHT;
-			}
+			parse_rsnie(ni, vp, 2+vp[1]);
 			break;
 		}
 		ielen -= 2+vp[1];
@@ -1100,11 +1150,27 @@ list_networks(prop_dictionary_t env)
 			 */
 			bool wep = true;
 			if ((ni->flags & NETWORK_FLAG_RSN) != 0) {
-				printf("RSN");
+				const char *pfx = "";
+
 				wep = false;
-			}
-			if ((ni->flags & NETWORK_FLAG_WPA) != 0) {
-				printf("WPA");
+				if ((ni->flags & NETWORK_FLAG_WPA) != 0) {
+					printf("%sWPA1", pfx);
+					pfx = "+";
+				}
+				if ((ni->flags & NETWORK_FLAG_WPA2) != 0) {
+					printf("%sWPA2", pfx);
+					pfx = "+";
+				}
+				if ((ni->flags & NETWORK_FLAG_WPA3) != 0) {
+					printf("%sWPA3", pfx);
+					pfx = "+";
+				}
+				if (*pfx == '\0') {
+					/* RSN other */
+					printf("RSN");
+				}
+			} else if ((ni->flags & NETWORK_FLAG_WPA) != 0) {
+				printf("WPA1");
 				wep = false;	
 			}
 			if (wep) {
@@ -1112,12 +1178,6 @@ list_networks(prop_dictionary_t env)
 			}
 		} else {
 			printf("OPEN");
-		}
-		if (ni->flags & NETWORK_FLAG_HT) {
-			printf("/HT");
-		}
-		if (ni->flags & NETWORK_FLAG_VHT) {
-			printf("/VHT");
 		}
 		printf("\n");
 	}
@@ -1209,17 +1269,6 @@ printie(const char* tag, const uint8_t *ie, size_t ielen, int maxlen)
 		printf("-");
 	printf(">");
 }
-
-#define LE_READ_2(p)					\
-	((u_int16_t)					\
-	 ((((const u_int8_t *)(p))[0]      ) |		\
-	  (((const u_int8_t *)(p))[1] <<  8)))
-#define LE_READ_4(p)					\
-	((u_int32_t)					\
-	 ((((const u_int8_t *)(p))[0]      ) |		\
-	  (((const u_int8_t *)(p))[1] <<  8) |		\
-	  (((const u_int8_t *)(p))[2] << 16) |		\
-	  (((const u_int8_t *)(p))[3] << 24)))
 
 /*
  * NB: The decoding routines assume a properly formatted ie
