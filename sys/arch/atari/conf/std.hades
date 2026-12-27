@@ -1,10 +1,8 @@
-#	$NetBSD: std.hades,v 1.9 2014/07/05 09:28:48 tsutsui Exp $
+#	$NetBSD: std.hades,v 1.10 2026/12/27 17:50:11 tsutsui Exp $
 #
 # standard Hades information
 #
-machine		atari m68k
-include		"conf/std"			# MI standard options
-include		"arch/m68k/conf/std.m68k"	# m68k standard options
+include		"arch/atari/conf/std.atari"	# atari standard options
 
 options 	_ATARIHW_		# Original Atari like mainboard hw.
 

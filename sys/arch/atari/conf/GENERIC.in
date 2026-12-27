@@ -1,5 +1,5 @@
 #
-#	$NetBSD: GENERIC.in,v 1.129 2026/11/02 13:43:37 thorpej Exp $
+#	$NetBSD: GENERIC.in,v 1.130 2026/12/27 17:50:11 tsutsui Exp $
 #
 # Generic atari
 #
@@ -8,7 +8,7 @@
 # - SMALL030 - 720K (or worst case 800K) floppy
 
 #if defined(TT030_KERNEL) || defined(FALCON_KERNEL)
-include "arch/atari/conf/std.atari"
+include "arch/atari/conf/std.ataritt"
 #elif defined (HADES_KERNEL)
 include "arch/atari/conf/std.hades"
 #elif defined (MILAN_KERNEL)
