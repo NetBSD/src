@@ -1,4 +1,4 @@
-/*	$NetBSD: dumpsys.c,v 1.2 2026/11/15 15:16:24 thorpej Exp $	*/
+/*	$NetBSD: dumpsys.c,v 1.3 2026/12/27 16:41:51 tsutsui Exp $	*/
 
 /*      
  * Copyright (c) 1988 University of Utah.
@@ -38,7 +38,7 @@
  */     
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dumpsys.c,v 1.2 2026/11/15 15:16:24 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dumpsys.c,v 1.3 2026/12/27 16:41:51 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -194,6 +194,7 @@ cpu_dumpconf(void)
 
  bad:
 	dumpsize = 0;
+	dumplo = -1;
 }
 
 /*
