@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.57 2026/12/27 14:46:07 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.58 2026/12/27 19:06:02 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -72,7 +72,7 @@ int network_up = 0;
 #define MAX_NETS 15
 struct net_desc {
 	char if_dev[STRSIZE];
-	char name[STRSIZE]; // TODO
+	char name[STRSIZE];
 };
 
 #define MAX_ESS_RETRY 3
@@ -310,6 +310,37 @@ get_ifconfig_address(char *ifname)
 	return eaddr;
 }
 
+static const char *
+get_interface_type(char *ifname)
+{
+	char *textbuf;
+	int textsize;
+	char *t;
+	const char *match = "\tmedia: ";
+	size_t matchlen = strlen(match);
+
+	textsize = collect(T_OUTPUT, &textbuf,
+	    "/sbin/ifconfig %s 2>/dev/null", ifname);
+	if (textsize < 0) {
+		return "";
+	}
+
+	t = strtok(textbuf, "\n");
+	while ((t = strtok(NULL, "\n")) != NULL) {
+		if (strncmp(t, match, matchlen) == 0) {
+			if (strncmp(t + matchlen, "Ethernet", 8) == 0) {
+				return "Ethernet";
+			}
+			if (strncmp(t + matchlen, "IEEE802.11", 10) == 0) {
+				return "Wi-Fi";
+			}
+			break;
+		}
+	}
+
+	return "";
+}
+
 static int
 get_ifconfig_info(struct net_desc *devs)
 {
@@ -355,8 +386,9 @@ get_ifconfig_info(struct net_desc *devs)
 		if (eaddr == NULL || eaddr[0] == '\0') {
 			strlcpy(devs[i].name, devs[i].if_dev, STRSIZE);
 		} else {
-			snprintf(devs[i].name, STRSIZE, "%-16s  %s",
-			    devs[i].if_dev, eaddr);
+			snprintf(devs[i].name, STRSIZE, "%-16s  %s  %s",
+			    devs[i].if_dev, eaddr,
+			    get_interface_type(devs[i].if_dev));
 		}
 		free(eaddr);
 		i++;
@@ -710,6 +742,7 @@ config_network(int force)
 	if (network_up)
 		return (1);
 
+again:
 	num_devs = get_ifconfig_info(net_devs);
 
 	if (num_devs < 1) {
@@ -725,7 +758,7 @@ config_network(int force)
 		}
 	}
 
-	net_menu = calloc(num_devs, sizeof(*net_menu));
+	net_menu = calloc(num_devs + 1, sizeof(*net_menu));
 	if (net_menu == NULL) {
 		err_msg_win(err_outofmem);
 		return -1;
@@ -736,12 +769,15 @@ config_network(int force)
 		net_menu[i].opt_flags = OPT_EXIT;
 		net_menu[i].opt_action = set_menu_select;
 	}
+	net_menu[i].opt_name = "";
+	net_menu[i].opt_menu = OPT_NOMENU;
+	net_menu[i].opt_flags = OPT_IGNORE | OPT_NOSHORT;
+	net_menu[i++].opt_action = NULL;
 
 	menu_no = new_menu(MSG_netdevs,
-		net_menu, num_devs, -1, 4, 0, 0,
+		net_menu, i, -1, 4, 0, 0,
 		MC_SCROLL,
 		NULL, NULL, NULL, NULL, MSG_cancel);
-again:
 	selected_net = -1;
 	msg_display(MSG_asknetdev);
 	process_menu(menu_no, &selected_net);
@@ -781,6 +817,8 @@ again:
 
 		rv = config_wlan(net_dev);
 		if (rv == -1) {
+			free_menu(menu_no);
+			free(net_menu);
 			goto again;
 		}
 		if (rv == 0) {
@@ -949,8 +987,11 @@ again:
 		     !is_v6kernel() ? "<not supported>" : net_ip6);
 #endif
 done:
-	if (!ask_yesno(MSG_netok_ok))
+	if (!ask_yesno(MSG_netok_ok)) {
+		free_menu(menu_no);
+		free(net_menu);
 		goto again;
+	}
 
 	free_menu(menu_no);
 	free(net_menu);
