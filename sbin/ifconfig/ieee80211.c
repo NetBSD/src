@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.38 2026/12/26 16:53:26 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.39 2026/12/27 11:19:20 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.38 2026/12/26 16:53:26 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.39 2026/12/27 11:19:20 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -987,7 +987,7 @@ add_network(struct network_info **networks, size_t *num_networks,
 	}
 
 	/* Network was not found, add it. */
-	new_networks = realloc(*networks, *num_networks);
+	new_networks = realloc(*networks, sizeof(*ni) * (*num_networks + 1));
 	if (new_networks == NULL) {
 		return;
 	}
@@ -1023,7 +1023,6 @@ list_networks(prop_dictionary_t env)
 {
 	u_int8_t buf[64*1024 - 1];
 	struct ieee80211req ireq;
-	char ssid[IEEE80211_NWID_LEN+1];
 	const u_int8_t *cp;
 	int len, ssidmax;
 	const struct ieee80211req_scan_result *sr;
@@ -1054,7 +1053,6 @@ list_networks(prop_dictionary_t env)
 
 		sr = (const struct ieee80211req_scan_result *) cp;
 		vp = (const u_int8_t *)(sr+1);
-		copy_essid(ssid, sizeof(ssid), vp, sr->isr_ssid_len);
 
 		if (is_printable(vp, sr->isr_ssid_len)) {
 			add_network(&networks, &num_networks, sr);
