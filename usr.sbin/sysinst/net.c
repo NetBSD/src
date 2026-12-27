@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.53 2026/12/26 23:37:32 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.54 2026/12/27 09:10:22 kre Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -1366,11 +1366,10 @@ rescan:
 	msg_display(MSG_net_wlan_scan);
 
 	/* Try scanning a few times before giving up. */
-	for (retry = 0; retry < MAX_ESS_RETRY; retry++) {
+	for (retry = 0;;) {
 		num_ess = get_ifconfig_wlan_networks(inter, ess);
-		if (num_ess > 0) {
+		if (num_ess > 0 || ++retry >= MAX_ESS_RETRY)
 			break;
-		}
 		sleep(5);
 	}
 	ess_menu = calloc(num_ess + 3, sizeof(*ess_menu));
