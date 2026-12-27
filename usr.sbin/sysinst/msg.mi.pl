@@ -1,4 +1,4 @@
-/*	$NetBSD: msg.mi.pl,v 1.59 2026/12/26 15:16:17 jmcneill Exp $	*/
+/*	$NetBSD: msg.mi.pl,v 1.60 2026/12/27 12:52:44 jmcneill Exp $	*/
 /*	Based on english version: */
 /*	NetBSD: msg.mi.pl,v 1.36 2004/04/17 18:55:35 atatat Exp       */
 
@@ -627,7 +627,7 @@ message net_wlan_rescan
 {Rescan networks}
 
 message net_wlan_other
-{Other...}
+{Other SSID...}
 
 message net_ssid
 {Wi-Fi SSID?}

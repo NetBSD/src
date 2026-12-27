@@ -1,4 +1,4 @@
-/*	$NetBSD: msg.mi.de,v 1.61 2026/12/26 15:16:17 jmcneill Exp $	*/
+/*	$NetBSD: msg.mi.de,v 1.62 2026/12/27 12:52:44 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -661,7 +661,7 @@ message net_wlan_rescan
 {Rescan networks}
 
 message net_wlan_other
-{Other...}
+{Other SSID...}
 
 message net_ssid
 {WLAN-SSID?}
