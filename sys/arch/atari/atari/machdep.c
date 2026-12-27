@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.215 2026/12/27 01:50:32 tsutsui Exp $	*/
+/*	$NetBSD: machdep.c,v 1.216 2026/12/27 15:16:19 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -39,7 +39,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.215 2026/12/27 01:50:32 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.216 2026/12/27 15:16:19 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -97,11 +97,9 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.215 2026/12/27 01:50:32 tsutsui Exp $"
 
 #ifndef __HAVE_NEW_PMAP_68K
 void cpu_init_kcorehdr(paddr_t, paddr_t);
-#else
-static void cpu_init_kcorehdr(void);
-#endif
 static int cpu_dumpsize(void);
 static int cpu_dump(int (*)(dev_t, daddr_t, void *, size_t), daddr_t *);
+#endif
 
 static void call_sicallbacks(void);
 void	straymfpint(int, u_short);
@@ -184,6 +182,7 @@ SYSCTL_SETUP(sysctl_machdep_setup, "sysctl machdep subtree setup")
 	sysctl_machdep_setup_common(clog);
 }
 
+#ifndef __HAVE_NEW_PMAP_68K
 static vaddr_t	dumpspace;	/* Virt. space to map dumppages	*/
 
 /*
@@ -360,6 +359,7 @@ dumpsys(void)
 	printf("\n\n");
 	delay(5000000);		/* 5 seconds */
 }
+#endif
 
 void
 straymfpint(int pc, u_short evec)
@@ -593,6 +593,7 @@ mm_md_readwrite(dev_t dev, struct uio *uio)
 	}
 }
 
+#ifndef __HAVE_NEW_PMAP_68K
 /*
  * All info needed to generate a panic dump. All fields are setup by
  * start_c().
@@ -642,39 +643,18 @@ cpu_dump(int (*dump)(dev_t, daddr_t, void *, size_t), daddr_t *p_blkno)
 	/*
 	 * Add the md header
 	 */
-#ifdef __HAVE_NEW_PMAP_68K
-	cpu_init_kcorehdr();
-#endif
 	*chdr_p = cpu_kcore_hdr;
 	error = dump(dumpdev, *p_blkno, (void *)buf, sizeof(buf));
 	*p_blkno += btodb(sizeof(buf));
 	return (error);
 }
 
-#ifdef __HAVE_NEW_PMAP_68K
-#if (GEN68K_NPHYS_RAM_SEGS < NMEM_SEGS)
-#error "Configuration error: GEN68K_NPHYS_RAM_SEGS < NMEM_SEGS"
-#endif
-#else
 #if (M68K_NPHYS_RAM_SEGS < NMEM_SEGS)
 #error "Configuration error: M68K_NPHYS_RAM_SEGS < NMEM_SEGS"
-#endif
 #endif
 /*
  * Initialize the cpu_kcore_header.
  */
-#ifdef __HAVE_NEW_PMAP_68K
-static void
-cpu_init_kcorehdr(void)
-{
-	phys_ram_seg_t *segs = pmap_init_kcore_hdr(&cpu_kcore_hdr);
-
-	for (u_int i = 0; i < NMEM_SEGS; i++) {
-		segs[i].start = boot_segs[i].start;
-		segs[i].size = boot_segs[i].end - boot_segs[i].start;
-	}
-}
-#else
 void __attribute__((no_instrument_function))
 cpu_init_kcorehdr(paddr_t kbase, paddr_t sysseg_pa)
 {

@@ -1,5 +1,5 @@
 #
-#	$NetBSD: files.atari,v 1.140 2026/12/22 16:56:27 tsutsui Exp $
+#	$NetBSD: files.atari,v 1.141 2026/12/27 15:16:19 tsutsui Exp $
 
 maxpartitions 16
 
@@ -212,6 +212,8 @@ file	arch/atari/atari/pmap_bootstrap.c	!__have_new_pmap_68k
 file	arch/atari/atari/stalloc.c
 file	arch/atari/dev/ym2149.c			_atarihw_
 file	arch/atari/atari/intr.c
+
+file	arch/m68k/m68k/dumpsys.c		__have_new_pmap_68k
 
 include	"dev/pckbport/files.pckbport"
 

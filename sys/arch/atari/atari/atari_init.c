@@ -1,4 +1,4 @@
-/*	$NetBSD: atari_init.c,v 1.133 2026/12/26 01:38:07 tsutsui Exp $	*/
+/*	$NetBSD: atari_init.c,v 1.134 2026/12/27 15:16:19 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1995 Leo Weppelman
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.133 2026/12/26 01:38:07 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.134 2026/12/27 15:16:19 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -168,7 +168,7 @@ struct pmap_bootmap machine_bootmap[] = {
 
 #else
 static vaddr_t pci_conf_pages[PCI_CONFIG_SIZE / PAGE_SIZE];
-static vaddr_t bootm_va, dump_va;
+static vaddr_t bootm_va;
 
 static const struct pmap_bootmap hades_pci_config[] = {
 	{
@@ -216,7 +216,6 @@ enum {
 	BOOTMAP_ST_POOL,
 	BOOTMAP_REBOOT,
 	BOOTMAP_BOOTM,
-	BOOTMAP_DUMP,
 	BOOTMAP_STIO,
 	NBOOTMAP_COMMON
 };
@@ -240,11 +239,6 @@ struct pmap_bootmap machine_bootmap[NBOOTMAP] = {
 	[BOOTMAP_BOOTM] = {
 		.pmbm_vaddr_ptr = &bootm_va,
 		.pmbm_size = BOOTM_VA_POOL,
-		.pmbm_flags = PMBM_F_VAONLY,
-	},
-	[BOOTMAP_DUMP] = {
-		.pmbm_vaddr_ptr = &dump_va,
-		.pmbm_size = PAGE_SIZE,
 		.pmbm_flags = PMBM_F_VAONLY,
 	},
 	[BOOTMAP_STIO] = {
@@ -540,8 +534,6 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 #else
 	/* Initialize bootstrap device mappings */
 	bootm_init(bootm_va, 0, BOOTM_VA_POOL);
-
-	reserve_dumppages(dump_va);
 #endif
 
 #if defined(M68030)
