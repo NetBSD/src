@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.18 2026/12/26 01:38:07 tsutsui Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.19 2026/12/27 17:03:45 tsutsui Exp $	*/
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -114,8 +114,6 @@
 #include <machine/iomap.h>
 #include <sys/bus.h>
 
-static vaddr_t bootstrap_vstart;
-
 /*
  * Keep these declarations here during preparation for NEW_PMAP.
  * They may become unnecessary after the transition, so defer moving
@@ -141,7 +139,7 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 	extern void etext(void);
 	paddr_t pstart, ptpa, Sysptmap_pa;
 	vaddr_t vstart;		/* Next available virtual address */
-	vaddr_t kva;
+	vaddr_t kva, va;
 	vsize_t avail;
 	psize_t ptsize;
 	u_int ptextra, kstsize;
@@ -357,7 +355,24 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 		Sysptmap_pa += reloff;
 	}
 
-	bootstrap_vstart = vstart;
+	/*
+	 * Allocate all the submaps we need
+	 */
+#define	SYSMAP(c, v, n)	\
+	v = (c)va; va += ((n)*PAGE_SIZE);
+
+	va = vstart;
+
+	SYSMAP(void *   ,CADDR1	,1				)
+	SYSMAP(void *   ,CADDR2	,1				)
+	SYSMAP(vaddr_t  ,cpu_info_primary.ci_tmpva_vmmap,1	)
+	SYSMAP(void *	,msgbufaddr ,btoc(MSGBUFSIZE)		)
+
+	vstart = reserve_dumppages(va);
+
+	virtual_avail = vstart;
+	virtual_end   = VM_MAX_KERNEL_ADDRESS;
+
 	return pstart + reloff;
 }
 
@@ -646,32 +661,3 @@ dump_pagetable(u_int *ptp, u_int i, u_int n)
 }
 
 #endif
-
-/*
- * Set the fixed kernel VAs and the starting VA for later allocations.
- */
-void __attribute__((no_instrument_function))
-pmap_bootstrap(void)
-{
-	vaddr_t va, vstart = bootstrap_vstart;
-
-	virtual_avail = vstart;
-	virtual_end   = VM_MAX_KERNEL_ADDRESS;
-
-	/*
-	 * Allocate all the submaps we need
-	 */
-#define	SYSMAP(c, v, n)	\
-	v = (c)va; va += ((n)*PAGE_SIZE);
-
-	va = virtual_avail;
-
-	SYSMAP(void *   ,CADDR1	,1				)
-	SYSMAP(void *   ,CADDR2	,1				)
-	SYSMAP(vaddr_t  ,cpu_info_primary.ci_tmpva_vmmap,1	)
-	SYSMAP(void *	,msgbufaddr ,btoc(MSGBUFSIZE)		)
-
-	DCIS();
-
-	virtual_avail = reserve_dumppages(va);
-}

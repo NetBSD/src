@@ -1,4 +1,4 @@
-/*	$NetBSD: atari_init.c,v 1.134 2026/12/27 15:16:19 tsutsui Exp $	*/
+/*	$NetBSD: atari_init.c,v 1.135 2026/12/27 17:03:45 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1995 Leo Weppelman
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.134 2026/12/27 15:16:19 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: atari_init.c,v 1.135 2026/12/27 17:03:45 tsutsui Exp $");
 
 #include "opt_ddb.h"
 #include "opt_mbtype.h"
@@ -529,9 +529,7 @@ start_c(int id, u_int ttphystart, u_int ttphysize, u_int stphysize,
 	/* Prepare the physical memory ranges */
 	atari_memory_init();
 
-#ifndef __HAVE_NEW_PMAP_68K
-	pmap_bootstrap();
-#else
+#ifdef __HAVE_NEW_PMAP_68K
 	/* Initialize bootstrap device mappings */
 	bootm_init(bootm_va, 0, BOOTM_VA_POOL);
 #endif

@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.h,v 1.47 2026/12/24 17:29:33 tsutsui Exp $	*/
+/*	$NetBSD: pmap.h,v 1.48 2026/12/27 17:03:45 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1991 Regents of the University of California.
@@ -122,7 +122,6 @@ extern struct memseg	boot_segs[NMEM_SEGS];
 extern struct memseg	usable_segs[NMEM_SEGS];
 
 #ifndef __HAVE_NEW_PMAP_68K
-void	pmap_bootstrap(void);
 paddr_t pmap_bootstrap1(paddr_t, paddr_t);
 #endif
 
