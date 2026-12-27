@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.55 2026/12/27 12:52:44 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.56 2026/12/27 14:21:18 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -452,14 +452,7 @@ get_ifconfig_wlan_networks(char *ifname, struct ess_desc *ess)
 		p = t + caps_col - 1;
 		ess[i].is_open = strstr(p, " OPEN") != NULL;
 
-		if (ess[i].is_open) {
-			auth = "OPEN";
-		} else if (strstr(p, " WEP") != NULL) {
-			auth = "WEP";
-		} else {
-			/* WPA or RSN */
-			auth = "WPA";
-		}
+		auth = t + caps_col;
 
 		snprintf(ess[i].desc, sizeof(ess[i].desc), "%-32s %-10s %s  "
 			, ess[i].ssid
