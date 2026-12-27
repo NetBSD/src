@@ -1,4 +1,4 @@
-/*	$NetBSD: net.c,v 1.56 2026/12/27 14:21:18 jmcneill Exp $	*/
+/*	$NetBSD: net.c,v 1.57 2026/12/27 14:46:07 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -1471,6 +1471,7 @@ rescan:
 	if (ask_pass) {
 		msg_prompt_noecho(MSG_net_passphrase, net_passphrase,
 			net_passphrase, sizeof net_passphrase);
+		msg_clear();
 	} else {
 		net_passphrase[0] = '\0';
 	}
