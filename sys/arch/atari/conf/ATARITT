@@ -1,12 +1,12 @@
 #
-# $NetBSD: ATARITT,v 1.129 2026/11/08 07:04:48 tsutsui Exp $
+# $NetBSD: ATARITT,v 1.130 2026/12/27 17:54:16 tsutsui Exp $
 #
 # This file was automatically created. Changes will be
 # lost when running makeconf in this directory.
 #
 # Created from:
-#		NetBSD: GENERIC.in,v 1.129 2026/11/02 13:43:37 thorpej Exp $
-include "arch/atari/conf/std.atari"
+#		NetBSD: GENERIC.in,v 1.130 2026/12/27 17:50:11 tsutsui Exp $
+include "arch/atari/conf/std.ataritt"
 options INCLUDE_CONFIG_FILE # embed config file in kernel binary
 makeoptions COPTS="-O2 -fno-reorder-blocks"
 maxusers 16
