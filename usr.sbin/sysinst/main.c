@@ -1,4 +1,4 @@
-/*	$NetBSD: main.c,v 1.40 2026/08/14 17:19:04 andvar Exp $	*/
+/*	$NetBSD: main.c,v 1.41 2026/12/27 16:14:55 jmcneill Exp $	*/
 
 /*
  * Copyright 1997 Piermont Information Systems Inc.
@@ -59,6 +59,7 @@ int ttysig_ignore;
 pid_t ttysig_forward;
 uint sizemult;
 int partman_go;
+int netman_go;
 FILE *logfp;
 FILE *script;
 daddr_t root_limit;
@@ -235,7 +236,7 @@ main(int argc, char **argv)
 	}
 
 	/* argv processing */
-	while ((ch = getopt(argc, argv, "Dr:f:C:m:"
+	while ((ch = getopt(argc, argv, "Dr:f:C:m:n"
 #ifndef NO_PARTMAN
 	    "p"
 #endif
@@ -259,6 +260,10 @@ main(int argc, char **argv)
 			/* set message catalog directory */
 			msg_cat_dir = optarg;
 			break;
+		case 'n':
+			/* Network configuration tool */
+			netman_go = 1;
+			break;
 #ifndef NO_PARTMAN
 		case 'p':
 			/* Partition tool */
@@ -269,6 +274,11 @@ main(int argc, char **argv)
 		default:
 			usage();
 		}
+
+	/* Cannot run both partition and network tools together. */
+	if (netman_go + partman_go > 1) {
+		usage();
+	}
 
 	md_init();
 
@@ -338,7 +348,11 @@ main(int argc, char **argv)
 	/* Menu processing */
 	if (partman_go)
 		partman(NULL);
-	else
+	else if (netman_go) {
+		extern int network_up;                                  
+		network_up = 0;                                         
+		config_network(1);                                      
+	} else
 		process_menu(MENU_netbsd, NULL);
 
 #ifndef NO_PARTMAN
@@ -522,7 +536,7 @@ static void
 usage(void)
 {
 
-	(void)fprintf(stderr, "usage: sysinst [-C bg:fg] [-D"
+	(void)fprintf(stderr, "usage: sysinst [-C bg:fg] [-Dn"
 #ifndef NO_PARTMAN
 	    "p"
 #endif
@@ -534,6 +548,7 @@ usage(void)
 	    "\t-D\n\t\trun in debug mode\n"
 	    "\t-f definition_file\n\t\toverride built-in defaults from file\n"
 	    "\t-m msg_catalog_dir\n\t\tuse translation files from msg_catalog_dir\n"
+	    "\t-n\n\t\tonly run the network tool, no installation\n"
 #ifndef NO_PARTMAN
 	    "\t-p\n\t\tonly run the partition editor, no installation\n"
 #endif
