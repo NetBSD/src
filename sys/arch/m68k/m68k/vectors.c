@@ -1,4 +1,4 @@
-/*	$NetBSD: vectors.c,v 1.10 2026/03/22 01:13:47 thorpej Exp $	*/
+/*	$NetBSD: vectors.c,v 1.11 2026/12/27 04:29:36 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 2024, 2026 The NetBSD Foundation, Inc.
@@ -38,6 +38,7 @@
 #endif 
 
 #include <sys/types.h>
+#include <sys/evcnt.h>
 
 #include <machine/cpu.h>
 #include <machine/vectors.h>
@@ -145,17 +146,20 @@ extern char fpunsupp_4060[];
 #if defined(M68060)
 extern char buserr60[], addrerr4060[];
 #ifdef M060SP
-extern char FP_CALL_TOP[], I_CALL_TOP[];
-#define	LINE1111_HANDLER60	&FP_CALL_TOP[128 + 0x30]
-#define	FP_INEX_HANDLER60	&FP_CALL_TOP[128 + 0x28]
-#define	FP_DZ_HANDLER60		&FP_CALL_TOP[128 + 0x20]
-#define	FP_UNFL_HANDLER60	&FP_CALL_TOP[128 + 0x18]
-#define	FP_OPERR_HANDLER60	&FP_CALL_TOP[128 + 0x08]
-#define	FP_OVFL_HANDLER60	&FP_CALL_TOP[128 + 0x10]
-#define	FP_SNAN_HANDLER60	&FP_CALL_TOP[128 + 0x00]
-#define	UNIMP_FP_DATA_HANDLER60	&FP_CALL_TOP[128 + 0x38]
-#define	UNIMP_EA_HANDLER60	&FP_CALL_TOP[128 + 0x40]
-#define	UNIMP_II_HANDLER60	&I_CALL_TOP[128 + 0x00]
+extern char sp60_line1111[], sp60_fp_inex[], sp60_fp_dz[],
+            sp60_fp_unfl[], sp60_fp_operr[], sp60_fp_ovfl[],
+	    sp60_fp_snan[], sp60_fp_unimp_data[], sp60_fp_unimp_ea[],
+	    sp60_int_unimp[];
+#define	LINE1111_HANDLER60	sp60_line1111
+#define	FP_INEX_HANDLER60	sp60_fp_inex
+#define	FP_DZ_HANDLER60		sp60_fp_dz
+#define	FP_UNFL_HANDLER60	sp60_fp_unfl
+#define	FP_OPERR_HANDLER60	sp60_fp_operr
+#define	FP_OVFL_HANDLER60	sp60_fp_ovfl
+#define	FP_SNAN_HANDLER60	sp60_fp_snan
+#define	UNIMP_FP_DATA_HANDLER60	sp60_fp_unimp_data
+#define	UNIMP_EA_HANDLER60	sp60_fp_unimp_ea
+#define	UNIMP_II_HANDLER60	sp60_int_unimp
 #else
 #define	LINE1111_HANDLER60	fpfline
 #define	FP_INEX_HANDLER60	fpfault
@@ -177,6 +181,43 @@ extern char FP_CALL_TOP[], I_CALL_TOP[];
 #define	UNIMP_II_HANDLER	UNIMP_II_HANDLER60
 #endif
 #endif /* M68060 */
+
+#if defined(M68060) && defined(M060SP)
+struct evcnt sp60_int_unimp_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "sp60", "int_unimp");
+EVCNT_ATTACH_STATIC(sp60_int_unimp_traps);
+#endif
+
+#if (defined(M68040) && defined(FPSP)) || \
+    (defined(M68060) && defined(M060SP))
+struct evcnt fpsp_unimp_ea_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "unimp_ea");
+EVCNT_ATTACH_STATIC(fpsp_unimp_ea_traps);
+struct evcnt fpsp_unimp_data_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "unimp_data");
+EVCNT_ATTACH_STATIC(fpsp_unimp_data_traps);
+struct evcnt fpsp_snan_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "snan");
+EVCNT_ATTACH_STATIC(fpsp_snan_traps);
+struct evcnt fpsp_ovfl_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "ovfl");
+EVCNT_ATTACH_STATIC(fpsp_ovfl_traps);
+struct evcnt fpsp_operr_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "operr");
+EVCNT_ATTACH_STATIC(fpsp_operr_traps);
+struct evcnt fpsp_unfl_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "unfl");
+EVCNT_ATTACH_STATIC(fpsp_unfl_traps);
+struct evcnt fpsp_dz_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "dz");
+EVCNT_ATTACH_STATIC(fpsp_dz_traps);
+struct evcnt fpsp_inex_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "inex");
+EVCNT_ATTACH_STATIC(fpsp_inex_traps);
+struct evcnt fpsp_line1111_traps =
+    EVCNT_INITIALIZER(EVCNT_TYPE_MISC, NULL, "fpsp", "line1111");
+EVCNT_ATTACH_STATIC(fpsp_line1111_traps);
+#endif
 
 #endif /* __mc68010__ */
 

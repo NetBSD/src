@@ -1,4 +1,4 @@
-/*	$NetBSD: trap_subr.s,v 1.31 2026/11/14 19:02:12 thorpej Exp $	*/
+/*	$NetBSD: trap_subr.s,v 1.32 2026/12/27 04:29:36 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -248,6 +248,48 @@ ASENTRY_NOPROFILE(fpsp_done)
 	movl	(%sp)+,%a0		| restore %a0
 	RTE_AST
 #endif /* M68040 && FPSP */
+
+#if defined(M68060) && defined(M060SP)
+ENTRY_NOPROFILE(sp60_line1111)
+	addql	#1,_C_LABEL(fpsp_line1111_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x30
+
+ENTRY_NOPROFILE(sp60_fp_inex)
+	addql	#1,_C_LABEL(fpsp_inex_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x28
+
+ENTRY_NOPROFILE(sp60_fp_dz)
+	addql	#1,_C_LABEL(fpsp_dz_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x20
+
+ENTRY_NOPROFILE(sp60_fp_unfl)
+	addql	#1,_C_LABEL(fpsp_unfl_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x18
+
+ENTRY_NOPROFILE(sp60_fp_operr)
+	addql	#1,_C_LABEL(fpsp_operr_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x08
+
+ENTRY_NOPROFILE(sp60_fp_ovfl)
+	addql	#1,_C_LABEL(fpsp_ovfl_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x10
+
+ENTRY_NOPROFILE(sp60_fp_snan)
+	addql	#1,_C_LABEL(fpsp_snan_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x00
+
+ENTRY_NOPROFILE(sp60_fp_unimp_data)
+	addql	#1,_C_LABEL(fpsp_unimp_data_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x38
+
+ENTRY_NOPROFILE(sp60_fp_unimp_ea)
+	addql	#1,_C_LABEL(fpsp_unimp_ea_traps)+EV_COUNT32
+	jmp	_C_LABEL(FP_CALL_TOP)+128+0x40
+
+ENTRY_NOPROFILE(sp60_int_unimp)
+	addql	#1,_C_LABEL(sp60_int_unimp_traps)+EV_COUNT32
+	jmp	_C_LABEL(I_CALL_TOP)+128+0x00
+#endif /* M68060 && M060SP */
 
 #if (defined(M68040) && !defined(FPSP)) || \
     (defined(M68060) && !defined(M060SP))
