@@ -1,4 +1,4 @@
-/*	$NetBSD: cgsix.c,v 1.79 2026/11/30 20:39:04 uwe Exp $ */
+/*	$NetBSD: cgsix.c,v 1.80 2026/12/27 12:05:42 macallan Exp $ */
 
 /*-
  * Copyright (c) 1998 The NetBSD Foundation, Inc.
@@ -78,7 +78,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cgsix.c,v 1.79 2026/11/30 20:39:04 uwe Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cgsix.c,v 1.80 2026/12/27 12:05:42 macallan Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -926,16 +926,17 @@ cg6_loadcmap(struct cgsix_softc *sc, u_int start, u_int ncolors)
 	u_int count;
 
 	ip = &sc->sc_cmap.cm_chip[BT_D4M3(start)];	/* start/4 * 3 */
-	count = BT_D4M3(start + ncolors - 1) - BT_D4M3(start) + 3;
+	count = BT_D4M3(start + ncolors) - BT_D4M3(start) + 3;
 	bt = sc->sc_bt;
 	bt->bt_addr = BT_D4M4(start) << 24;
-	while (--count >= 0) {
+	while (count > 0) {
 		i = *ip++;
 		/* hardware that makes one want to pound boards with hammers */
 		bt->bt_cmap = i;
 		bt->bt_cmap = i << 8;
 		bt->bt_cmap = i << 16;
 		bt->bt_cmap = i << 24;
+		count--;
 	}
 }
 
