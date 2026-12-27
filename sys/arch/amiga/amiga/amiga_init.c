@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.166 2026/12/24 22:45:35 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.167 2026/12/27 05:49:13 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -33,13 +33,12 @@
 
 #include "opt_amigaccgrf.h"
 #include "opt_p5ppc68kboard.h"
-#include "opt_devreload.h"
 #include "opt_m68k_arch.h"
 #include "z3rambd.h"
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.166 2026/12/24 22:45:35 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.167 2026/12/27 05:49:13 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
