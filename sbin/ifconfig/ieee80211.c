@@ -1,4 +1,4 @@
-/*	$NetBSD: ieee80211.c,v 1.39 2026/12/27 11:19:20 jmcneill Exp $	*/
+/*	$NetBSD: ieee80211.c,v 1.40 2026/12/27 11:47:20 jmcneill Exp $	*/
 
 /*
  * Copyright (c) 1983, 1993
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: ieee80211.c,v 1.39 2026/12/27 11:19:20 jmcneill Exp $");
+__RCSID("$NetBSD: ieee80211.c,v 1.40 2026/12/27 11:47:20 jmcneill Exp $");
 #endif /* not lint */
 
 #include <sys/param.h>
@@ -938,7 +938,10 @@ update_network_flags(struct network_info *ni, const uint8_t *vp, size_t ielen,
 			ni->flags |= NETWORK_FLAG_HT;
 			break;
 		case IEEE80211_ELEMID_VHTCAP:
-			ni->flags |= NETWORK_FLAG_VHT;
+			/* VHT only applies to 5GHz. */
+			if (freq >= 5000 && freq < 6000) {
+				ni->flags |= NETWORK_FLAG_VHT;
+			}
 			break;
 		}
 		ielen -= 2+vp[1];
