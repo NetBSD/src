@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2307 2026/12/28 17:33:53 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2308 2026/12/28 17:36:36 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -793,10 +793,10 @@ Notes:
 
 Package:	llvm
 Version:	10.0.0git (01f3a59fb3e2542fce74c768718f594d0debd0da)
-Current Vers.:	23.1.2
+Current Vers:	23.1.8
 Maintainer:	llvm-dev@lists.llvm.org
 Home Page:	https://llvm.org
-Date:		2026-09-27
+Date:		2026-12-28
 Responsible:	joerg
 License:	Apache2 with runtime exceptions
 Location:	external/apache2/llvm/dist
