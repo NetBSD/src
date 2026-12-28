@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2309 2026/12/28 17:39:32 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2310 2026/12/28 17:41:09 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -823,11 +823,11 @@ import. Talk to haad before importing new version.
 
 Package:	libpcap
 Version:	1.10.6
-Current Vers:	1.11.0
+Current Vers:	1.11.1
 Maintainer:	tcpdump-workers@tcpdump.org
 Archive Site:	http://www.tcpdump.org/release/
 Home Page:	http://www.tcpdump.org/
-Date:		2026-09-27
+Date:		2026-12-28
 Mailing List:	tcpdump-workers@tcpdump.org
 Responsible:	dyoung
 License:	BSD (3/4-clause)
