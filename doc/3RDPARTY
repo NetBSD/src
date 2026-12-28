@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2300 2026/12/28 17:15:01 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2301 2026/12/28 17:17:19 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -128,11 +128,11 @@ bc includes dc, both of which are in the NetBSD tree.
 
 Package:	bind [named and utils]
 Version:	9.20.29/MPL
-Current Vers:	9.20.29/9.21.26/MPL
+Current Vers:	9.20.32/9.21.29/MPL
 Maintainer:	ISC
 Archive Site:	ftp://ftp.isc.org/isc/bind9/
 Home Page:	https://www.isc.org/software/bind/
-Date:		2026-09-17
+Date:		2026-12-28
 Mailing List:	https://lists.isc.org/mailman/listinfo/bind-announce
 Mailing List:	https://lists.isc.org/mailman/listinfo/bind-users
 Responsible:	christos
