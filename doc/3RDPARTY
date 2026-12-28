@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2315 2026/12/28 17:49:58 wiz Exp $
+#	$NetBSD: 3RDPARTY,v 1.2316 2026/12/28 17:51:49 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1392,10 +1392,10 @@ original.
 
 Package:	sqlite
 Version:	3.53.0
-Current Vers:	3.53.0
+Current Vers:	3.55.0
 Maintainer:	Richard Hipp <drh@sqlite.org>
 Home Page:	http://www.sqlite.org
-Date: 		2026-04-28
+Date: 		2026-12-28
 Responsible:	joerg
 License:	Public domain
 Location:	external/public-domain/sqlite/dist
