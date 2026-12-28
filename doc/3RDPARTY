@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2317 2026/12/28 18:04:51 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2318 2026/12/28 18:16:39 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -2424,7 +2424,7 @@ Notes:
 
 Package:	mozilla-certdata
 Version:	2026-10-20 (26d38a0c3fb81e7fb2acedbaf4c42dd21dce0517)
-Current Vers:	2026-10-20 (26d38a0c3fb81e7fb2acedbaf4c42dd21dce0517)
+Current Vers:	2026-12-16 (019b24a872d10bb0cb7b0a7fd38b1b76b31390fc)
 Maintainer:	Mozilla
 Archive Site:	https://hg.mozilla.org/projects/nss/log/tip/lib/ckfw/builtins/certdata.txt
 Home Page:	https://wiki.mozilla.org/CA
