@@ -1,4 +1,4 @@
-# $NetBSD: shl.mi,v 1.421 2026/12/18 20:02:34 christos Exp $
+# $NetBSD: shl.mi,v 1.422 2026/12/28 17:06:02 christos Exp $
 #
 # Note: Like base/shl.mi, entries here for shared libraries should
 #       generally NOT be marked `obsolete' and instead should be
@@ -327,7 +327,7 @@
 ./usr/libdata/debug/usr/lib/npf/libext_normalise.so.0.0.debug	comp-obsolete	debug,compatfile,npf,obsolete
 ./usr/libdata/debug/usr/lib/npf/libext_rndblock.so.0.0.debug	comp-obsolete	debug,compatfile,npf,obsolete
 ./usr/libdata/debug/usr/lib/npf/libext_route.so.0.0.debug	comp-obsolete	debug,compatfile,npf,obsolete
-./usr/libdata/debug/usr/lib/private/libssh.so.52.0.debug	comp-secsh-debug	ssh,debug,compatfile
+./usr/libdata/debug/usr/lib/private/libssh.so.52.1.debug	comp-secsh-debug	ssh,debug,compatfile
 ./usr/libdata/debug/usr/lib/security/pam_afslog.so.4.debug	base-sys-debug	debug,compatfile,pam
 ./usr/libdata/debug/usr/lib/security/pam_chroot.so.4.debug	base-sys-debug	debug,compatfile,pam
 ./usr/libdata/debug/usr/lib/security/pam_deny.so.4.debug	base-sys-debug	debug,compatfile,pam

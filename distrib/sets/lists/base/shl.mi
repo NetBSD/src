@@ -1,4 +1,4 @@
-# $NetBSD: shl.mi,v 1.1057 2026/12/18 20:02:34 christos Exp $
+# $NetBSD: shl.mi,v 1.1058 2026/12/28 17:06:02 christos Exp $
 #
 # Note:	Don't delete entries from here - mark them as "obsolete" instead,
 #	unless otherwise stated below.
@@ -981,7 +981,7 @@
 ./usr/lib/nss_mdnsd.so.0			base-mdns-shlib		mdns
 ./usr/lib/nss_multicast_dns.so.0		base-mdns-shlib		mdns
 ./usr/lib/private/libssh.so.52			base-secsh-shlib	ssh,compatfile
-./usr/lib/private/libssh.so.52.0		base-secsh-shlib	ssh,compatfile
+./usr/lib/private/libssh.so.52.1		base-secsh-shlib	ssh,compatfile
 ./usr/lib/security/pam_afslog.so.4		base-sys-shlib		compatfile,kerberos,pam
 ./usr/lib/security/pam_chroot.so.4		base-sys-shlib		compatfile,pam
 ./usr/lib/security/pam_deny.so.4		base-sys-shlib		compatfile,pam
