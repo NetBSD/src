@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2312 2026/12/28 17:45:39 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2313 2026/12/28 17:47:36 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1263,10 +1263,10 @@ reachover Makefiles are in src/usr.sbin/pf.
 
 Package:	pkg_install
 Version:	20250417
-Current Vers:	20250417
+Current Vers:	20261226
 Maintainer:	The pkgsrc developers
 Home Page:	http://www.pkgsrc.org/
-Date:		2025-05-09
+Date:		2026-12-28
 Mailing List:	tech-pkg@NetBSD.org
 Responsible:	joerg
 License:	BSD
