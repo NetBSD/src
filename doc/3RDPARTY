@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2320 2026/12/28 18:20:34 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2321 2026/12/28 19:17:45 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1476,7 +1476,8 @@ Version:	1.4a12
 Current Vers:	1.4a12
 Maintainer:	traceroute@ee.lbl.gov
 Archive Site:	ftp://ftp.ee.lbl.gov/
-Home Page:	http://ftp.ee.lbl.gov/
+Home Page:	https://ee.lbl.gov/
+Date:		2026-12-28
 Mailing List:
 Responsible:
 License:	BSD (4-clause)
