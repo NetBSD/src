@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2308 2026/12/28 17:36:36 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2309 2026/12/28 17:39:32 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -752,11 +752,11 @@ Talk to mrg before importing any new version.
 
 Package:	libarchive
 Version:	3.8.7
-Current Vers:	3.8.9
+Current Vers:	3.8.12
 Maintainer:	kientzle@freebsd.org, joerg@NetBSD.org
 Archive Site:	https://github.com/libarchive/libarchive/releases
 Home Page: 	http://www.libarchive.org
-Date:		2026-09-27
+Date:		2026-12-28
 Responsible:	joerg
 License:	BSD (2-clause)
 Location:	external/bsd/libarchive/dist
