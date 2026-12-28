@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2318 2026/12/28 18:16:39 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2319 2026/12/28 18:18:41 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -2428,7 +2428,7 @@ Current Vers:	2026-12-16 (019b24a872d10bb0cb7b0a7fd38b1b76b31390fc)
 Maintainer:	Mozilla
 Archive Site:	https://hg.mozilla.org/projects/nss/log/tip/lib/ckfw/builtins/certdata.txt
 Home Page:	https://wiki.mozilla.org/CA
-Date:		2026-10-20
+Date:		2026-12-28
 Mailing List:
 License:	MPL
 Responsible:	riastradh, security-team
@@ -2441,11 +2441,11 @@ instructions.
 
 Package:	userspace-rcu
 Version:	0.15.0
-Current Vers:	0.15.0
+Current Vers:	0.15.7
 Maintainer:	lttng
 Archive Site:	git://git.liburcu.org/userspace-rcu.git
 Home Page:	https://liburcu.org/
-Date:		2025-01-15
+Date:		2026-12-28
 Mailing List:	lttng-dev@lists.lttng.org.
 License:	LGPL2
 Responsible:	christos
