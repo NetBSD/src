@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2299 2026/12/28 17:13:18 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2300 2026/12/28 17:15:01 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -114,11 +114,11 @@ Notes:
 
 Package:	bc
 Version:	1.06
-Current Vers:	1.08.1
+Current Vers:	1.08.2
 Maintainer:	Phil Nelson <phil@cs.wwu.edu>
 Archive Site:	ftp://ftp.gnu.org/gnu/bc/
 Home Page:	http://www.gnu.org/software/bc/
-Date:		2020-06-13
+Date:		2026-12-28
 Mailing List:	bug-bc@gnu.org
 Responsible:	phil, simonb
 License:	GPLv2, LGPGv2.1
