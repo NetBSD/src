@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2314 2026/12/28 17:49:34 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2315 2026/12/28 17:49:58 wiz Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1262,7 +1262,7 @@ definition (files.pf).  userland code is imported into src/dist/pf, and
 reachover Makefiles are in src/usr.sbin/pf.
 
 Package:	pkg_install
-Version:	20250417
+Version:	20261226
 Current Vers:	20261226
 Maintainer:	The pkgsrc developers
 Home Page:	http://www.pkgsrc.org/
