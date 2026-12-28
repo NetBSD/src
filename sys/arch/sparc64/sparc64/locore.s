@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.440 2026/10/18 20:27:05 palle Exp $	*/
+/*	$NetBSD: locore.s,v 1.441 2026/12/28 21:05:33 palle Exp $	*/
 
 /*
  * Copyright (c) 2006-2010 Matthew R. Green
@@ -211,6 +211,11 @@
 
 #ifdef SUN4V
 	/* Misc. sun4v macros */
+	
+	.macro	GET_CPUINFO_PA reg
+	sethi	%hi(CPUINFO_VA + CI_PADDR), \reg
+	LDPTR	[\reg + %lo(CPUINFO_VA + CI_PADDR)], \reg
+	.endm
 	
 	.macro	GET_MMFSA reg
 	sethi	%hi(CPUINFO_VA + CI_MMUFSA), \reg
