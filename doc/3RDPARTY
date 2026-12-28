@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2319 2026/12/28 18:18:41 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2320 2026/12/28 18:20:34 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -2456,11 +2456,11 @@ Notes:
 
 Package:	isl
 Version:	0.26
-Current Vers:	0.26
+Current Vers:	0.28.1
 Maintainer:	INRIA
 Archive Site:	https://libisl.sourceforge.io/
 Home Page:	https://libisl.sourceforge.io/
-Date:		2025-04-07
+Date:		2026-12-28
 Mailing List:	https://groups.google.com/g/isl-announce?pli=1
 License:	MIT
 Responsible:	mrg
