@@ -1,4 +1,4 @@
-/* $OpenBSD: sshd-session.c,v 1.26 2026/09/16 00:13:58 djm Exp $ */
+/* $OpenBSD: sshd-session.c,v 1.38 2026/12/20 00:51:50 djm Exp $ */
 /*
  * SSH2 implementation:
  * Privilege Separation:
@@ -123,8 +123,7 @@ static int log_stderr = 0;
 /* Saved arguments to main(). */
 static char **saved_argv;
 
-/* Daemon's agent connection */
-int auth_sock = -1;
+/* Host key agent is usable */
 static int have_agent = 0;
 
 /*
@@ -187,6 +186,11 @@ mm_is_monitor(void)
  * As usual, this may only take signal-safe actions, even though it is
  * terminal.
  */
+/* Pre-calculated exit status on LoginGraceTime expiry */
+static int grace_exit_noauth = EXIT_LOGIN_GRACE;
+static int grace_exit_authfail = EXIT_LOGIN_GRACE;
+static int grace_exit_invaliduser = EXIT_LOGIN_GRACE;
+
 static void
 grace_alarm_handler(int sig)
 {
@@ -204,8 +208,21 @@ grace_alarm_handler(int sig)
 		sa.sa_flags = SA_RESTART;
 		(void)sigaction(SIGTERM, &sa, NULL);
 		kill(0, SIGTERM);
+	} else if (privsep_is_preauth && pmonitor != NULL &&
+	    !pmonitor->m_child_reaped && pmonitor->m_pid > 1) {
+		/*
+		 * The process group signal above does not reach the privsep
+		 * child if we are not the group leader (e.g. started via
+		 * sshd -i by something that didn't setsid()), so kill it
+		 * explicitly by pid.
+		 */
+		kill(pmonitor->m_pid, SIGKILL);
 	}
-	_exit(EXIT_LOGIN_GRACE);
+	if (monitor_invalid_user())
+		_exit(grace_exit_invaliduser);
+	if (monitor_auth_attempted())
+		_exit(grace_exit_authfail);
+	_exit(grace_exit_noauth);
 }
 
 /* Destroy the host and server keys.  They will no longer be needed. */
@@ -287,7 +304,6 @@ pack_hostkeys(void)
 static int
 privsep_preauth(struct ssh *ssh)
 {
-	int r;
 	pid_t pid;
 
 	/* Set up unprivileged child process to deal with network data */
@@ -300,13 +316,6 @@ privsep_preauth(struct ssh *ssh)
 	else if (pid != 0) {
 		debug2("Network child is on pid %ld", (long)pid);
 		pmonitor->m_pid = pid;
-		if (have_agent) {
-			r = ssh_get_authentication_socket(&auth_sock);
-			if (r != 0) {
-				error_r(r, "Could not get agent socket");
-				have_agent = 0;
-			}
-		}
 		monitor_child_preauth(ssh, pmonitor);
 		privsep_is_preauth = 0;
 		return 1;
@@ -358,6 +367,7 @@ privsep_postauth(struct ssh *ssh, Authctxt *authctxt)
 	/* New socket pair */
 	monitor_reinit(pmonitor);
 
+	pmonitor->m_child_reaped = 0;
 	pmonitor->m_pid = fork();
 	if (pmonitor->m_pid == -1)
 		fatal("fork of unprivileged child failed");
@@ -403,9 +413,11 @@ get_hostkey_by_type(int type, int nid, int need_private, struct ssh *ssh)
 		case KEY_RSA_CERT:
 		case KEY_ECDSA_CERT:
 		case KEY_ED25519_CERT:
-		case KEY_ECDSA_SK_CERT:
+		case KEY_ECDSA_P256_SK_CERT:
+		case KEY_ECDSA_P384_SK_CERT:
 		case KEY_ED25519_SK_CERT:
 		case KEY_MLDSA44_ED25519_CERT:
+		case KEY_MLDSA87_P384_CERT:
 			key = sensitive_data.host_certificates[i];
 			break;
 		default:
@@ -418,9 +430,11 @@ get_hostkey_by_type(int type, int nid, int need_private, struct ssh *ssh)
 			continue;
 		switch (type) {
 		case KEY_ECDSA:
-		case KEY_ECDSA_SK:
+		case KEY_ECDSA_P256_SK:
+		case KEY_ECDSA_P384_SK:
 		case KEY_ECDSA_CERT:
-		case KEY_ECDSA_SK_CERT:
+		case KEY_ECDSA_P256_SK_CERT:
+		case KEY_ECDSA_P384_SK_CERT:
 			if (key->ecdsa_nid != nid)
 				continue;
 			/* FALLTHROUGH */
@@ -507,6 +521,13 @@ notify_hostkeys(struct ssh *ssh)
 		if (key == NULL || key->type == KEY_UNSPEC ||
 		    sshkey_is_cert(key))
 			continue;
+		/* Skip keys that HostKeyAlgorithms doesn't allow us to use */
+		if (!sshkey_match_keyname_to_sigalgs(sshkey_ssh_name(key),
+		    options.hostkeyalgorithms)) {
+			debug3_f("key %d: %s not permitted by "
+			    "HostKeyAlgorithms", i, sshkey_ssh_name(key));
+			continue;
+		}
 		fp = sshkey_fingerprint(key, options.fingerprint_hash,
 		    SSH_FP_DEFAULT);
 		debug3_f("key %d: %s %s", i, sshkey_ssh_name(key), fp);
@@ -530,9 +551,8 @@ notify_hostkeys(struct ssh *ssh)
 		nkeys++;
 	}
 	debug3_f("sent %u hostkeys", nkeys);
-	if (nkeys == 0)
-		fatal_f("no hostkeys");
-	if ((r = sshpkt_send(ssh)) != 0)
+	/* There may be none, e.g. if HostKeyAlgorithms lists only cert types */
+	if (nkeys != 0 && (r = sshpkt_send(ssh)) != 0)
 		sshpkt_fatal(ssh, r, "%s: send", __func__);
 	sshbuf_free(buf);
 }
@@ -1121,6 +1141,23 @@ main(int ac, char **av)
 	 * mode; it is just annoying to have the server exit just when you
 	 * are about to discover the bug.
 	 */
+	/*
+	 * Pre-calculate exit statuses for LoginGraceTime expiry so a client
+	 * cannot evade larger authfail/invaliduser/noauth penalties by letting
+	 * the grace timer expire.
+	 */
+	if (options.per_source_penalty.enabled) {
+		if (options.per_source_penalty.penalty_noauth >
+		    options.per_source_penalty.penalty_grace)
+			grace_exit_noauth = 255;
+		if (options.per_source_penalty.penalty_authfail >
+		    options.per_source_penalty.penalty_grace)
+			grace_exit_authfail = EXIT_AUTH_ATTEMPTED;
+		if (options.per_source_penalty.penalty_invaliduser >
+		    options.per_source_penalty.penalty_grace)
+			grace_exit_invaliduser = EXIT_INVALID_USER;
+	}
+
 	ssh_signal(SIGALRM, grace_alarm_handler);
 	if (!debug_flag && options.login_grace_time > 0) {
 		int ujitter = arc4random_uniform(4 * 1000000);
@@ -1188,6 +1225,9 @@ main(int ac, char **av)
 
 	ssh_packet_set_timeout(ssh, options.client_alive_interval,
 	    options.client_alive_count_max);
+	/* The key state has preauth QoS; a Match block may have changed it */
+	ssh_packet_set_qos(ssh, options.ip_qos_interactive,
+	    options.ip_qos_bulk);
 
 	/* Try to send all our hostkeys to the client */
 	notify_hostkeys(ssh);
@@ -1211,17 +1251,18 @@ main(int ac, char **av)
 int
 sshd_hostkey_sign(struct ssh *ssh, struct sshkey *privkey,
     struct sshkey *pubkey, u_char **signature, size_t *slenp,
-    const u_char *data, size_t dlen, const char *alg)
+    const u_char *data, size_t dlen, const char *alg,
+    const struct sshbuf *hash_input)
 {
 	if (privkey) {
 		if (mm_sshkey_sign(ssh, privkey, signature, slenp,
 		    data, dlen, alg, options.sk_provider, NULL,
-		    ssh->compat) < 0)
+		    ssh->compat, hash_input) < 0)
 			fatal_f("privkey sign failed");
 	} else {
 		if (mm_sshkey_sign(ssh, pubkey, signature, slenp,
 		    data, dlen, alg, options.sk_provider, NULL,
-		    ssh->compat) < 0)
+		    ssh->compat, hash_input) < 0)
 			fatal_f("pubkey sign failed");
 	}
 	return 0;
@@ -1233,8 +1274,8 @@ cleanup_exit(int i)
 {
 	if (the_active_state != NULL && the_authctxt != NULL) {
 		do_cleanup(the_active_state, the_authctxt);
-		if (privsep_is_preauth &&
-		    pmonitor != NULL && pmonitor->m_pid > 1) {
+		if (privsep_is_preauth && pmonitor != NULL &&
+		    pmonitor->m_pid > 1 && !pmonitor->m_child_reaped) {
 			debug("Killing privsep child %d", pmonitor->m_pid);
 			if (kill(pmonitor->m_pid, SIGKILL) != 0 &&
 			    errno != ESRCH) {
@@ -1243,10 +1284,13 @@ cleanup_exit(int i)
 			}
 		}
 	}
-	/* Override default fatal exit value when auth was attempted */
-	if (i == 255 && monitor_auth_attempted())
-		_exit(EXIT_AUTH_ATTEMPTED);
+	/*
+	 * Override default fatal exit value when auth was attempted.
+	 * An invalid user takes precedence over a plain auth failure.
+	 */
 	if (i == 255 && monitor_invalid_user())
 		_exit(EXIT_INVALID_USER);
+	if (i == 255 && monitor_auth_attempted())
+		_exit(EXIT_AUTH_ATTEMPTED);
 	_exit(i);
 }

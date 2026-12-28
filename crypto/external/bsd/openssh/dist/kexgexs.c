@@ -1,4 +1,4 @@
-/* $OpenBSD: kexgexs.c,v 1.51 2026/03/03 09:57:25 dtucker Exp $ */
+/* $OpenBSD: kexgexs.c,v 1.53 2026/12/14 22:00:38 markus Exp $ */
 /*
  * Copyright (c) 2000 Niels Provos.  All rights reserved.
  * Copyright (c) 2001 Markus Friedl.  All rights reserved.
@@ -86,7 +86,8 @@ input_kex_dh_gex_request(int type, uint32_t seq, struct ssh *ssh)
 	nbits = MINIMUM(DH_GRP_MAX, nbits);
 
 	if (kex->max < kex->min || kex->nbits < kex->min ||
-	    kex->max < kex->nbits || kex->max < DH_GRP_MIN) {
+	    kex->max < kex->nbits || kex->max < DH_GRP_MIN ||
+	    kex->min > DH_GRP_MAX) {
 		r = SSH_ERR_DH_GEX_OUT_OF_RANGE;
 		goto out;
 	}
@@ -125,6 +126,7 @@ input_kex_dh_gex_init(int type, uint32_t seq, struct ssh *ssh)
 	const BIGNUM *pub_key, *dh_p, *dh_g;
 	struct sshbuf *shared_secret = NULL;
 	struct sshbuf *server_host_key_blob = NULL;
+	struct sshbuf *hash_input = NULL;
 	struct sshkey *server_host_public, *server_host_private;
 	u_char *signature = NULL;
 	u_char hash[SSH_DIGEST_MAX_LENGTH];
@@ -171,12 +173,13 @@ input_kex_dh_gex_init(int type, uint32_t seq, struct ssh *ssh)
 	    dh_client_pub,
 	    pub_key,
 	    sshbuf_ptr(shared_secret), sshbuf_len(shared_secret),
-	    hash, &hashlen)) != 0)
+	    hash, &hashlen, &hash_input)) != 0)
 		goto out;
 
 	/* sign H */
 	if ((r = kex->sign(ssh, server_host_private, server_host_public,
-	    &signature, &slen, hash, hashlen, kex->hostkey_alg)) < 0)
+	    &signature, &slen, hash, hashlen, kex->hostkey_alg,
+	    hash_input)) < 0)
 		goto out;
 
 	/* send server hostkey, DH pubkey 'f' and signed H */
@@ -204,6 +207,7 @@ input_kex_dh_gex_init(int type, uint32_t seq, struct ssh *ssh)
 	BN_clear_free(dh_client_pub);
 	sshbuf_free(shared_secret);
 	sshbuf_free(server_host_key_blob);
+	sshbuf_free(hash_input);
 	free(signature);
 	return r;
 }

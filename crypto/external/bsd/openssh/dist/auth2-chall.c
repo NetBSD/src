@@ -1,4 +1,4 @@
-/* $OpenBSD: auth2-chall.c,v 1.61 2026/07/06 07:44:48 djm Exp $ */
+/* $OpenBSD: auth2-chall.c,v 1.64 2026/12/12 10:14:48 djm Exp $ */
 /*
  * Copyright (c) 2001 Markus Friedl.  All rights reserved.
  * Copyright (c) 2001 Per Allansson.  All rights reserved.
@@ -43,6 +43,9 @@
 #include "log.h"
 #include "misc.h"
 
+#define SSH_CHALLENGE_MAX_RESPONSES	100
+#define SSH_CHALLENGE_MAX_DEVICES	100
+
 static int auth2_challenge_start(struct ssh *);
 static int send_userauth_info_request(struct ssh *);
 static int input_userauth_info_response(int, uint32_t, struct ssh *);
@@ -62,6 +65,7 @@ struct KbdintAuthctxt
 	KbdintDevice *device;
 	u_int nreq;
 	u_int devices_done;
+	u_int devices_tried;
 };
 
 static KbdintAuthctxt *
@@ -86,7 +90,7 @@ kbdint_alloc(const char *devs)
 	} else {
 		kbdintctxt->devices = xstrdup(devs);
 	}
-	debug("kbdint_alloc: devices '%s'", kbdintctxt->devices);
+	debug_f("devices '%s'", kbdintctxt->devices);
 	kbdintctxt->ctxt = NULL;
 	kbdintctxt->device = NULL;
 	kbdintctxt->nreq = 0;
@@ -121,6 +125,11 @@ kbdint_next_device(Authctxt *authctxt, KbdintAuthctxt *kbdintctxt)
 	if (kbdintctxt->device)
 		kbdint_reset_device(kbdintctxt);
 	do {
+		if (++kbdintctxt->devices_tried > SSH_CHALLENGE_MAX_DEVICES) {
+			error_f("too many devices attempted");
+			return 0;
+		}
+
 		len = kbdintctxt->devices ?
 		    strcspn(kbdintctxt->devices, ",") : 0;
 
@@ -144,7 +153,7 @@ kbdint_next_device(Authctxt *authctxt, KbdintAuthctxt *kbdintctxt)
 		t = kbdintctxt->devices;
 		kbdintctxt->devices = t[len] ? xstrdup(t+len+1) : NULL;
 		free(t);
-		debug2("kbdint_next_device: devices %s", kbdintctxt->devices ?
+		debug2_f("devices %s", kbdintctxt->devices ?
 		    kbdintctxt->devices : "<empty>");
 	} while (kbdintctxt->devices && !kbdintctxt->device);
 
@@ -190,17 +199,17 @@ auth2_challenge_start(struct ssh *ssh)
 	Authctxt *authctxt = ssh->authctxt;
 	KbdintAuthctxt *kbdintctxt = authctxt->kbdintctxt;
 
-	debug2("auth2_challenge_start: devices %s",
-	    kbdintctxt->devices ?  kbdintctxt->devices : "<empty>");
+	debug2_f("devices %s", kbdintctxt->devices ?
+	    kbdintctxt->devices : "<empty>");
 
 	if (kbdint_next_device(authctxt, kbdintctxt) == 0) {
 		auth2_challenge_stop(ssh);
 		return 0;
 	}
-	debug("auth2_challenge_start: trying authentication method '%s'",
-	    kbdintctxt->device->name);
+	debug_f("trying authentication method '%s'", kbdintctxt->device->name);
 
-	if ((kbdintctxt->ctxt = kbdintctxt->device->init_ctx(authctxt)) == NULL) {
+	kbdintctxt->ctxt = kbdintctxt->device->init_ctx(authctxt);
+	if (kbdintctxt->ctxt == NULL) {
 		auth2_challenge_stop(ssh);
 		return 0;
 	}
@@ -239,8 +248,7 @@ send_userauth_info_request(struct ssh *ssh)
 		    (r = sshpkt_put_u8(ssh, echo_on[i])) != 0)
 			fatal_fr(r, "assemble packet");
 	}
-	if ((r = sshpkt_send(ssh)) != 0 ||
-	    (r = ssh_packet_write_wait(ssh)) != 0)
+	if ((r = sshpkt_send(ssh)) != 0)
 		fatal_fr(r, "send packet");
 
 	for (i = 0; i < kbdintctxt->nreq; i++)
@@ -277,12 +285,13 @@ input_userauth_info_response(int type, uint32_t seq, struct ssh *ssh)
 		fatal_fr(r, "parse packet");
 	if (nresp != kbdintctxt->nreq)
 		fatal_f("wrong number of replies");
-	if (nresp > 100)
+	if (nresp > SSH_CHALLENGE_MAX_RESPONSES)
 		fatal_f("too many replies");
 	if (nresp > 0) {
 		response = xcalloc(nresp, sizeof(char *));
 		for (i = 0; i < nresp; i++) {
-			if ((r = sshpkt_get_cstring(ssh, &response[i], NULL)) != 0)
+			if ((r = sshpkt_get_cstring(ssh,
+			    &response[i], NULL)) != 0)
 				fatal_fr(r, "parse response");
 		}
 	}
@@ -324,7 +333,6 @@ input_userauth_info_response(int type, uint32_t seq, struct ssh *ssh)
 
 	if (!authenticated)
 		auth_failure_delay(authctxt, tstart);
-	userauth_finish(ssh, authenticated, "keyboard-interactive",
-	    devicename);
+	userauth_finish(ssh, authenticated, "keyboard-interactive", devicename);
 	return 0;
 }
