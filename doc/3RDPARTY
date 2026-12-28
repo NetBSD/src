@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2296 2026/12/28 16:40:58 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2297 2026/12/28 16:42:56 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -193,11 +193,11 @@ diff the new and previous config file and manually adjust
 
 Package:	nsd
 Version:	4.14.0
-Current Vers:	4.14.0
+Current Vers:	4.15.4
 Maintainer:	Nlnetlabs
 Archive Site:	https://www.nlnetlabs.nl/svn/nsd/
 Home Page:	https://www.nlnetlabs.nl/projects/nsd/
-Date:		2026-01-15
+Date:		2026-12-28
 Mailing List:	https://open.nlnetlabs.nl/mailman/listinfo/nsd-users/
 Responsible:	christos
 License:	BSD-like
