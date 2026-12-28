@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2310 2026/12/28 17:41:09 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2311 2026/12/28 17:42:34 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -886,11 +886,11 @@ have been applied.
 
 Package:	Lutok
 Version:	0.3
-Current Vers:	0.7.1
+Current Vers:	0.7.2
 Maintainer:	The FreeBSD Foundation
 Archive site:	https://github.com/freebsd/lutok/releases
 Home page:	https://github.com/freebsd/lutok
-Date:		2026-12-13
+Date:		2026-12-28
 Responsible:	-
 License:	BSD 3-clause
 Location:	external/bsd/lutok/dist
