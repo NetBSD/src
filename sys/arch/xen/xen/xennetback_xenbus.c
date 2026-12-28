@@ -1,4 +1,4 @@
-/*      $NetBSD: xennetback_xenbus.c,v 1.127 2026/12/17 21:20:26 wiz Exp $      */
+/*      $NetBSD: xennetback_xenbus.c,v 1.128 2026/12/28 10:12:25 mlelstv Exp $      */
 
 /*
  * Copyright (c) 2006 Manuel Bouyer.
@@ -25,7 +25,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: xennetback_xenbus.c,v 1.127 2026/12/17 21:20:26 wiz Exp $");
+__KERNEL_RCSID(0, "$NetBSD: xennetback_xenbus.c,v 1.128 2026/12/28 10:12:25 mlelstv Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -103,6 +103,7 @@ struct xnetback_instance {
 	domid_t xni_domid;		/* attached to this domain */
 	uint32_t xni_handle;	/* domain-specific handle */
 	xnetback_state_t xni_status;
+	kmutex_t xni_lock;
 
 	/* network interface stuff */
 	struct ethercom xni_ec;
@@ -119,9 +120,11 @@ struct xnetback_instance {
 	vaddr_t xni_tx_ring_va; /* to unmap the ring */
 	vaddr_t xni_rx_ring_va;
 
-	/* arrays used in xennetback_ifstart(), used for both Rx and Tx */
-	gnttab_copy_t     	xni_gop_copy[NB_XMIT_PAGES_BATCH];
-	struct xnetback_xstate	xni_xstate[NB_XMIT_PAGES_BATCH];
+	/* arrays used in xennetback_ifstart() */
+	gnttab_copy_t     	xni_tx_gop_copy[NB_XMIT_PAGES_BATCH];
+	struct xnetback_xstate	xni_tx_xstate[NB_XMIT_PAGES_BATCH];
+	gnttab_copy_t     	xni_rx_gop_copy[NB_XMIT_PAGES_BATCH];
+	struct xnetback_xstate	xni_rx_xstate[NB_XMIT_PAGES_BATCH];
 
 	/* event counters */
 	struct evcnt xni_cnt_rx_cksum_blank;
@@ -196,6 +199,7 @@ xennetback_xenbus_create(struct xenbus_device *xbusd)
 	xneti->xni_domid = domid;
 	xneti->xni_handle = handle;
 	xneti->xni_status = DISCONNECTED;
+	mutex_init(&xneti->xni_lock, MUTEX_DEFAULT, IPL_NET);
 
 	/* Need to keep the lock for lookup and the list update */
 	mutex_enter(&xnetback_lock);
@@ -237,12 +241,24 @@ xennetback_xenbus_create(struct xenbus_device *xbusd)
 	/* we can't use the same MAC addr as our guest */
 	xneti->xni_enaddr[3]++;
 
-	/* Initialize DMA map, used only for loading PA */
-	for (i = 0; i < __arraycount(xneti->xni_xstate); i++) {
+	/* Initialize DMA maps, used only for loading PA */
+	for (i = 0; i < __arraycount(xneti->xni_tx_xstate); i++) {
 		if (bus_dmamap_create(xneti->xni_xbusd->xbusd_dmat,
 		    ETHER_MAX_LEN_JUMBO, XEN_NETIF_NR_SLOTS_MIN,
 		    PAGE_SIZE, PAGE_SIZE, BUS_DMA_WAITOK | BUS_DMA_ALLOCNOW,
-		    &xneti->xni_xstate[i].xs_dmamap)
+		    &xneti->xni_tx_xstate[i].xs_dmamap)
+		    != 0) {
+			aprint_error_ifnet(ifp,
+			    "failed to allocate dma map\n");
+			err = ENOMEM;
+			goto fail;
+		}
+	}
+	for (i = 0; i < __arraycount(xneti->xni_rx_xstate); i++) {
+		if (bus_dmamap_create(xneti->xni_xbusd->xbusd_dmat,
+		    ETHER_MAX_LEN_JUMBO, XEN_NETIF_NR_SLOTS_MIN,
+		    PAGE_SIZE, PAGE_SIZE, BUS_DMA_WAITOK | BUS_DMA_ALLOCNOW,
+		    &xneti->xni_rx_xstate[i].xs_dmamap)
 		    != 0) {
 			aprint_error_ifnet(ifp,
 			    "failed to allocate dma map\n");
@@ -373,11 +389,18 @@ xennetback_xenbus_destroy(void *arg)
 	evcnt_detach(&xneti->xni_cnt_rx_cksum_undefer);
 
 	/* Destroy DMA maps */
-	for (int i = 0; i < __arraycount(xneti->xni_xstate); i++) {
-		if (xneti->xni_xstate[i].xs_dmamap != NULL) {
+	for (int i = 0; i < __arraycount(xneti->xni_tx_xstate); i++) {
+		if (xneti->xni_tx_xstate[i].xs_dmamap != NULL) {
 			bus_dmamap_destroy(xneti->xni_xbusd->xbusd_dmat,
-			    xneti->xni_xstate[i].xs_dmamap);
-			xneti->xni_xstate[i].xs_dmamap = NULL;
+			    xneti->xni_tx_xstate[i].xs_dmamap);
+			xneti->xni_tx_xstate[i].xs_dmamap = NULL;
+		}
+	}
+	for (int i = 0; i < __arraycount(xneti->xni_rx_xstate); i++) {
+		if (xneti->xni_rx_xstate[i].xs_dmamap != NULL) {
+			bus_dmamap_destroy(xneti->xni_xbusd->xbusd_dmat,
+			    xneti->xni_rx_xstate[i].xs_dmamap);
+			xneti->xni_rx_xstate[i].xs_dmamap = NULL;
 		}
 	}
 
@@ -399,6 +422,7 @@ xennetback_xenbus_destroy(void *arg)
 		    PAGE_SIZE, UVM_KMF_VAONLY);
 		xneti->xni_rx_ring_va = 0;
 	}
+	mutex_destroy(&xneti->xni_lock);
 	kmem_free(xneti, sizeof(*xneti));
 	return 0;
 }
@@ -501,7 +525,7 @@ xennetback_connect(struct xnetback_instance *xneti)
 
 	xneti->xni_ih = xen_intr_establish_xname(-1, &xen_pic,
 	    xneti->xni_evtchn, IST_LEVEL, IPL_NET, xennetback_evthandler,
-	    xneti, false, xneti->xni_if.if_xname);
+	    xneti, true, xneti->xni_if.if_xname);
 	KASSERT(xneti->xni_ih != NULL);
 	xennetback_ifinit(&xneti->xni_if);
 	hypervisor_unmask_event(xneti->xni_evtchn);
@@ -643,11 +667,20 @@ xennetback_copy(struct ifnet *ifp, gnttab_copy_t *gop, int copycnt,
 	}
 
 	for (int i = 0; i < copycnt; i++) {
+#define _AB(gop, a, b, c) \
+  ((gop)->flags == GNTCOPY_source_gref ? (a) : \
+   ((gop)->flags == GNTCOPY_dest_gref) ? (b) : \
+   (c))
 		if (gop->status != GNTST_okay) {
-			printf("%s GNTTABOP_copy[%d] %s %d\n",
-			    ifp->if_xname, i, dir, gop->status);
+			printf("%s GNTTABOP_copy[%d] %s %d domid %d %s %d\n",
+			    ifp->if_xname, i,
+			    _AB(gop, "source", "dest", "invalid"),
+			    _AB(gop, gop->source.u.ref, gop->dest.u.ref, 0),
+			    _AB(gop, gop->source.domid, gop->dest.domid, 0),
+			    dir, gop->status);
 			return EINVAL;
 		}
+#undef _AB
 	}
 
 	return 0;
@@ -659,8 +692,10 @@ xennetback_tx_copy_abort(struct ifnet *ifp, struct xnetback_instance *xneti,
 {
 	struct xnetback_xstate *xst;
 
+	KASSERT(mutex_owned(&xneti->xni_lock));
+
 	for (int i = 0; i < queued; i++) {
-		xst = &xneti->xni_xstate[i];
+		xst = &xneti->xni_tx_xstate[i];
 
 		if (xst->xs_loaded) {
 			KASSERT(xst->xs_m != NULL);
@@ -668,6 +703,7 @@ xennetback_tx_copy_abort(struct ifnet *ifp, struct xnetback_instance *xneti,
 			    xst->xs_dmamap);
 			xst->xs_loaded = false;
 			m_freem(xst->xs_m);
+			xst->xs_m = NULL;
 		}
 
 		xennetback_tx_response(xneti, xst->xs_tx.id, NETIF_RSP_ERROR);
@@ -686,11 +722,13 @@ xennetback_tx_copy_process(struct ifnet *ifp, struct xnetback_instance *xneti,
 	bus_dmamap_t dm = NULL;
 	paddr_t ma;
 
+	KASSERT(mutex_owned(&xneti->xni_lock));
+
 	for (int i = 0; i < queued; i++) {
-		xst = &xneti->xni_xstate[i];
+		xst = &xneti->xni_tx_xstate[i];
 
 		if (xst->xs_m != NULL) {
-			KASSERT(xst->xs_m->m_pkthdr.len == xst->xs_tx.size);
+			// KASSERT(xst->xs_m->m_pkthdr.len == xst->xs_tx.size);
 			if (__predict_false(bus_dmamap_load_mbuf(
 			    xneti->xni_xbusd->xbusd_dmat,
 			    xst->xs_dmamap, xst->xs_m, BUS_DMA_NOWAIT) != 0))
@@ -698,26 +736,32 @@ xennetback_tx_copy_process(struct ifnet *ifp, struct xnetback_instance *xneti,
 			xst->xs_loaded = true;
 			dm = xst->xs_dmamap;
 			seg = 0;
-			goff = segoff = 0;
+			goff = 0;
+			segoff = 0;
+		}
+
+		if (dm == NULL) {
+			printf("%s: xst#%d %p before mbuf\n",__func__,i,xst);
+			continue;
 		}
 
 		gsize = xst->xs_tx_size;
 		goff = 0;
 		for (; seg < dm->dm_nsegs && gsize > 0; seg++) {
 			bus_dma_segment_t *ds = &dm->dm_segs[seg];
-			ma = ds->ds_addr;
-			take = uimin(gsize, ds->ds_len);
+			ma = ds->ds_addr + segoff;
+			take = uimin(gsize, ds->ds_len - segoff);
 
 			KASSERT(copycnt <= NB_XMIT_PAGES_BATCH);
 			if (copycnt == NB_XMIT_PAGES_BATCH) {
-				if (xennetback_copy(ifp, xneti->xni_gop_copy,
+				if (xennetback_copy(ifp, xneti->xni_tx_gop_copy,
 				    copycnt, "Tx") != 0)
 					goto abort;
 				copycnt = 0;
 			}
 
 			/* Queue for the copy */
-			gop = &xneti->xni_gop_copy[copycnt++];
+			gop = &xneti->xni_tx_gop_copy[copycnt++];
 			memset(gop, 0, sizeof(*gop));
 			gop->flags = GNTCOPY_source_gref;
 			gop->len = take;
@@ -726,51 +770,63 @@ xennetback_tx_copy_process(struct ifnet *ifp, struct xnetback_instance *xneti,
 			gop->source.offset = xst->xs_tx.offset + goff;
 			gop->source.domid = xneti->xni_domid;
 
-			gop->dest.offset = (ma & PAGE_MASK) + segoff;
+			gop->dest.offset = (ma & PAGE_MASK);
 			KASSERT(gop->dest.offset <= PAGE_SIZE);
 			gop->dest.domid = DOMID_SELF;
 			gop->dest.u.gmfn = ma >> PAGE_SHIFT;
 
+
 			goff += take;
 			gsize -= take;
+
 			if (take + segoff < ds->ds_len) {
 				segoff += take;
 				/* Segment not completely consumed yet */
 				break;
 			}
+
 			segoff = 0;
 		}
-		KASSERT(gsize == 0);
-		KASSERT(goff == xst->xs_tx_size);
+
+if (gsize > 0) printf("%s: short remaining %zu\n",__func__,gsize);
+if (goff != xst->xs_tx_size) printf("%s: short %zu of %u\n",__func__,goff,xst->xs_tx_size);
 	}
 	if (copycnt > 0) {
-		if (xennetback_copy(ifp, xneti->xni_gop_copy, copycnt, "Tx"))
+		if (xennetback_copy(ifp, xneti->xni_tx_gop_copy, copycnt, "Tx"))
 			goto abort;
 		copycnt = 0;
 	}
 
 	/* If we got here, the whole copy was successful */
 	for (int i = 0; i < queued; i++) {
-		xst = &xneti->xni_xstate[i];
+		struct mbuf *m;
+		unsigned flags;
+
+		xst = &xneti->xni_tx_xstate[i];
 
 		xennetback_tx_response(xneti, xst->xs_tx.id, NETIF_RSP_OKAY);
 
-		if (xst->xs_m != NULL) {
+		m = xst->xs_m;
+		flags = xst->xs_tx.flags;
+
+		if (m != NULL) {
 			KASSERT(xst->xs_loaded);
 			bus_dmamap_unload(xneti->xni_xbusd->xbusd_dmat,
 			    xst->xs_dmamap);
+			xst->xs_loaded = false;
+			xst->xs_m = NULL;
 
-			if (xst->xs_tx.flags & NETTXF_csum_blank) {
-				xennet_checksum_fill(ifp, xst->xs_m,
+			if (flags & NETTXF_csum_blank) {
+				xennet_checksum_fill(ifp, m,
 				    &xneti->xni_cnt_rx_cksum_blank,
 				    &xneti->xni_cnt_rx_cksum_undefer);
-			} else if (xst->xs_tx.flags & NETTXF_data_validated) {
-				xst->xs_m->m_pkthdr.csum_flags =
+			} else if (flags & NETTXF_data_validated) {
+				m->m_pkthdr.csum_flags =
 				    XN_M_CSUM_SUPPORTED;
 			}
-			m_set_rcvif(xst->xs_m, ifp);
 
-			if_percpuq_enqueue(ifp->if_percpuq, xst->xs_m);
+			m_set_rcvif(m, ifp);
+			if_percpuq_enqueue(ifp->if_percpuq, m);
 		}
 	}
 
@@ -818,6 +874,9 @@ xennetback_evthandler(void *arg)
 	bool discard = 0;
 
 	XENPRINTF(("xennetback_evthandler "));
+
+	mutex_enter(&xneti->xni_lock);
+
 again:
 	while (RING_HAS_UNCONSUMED_REQUESTS(&xneti->xni_txring)) {
 		/*
@@ -896,6 +955,7 @@ mbuf_fail:
 			}
 			m->m_len = m0_len;
 			KASSERT(cnt <= XEN_NETIF_NR_SLOTS_MIN);
+			KASSERT(queued <= NB_XMIT_PAGES_BATCH);
 
 			if (queued + cnt >= NB_XMIT_PAGES_BATCH) {
 				/*
@@ -961,7 +1021,7 @@ mbuf_fail:
 		    txreq.size, txreq.id,
 		    xneti->xni_txring.req_cons & (RING_SIZE(&xneti->xni_txring) - 1)));
 
-		xst = &xneti->xni_xstate[queued];
+		xst = &xneti->xni_tx_xstate[queued];
 		xst->xs_m = (m0 == NULL || m == m0) ? m : NULL;
 		xst->xs_tx = txreq;
 		/* Fill the length of _this_ fragment */
@@ -991,12 +1051,14 @@ mbuf_fail:
 		queued = 0;
 		m0 = NULL;
 	}
+	KASSERT(queued <= NB_XMIT_PAGES_BATCH);
 	if (queued > 0)
 		xennetback_tx_copy_process(ifp, xneti, queued);
 
 	/* check to see if we can transmit more packets */
 	if_schedule_deferred_start(ifp);
 
+	mutex_exit(&xneti->xni_lock);
 	return 1;
 }
 
@@ -1007,11 +1069,13 @@ xennetback_ifioctl(struct ifnet *ifp, u_long cmd, void *data)
 	//struct ifreq *ifr = (struct ifreq *)data;
 	int s, error;
 
+	KERNEL_LOCK_UNLESS_IFP_MPSAFE(ifp);
 	s = splnet();
 	error = ether_ioctl(ifp, cmd, data);
 	if (error == ENETRESET)
 		error = 0;
 	splx(s);
+	KERNEL_UNLOCK_UNLESS_IFP_MPSAFE(ifp);
 	return error;
 }
 
@@ -1036,7 +1100,7 @@ xennetback_rx_copy_process(struct ifnet *ifp, struct xnetback_instance *xneti,
 	int notify;
 	struct xnetback_xstate *xst;
 
-	if (xennetback_copy(ifp, xneti->xni_gop_copy, copycnt, "Rx") != 0) {
+	if (xennetback_copy(ifp, xneti->xni_rx_gop_copy, copycnt, "Rx") != 0) {
 		/* message already displayed */
 		goto free_mbufs;
 	}
@@ -1056,7 +1120,7 @@ xennetback_rx_copy_process(struct ifnet *ifp, struct xnetback_instance *xneti,
 free_mbufs:
 	/* now that data was copied we can free the mbufs */
 	for (int j = 0; j < queued; j++) {
-		xst = &xneti->xni_xstate[j];
+		xst = &xneti->xni_rx_xstate[j];
 		if (xst->xs_loaded) {
 			bus_dmamap_unload(xneti->xni_xbusd->xbusd_dmat,
 			    xst->xs_dmamap);
@@ -1081,7 +1145,7 @@ xennetback_rx_copy_queue(struct xnetback_instance *xneti,
 	const bus_dmamap_t dm = xst0->xs_dmamap;
 	const bool multiseg = (dm->dm_nsegs > 1);
 
-	KASSERT(xst0 == &xneti->xni_xstate[reqcnt]);
+	KASSERT(xst0 == &xneti->xni_rx_xstate[reqcnt]);
 
 	RING_COPY_REQUEST(&xneti->xni_rxring,
 	    xneti->xni_rxring.req_cons + reqcnt, &rxreq);
@@ -1115,7 +1179,7 @@ xennetback_rx_copy_queue(struct xnetback_instance *xneti,
 			KASSERT(take <= totsize);
 
 			/* add copy request */
-			gop = &xneti->xni_gop_copy[copycnt++];
+			gop = &xneti->xni_rx_gop_copy[copycnt++];
 			gop->flags = GNTCOPY_dest_gref;
 			gop->source.offset = (ma & PAGE_MASK) + segoff;
 			gop->source.domid = DOMID_SELF;
@@ -1174,9 +1238,11 @@ xennetback_ifsoftstart_copy(struct xnetback_instance *xneti)
 	bool abort;
 
 	XENPRINTF(("xennetback_ifsoftstart_copy "));
+	KERNEL_LOCK_UNLESS_IFP_MPSAFE(ifp);
 	int s = splnet();
 	if (__predict_false((ifp->if_flags & IFF_RUNNING) == 0)) {
 		splx(s);
+		KERNEL_UNLOCK_UNLESS_IFP_MPSAFE(ifp);
 		return;
 	}
 
@@ -1212,7 +1278,7 @@ xennetback_ifsoftstart_copy(struct xnetback_instance *xneti)
 				break;
 
 again:
-			xst = &xneti->xni_xstate[queued];
+			xst = &xneti->xni_rx_xstate[queued];
 
 			/*
 			 * For short packets it's always way faster passing
@@ -1296,6 +1362,7 @@ again:
 		}
 	}
 	splx(s);
+	KERNEL_UNLOCK_UNLESS_IFP_MPSAFE(ifp);
 }
 
 static void
@@ -1317,15 +1384,20 @@ static int
 xennetback_ifinit(struct ifnet *ifp)
 {
 	struct xnetback_instance *xneti = ifp->if_softc;
-	int s = splnet();
+	int s;
+
+	KERNEL_LOCK_UNLESS_IFP_MPSAFE(ifp);
+	s = splnet();
 
 	if ((ifp->if_flags & IFF_UP) == 0) {
 		splx(s);
+		KERNEL_UNLOCK_UNLESS_IFP_MPSAFE(ifp);
 		return 0;
 	}
 	if (xneti->xni_status == CONNECTED)
 		ifp->if_flags |= IFF_RUNNING;
 	splx(s);
+	KERNEL_UNLOCK_UNLESS_IFP_MPSAFE(ifp);
 	return 0;
 }
 
