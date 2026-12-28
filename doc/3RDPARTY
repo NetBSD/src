@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2303 2026/12/28 17:22:24 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2304 2026/12/28 17:23:21 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -423,11 +423,11 @@ Past vendor release tags:
 
 Package:	ekermit
 Version:	1.7
-Current Vers:	1.7
+Current Vers:	1.8
 Maintainer:	Kermit Project
 Archive Site:	ftp://ftp.kermitproject.org/kermit/ekermit/
 Home Page:	http://www.kermitproject.org/ek.html
-Date:		2020-06-13
+Date:		2026-12-28
 Mailing List:
 Responsible:	apb
 License:	BSD (3 clause)
