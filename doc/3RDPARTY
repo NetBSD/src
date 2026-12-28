@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2298 2026/12/28 17:07:18 christos Exp $
+#	$NetBSD: 3RDPARTY,v 1.2299 2026/12/28 17:13:18 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1442,11 +1442,11 @@ purposes.
 
 Package:	tmux
 Version:	3.6b
-Current Vers:	3.8
+Current Vers:	3.8a
 Maintainer:	Nicholas Marriott <nicholas.marriott@gmail.com>
 Archive site:	https://github.com/tmux/tmux
 Home page:	http://tmux.github.io
-Date: 		2026-10-15
+Date: 		2026-12-28
 Mailing List:	tmux-users@googlegroups.com
 Responsible:	christos
 License:	BSD
