@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2297 2026/12/28 16:42:56 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2298 2026/12/28 17:07:18 christos Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1118,7 +1118,7 @@ Notes:
 Patch applied after OpenSSH import.
 
 Package:	OpenSSH
-Version:	10.6
+Version:	10.7
 Current Vers:	10.7 / portable 10.7p1
 Maintainer:	OpenSSH
 Archive Site:	http://www.openssh.com/ftp.html
