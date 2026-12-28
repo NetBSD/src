@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.10 2026/12/24 17:09:58 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.11 2026/12/28 16:13:19 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -32,7 +32,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.10 2026/12/24 17:09:58 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.11 2026/12/28 16:13:19 thorpej Exp $");
 
 #include <sys/param.h>
 #include <amiga/amiga/cc.h>
@@ -43,9 +43,11 @@ __KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.10 2026/12/24 17:09:58 thorpej Exp 
 
 int machineid;
 
-vaddr_t CHIPMEMADDR;
+vaddr_t chipmem_vaddr;
 vaddr_t chipmem_start;
 vaddr_t chipmem_end;
+
+vaddr_t gayle_pcmcia_vaddr;
 
 u_long boot_fphystart, boot_fphysize, cphysize;
 u_long boot_flags;
@@ -101,6 +103,8 @@ set_boot_args(int boot_howto, u_long fstart, u_long fsize, u_long csize,
 
 	custom_vaddr = 0xdff000;
 	CUSTOMbase = custom_vaddr;
+
+	gayle_pcmcia_vaddr = 0xa00000;
 }
 
 /*
