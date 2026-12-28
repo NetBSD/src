@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2295 2026/12/28 15:28:52 wiz Exp $
+#	$NetBSD: 3RDPARTY,v 1.2296 2026/12/28 16:40:58 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -174,11 +174,11 @@ Notes:
 
 Package:	unbound
 Version:	1.26.2
-Current Vers:	1.26.2
+Current Vers:	1.26.3
 Maintainer:	Nlnetlabs
 Archive Site:	https://www.unbound.net/downloads/unbound-latest.tar.gz
 Home Page:	https://www.unbound.net/
-Date:		2026-10-22
+Date:		2026-12-28
 Mailing List:	https://unbound.nlnetlabs.nl/mailman/listinfo/unbound-users
 Responsible:	christos
 License:	BSD-like
