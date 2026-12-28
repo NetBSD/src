@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2316 2026/12/28 17:51:49 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2317 2026/12/28 18:04:51 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -2315,11 +2315,11 @@ Notes:
 
 Package:	terminfo
 Version:	20231209
-Current Vers:	20231209
+Current Vers:	20261226
 Maintainer:	Thomas Dickey (ncurses)
 Archive Site:	ftp://ftp.invisible-island.net/ncurses/current
 Home Page:	https://invisible-island.net/ncurses/
-Date:		2024-01-27
+Date:		2026-12-28
 Mailing List:	bug-ncurses@gnu.org
 Responsible:
 License:	none
