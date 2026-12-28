@@ -1,4 +1,4 @@
-/*	$OpenBSD: sftp-realpath.c,v 1.2 2021/09/02 21:03:54 deraadt Exp $ */
+/*	$OpenBSD: sftp-realpath.c,v 1.4 2026/11/29 05:29:07 djm Exp $ */
 /*
  * Copyright (c) 2003 Constantin S. Svintsoff <kostik@iclub.nsu.ru>
  *
@@ -27,7 +27,7 @@
  * SUCH DAMAGE.
  */
 #include "includes.h"
-__RCSID("$NetBSD: sftp-realpath.c,v 1.3 2021/09/27 17:03:13 christos Exp $");
+__RCSID("$NetBSD: sftp-realpath.c,v 1.4 2026/12/28 17:04:44 christos Exp $");
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -120,8 +120,11 @@ sftp_realpath(const char *path, char *resolved)
 		memcpy(next_token, left, s - left);
 		next_token[s - left] = '\0';
 		left_len -= s - left;
-		if (p != NULL)
+		if (p != NULL) {
+			/* Skip the separator too. */
+			left_len--;
 			memmove(left, s + 1, left_len + 1);
+		}
 		if (resolved[resolved_len - 1] != '/') {
 			if (resolved_len + 1 >= PATH_MAX) {
 				errno = ENAMETOOLONG;
@@ -173,6 +176,11 @@ sftp_realpath(const char *path, char *resolved)
 			slen = readlink(resolved, symlink, sizeof(symlink) - 1);
 			if (slen < 0)
 				goto err;
+			if (slen == 0) {
+				/* refuse empty links */
+				errno = ENOENT;
+				goto err;
+			}
 			symlink[slen] = '\0';
 			if (symlink[0] == '/') {
 				resolved[1] = 0;

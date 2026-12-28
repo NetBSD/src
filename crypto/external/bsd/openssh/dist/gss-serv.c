@@ -1,5 +1,5 @@
-/*	$NetBSD: gss-serv.c,v 1.19 2026/10/07 17:32:07 christos Exp $	*/
-/* $OpenBSD: gss-serv.c,v 1.39 2026/09/16 00:37:52 djm Exp $ */
+/*	$NetBSD: gss-serv.c,v 1.20 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: gss-serv.c,v 1.42 2026/12/14 01:52:38 djm Exp $ */
 
 /*
  * Copyright (c) 2001-2003 Simon Wilkinson. All rights reserved.
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: gss-serv.c,v 1.19 2026/10/07 17:32:07 christos Exp $");
+__RCSID("$NetBSD: gss-serv.c,v 1.20 2026/12/28 17:04:43 christos Exp $");
 
 #include <sys/param.h>
 #ifdef GSSAPI
@@ -282,7 +282,7 @@ ssh_gssapi_getclient(Gssctxt *ctx, ssh_gssapi_client *client)
 {
 	int i = 0;
 
-	gss_buffer_desc ename;
+	gss_buffer_desc ename = GSS_C_EMPTY_BUFFER;
 
 	client->userok = 0;
 	client->mech = NULL;
@@ -312,8 +312,11 @@ ssh_gssapi_getclient(Gssctxt *ctx, ssh_gssapi_client *client)
 
 	if ((ctx->major = ssh_gssapi_parse_ename(ctx,&ename,
 	    &client->exportedname))) {
+		gss_release_buffer(&ctx->minor, &ename);
 		return (ctx->major);
 	}
+
+	gss_release_buffer(&ctx->minor, &ename);
 
 	/* We can't copy this structure, so we just move the pointer to it */
 	client->creds = ctx->client_creds;
@@ -371,7 +374,7 @@ ssh_gssapi_do_child(char ***envp, u_int *envsizep)
 }
 
 void
-ssh_gssapi_cleanup_global_client()
+ssh_gssapi_cleanup_global_client(void)
 {
 	OM_uint32 lmin;
 
@@ -383,7 +386,7 @@ ssh_gssapi_cleanup_global_client()
 
 /* Privileged */
 int
-ssh_gssapi_userok(char *user)
+ssh_gssapi_userok(struct passwd *pw)
 {
 	if (gssapi_client.exportedname.length == 0 ||
 	    gssapi_client.exportedname.value == NULL) {
@@ -391,7 +394,7 @@ ssh_gssapi_userok(char *user)
 		return 0;
 	}
 	if (gssapi_client.mech && gssapi_client.mech->userok)
-		if ((*gssapi_client.mech->userok)(&gssapi_client, user)) {
+		if ((*gssapi_client.mech->userok)(&gssapi_client, pw)) {
 			gssapi_client.userok = 1;
 			return 1;
 		} else {

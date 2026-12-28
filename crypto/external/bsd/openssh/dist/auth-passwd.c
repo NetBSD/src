@@ -1,5 +1,5 @@
-/*	$NetBSD: auth-passwd.c,v 1.14 2025/10/11 15:45:06 christos Exp $	*/
-/* $OpenBSD: auth-passwd.c,v 1.49 2025/05/08 17:32:53 tedu Exp $ */
+/*	$NetBSD: auth-passwd.c,v 1.15 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: auth-passwd.c,v 1.50 2026/10/30 02:31:36 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -39,7 +39,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth-passwd.c,v 1.14 2025/10/11 15:45:06 christos Exp $");
+__RCSID("$NetBSD: auth-passwd.c,v 1.15 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 
 #include <login_cap.h>
@@ -94,8 +94,12 @@ auth_password(struct ssh *ssh, const char *password)
 #ifdef KRB5
 	if (options.kerberos_authentication == 1) {
 		int ret = auth_krb5_password(authctxt, password);
-		if (ret == 1 || ret == 0)
+		if (ret == 1 || ret == 0) {
+			/* Don't keep a ticket cache for a refused login. */
+			if (ret && !ok)
+				krb5_cleanup_proc(authctxt);
 			return ret && ok;
+		}
 		/* Fall back to ordinary passwd authentication. */
 	}
 #endif

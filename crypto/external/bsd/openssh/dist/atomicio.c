@@ -1,5 +1,6 @@
-/*	$NetBSD: atomicio.c,v 1.9 2019/04/20 17:16:40 christos Exp $	*/
-/* $OpenBSD: atomicio.c,v 1.30 2019/01/24 02:42:23 dtucker Exp $ */
+/*	$NetBSD: atomicio.c,v 1.10 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: atomicio.c,v 1.31 2026/12/22 11:58:17 djm Exp $ */
+
 /*
  * Copyright (c) 2006 Damien Miller. All rights reserved.
  * Copyright (c) 2005 Anil Madhavapeddy. All rights reserved.
@@ -28,7 +29,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: atomicio.c,v 1.9 2019/04/20 17:16:40 christos Exp $");
+__RCSID("$NetBSD: atomicio.c,v 1.10 2026/12/28 17:04:43 christos Exp $");
 #include <sys/param.h>
 #include <sys/uio.h>
 
@@ -92,6 +93,12 @@ size_t
 atomicio(ssize_t (*f) (int, void *, size_t), int fd, void *_s, size_t n)
 {
 	return atomicio6(f, fd, _s, n, NULL, NULL);
+}
+
+ssize_t
+vwrite(int fd, void *s, size_t n)
+{
+	return write(fd, s, n);
 }
 
 /*

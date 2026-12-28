@@ -1,5 +1,5 @@
-/*	$NetBSD: dispatch.h,v 1.9 2026/04/08 18:58:40 christos Exp $	*/
-/* $OpenBSD: dispatch.h,v 1.16 2026/03/03 09:57:25 dtucker Exp $ */
+/*	$NetBSD: dispatch.h,v 1.10 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: dispatch.h,v 1.17 2026/12/13 04:03:15 djm Exp $ */
 
 /*
  * Copyright (c) 2000 Markus Friedl.  All rights reserved.
@@ -28,7 +28,7 @@
 #ifndef DISPATCH_H
 #define DISPATCH_H
 
-#define DISPATCH_MAX	255
+#define DISPATCH_MAX	256	/* one entry per message number 0-255 */
 
 enum {
 	DISPATCH_BLOCK,

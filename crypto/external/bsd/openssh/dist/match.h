@@ -1,5 +1,5 @@
-/*	$NetBSD: match.h,v 1.11 2020/12/04 18:42:50 christos Exp $	*/
-/* $OpenBSD: match.h,v 1.20 2020/07/05 23:59:45 djm Exp $ */
+/*	$NetBSD: match.h,v 1.12 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: match.h,v 1.22 2026/12/20 09:13:19 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -19,6 +19,8 @@ int	 match_pattern(const char *, const char *);
 int	 match_pattern_list(const char *, const char *, int);
 int	 match_usergroup_pattern_list(const char *, const char *);
 int	 match_hostname(const char *, const char *);
+int	 match_remote_pattern(const char *, const char *);
+int	 match_remote_hostname(const char *, const char *);
 int	 match_host_and_ip(const char *, const char *, const char *);
 int	 match_user(const char *, const char *, const char *, const char *);
 char	*match_list(const char *, const char *, u_int *);

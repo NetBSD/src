@@ -1,4 +1,4 @@
-/*	$OpenBSD: sshbuf-getput-basic.c,v 1.15 2026/03/03 09:57:25 dtucker Exp $	*/
+/*	$OpenBSD: sshbuf-getput-basic.c,v 1.16 2026/12/17 22:19:14 markus Exp $	*/
 /*
  * Copyright (c) 2011 Damien Miller
  *
@@ -15,7 +15,7 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 #include "includes.h"
-__RCSID("$NetBSD: sshbuf-getput-basic.c,v 1.13 2026/04/08 18:58:41 christos Exp $");
+__RCSID("$NetBSD: sshbuf-getput-basic.c,v 1.14 2026/12/28 17:04:44 christos Exp $");
 
 #include <sys/types.h>
 
@@ -338,6 +338,8 @@ sshbuf_putb(struct sshbuf *buf, const struct sshbuf *v)
 {
 	if (v == NULL)
 		return 0;
+	if (v == buf)
+		return SSH_ERR_INVALID_ARGUMENT;
 	return sshbuf_put(buf, sshbuf_ptr(v), sshbuf_len(v));
 }
 

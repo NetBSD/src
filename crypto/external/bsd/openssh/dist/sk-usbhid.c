@@ -1,5 +1,5 @@
-/*	$NetBSD: sk-usbhid.c,v 1.13 2026/10/07 17:32:08 christos Exp $	*/
-/* $OpenBSD: sk-usbhid.c,v 1.50 2026/09/15 08:28:26 djm Exp $ */
+/*	$NetBSD: sk-usbhid.c,v 1.14 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: sk-usbhid.c,v 1.51 2026/12/05 23:46:51 djm Exp $ */
 
 /*
  * Copyright (c) 2019 Markus Friedl
@@ -18,7 +18,7 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 #include "includes.h"
-__RCSID("$NetBSD: sk-usbhid.c,v 1.13 2026/10/07 17:32:08 christos Exp $");
+__RCSID("$NetBSD: sk-usbhid.c,v 1.14 2026/12/28 17:04:44 christos Exp $");
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -478,13 +478,14 @@ sk_probe(const char *application, const uint8_t *key_handle,
  * but the API expects a SEC1 octet string.
  */
 static int
-pack_public_key_ecdsa(const fido_cred_t *cred,
+pack_public_key_ecdsa(int nid, const fido_cred_t *cred,
     struct sk_enroll_response *response)
 {
 	const uint8_t *ptr;
 	BIGNUM *x = NULL, *y = NULL;
 	EC_POINT *q = NULL;
 	EC_GROUP *g = NULL;
+	size_t coord_len;
 	int ret = -1;
 
 	response->public_key = NULL;
@@ -492,23 +493,24 @@ pack_public_key_ecdsa(const fido_cred_t *cred,
 
 	if ((x = BN_new()) == NULL ||
 	    (y = BN_new()) == NULL ||
-	    (g = EC_GROUP_new_by_curve_name(NID_X9_62_prime256v1)) == NULL ||
+	    (g = EC_GROUP_new_by_curve_name(nid)) == NULL ||
 	    (q = EC_POINT_new(g)) == NULL) {
 		skdebug(__func__, "libcrypto setup failed");
 		goto out;
 	}
+	coord_len = (EC_GROUP_get_degree(g) + 7) / 8;
 	if ((ptr = fido_cred_pubkey_ptr(cred)) == NULL) {
 		skdebug(__func__, "fido_cred_pubkey_ptr failed");
 		goto out;
 	}
-	if (fido_cred_pubkey_len(cred) != 64) {
+	if (fido_cred_pubkey_len(cred) != coord_len * 2) {
 		skdebug(__func__, "bad fido_cred_pubkey_len %zu",
 		    fido_cred_pubkey_len(cred));
 		goto out;
 	}
 
-	if (BN_bin2bn(ptr, 32, x) == NULL ||
-	    BN_bin2bn(ptr + 32, 32, y) == NULL) {
+	if (BN_bin2bn(ptr, coord_len, x) == NULL ||
+	    BN_bin2bn(ptr + coord_len, coord_len, y) == NULL) {
 		skdebug(__func__, "BN_bin2bn failed");
 		goto out;
 	}
@@ -587,7 +589,11 @@ pack_public_key(uint32_t alg, const fido_cred_t *cred,
 	switch(alg) {
 #ifdef WITH_OPENSSL
 	case SSH_SK_ECDSA:
-		return pack_public_key_ecdsa(cred, response);
+		return pack_public_key_ecdsa(NID_X9_62_prime256v1,
+		    cred, response);
+	case SSH_SK_ECDSA_P384:
+		return pack_public_key_ecdsa(NID_secp384r1,
+		    cred, response);
 #endif /* WITH_OPENSSL */
 	case SSH_SK_ED25519:
 		return pack_public_key_ed25519(cred, response);
@@ -740,6 +746,15 @@ sk_enroll(uint32_t alg, const uint8_t *challenge, size_t challenge_len,
 	case SSH_SK_ECDSA:
 		cose_alg = COSE_ES256;
 		break;
+	case SSH_SK_ECDSA_P384:
+# ifdef COSE_ES384
+		cose_alg = COSE_ES384;
+		break;
+# else
+		skdebug(__func__, "libfido2 does not support COSE_ES384");
+		ret = SSH_SK_ERR_UNSUPPORTED;
+		goto out;
+# endif /* COSE_ES384 */
 #endif /* WITH_OPENSSL */
 	case SSH_SK_ED25519:
 		cose_alg = COSE_EDDSA;
@@ -979,6 +994,7 @@ pack_sig(uint32_t  alg, fido_assert_t *assert,
 	switch(alg) {
 #ifdef WITH_OPENSSL
 	case SSH_SK_ECDSA:
+	case SSH_SK_ECDSA_P384:
 		return pack_sig_ecdsa(assert, response);
 #endif /* WITH_OPENSSL */
 	case SSH_SK_ED25519:
@@ -1221,6 +1237,11 @@ read_rks(struct sk_usbhid *sk, const char *pin,
 			case COSE_ES256:
 				alg = SSH_SK_ECDSA;
 				break;
+#if defined(WITH_OPENSSL) && defined(COSE_ES384)
+			case COSE_ES384:
+				alg = SSH_SK_ECDSA_P384;
+				break;
+#endif
 			case COSE_EDDSA:
 				alg = SSH_SK_ED25519;
 				break;

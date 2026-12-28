@@ -1,8 +1,8 @@
-/*	$NetBSD: version.h,v 1.55 2026/10/07 17:32:09 christos Exp $	*/
-/* $OpenBSD: version.h,v 1.111 2026/10/05 09:54:05 djm Exp $ */
+/*	$NetBSD: version.h,v 1.56 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: version.h,v 1.112 2026/12/28 12:28:09 djm Exp $ */
 
-#define __OPENSSH_VERSION	"OpenSSH_10.6"
-#define __NETBSDSSH_VERSION	"NetBSD_Secure_Shell-20261007"
+#define __OPENSSH_VERSION	"OpenSSH_10.7"
+#define __NETBSDSSH_VERSION	"NetBSD_Secure_Shell-20261228"
 #define SSH_HPN         "-hpn13v14"
 #define SSH_LPK		"-lpk"
 /*

@@ -1,5 +1,6 @@
-/*	$NetBSD: compat.c,v 1.27 2026/04/08 18:58:40 christos Exp $	*/
-/* $OpenBSD: compat.c,v 1.128 2026/03/02 02:40:15 djm Exp $ */
+/*	$NetBSD: compat.c,v 1.28 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: compat.c,v 1.131 2026/12/21 05:43:06 djm Exp $ */
+
 /*
  * Copyright (c) 1999, 2000, 2001, 2002 Markus Friedl.  All rights reserved.
  *
@@ -25,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: compat.c,v 1.27 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: compat.c,v 1.28 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 
 #include <stdint.h>
@@ -49,16 +50,14 @@ compat_banner(struct ssh *ssh, const char *version)
 	} check[] = {
 		{ "OpenSSH_2.*,"
 		  "OpenSSH_3.0*,"
-		  "OpenSSH_3.1*",	SSH_BUG_EXTEOF|SSH_OLD_FORWARD_ADDR|
-					SSH_BUG_SIGTYPE},
-		{ "OpenSSH_3.*",	SSH_OLD_FORWARD_ADDR|SSH_BUG_SIGTYPE },
+		  "OpenSSH_3.1*",	SSH_BUG_EXTEOF|SSH_BUG_SIGTYPE},
+		{ "OpenSSH_3.*",	SSH_BUG_SIGTYPE },
 		{ "Sun_SSH_1.0*",	SSH_BUG_NOREKEY|SSH_BUG_EXTEOF|
 					SSH_BUG_SIGTYPE},
 		{ "OpenSSH_2*,"
 		  "OpenSSH_3*,"
 		  "OpenSSH_4*",		SSH_BUG_SIGTYPE },
-		{ "OpenSSH_5*",		SSH_NEW_OPENSSH|SSH_BUG_DYNAMIC_RPORT|
-					SSH_BUG_SIGTYPE},
+		{ "OpenSSH_5*",		SSH_NEW_OPENSSH|SSH_BUG_SIGTYPE},
 		{ "OpenSSH_6.6.1*",	SSH_NEW_OPENSSH|SSH_BUG_SIGTYPE},
 		{ "OpenSSH_6.5*,"
 		  "OpenSSH_6.6*",	SSH_NEW_OPENSSH|SSH_BUG_CURVE25519PAD|
@@ -75,8 +74,6 @@ compat_banner(struct ssh *ssh, const char *version)
 		{ "OpenSSH*",		SSH_NEW_OPENSSH },
 		{ "*MindTerm*",		0 },
 		{ "3.0.*",		SSH_BUG_DEBUG },
-		{ "3.0 SecureCRT*",	SSH_OLD_SESSIONID },
-		{ "1.7 SecureFX*",	SSH_OLD_SESSIONID },
 		{ "Cisco-1.*",		SSH_BUG_DHGEX_LARGE|
 					SSH_BUG_HOSTKEYS },
 		{ "*SSH_Version_Mapper*",

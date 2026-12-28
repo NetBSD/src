@@ -82,6 +82,8 @@ channel_format_extended_usage
 channel_free
 channel_free_all
 channel_free_channels
+channel_fwd_fd
+channel_fwd_refusal_ratelimited
 channel_has_bulk
 channel_init_channels
 channel_input_data
@@ -96,6 +98,7 @@ channel_lookup
 channel_new
 channel_not_very_much_buffered_data
 channel_open_message
+channel_output_closed
 channel_output_poll
 channel_permit_all
 channel_prepare_poll
@@ -174,10 +177,16 @@ crypto_sign_mldsa44_keypair
 crypto_sign_mldsa44_keypair_seeded
 crypto_sign_mldsa44_seeded
 crypto_sign_mldsa44_verify
+crypto_sign_mldsa87
+crypto_sign_mldsa87_keypair
+crypto_sign_mldsa87_keypair_seeded
+crypto_sign_mldsa87_seeded
+crypto_sign_mldsa87_verify
 digests
 dispatch_protocol_error
 dispatch_protocol_ignore
 export_dns_rr
+forward_clear
 get_homedir
 get_local_ipaddr
 get_local_name
@@ -192,6 +201,7 @@ get_u64
 getexecpath
 hostfile_create_user_ssh_dir
 hpdelim2
+include_glob_error
 init_hostkeys
 iptos2str
 kex_alg_list
@@ -276,6 +286,8 @@ match_hostname
 match_list
 match_pattern
 match_pattern_list
+match_remote_hostname
+match_remote_pattern
 match_user
 match_usergroup_pattern_list
 mkdir_path
@@ -353,6 +365,7 @@ ssh_atomicio6
 ssh_bandwidth_limit_init
 ssh_bcrypt_pbkdf
 ssh_calloc
+ssh_channel_noisylog
 ssh_chop
 ssh_cleanup_exit
 ssh_clear_newkeys
@@ -434,6 +447,7 @@ ssh_lock_agent
 ssh_malloc
 ssh_match_filter_allowlist
 ssh_match_filter_denylist
+ssh_mldsa_composite_m_prime
 ssh_mm_receive_fd
 ssh_mm_send_fd
 ssh_monotime
@@ -447,6 +461,7 @@ ssh_opt_array_append
 ssh_opt_dequote
 ssh_opt_flag
 ssh_packet_authentication_state
+ssh_packet_can_enqueue
 ssh_packet_check_rekey
 ssh_packet_clear_keys
 ssh_packet_close
@@ -469,6 +484,7 @@ ssh_packet_inc_alive_timeouts
 ssh_packet_interactive_data_to_write
 ssh_packet_is_rekeying
 ssh_packet_log_type
+ssh_packet_noisylog
 ssh_packet_not_very_much_data_to_write
 ssh_packet_process_incoming
 ssh_packet_process_read
@@ -699,6 +715,7 @@ sshkey_unshield_private
 sshkey_verify
 sshkey_write
 sshlog
+sshlog_multiline
 sshlogdie
 sshlogdirect
 sshlogv
@@ -717,6 +734,7 @@ sshpkt_get_u8
 sshpkt_getb_froms
 sshpkt_msg_ignore
 sshpkt_peek_string_direct
+sshpkt_protocol_error
 sshpkt_ptr
 sshpkt_put
 sshpkt_put_cstring
@@ -726,6 +744,7 @@ sshpkt_put_u32
 sshpkt_put_u64
 sshpkt_put_u8
 sshpkt_putb
+sshpkt_record_unimplemented
 sshpkt_send
 sshpkt_sendx
 sshpkt_start
@@ -758,6 +777,7 @@ unset_nonblock
 valid_domain
 valid_env_name
 verify_host_key_dns
+vwrite
 x11_channel_used_recently
 x11_connect_display
 x11_create_display_inet

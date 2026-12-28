@@ -1,5 +1,5 @@
-/*	$NetBSD: ssh-pkcs11-helper.c,v 1.25 2026/04/08 18:58:41 christos Exp $	*/
-/* $OpenBSD: ssh-pkcs11-helper.c,v 1.31 2026/02/11 17:03:17 dtucker Exp $ */
+/*	$NetBSD: ssh-pkcs11-helper.c,v 1.26 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: ssh-pkcs11-helper.c,v 1.33 2026/12/22 00:36:22 djm Exp $ */
 
 /*
  * Copyright (c) 2010 Markus Friedl.  All rights reserved.
@@ -17,7 +17,7 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 #include "includes.h"
-__RCSID("$NetBSD: ssh-pkcs11-helper.c,v 1.25 2026/04/08 18:58:41 christos Exp $");
+__RCSID("$NetBSD: ssh-pkcs11-helper.c,v 1.26 2026/12/28 17:04:44 christos Exp $");
 
 #include <sys/types.h>
 #include <sys/time.h>
@@ -43,7 +43,13 @@ __RCSID("$NetBSD: ssh-pkcs11-helper.c,v 1.25 2026/04/08 18:58:41 christos Exp $"
 
 static char *providername; /* Provider for this helper */
 
-#define MAX_MSG_LENGTH		10240 /*XXX*/
+/*
+ * Must be able to hold any request ssh-agent accepts (AGENT_MAX_LEN in
+ * ssh-agent.c) plus the few bytes ssh-pkcs11-client.c adds when it
+ * forwards a signature request, otherwise a large sign request (e.g. one
+ * carrying a big host certificate) terminates the helper.
+ */
+#define MAX_MSG_LENGTH		(256*1024 + 1024)
 
 /* input and output queue */
 struct sshbuf *iqueue;
@@ -94,7 +100,8 @@ process_add(void)
 		fatal_fr(r, "compose");
 	free(labels);
 	free(keys); /* keys themselves are transferred to pkcs11_keylist */
-	free(pin);
+	if (pin != NULL)
+		freezero(pin, strlen(pin));
 	send_msg(msg);
 	sshbuf_free(msg);
 }

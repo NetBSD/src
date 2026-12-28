@@ -1,5 +1,5 @@
-/*	$NetBSD: ssh.h,v 1.14 2025/04/09 15:49:33 christos Exp $	*/
-/* $OpenBSD: ssh.h,v 1.91 2024/09/25 23:01:39 jsg Exp $ */
+/*	$NetBSD: ssh.h,v 1.15 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: ssh.h,v 1.93 2026/12/12 12:17:04 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -69,6 +69,13 @@
 #define SSH_ASKPASS_REQUIRE_ENV		"SSH_ASKPASS_REQUIRE"
 
 /*
+ * Environment variable that counts how deeply ssh is nested inside the
+ * ProxyCommand/ProxyJump of other ssh invocations, and the limit on that.
+ */
+#define SSH_PROXY_DEPTH_ENV		"SSH_PROXY_DEPTH"
+#define SSH_PROXY_DEPTH_MAX		32
+
+/*
  * Length of the session key in bytes.  (Specified as 256 bits in the
  * protocol.)
  */
@@ -93,3 +100,7 @@
 /* Limits for banner exchange */
 #define SSH_MAX_BANNER_LEN		8192
 #define SSH_MAX_PRE_BANNER_LINES	1024
+
+/* Other preauth limits */
+#define SSH_MAX_PREAUTH_UNIMPL_MESSAGES	32
+

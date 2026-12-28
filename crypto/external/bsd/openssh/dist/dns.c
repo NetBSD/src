@@ -1,5 +1,5 @@
-/*	$NetBSD: dns.c,v 1.25 2026/04/08 18:58:40 christos Exp $	*/
-/* $OpenBSD: dns.c,v 1.48 2026/03/03 09:57:25 dtucker Exp $ */
+/*	$NetBSD: dns.c,v 1.26 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: dns.c,v 1.50 2026/12/23 22:01:01 djm Exp $ */
 
 /*
  * Copyright (c) 2003 Wesley Griffin. All rights reserved.
@@ -27,7 +27,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: dns.c,v 1.25 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: dns.c,v 1.26 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 #include <sys/socket.h>
 
@@ -94,6 +94,12 @@ dns_read_key(uint8_t *algorithm, uint8_t *digest_type,
 		break;
 	case KEY_ED25519:
 		*algorithm = SSHFP_KEY_ED25519;
+		break;
+	case KEY_MLDSA44_ED25519:
+		*algorithm = SSHFP_KEY_MLDSA44_ED25519;
+		break;
+	case KEY_MLDSA87_P384:
+		*algorithm = SSHFP_KEY_MLDSA87_P384;
 		break;
 	default:
 		*algorithm = SSHFP_KEY_RESERVED; /* 0 */
@@ -249,13 +255,18 @@ verify_host_key_dns(const char *hostname, struct sockaddr *address,
 		debug3_f("checking SSHFP type %d fptype %d", dnskey_algorithm,
 		    dnskey_digest_type);
 
-		/* Calculate host key fingerprint. */
+		/*
+		 * Calculate host key fingerprint. A host key type or digest
+		 * type without an SSHFP number can't match this record, but
+		 * that is not a lookup failure: skip the record instead of
+		 * discarding the RRset, so that the mismatch is reported.
+		 */
 		if (!dns_read_key(&hostkey_algorithm, &dnskey_digest_type,
 		    &hostkey_digest, &hostkey_digest_len, hostkey)) {
-			error("Error calculating key fingerprint.");
+			debug_f("can't fingerprint %s key for SSHFP type %d",
+			    sshkey_type(hostkey), dnskey_algorithm);
 			free(dnskey_digest);
-			freerrset(fingerprints);
-			return -1;
+			continue;
 		}
 
 		/* Check if the current key is the same as the given key */

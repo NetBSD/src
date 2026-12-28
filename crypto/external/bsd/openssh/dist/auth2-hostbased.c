@@ -1,5 +1,5 @@
-/*	$NetBSD: auth2-hostbased.c,v 1.28 2026/10/07 17:32:06 christos Exp $	*/
-/* $OpenBSD: auth2-hostbased.c,v 1.59 2026/09/16 00:31:27 djm Exp $ */
+/*	$NetBSD: auth2-hostbased.c,v 1.29 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: auth2-hostbased.c,v 1.61 2026/12/18 03:24:58 djm Exp $ */
 
 /*
  * Copyright (c) 2000 Markus Friedl.  All rights reserved.
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth2-hostbased.c,v 1.28 2026/10/07 17:32:06 christos Exp $");
+__RCSID("$NetBSD: auth2-hostbased.c,v 1.29 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 
 #include <stdlib.h>
@@ -64,7 +64,7 @@ userauth_hostbased(struct ssh *ssh, const char *method)
 	Authctxt *authctxt = ssh->authctxt;
 	struct sshbuf *keyblob = NULL, *b = NULL;
 	struct sshkey *key = NULL;
-	char *pkalg, *cuser, *chost;
+	char *pkalg, *cuser, *chost, *userstyle = NULL;
 	u_char *sig;
 	size_t alen, slen;
 	int r, pktype, authenticated = 0;
@@ -138,9 +138,12 @@ userauth_hostbased(struct ssh *ssh, const char *method)
 	if ((b = sshbuf_new()) == NULL)
 		fatal_f("sshbuf_new failed");
 	/* reconstruct packet */
+	xasprintf(&userstyle, "%s%s%s", authctxt->user,
+	    authctxt->style ? ":" : "",
+	    authctxt->style ? authctxt->style : "");
 	if ((r = sshbuf_put_stringb(b, ssh->kex->session_id)) != 0 ||
 	    (r = sshbuf_put_u8(b, SSH2_MSG_USERAUTH_REQUEST)) != 0 ||
-	    (r = sshbuf_put_cstring(b, authctxt->user)) != 0 ||
+	    (r = sshbuf_put_cstring(b, userstyle)) != 0 ||
 	    (r = sshbuf_put_cstring(b, authctxt->service)) != 0 ||
 	    (r = sshbuf_put_cstring(b, method)) != 0 ||
 	    (r = sshbuf_put_string(b, pkalg, alen)) != 0 ||
@@ -170,6 +173,7 @@ done:
 	sshbuf_free(b);
 	sshbuf_free(keyblob);
 	free(pkalg);
+	free(userstyle);
 	free(cuser);
 	free(chost);
 	free(sig);
@@ -182,7 +186,7 @@ hostbased_key_allowed(struct ssh *ssh, struct passwd *pw,
     const char *cuser, char *chost, struct sshkey *key)
 {
 	const char *resolvedname, *ipaddr, *lookup, *reason;
-	HostStatus host_status;
+	HostStatus host_status, host_status2;
 	int len;
 	char *fp;
 
@@ -242,12 +246,18 @@ hostbased_key_allowed(struct ssh *ssh, struct passwd *pw,
 	    _PATH_SSH_SYSTEM_HOSTFILE,
 	    options.ignore_user_known_hosts ? NULL : _PATH_SSH_USER_HOSTFILE);
 
-	/* backward compat if no key has been found. */
-	if (host_status == HOST_NEW) {
-		host_status = check_key_in_hostfiles(pw, key, lookup,
+	/*
+	 * backward compat if no key has been found. These files are still
+	 * consulted when one has been: a key that is revoked in any of the
+	 * files must never be accepted.
+	 */
+	if (host_status != HOST_REVOKED) {
+		host_status2 = check_key_in_hostfiles(pw, key, lookup,
 		    _PATH_SSH_SYSTEM_HOSTFILE2,
 		    options.ignore_user_known_hosts ? NULL :
 		    _PATH_SSH_USER_HOSTFILE2);
+		if (host_status == HOST_NEW || host_status2 == HOST_REVOKED)
+			host_status = host_status2;
 	}
 
 	if (host_status == HOST_OK) {

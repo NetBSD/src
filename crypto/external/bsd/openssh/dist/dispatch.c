@@ -1,5 +1,5 @@
-/*	$NetBSD: dispatch.c,v 1.13 2026/04/08 18:58:40 christos Exp $	*/
-/* $OpenBSD: dispatch.c,v 1.35 2026/03/03 09:57:25 dtucker Exp $ */
+/*	$NetBSD: dispatch.c,v 1.14 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: dispatch.c,v 1.38 2026/12/18 10:57:31 djm Exp $ */
 
 /*
  * Copyright (c) 2000 Markus Friedl.  All rights reserved.
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: dispatch.c,v 1.13 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: dispatch.c,v 1.14 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 
 #include <signal.h>
@@ -43,8 +43,9 @@ dispatch_protocol_error(int type, uint32_t seq, struct ssh *ssh)
 {
 	int r;
 
-	logit_f("type %d seq %u", type, seq);
-	if ((r = sshpkt_start(ssh, SSH2_MSG_UNIMPLEMENTED)) != 0 ||
+	sshpkt_noisylog_f(ssh, SYSLOG_LEVEL_INFO, "type %d seq %u", type, seq);
+	if ((r = sshpkt_record_unimplemented(ssh, type, seq)) != 0 ||
+	    (r = sshpkt_start(ssh, SSH2_MSG_UNIMPLEMENTED)) != 0 ||
 	    (r = sshpkt_put_u32(ssh, seq)) != 0 ||
 	    (r = sshpkt_send(ssh)) != 0 ||
 	    (r = ssh_packet_write_wait(ssh)) < 0)
@@ -104,8 +105,7 @@ ssh_dispatch_run(struct ssh *ssh, int mode, volatile sig_atomic_t *done)
 			if (type == SSH_MSG_NONE)
 				return 0;
 		}
-		if (type > 0 && type < DISPATCH_MAX &&
-		    ssh->dispatch[type] != NULL) {
+		if (type > 0 && ssh->dispatch[type] != NULL) {
 			if (ssh->dispatch_skip_packets) {
 				debug2("skipped packet (type %u)", type);
 				ssh->dispatch_skip_packets--;

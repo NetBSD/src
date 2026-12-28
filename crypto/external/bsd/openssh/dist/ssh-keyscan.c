@@ -1,5 +1,5 @@
-/*	$NetBSD: ssh-keyscan.c,v 1.39 2026/10/07 17:32:08 christos Exp $	*/
-/* $OpenBSD: ssh-keyscan.c,v 1.171 2026/09/02 00:37:59 djm Exp $ */
+/*	$NetBSD: ssh-keyscan.c,v 1.40 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: ssh-keyscan.c,v 1.182 2026/12/26 02:46:27 djm Exp $ */
 
 /*
  * Copyright 1995, 1996 by David Mazieres <dm@lcs.mit.edu>.
@@ -10,7 +10,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: ssh-keyscan.c,v 1.39 2026/10/07 17:32:08 christos Exp $");
+__RCSID("$NetBSD: ssh-keyscan.c,v 1.40 2026/12/28 17:04:44 christos Exp $");
 
 #include <sys/param.h>
 #include <sys/types.h>
@@ -32,6 +32,7 @@ __RCSID("$NetBSD: ssh-keyscan.c,v 1.39 2026/10/07 17:32:08 christos Exp $");
 #include <poll.h>
 #include <signal.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "xmalloc.h"
@@ -53,6 +54,7 @@ __RCSID("$NetBSD: ssh-keyscan.c,v 1.39 2026/10/07 17:32:08 christos Exp $");
 #include "ssh_api.h"
 #include "dns.h"
 #include "addr.h"
+#include "utf8.h"
 #include "fmt_scaled.h"
 
 /* Flag indicating whether IPv4 or IPv6.  This can be set on the command line.
@@ -67,16 +69,20 @@ int ssh_port = SSH_DEFAULT_PORT;
 #define KT_ECDSA_SK	(1<<4)
 #define KT_ED25519_SK	(1<<5)
 #define KT_MLDSA44_ED25519 (1<<6)
+#define KT_MLDSA87_P384 (1<<7)
+#define KT_ECDSA_P384_SK (1<<8)
 
 #define KT_MIN		KT_RSA
-#define KT_MAX		KT_MLDSA44_ED25519
+#define KT_MAX		KT_ECDSA_P384_SK
 
 int get_cert = 0;
-int get_keytypes = KT_RSA|KT_ECDSA|KT_ED25519|KT_ECDSA_SK|KT_ED25519_SK|KT_MLDSA44_ED25519;
+int get_keytypes = KT_RSA|KT_ECDSA|KT_ED25519|KT_ECDSA_SK|KT_ED25519_SK|KT_MLDSA44_ED25519|KT_MLDSA87_P384|KT_ECDSA_P384_SK;
 
 int hash_hosts = 0;		/* Hash hostname on output */
 
 int print_sshfp = 0;		/* Print SSHFP records instead of known_hosts */
+
+int print_json = 0;		/* Print JSON records instead of known_hosts */
 
 int found_one = 0;		/* Successfully found a key */
 
@@ -104,6 +110,7 @@ typedef struct Connection {
 	u_char c_status;	/* State of connection on this file desc. */
 #define CS_UNUSED 0		/* File descriptor unused */
 #define CS_CON 1		/* Waiting to connect/read greeting */
+#define CS_KEX 2		/* Key exchange in progress */
 	int c_fd;		/* Quick lookup: c->c_fd == c - fdcon */
 	int c_keytype;		/* Only one of KT_* */
 	sig_atomic_t c_done;	/* SSH2 done */
@@ -191,13 +198,271 @@ strnnsep(char **stringp, const char *delim)
 }
 
 
+/*
+ * Decode one UTF-8 sequence from the NUL-terminated string at p. Returns the
+ * number of bytes consumed. Anything that is not well-formed UTF-8 (stray
+ * or missing continuation bytes, overlong forms, surrogates, values beyond
+ * U+10FFFF) consumes a single byte and yields U+FFFD.
+ */
+static size_t
+json_utf8(const u_char *p, uint32_t *cpp)
+{
+	uint32_t cp, min;
+	size_t i, len;
+
+	*cpp = 0xfffd;
+	if (p[0] < 0x80) {
+		*cpp = p[0];
+		return 1;
+	} else if ((p[0] & 0xe0) == 0xc0) {
+		len = 2;
+		min = 0x80;
+		cp = p[0] & 0x1f;
+	} else if ((p[0] & 0xf0) == 0xe0) {
+		len = 3;
+		min = 0x800;
+		cp = p[0] & 0x0f;
+	} else if ((p[0] & 0xf8) == 0xf0) {
+		len = 4;
+		min = 0x10000;
+		cp = p[0] & 0x07;
+	} else
+		return 1;
+	for (i = 1; i < len; i++) {
+		/* also stops at the terminating NUL */
+		if ((p[i] & 0xc0) != 0x80)
+			return 1;
+		cp = (cp << 6) | (p[i] & 0x3f);
+	}
+	if (cp < min || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff))
+		return 1;
+	*cpp = cp;
+	return len;
+}
+
+/*
+ * Write a JSON string. The input is interpreted as UTF-8 and everything
+ * but printable ASCII is written as \uXXXX escapes, so the output is
+ * plain ASCII and safe to show on a terminal.
+ */
+static void
+json_string(FILE *f, const char *s)
+{
+	const u_char *p;
+	uint32_t cp;
+
+	fputc('"', f);
+	for (p = (const u_char *)s; *p != '\0'; ) {
+		p += json_utf8(p, &cp);
+		if (cp == '"' || cp == '\\')
+			fprintf(f, "\\%c", (int)cp);
+		else if (cp >= 0x20 && cp < 0x7f)
+			fputc((int)cp, f);
+		else if (cp < 0x10000)
+			fprintf(f, "\\u%04x", (u_int)cp);
+		else {
+			/* UTF-16 surrogate pair */
+			cp -= 0x10000;
+			fprintf(f, "\\u%04x\\u%04x",
+			    (u_int)(0xd800 + (cp >> 10)),
+			    (u_int)(0xdc00 + (cp & 0x3ff)));
+		}
+	}
+	fputc('"', f);
+}
+
+/* Write a comma-separated algorithm list as a JSON array of strings. */
+static void
+json_namelist(FILE *f, const char *list)
+{
+	char *cp, *olist, *name;
+	int first = 1;
+
+	fputc('[', f);
+	olist = cp = xstrdup(list);
+	while ((name = strsep(&cp, ",")) != NULL) {
+		if (*name == '\0')
+			continue;
+		if (!first)
+			fputc(',', f);
+		json_string(f, name);
+		first = 0;
+	}
+	free(olist);
+	fputc(']', f);
+}
+
+static void
+json_member(FILE *f, const char *name, const char *value, int more)
+{
+	json_string(f, name);
+	fputc(':', f);
+	if (value == NULL)
+		fputs("null", f);
+	else
+		json_string(f, value);
+	if (more)
+		fputc(',', f);
+}
+
+/*
+ * Print a certificate validity bound as UTC timestamp; null only if
+ * unbounded. Times beyond what time_t can represent are clamped.
+ */
+static void
+json_time(FILE *f, const char *name, uint64_t t, uint64_t unbounded)
+{
+	time_t tt = t > SSH_TIME_T_MAX ? SSH_TIME_T_MAX : (time_t)t;
+	struct tm tm;
+	char buf[32];
+
+	json_string(f, name);
+	fputc(':', f);
+	if (t == unbounded)
+		fputs("null", f);
+	else if (gmtime_r(&tt, &tm) == NULL ||
+	    strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%SZ", &tm) == 0)
+		json_string(f, "UNKNOWN-TIME"); /* as format_absolute_time() */
+	else
+		json_string(f, buf);
+	fputc(',', f);
+}
+
+/* Certificate details: serial, key ID, principals, validity and the CA */
+static void
+json_cert(FILE *f, const struct sshkey *key)
+{
+	const struct sshkey_cert *cert = key->cert;
+	char *fp = NULL, *b64 = NULL;
+	u_int i;
+	int r;
+
+	if (cert == NULL || cert->signature_key == NULL)
+		return;
+	if ((fp = sshkey_fingerprint(cert->signature_key, SSH_DIGEST_SHA256,
+	    SSH_FP_DEFAULT)) == NULL)
+		fatal_f("sshkey_fingerprint failed");
+	if ((r = sshkey_to_base64(cert->signature_key, &b64)) != 0)
+		fatal_fr(r, "sshkey_to_base64");
+
+	fputs(",\"certificate\":{", f);
+	/* a string: 64 bit values don't survive most JSON number parsers */
+	fprintf(f, "\"serial\":\"%llu\",", (unsigned long long)cert->serial);
+	json_member(f, "key_id", cert->key_id, 1);
+	fputs("\"principals\":[", f);
+	for (i = 0; i < cert->nprincipals; i++) {
+		if (i != 0)
+			fputc(',', f);
+		json_string(f, cert->principals[i]);
+	}
+	fputs("],", f);
+	json_time(f, "valid_after", cert->valid_after, 0);
+	json_time(f, "valid_before", cert->valid_before, UINT64_MAX);
+	json_member(f, "signature_type", cert->signature_type, 1);
+	fputs("\"ca\":{", f);
+	json_member(f, "type", sshkey_ssh_name(cert->signature_key), 1);
+	fprintf(f, "\"bits\":%u,", sshkey_size(cert->signature_key));
+	json_member(f, "fingerprint", fp, 1);
+	json_member(f, "key", b64, 0);
+	fputs("}}", f);
+
+	free(fp);
+	free(b64);
+}
+
+/*
+ * Print one JSON object per connection: the server's banner, the algorithm
+ * lists from its KEXINIT, what was negotiated with our proposal and the
+ * host key that it presented.
+ */
+static void
+json_print(con *c, struct ssh *ssh, struct sshkey *key)
+{
+	static const char * const names[PROPOSAL_MAX] = {
+		"kex_algs", "server_host_key_algs",
+		"enc_algs_ctos", "enc_algs_stoc",
+		"mac_algs_ctos", "mac_algs_stoc",
+		"comp_algs_ctos", "comp_algs_stoc",
+		"lang_ctos", "lang_stoc"
+	};
+	struct kex *kex = ssh->kex;
+	struct newkeys *nk_out, *nk_in;
+	char **prop = NULL, *banner, *fp = NULL, *b64 = NULL;
+	int r, first_kex_follows = 0;
+	u_int i;
+	FILE *f = stdout;
+
+	if (key == NULL || kex == NULL || kex->peer == NULL)
+		return;
+	if ((r = kex_buf2prop(kex->peer, &first_kex_follows, &prop)) != 0) {
+		error_r(r, "%s: parse KEXINIT", c->c_name);
+		return;
+	}
+	if ((fp = sshkey_fingerprint(key, SSH_DIGEST_SHA256,
+	    SSH_FP_DEFAULT)) == NULL)
+		fatal_f("sshkey_fingerprint failed");
+	if ((r = sshkey_to_base64(key, &b64)) != 0)
+		fatal_fr(r, "sshkey_to_base64");
+	banner = xstrdup(c->c_banner);
+	banner[strcspn(banner, "\r\n")] = '\0';
+	found_one = 1;
+
+	fputc('{', f);
+	json_member(f, "host",
+	    c->c_output_name ? c->c_output_name : c->c_name, 1);
+	fprintf(f, "\"port\":%d,", ssh_port);
+	json_member(f, "banner", banner, 1);
+
+	fputs("\"kexinit\":{", f);
+	for (i = 0; i < PROPOSAL_MAX; i++) {
+		json_string(f, names[i]);
+		fputc(':', f);
+		json_namelist(f, prop[i]);
+		fputc(',', f);
+	}
+	fprintf(f, "\"first_kex_follows\":%s},",
+	    first_kex_follows ? "true" : "false");
+
+	nk_out = kex->newkeys[MODE_OUT];
+	nk_in = kex->newkeys[MODE_IN];
+	fputs("\"negotiated\":{", f);
+	json_member(f, "kex_alg", kex->name, 1);
+	json_member(f, "server_host_key_alg", kex->hostkey_alg, 1);
+	json_member(f, "enc_alg_ctos", nk_out ? nk_out->enc.name : NULL, 1);
+	json_member(f, "enc_alg_stoc", nk_in ? nk_in->enc.name : NULL, 1);
+	json_member(f, "mac_alg_ctos", nk_out ? nk_out->mac.name : NULL, 1);
+	json_member(f, "mac_alg_stoc", nk_in ? nk_in->mac.name : NULL, 1);
+	json_member(f, "comp_alg_ctos", nk_out ? nk_out->comp.name : NULL, 1);
+	json_member(f, "comp_alg_stoc", nk_in ? nk_in->comp.name : NULL, 0);
+	fputs("},", f);
+
+	fputs("\"hostkey\":{", f);
+	json_member(f, "type", sshkey_ssh_name(key), 1);
+	fprintf(f, "\"bits\":%u,", sshkey_size(key));
+	fprintf(f, "\"cert\":%s,", sshkey_is_cert(key) ? "true" : "false");
+	json_member(f, "fingerprint", fp, 1);
+	json_member(f, "key", b64, 0);
+	if (sshkey_is_cert(key))
+		json_cert(f, key);
+	fputs("}}\n", f);
+
+	free(banner);
+	free(fp);
+	free(b64);
+	kex_prop_free(prop);
+}
+
 static int
 key_print_wrapper(struct sshkey *hostkey, struct ssh *ssh)
 {
 	con *c;
 
-	if ((c = ssh_get_app_data(ssh)) != NULL)
-		keyprint(c, hostkey);
+	if ((c = ssh_get_app_data(ssh)) != NULL) {
+		if (print_json)
+			json_print(c, ssh, hostkey);
+		else
+			keyprint(c, hostkey);
+	}
 	/* always abort key exchange */
 	return -1;
 }
@@ -252,10 +517,20 @@ keygrab_ssh2(con *c)
 		    "ssh-mldsa44-ed25519-cert" :
 		    "ssh-mldsa44-ed25519";
 		break;
+	case KT_MLDSA87_P384:
+		myproposal[PROPOSAL_SERVER_HOST_KEY_ALGS] = get_cert ?
+		    "ssh-mldsa87-p384-cert" :
+		    "ssh-mldsa87-p384";
+		break;
 	case KT_ECDSA_SK:
 		myproposal[PROPOSAL_SERVER_HOST_KEY_ALGS] = get_cert ?
 		    "sk-ecdsa-sha2-nistp256-cert-v01@openssh.com" :
 		    "sk-ecdsa-sha2-nistp256@openssh.com";
+		break;
+	case KT_ECDSA_P384_SK:
+		myproposal[PROPOSAL_SERVER_HOST_KEY_ALGS] = get_cert ?
+		    "sk-ecdsa-sha2-nistp384-cert-v01@openssh.com" :
+		    "sk-ecdsa-sha2-nistp384@openssh.com";
 		break;
 	case KT_ED25519_SK:
 		myproposal[PROPOSAL_SERVER_HOST_KEY_ALGS] = get_cert ?
@@ -286,11 +561,8 @@ keygrab_ssh2(con *c)
 	c->c_ssh->kex->kex[KEX_KEM_MLKEM768X25519_SHA256] = kex_gen_client;
 	c->c_ssh->kex->kex[KEX_KEM_MLKEM768ECDH_SHA256] = kex_gen_client;
 	ssh_set_verify_host_key_callback(c->c_ssh, key_print_wrapper);
-	/*
-	 * do the key-exchange until an error occurs or until
-	 * the key_print_wrapper() callback sets c_done.
-	 */
-	ssh_dispatch_run(c->c_ssh, DISPATCH_BLOCK, &c->c_done);
+	/* The key exchange itself is driven from the event loop by conkex() */
+	c->c_status = CS_KEX;
 }
 
 static void
@@ -338,10 +610,29 @@ keyprint(con *c, struct sshkey *key)
 	free(ohosts);
 }
 
+/*
+ * Pending connections cannot be serviced while we are blocked outside
+ * the event loop (e.g. in getaddrinfo() or reading the host list), so
+ * don't count that time against their timeouts.  Every deadline moves
+ * by the same amount, which keeps the timeout queue in order.
+ */
+static void
+conextend(const struct timespec *start)
+{
+	struct timespec blocked;
+	con *c;
+
+	monotime_ts(&blocked);
+	timespecsub(&blocked, start, &blocked);
+	TAILQ_FOREACH(c, &tq, c_link)
+		timespecadd(&c->c_ts, &blocked, &c->c_ts);
+}
+
 static int
 tcpconnect(char *host)
 {
 	struct addrinfo hints, *ai, *aitop;
+	struct timespec start;
 	char strport[NI_MAXSERV];
 	int gaierr, s = -1;
 
@@ -349,7 +640,10 @@ tcpconnect(char *host)
 	memset(&hints, 0, sizeof(hints));
 	hints.ai_family = IPv4or6;
 	hints.ai_socktype = SOCK_STREAM;
-	if ((gaierr = getaddrinfo(host, strport, &hints, &aitop)) != 0) {
+	monotime_ts(&start);
+	gaierr = getaddrinfo(host, strport, &hints, &aitop);
+	conextend(&start);
+	if (gaierr != 0) {
 		error("getaddrinfo %s: %s", host, ssh_gai_strerror(gaierr));
 		return -1;
 	}
@@ -445,6 +739,37 @@ conrecycle(int s)
 	return (ret);
 }
 
+/*
+ * Advance the key exchange as far as possible without blocking, so that
+ * the event loop retains control of connection timeouts.  This continues
+ * until an error occurs or until the key_print_wrapper() callback aborts
+ * the key exchange.
+ */
+static void
+conkex(int s)
+{
+	con *c = &fdcon[s];
+	int r;
+
+	if ((r = ssh_packet_process_read(c->c_ssh, s)) != 0 &&
+	    (r != SSH_ERR_SYSTEM_ERROR || (errno != EAGAIN &&
+	    errno != EWOULDBLOCK && errno != EINTR))) {
+		debug_f("%s: read: %s", c->c_name, ssh_err(r));
+		confree(s);
+		return;
+	}
+	if ((r = ssh_dispatch_run(c->c_ssh, DISPATCH_NONBLOCK,
+	    &c->c_done)) != 0 ||
+	    (r = ssh_packet_write_poll(c->c_ssh)) != 0) {
+		debug_f("%s: %s", c->c_name, ssh_err(r));
+		confree(s);
+		return;
+	}
+	read_wait[s].events = POLLIN;
+	if (ssh_packet_have_data_to_write(c->c_ssh))
+		read_wait[s].events |= POLLOUT;
+}
+
 static void
 congreet(int s)
 {
@@ -535,12 +860,13 @@ congreet(int s)
 		confree(s);
 		return;
 	}
-	if (!quiet) {
-		fprintf(stdout, "%c %s:%d %s\n", print_sshfp ? ';' : '#',
+	/* The comment names the host, which -H promises not to reveal */
+	if (!quiet && !hash_hosts && !print_json) {
+		fmprintf(stdout, "%c %s:%d %s\n", print_sshfp ? ';' : '#',
 		    c->c_name, ssh_port, chop(buf));
 	}
 	keygrab_ssh2(c);
-	confree(s);
+	conkex(s);
 }
 
 static void
@@ -548,10 +874,16 @@ conread(int s)
 {
 	con *c = &fdcon[s];
 
-	if (c->c_status != CS_CON)
+	switch (c->c_status) {
+	case CS_CON:
+		congreet(s);
+		break;
+	case CS_KEX:
+		conkex(s);
+		break;
+	default:
 		fatal("conread: invalid status %d", c->c_status);
-
-	congreet(s);
+	}
 }
 
 static void
@@ -578,7 +910,7 @@ conloop(void)
 	for (i = 0; i < maxfd; i++) {
 		if (read_wait[i].revents & (POLLHUP|POLLERR|POLLNVAL))
 			confree(i);
-		else if (read_wait[i].revents & (POLLIN))
+		else if (read_wait[i].revents & (POLLIN|POLLOUT))
 			conread(i);
 	}
 
@@ -595,15 +927,22 @@ static void
 do_one_host(char *host)
 {
 	char *name = strnnsep(&host, " \t\n");
+	char *oname;
 	int j;
 
 	if (name == NULL)
 		return;
+	/*
+	 * The optional output name list is the next field. Don't let the
+	 * whitespace that separates it from the address list leak into it.
+	 */
+	if ((oname = strnnsep(&host, " \t\n")) == NULL)
+		oname = name;
 	for (j = KT_MIN; j <= KT_MAX; j *= 2) {
 		if (get_keytypes & j) {
 			while (ncon >= MAXCON)
 				conloop();
-			conalloc(name, *host ? host : name, j);
+			conalloc(name, oname, j);
 		}
 	}
 }
@@ -617,8 +956,9 @@ do_host(char *host)
 
 	if (host == NULL)
 		return;
-	if (addr_pton_cidr(host, &addr, &masklen) != 0) {
-		/* Assume argument is a hostname */
+	if (strchr(host, ' ') != NULL || strchr(host, '\t') != NULL ||
+	    addr_pton_cidr(host, &addr, &masklen) != 0) {
+		/* Assume argument is a hostname, or "hostname namelist". */
 		do_one_host(host);
 	} else {
 		/* Argument is a CIDR range */
@@ -660,6 +1000,8 @@ main(int argc, char **argv)
 	int opt, fopt_count = 0, j;
 	char *tname, *cp, *line = NULL;
 	size_t linesize = 0;
+	ssize_t linelen;
+	struct timespec start;
 	FILE *fp;
 
 	extern int optind;
@@ -718,6 +1060,10 @@ main(int argc, char **argv)
 			break;
 		case 'O':
 			/* Maybe other misc options in the future too */
+			if (strcmp(optarg, "json") == 0) {
+				print_json = 1;
+				break;
+			}
 			if (strncmp(optarg, "hashalg=", 8) != 0)
 				fatal("Unsupported -O option");
 			if ((hashalg = ssh_digest_alg_by_name(
@@ -743,11 +1089,17 @@ main(int argc, char **argv)
 				case KEY_ED25519_SK:
 					get_keytypes |= KT_ED25519_SK;
 					break;
-				case KEY_ECDSA_SK:
+				case KEY_ECDSA_P256_SK:
 					get_keytypes |= KT_ECDSA_SK;
+					break;
+				case KEY_ECDSA_P384_SK:
+					get_keytypes |= KT_ECDSA_P384_SK;
 					break;
 				case KEY_MLDSA44_ED25519:
 					get_keytypes |= KT_MLDSA44_ED25519;
+					break;
+				case KEY_MLDSA87_P384:
+					get_keytypes |= KT_MLDSA87_P384;
 					break;
 				case KEY_UNSPEC:
 				default:
@@ -766,6 +1118,8 @@ main(int argc, char **argv)
 			usage();
 		}
 	}
+	if (print_json && (print_sshfp || hash_hosts))
+		fatal("-O json cannot be used with -D or -H");
 	if (optind == argc && !fopt_count)
 		usage();
 
@@ -793,7 +1147,12 @@ main(int argc, char **argv)
 			fatal("%s: %s: %s", __progname,
 			    fp == stdin ? "<stdin>" : argv[j], strerror(errno));
 
-		while (getline(&line, &linesize, fp) != -1) {
+		for (;;) {
+			monotime_ts(&start);
+			linelen = getline(&line, &linesize, fp);
+			conextend(&start);
+			if (linelen == -1)
+				break;
 			/* Chomp off trailing whitespace and comments */
 			if ((cp = strchr(line, '#')) == NULL)
 				cp = line + strlen(line) - 1;

@@ -1,5 +1,5 @@
-/*	$NetBSD: hostfile.c,v 1.25 2026/04/08 18:58:40 christos Exp $	*/
-/* $OpenBSD: hostfile.c,v 1.100 2025/11/25 00:57:04 djm Exp $ */
+/*	$NetBSD: hostfile.c,v 1.26 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: hostfile.c,v 1.104 2026/12/12 10:24:19 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -39,7 +39,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: hostfile.c,v 1.25 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: hostfile.c,v 1.26 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 #include <sys/stat.h>
 
@@ -190,8 +190,7 @@ check_markers(char **cpp)
 		if (ret != MRK_NONE)
 			return MRK_ERROR;
 		/* Markers are terminated by whitespace */
-		if ((sp = strchr(cp, ' ')) == NULL &&
-		    (sp = strchr(cp, '\t')) == NULL)
+		if ((sp = strpbrk(cp, " \t")) == NULL)
 			return MRK_ERROR;
 		/* Extract marker for comparison */
 		if (sp <= cp + 1 || sp >= cp + sizeof(marker))
@@ -558,7 +557,11 @@ add_host_to_hostfile(const char *filename, const char *host,
 		return 0;
 	}
 	success = write_host_entry(f, host, NULL, key, store_hash);
-	fclose(f);
+	/* Some filesystems don't report a failed write until close */
+	if (fclose(f) != 0) {
+		error_f("fclose \"%s\": %s", filename, strerror(errno));
+		success = 0;
+	}
 	return success;
 }
 
@@ -590,7 +593,8 @@ host_delete(struct hostkey_foreach_line *l, void *_ctx)
 			if (!sshkey_equal(ctx->keys[i], l->key))
 				continue;
 			ctx->match_keys[i] |= l->match;
-			fprintf(ctx->out, "%s\n", l->line);
+			if (fprintf(ctx->out, "%s\n", l->line) < 0)
+				return SSH_ERR_SYSTEM_ERROR;
 			debug3_f("%s key already at %s:%ld",
 			    sshkey_type(l->key), l->path, l->linenum);
 			return 0;
@@ -612,7 +616,8 @@ host_delete(struct hostkey_foreach_line *l, void *_ctx)
 		    ctx->quiet ? __func__ : "", ctx->quiet ? ": " : "",
 		    l->path, l->linenum);
 	}
-	fprintf(ctx->out, "%s\n", l->line);
+	if (fprintf(ctx->out, "%s\n", l->line) < 0)
+		return SSH_ERR_SYSTEM_ERROR;
 	return 0;
 }
 
@@ -715,8 +720,15 @@ hostfile_replace_entries(const char *filename, const char *host, const char *ip,
 		fp = NULL;
 		ctx.modified = 1;
 	}
-	fclose(ctx.out);
+	/* Don't replace the original with an incompletely-written copy */
+	r = fclose(ctx.out);
 	ctx.out = NULL;
+	if (r != 0) {
+		oerrno = errno;
+		error_f("fclose \"%s\": %s", temp, strerror(oerrno));
+		r = SSH_ERR_SYSTEM_ERROR;
+		goto fail;
+	}
 
 	if (ctx.modified) {
 		/* Backup the original file and replace it with the temporary */
@@ -767,13 +779,22 @@ static int
 match_maybe_hashed(const char *host, const char *names, int *was_hashed)
 {
 	int hashed = *names == HASH_DELIM, ret;
-	char *hashed_host = NULL;
+	char *hashed_host = NULL, *lhost;
 	size_t nlen = strlen(names);
 
 	if (was_hashed != NULL)
 		*was_hashed = hashed;
 	if (hashed) {
-		if ((hashed_host = host_hash(host, names, nlen)) == NULL)
+		/*
+		 * Hashed names are always recorded in lowercase, so the
+		 * name must be lowercased before hashing for the match to
+		 * be case-insensitive like match_hostname() below.
+		 */
+		lhost = xstrdup(host);
+		lowercase(lhost);
+		hashed_host = host_hash(lhost, names, nlen);
+		free(lhost);
+		if (hashed_host == NULL)
 			return -1;
 		ret = (nlen == strlen(hashed_host) &&
 		    strncmp(hashed_host, names, nlen) == 0);
@@ -953,6 +974,9 @@ hostkeys_foreach_file(const char *path, FILE *f, hostkeys_foreach_fn *callback,
 		if ((r = callback(&lineinfo, ctx)) != 0)
 			break;
 	}
+	/* A read error must not be mistaken for the end of the file */
+	if (r == 0 && ferror(f))
+		r = SSH_ERR_SYSTEM_ERROR;
 	sshkey_free(lineinfo.key);
 	free(lineinfo.line);
 	free(line);

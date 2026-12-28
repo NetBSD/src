@@ -1,5 +1,5 @@
-/*	$NetBSD: progressmeter.c,v 1.18 2026/04/08 18:58:41 christos Exp $	*/
-/* $OpenBSD: progressmeter.c,v 1.57 2026/03/29 01:08:13 djm Exp $ */
+/*	$NetBSD: progressmeter.c,v 1.19 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: progressmeter.c,v 1.58 2026/10/30 01:26:02 djm Exp $ */
 
 /*
  * Copyright (c) 2003 Nils Nordman.  All rights reserved.
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: progressmeter.c,v 1.18 2026/04/08 18:58:41 christos Exp $");
+__RCSID("$NetBSD: progressmeter.c,v 1.19 2026/12/28 17:04:44 christos Exp $");
 #include <sys/types.h>
 #include <sys/ioctl.h>
 #include <sys/uio.h>
@@ -278,15 +278,21 @@ stop_progress_meter(void)
 {
 	alarm(0);
 
-	if (!can_output())
-		return;
+	if (can_output()) {
+		/* Ensure we complete the progress */
+		if (cur_pos != end_pos)
+			refresh_progress_meter(1);
+		atomicio(vwrite, STDOUT_FILENO, __UNCONST("\n"), 1);
+	}
 
-	/* Ensure we complete the progress */
-	if (cur_pos != end_pos)
-		refresh_progress_meter(1);
-
-	atomicio(vwrite, STDOUT_FILENO, __UNCONST("\n"), 1);
+	/*
+	 * Always forget the caller's file name and counter, even when we
+	 * are not in the foreground and could not print; they don't outlive
+	 * the transfer and must not be used by a later refresh.
+	 */
 	file = NULL;
+	counter = NULL;
+	alarm_fired = 0;
 }
 
 static void

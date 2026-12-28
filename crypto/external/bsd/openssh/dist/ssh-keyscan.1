@@ -1,5 +1,5 @@
-.\"	$NetBSD: ssh-keyscan.1,v 1.21 2026/09/21 21:31:00 christos Exp $
-.\"	$OpenBSD: ssh-keyscan.1,v 1.54 2026/06/26 06:17:13 djm Exp $
+.\"	$NetBSD: ssh-keyscan.1,v 1.22 2026/12/28 17:04:44 christos Exp $
+.\"	$OpenBSD: ssh-keyscan.1,v 1.58 2026/12/23 02:39:20 danj Exp $
 .\"
 .\" Copyright 1995, 1996 by David Mazieres <dm@lcs.mit.edu>.
 .\"
@@ -7,7 +7,7 @@
 .\" permitted provided that due credit is given to the author and the
 .\" OpenBSD project by leaving this copyright notice intact.
 .\"
-.Dd June 26 2026
+.Dd December 23 2026
 .Dt SSH-KEYSCAN 1
 .Os
 .Sh NAME
@@ -108,10 +108,36 @@ and
 .Xr sshd 8 ,
 but they do not reveal identifying information should the file's contents
 be disclosed.
+This option also suppresses the comments containing the server host name
+and banner, as if
+.Fl q
+had been specified.
 .It Fl O Ar option
 Specify a key/value option.
-At present, only a single option is supported:
+The following options are supported:
 .Bl -tag -width Ds
+.It Cm json
+Print one JSON object per line for each successful connection instead of
+.Xr known_hosts 5
+lines.
+The object contains the server's identification string, the algorithm
+lists from its key exchange proposal, the algorithms that were negotiated
+and the host key that the server presented.
+The list of host key algorithms in the proposal
+.Pq Dq server_host_key_algs
+names all host key types the server offers, not only the one that was
+retrieved.
+The lists appear in the order of the fields of the
+.Dv SSH_MSG_KEXINIT
+message in RFC 4253 section 7.1, with
+.Dq ctos
+and
+.Dq stoc
+standing for the client-to-server and server-to-client directions.
+For certificate host keys (see
+.Fl c )
+the serial number, key ID, list of principals, validity interval,
+signature algorithm and the CA key are included too.
 .It Cm hashalg Ns = Ns Ar algorithm
 Selects a hash algorithm to use when printing SSHFP records using the
 .Fl D
@@ -143,7 +169,10 @@ The possible values are
 .Dq ecdsa ,
 .Dq ed25519 ,
 .Dq ecdsa-sk ,
+.Dq ecdsa384-sk ,
 .Dq ed25519-sk ,
+.Dq mldsa44-ed25519 ,
+.Dq mldsa87-p384
 or
 .Dq rsa .
 Multiple values may be specified by separating them with commas.

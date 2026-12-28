@@ -1,5 +1,5 @@
-/*	$NetBSD: auth2.c,v 1.38 2026/12/01 09:13:13 riastradh Exp $	*/
-/* $OpenBSD: auth2.c,v 1.176 2026/09/16 00:37:07 djm Exp $ */
+/*	$NetBSD: auth2.c,v 1.39 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: auth2.c,v 1.180 2026/12/18 07:12:29 djm Exp $ */
 
 /*
  * Copyright (c) 2000 Markus Friedl.  All rights reserved.
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth2.c,v 1.38 2026/12/01 09:13:13 riastradh Exp $");
+__RCSID("$NetBSD: auth2.c,v 1.39 2026/12/28 17:04:43 christos Exp $");
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -82,8 +82,6 @@ extern Authmethod method_kerberos;
 extern Authmethod method_gssapi;
 #endif
 
-static int log_flag = 0;
-
 Authmethod *authmethods[] = {
 	&method_none,
 	&method_pubkey,
@@ -123,6 +121,8 @@ auth2_read_banner(void)
 	size_t len, n;
 	int fd;
 
+	if (options.banner == NULL)
+		return (NULL);
 	if ((fd = open(options.banner, O_RDONLY)) == -1)
 		return (NULL);
 	if (fstat(fd, &st) == -1) {
@@ -292,24 +292,28 @@ input_userauth_request(int type, uint32_t seq, struct ssh *ssh)
 	char *user = NULL, *service = NULL, *method = NULL, *style = NULL;
 	int r, authenticated = 0;
 	double tstart = monotime_double();
+	size_t user_len;
 
 	if (authctxt == NULL)
-		fatal("input_userauth_request: no authctxt");
+		fatal_f("no authctxt");
 
-	if ((r = sshpkt_get_cstring(ssh, &user, NULL)) != 0 ||
+	if ((r = sshpkt_get_cstring(ssh, &user, &user_len)) != 0 ||
 	    (r = sshpkt_get_cstring(ssh, &service, NULL)) != 0 ||
 	    (r = sshpkt_get_cstring(ssh, &method, NULL)) != 0)
 		goto out;
-	debug("userauth-request for user %s service %s method %s", user, service, method);
-	if (!log_flag) {
-		logit("SSH: Server;Ltype: Authname;Remote: %s-%d;Name: %s", 
-		      ssh_remote_ipaddr(ssh), ssh_remote_port(ssh), user);
-		log_flag = 1;
+	if (user_len > SSHD_AUTH_MAX_USERNAME) {
+		ssh_packet_disconnect(ssh, "username too long (%zu > max %u)",
+		    user_len, SSHD_AUTH_MAX_USERNAME);
 	}
+	debug("userauth-request for user %s service %s method %s",
+	    user, service, method);
 	debug("attempt %d failures %d", authctxt->attempt, authctxt->failures);
 
 	if ((style = strchr(user, ':')) != NULL)
 		*style++ = 0;
+	/* An empty style is no style; the monitor treats it the same way. */
+	if (style != NULL && *style == '\0')
+		style = NULL;
 
 	if (authctxt->attempt >= 1024)
 		auth_maxtries_exceeded(ssh);
@@ -352,9 +356,7 @@ input_userauth_request(int type, uint32_t seq, struct ssh *ssh)
 
 #ifdef GSSAPI
 	ssh_gssapi_cleanup_global_client();
-	/* XXX move to auth2_gssapi_stop() */
-	ssh_dispatch_set(ssh, SSH2_MSG_USERAUTH_GSSAPI_TOKEN, NULL);
-	ssh_dispatch_set(ssh, SSH2_MSG_USERAUTH_GSSAPI_EXCHANGE_COMPLETE, NULL);
+	auth2_gssapi_stop(ssh);
 #endif
 
 	auth2_authctxt_reset_info(authctxt);
@@ -365,7 +367,7 @@ input_userauth_request(int type, uint32_t seq, struct ssh *ssh)
 	/* try to authenticate user */
 	m = authmethod_lookup(authctxt, method);
 	if (m != NULL && authctxt->failures < options.max_authtries) {
-		debug2("input_userauth_request: try method %s", method);
+		debug2_f("try method %s", method);
 		authenticated =	m->userauth(ssh, method);
 	}
 	if (!authctxt->authenticated && strcmp(method, "none") != 0)

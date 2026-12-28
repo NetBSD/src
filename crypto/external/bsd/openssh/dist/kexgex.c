@@ -1,5 +1,5 @@
-/*	$NetBSD: kexgex.c,v 1.8 2026/04/08 18:58:40 christos Exp $	*/
-/* $OpenBSD: kexgex.c,v 1.33 2026/02/14 00:18:34 jsg Exp $ */
+/*	$NetBSD: kexgex.c,v 1.9 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: kexgex.c,v 1.34 2026/12/14 22:00:38 markus Exp $ */
 
 /*
  * Copyright (c) 2000 Niels Provos.  All rights reserved.
@@ -27,7 +27,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: kexgex.c,v 1.8 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: kexgex.c,v 1.9 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 
 #include <openssl/evp.h>
@@ -53,11 +53,13 @@ kexgex_hash(
     const BIGNUM *client_dh_pub,
     const BIGNUM *server_dh_pub,
     const u_char *shared_secret, size_t secretlen,
-    u_char *hash, size_t *hashlen)
+    u_char *hash, size_t *hashlen, struct sshbuf **hash_inputp)
 {
 	struct sshbuf *b;
 	int r;
 
+	if (hash_inputp != NULL)
+		*hash_inputp = NULL;
 	if (*hashlen < ssh_digest_bytes(SSH_DIGEST_SHA1))
 		return SSH_ERR_INVALID_ARGUMENT;
 	if ((b = sshbuf_new()) == NULL)
@@ -89,6 +91,10 @@ kexgex_hash(
 	if (ssh_digest_buffer(hash_alg, b, hash, *hashlen) != 0) {
 		sshbuf_free(b);
 		return SSH_ERR_LIBCRYPTO_ERROR;
+	}
+	if (hash_inputp != NULL) {
+		*hash_inputp = b;
+		b = NULL;
 	}
 	sshbuf_free(b);
 	*hashlen = ssh_digest_bytes(hash_alg);

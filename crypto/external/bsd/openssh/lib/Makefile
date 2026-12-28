@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.55 2026/10/08 14:25:37 christos Exp $
+#	$NetBSD: Makefile,v 1.56 2026/12/28 17:04:44 christos Exp $
 
 # libssh is not meant for applications to link against -- it's a
 # private library of the ssh/sshd/&c. executables we ship.  So don't
@@ -71,6 +71,7 @@ smult_curve25519_ref.c \
 sntrup761.c \
 ssh-ed25519.c \
 ssh-ed25519-sk.c \
+ssh-mldsa-ecdsa.c \
 ssh-mldsa-eddsa.c \
 ssh-pkcs11.c \
 ssh-sk-client.c \
@@ -147,6 +148,7 @@ COPTS.sshkey.c+=	-Wno-error=deprecated-declarations
 COPTS.umac.c+=		-Wno-error=deprecated-declarations
 COPTS.umac128.c+=	-Wno-error=deprecated-declarations
 COPTS.ssherr-libcrypto.c+=	-Wno-error=deprecated-declarations
+COPTS.ssh-mldsa-ecdsa.c+=	-Wno-error=deprecated-declarations
 COPTS.kexmlkem768x25519.c+=${${ACTIVE_CC} == "clang":? -Wno-error=missing-noreturn:}
 
 EXPSYM_SRCS=	ssh.expsym.common

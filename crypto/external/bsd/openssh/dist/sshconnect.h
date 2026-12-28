@@ -1,5 +1,5 @@
-/*	$NetBSD: sshconnect.h,v 1.21 2026/09/21 21:31:00 christos Exp $	*/
-/* $OpenBSD: sshconnect.h,v 1.52 2026/08/03 06:47:24 djm Exp $ */
+/*	$NetBSD: sshconnect.h,v 1.22 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: sshconnect.h,v 1.54 2026/11/28 02:01:19 djm Exp $ */
 
 /*
  * Copyright (c) 2000 Markus Friedl.  All rights reserved.
@@ -75,6 +75,8 @@ int	 ssh_connect(struct ssh *, const char *, const char *,
 	    struct addrinfo *, struct sockaddr_storage *, u_short,
 	    int, int *, int);
 void	 ssh_kill_proxy_command(void);
+void	 ssh_proxy_command_reaped(pid_t);
+void	 ssh_proxy_command_forget(void);
 
 void	 ssh_login(struct ssh *, Sensitive *, const char *,
     struct sockaddr_storage *, u_short, struct passwd *, int,

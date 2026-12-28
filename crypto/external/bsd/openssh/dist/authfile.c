@@ -1,6 +1,6 @@
-/*	$NetBSD: authfile.c,v 1.32 2026/09/21 21:30:59 christos Exp $	*/
-/* $OpenBSD: authfile.c,v 1.151 2026/06/29 09:14:25 djm Exp $ */
-/* $OpenBSD: authfile.c,v 1.152 2026/07/07 04:04:16 djm Exp $ */
+/*	$NetBSD: authfile.c,v 1.33 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: authfile.c,v 1.154 2026/12/18 07:27:50 djm Exp $ */
+
 /*
  * Copyright (c) 2000, 2013 Markus Friedl.  All rights reserved.
  *
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: authfile.c,v 1.32 2026/09/21 21:30:59 christos Exp $");
+__RCSID("$NetBSD: authfile.c,v 1.33 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 #include <sys/stat.h>
 
@@ -327,6 +327,7 @@ sshkey_load_private_cert(int type, const char *filename, const char *passphrase,
 #endif /* WITH_OPENSSL */
 	case KEY_ED25519:
 	case KEY_MLDSA44_ED25519:
+	case KEY_MLDSA87_P384:
 	case KEY_UNSPEC:
 		break;
 	default:
@@ -373,6 +374,7 @@ sshkey_in_file(struct sshkey *key, const char *filename, int strict_type,
 	FILE *f;
 	char *line = NULL, *cp;
 	size_t linesize = 0;
+	ssize_t linelen;
 	int r = 0;
 	struct sshkey *pub = NULL;
 
@@ -382,10 +384,16 @@ sshkey_in_file(struct sshkey *key, const char *filename, int strict_type,
 	if ((f = fopen(filename, "r")) == NULL)
 		return SSH_ERR_SYSTEM_ERROR;
 
-	while (getline(&line, &linesize, f) != -1) {
+	while ((linelen = getline(&line, &linesize, f)) != -1) {
 		sshkey_free(pub);
 		pub = NULL;
 		cp = line;
+
+		/* Refuse NUL bytes; they would cut the line short below */
+		if (memchr(line, '\0', (size_t)linelen) != NULL) {
+			r = SSH_ERR_INVALID_FORMAT;
+			goto out;
+		}
 
 		/* Skip leading whitespace. */
 		for (; *cp && (*cp == ' ' || *cp == '\t'); cp++)

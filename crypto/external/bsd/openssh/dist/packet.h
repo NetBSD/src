@@ -1,5 +1,5 @@
-/*	$NetBSD: packet.h,v 1.31 2026/10/07 17:32:08 christos Exp $	*/
-/* $OpenBSD: packet.h,v 1.108 2026/09/22 00:24:47 dtucker Exp $ */
+/*	$NetBSD: packet.h,v 1.32 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: packet.h,v 1.114 2026/12/18 10:57:31 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -41,6 +41,7 @@ struct sshbuf;
 struct session_state;	/* private session data */
 
 #include "dispatch.h"	/* typedef, DISPATCH_MAX */
+#include "log.h"	/* LogLevel */
 
 struct key_entry {
 	TAILQ_ENTRY(key_entry) next;
@@ -105,6 +106,7 @@ void	 ssh_packet_clear_keys(struct ssh *);
 void	 ssh_clear_newkeys(struct ssh *, int);
 
 int	 ssh_packet_is_rekeying(struct ssh *);
+int	 ssh_packet_can_enqueue(struct ssh *);
 int	 ssh_packet_check_rekey(struct ssh *);
 void     ssh_packet_set_protocol_flags(struct ssh *, u_int);
 u_int	 ssh_packet_get_protocol_flags(struct ssh *);
@@ -135,6 +137,21 @@ void     ssh_packet_disconnect(struct ssh *, const char *fmt, ...)
 	__attribute__((format(printf, 2, 3)))
 	__attribute__((noreturn));
 void     ssh_packet_send_debug(struct ssh *, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+void	 ssh_packet_noisylog(struct ssh *, const char *, const char *, int, int,
+	    LogLevel, const char *, const char *, ...)
+	    __attribute__((format(printf, 8, 9)));
+#define sshpkt_noisylog(ssh, level, ...) \
+	ssh_packet_noisylog((ssh), __FILE__, __func__, __LINE__, 0, (level), \
+	    NULL, __VA_ARGS__)
+#define sshpkt_noisylog_f(ssh, level, ...) \
+	ssh_packet_noisylog((ssh), __FILE__, __func__, __LINE__, 1, (level), \
+	    NULL, __VA_ARGS__)
+#define sshpkt_noisylog_r(ssh, r, level, ...) \
+	ssh_packet_noisylog((ssh), __FILE__, __func__, __LINE__, 0, (level), \
+	    ssh_err(r), __VA_ARGS__)
+#define sshpkt_noisylog_fr(ssh, r, level, ...) \
+	ssh_packet_noisylog((ssh), __FILE__, __func__, __LINE__, 1, (level), \
+	    ssh_err(r), __VA_ARGS__)
 
 int	 ssh_set_newkeys(struct ssh *, int mode);
 void	 ssh_packet_get_bytes(struct ssh *, uint64_t *, uint64_t *);
@@ -178,6 +195,9 @@ int	sshpkt_send(struct ssh *ssh);
 int	sshpkt_sendx(struct ssh *ssh);
 int     sshpkt_disconnect(struct ssh *, const char *fmt, ...)
 	    __attribute__((format(printf, 2, 3)));
+int     sshpkt_protocol_error(struct ssh *, const char *fmt, ...)
+	    __attribute__((format(printf, 2, 3)));
+int	sshpkt_record_unimplemented(struct ssh *ssh, int type, uint32_t seq);
 int	sshpkt_add_padding(struct ssh *, u_char);
 void	sshpkt_fatal(struct ssh *ssh, int r, const char *fmt, ...)
 	    __attribute__((format(printf, 3, 4)))

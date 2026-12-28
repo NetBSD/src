@@ -1,5 +1,5 @@
-/*	$NetBSD: session.h,v 1.10 2023/07/26 17:58:15 christos Exp $	*/
-/* $OpenBSD: session.h,v 1.37 2023/01/06 02:39:59 djm Exp $ */
+/*	$NetBSD: session.h,v 1.11 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: session.h,v 1.38 2026/12/18 10:57:31 djm Exp $ */
 
 /*
  * Copyright (c) 2000, 2001 Markus Friedl.  All rights reserved.
@@ -69,7 +69,7 @@ struct Session {
 void	 do_authenticated(struct ssh *, Authctxt *);
 void	 do_cleanup(struct ssh *, Authctxt *);
 
-int	 session_open(Authctxt *, int);
+int	 session_open(struct ssh *, Authctxt *, int);
 void	 session_unused(int);
 int	 session_input_channel_req(struct ssh *, Channel *, const char *);
 void	 session_close_by_pid(struct ssh *ssh, pid_t, int);

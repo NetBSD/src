@@ -1,4 +1,6 @@
+/*	$NetBSD: ssh-mldsa-ecdsa.c,v 1.2 2026/12/28 17:04:44 christos Exp $	*/
 /* $OpenBSD: ssh-mldsa-ecdsa.c,v 1.2 2026/12/05 12:43:57 naddy Exp $ */
+
 /*
  * Copyright (c) 2026 Damien Miller <djm@mindrot.org>
  *
@@ -14,6 +16,9 @@
  * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
+
+#include "includes.h"
+__RCSID("$NetBSD: ssh-mldsa-ecdsa.c,v 1.2 2026/12/28 17:04:44 christos Exp $");
 
 /* draft-ietf-sshm-composite-sigs-01 */
 

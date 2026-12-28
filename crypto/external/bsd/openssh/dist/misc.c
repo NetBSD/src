@@ -1,5 +1,5 @@
-/*	$NetBSD: misc.c,v 1.43 2026/10/07 17:32:07 christos Exp $	*/
-/* $OpenBSD: misc.c,v 1.221 2026/09/16 17:31:27 dtucker Exp $ */
+/*	$NetBSD: misc.c,v 1.44 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: misc.c,v 1.231 2026/12/20 08:25:56 djm Exp $ */
 
 /*
  * Copyright (c) 2000 Markus Friedl.  All rights reserved.
@@ -20,7 +20,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: misc.c,v 1.43 2026/10/07 17:32:07 christos Exp $");
+__RCSID("$NetBSD: misc.c,v 1.44 2026/12/28 17:04:44 christos Exp $");
 
 #include <sys/types.h>
 #include <sys/ioctl.h>
@@ -356,7 +356,7 @@ static int
 waitfd(int fd, int *timeoutp, short events, volatile sig_atomic_t *stop)
 {
 	struct pollfd pfd;
-	struct timespec timeout;
+	struct timespec timeout, now, deadline;
 	int oerrno, r;
 	sigset_t nsigset, osigset;
 
@@ -364,12 +364,18 @@ waitfd(int fd, int *timeoutp, short events, volatile sig_atomic_t *stop)
 		timeoutp = NULL;
 	pfd.fd = fd;
 	pfd.events = events;
-	ptimeout_init(&timeout);
-	if (timeoutp != NULL)
-		ptimeout_deadline_ms(&timeout, *timeoutp);
+	if (timeoutp != NULL) {
+		/* Turn the relative timeout into an absolute deadline */
+		monotime_ts(&now);
+		ms_to_timespec(&timeout, *timeoutp);
+		timespecadd(&now, &timeout, &deadline);
+	}
 	if (stop != NULL)
 		sigfillset(&nsigset);
 	for (; timeoutp == NULL || *timeoutp >= 0;) {
+		ptimeout_init(&timeout);
+		if (timeoutp != NULL)
+			ptimeout_deadline_monotime_tsp(&timeout, &deadline);
 		if (stop != NULL) {
 			sigprocmask(SIG_BLOCK, &nsigset, &osigset);
 			if (*stop) {
@@ -383,8 +389,17 @@ waitfd(int fd, int *timeoutp, short events, volatile sig_atomic_t *stop)
 		oerrno = errno;
 		if (stop != NULL)
 			sigprocmask(SIG_SETMASK, &osigset, NULL);
-		if (timeoutp)
+		if (timeoutp != NULL) {
+			ptimeout_init(&timeout);
+			ptimeout_deadline_monotime_tsp(&timeout, &deadline);
 			*timeoutp = ptimeout_get_ms(&timeout);
+			/*
+			 * Callers treat a timeout <= 0 as "no timeout", so
+			 * never report that none remains when fd is ready.
+			 */
+			if (r > 0 && *timeoutp == 0)
+				*timeoutp = 1;
+		}
 		errno = oerrno;
 		if (r > 0)
 			return 0;
@@ -1240,16 +1255,19 @@ freeargs(arglist *args)
 
 /*
  * Expands tildes in the file name.  Returns data allocated by xmalloc.
+ * Failures are logged as errors unless "quiet" is set; callers that expand
+ * names supplied by a peer should set it.
  * Warning: this calls getpw*.
  */
 int
-tilde_expand(const char *filename, uid_t uid, char **retp)
+tilde_expand(const char *filename, uid_t uid, int quiet, char **retp)
 {
 	char *ocopy = NULL, *copy, *s = NULL;
 	const char *path = NULL, *user = NULL;
 	struct passwd *pw;
 	size_t len;
 	int ret = -1, r, slash;
+	LogLevel level = quiet ? SYSLOG_LEVEL_DEBUG1 : SYSLOG_LEVEL_ERROR;
 
 	*retp = NULL;
 	if (*filename != '~') {
@@ -1280,11 +1298,11 @@ tilde_expand(const char *filename, uid_t uid, char **retp)
 	}
 	if (user != NULL) {
 		if ((pw = getpwnam(user)) == NULL) {
-			error_f("No such user %s", user);
+			do_log2_f(level, "No such user %s", user);
 			goto out;
 		}
 	} else if ((pw = getpwuid(uid)) == NULL) {
-		error_f("No such uid %ld", (long)uid);
+		do_log2_f(level, "No such uid %ld", (long)uid);
 		goto out;
 	}
 
@@ -1293,11 +1311,11 @@ tilde_expand(const char *filename, uid_t uid, char **retp)
 
 	if ((r = xasprintf(&s, "%s%s%s", pw->pw_dir,
 	    slash ? "/" : "", path != NULL ? path : "")) <= 0) {
-		error_f("xasprintf failed");
+		do_log2_f(level, "xasprintf failed");
 		goto out;
 	}
 	if (r >= PATH_MAX) {
-		error_f("Path too long");
+		do_log2_f(level, "Path too long");
 		goto out;
 	}
 	/* success */
@@ -1315,7 +1333,7 @@ tilde_expand_filename(const char *filename, uid_t uid)
 {
 	char *ret;
 
-	if (tilde_expand(filename, uid, &ret) != 0)
+	if (tilde_expand(filename, uid, 0, &ret) != 0)
 		cleanup_exit(255);
 	return ret;
 }
@@ -1609,17 +1627,17 @@ char *
 tohex(const void *vp, size_t l)
 {
 	const u_char *p = (const u_char *)vp;
-	char b[3], *r;
-	size_t i, hl;
+	const char hex[] = "0123456789abcdef";
+	char *r;
+	size_t i, j;
 
 	if (l > 65536)
 		return xstrdup("tohex: length > 65536");
 
-	hl = l * 2 + 1;
-	r = xcalloc(1, hl);
-	for (i = 0; i < l; i++) {
-		snprintf(b, sizeof(b), "%02x", p[i]);
-		strlcat(r, b, hl);
+	r = xcalloc(1, l * 2 + 1);
+	for (i = j = 0; i < l; i++) {
+		r[j++] = hex[(p[i] >> 4) & 0xf];
+		r[j++] = hex[p[i] & 0xf];
 	}
 	return (r);
 }
@@ -1972,6 +1990,7 @@ int
 unix_listener(const char *path, int backlog, int unlink_first)
 {
 	struct sockaddr_un sunaddr;
+	struct stat st;
 	int saved_errno, sock;
 
 	memset(&sunaddr, 0, sizeof(sunaddr));
@@ -1991,6 +2010,17 @@ unix_listener(const char *path, int backlog, int unlink_first)
 		return -1;
 	}
 	if (unlink_first == 1) {
+		/*
+		 * Only ever remove an existing socket; the path may have been
+		 * supplied by a remote peer (e.g. streamlocal-forward) and must
+		 * not be usable to delete arbitrary files.
+		 */
+		if (lstat(path, &st) == 0 && !S_ISSOCK(st.st_mode)) {
+			error_f("refusing to unlink non-socket %s", path);
+			close(sock);
+			errno = EADDRINUSE;
+			return -1;
+		}
 		if (unlink(path) != 0 && errno != ENOENT)
 			error("unlink(%s): %.100s", path, strerror(errno));
 	}
@@ -2026,6 +2056,42 @@ strcmp_maybe_null(const char *a, const char *b)
 	return 1;
 }
 
+static int
+forward_empty(const struct Forward *fwd)
+{
+	return fwd->listen_host == NULL && fwd->listen_path == NULL &&
+	    fwd->listen_port <= 0 && fwd->connect_host == NULL &&
+	    fwd->connect_path == NULL && fwd->connect_port <= 0;
+}
+
+void
+forward_clear(struct Forward *fwd)
+{
+	free(fwd->listen_host);
+	free(fwd->listen_path);
+	free(fwd->connect_host);
+	free(fwd->connect_path);
+	memset(fwd, 0, sizeof(*fwd));
+	fwd->listen_port = -1;
+	fwd->connect_port = -1;
+	fwd->handle = -1;
+}
+
+/*
+ * An empty listen host and "*" both request the wildcard address. A mux
+ * client sends the former as the latter (cf. mux_client_forward()), so
+ * treat them as equal when comparing forwards.
+ */
+static int
+compare_listen_host(const char *a, const char *b)
+{
+	if (a != NULL && *a == '\0')
+		a = "*";
+	if (b != NULL && *b == '\0')
+		b = "*";
+	return strcmp_maybe_null(a, b);
+}
+
 /*
  * Compare two forwards, returning non-zero if they are identical or
  * zero otherwise.
@@ -2033,7 +2099,9 @@ strcmp_maybe_null(const char *a, const char *b)
 int
 forward_equals(const struct Forward *a, const struct Forward *b)
 {
-	if (strcmp_maybe_null(a->listen_host, b->listen_host) == 0)
+	if (forward_empty(a) || forward_empty(b))
+		return 0;
+	if (compare_listen_host(a->listen_host, b->listen_host) == 0)
 		return 0;
 	if (a->listen_port != b->listen_port)
 		return 0;
@@ -2534,6 +2602,8 @@ parse_absolute_time(const char *s, uint64_t *tp)
 	memset(&tm, 0, sizeof(tm));
 	if ((cp = strptime(buf, fmt, &tm)) == NULL || *cp != '\0')
 		return SSH_ERR_INVALID_FORMAT;
+	if (tm.tm_year < 70)
+		return SSH_ERR_INVALID_FORMAT;
 	if (is_utc) {
 		tm.tm_wday = -1;	/* sentinel for error */
 		if ((tt = timegm(&tm)) == -1 && tm.tm_wday == -1)
@@ -2544,6 +2614,9 @@ parse_absolute_time(const char *s, uint64_t *tp)
 		if ((tt = mktime(&tm)) == -1 && tm.tm_wday == -1)
 			return SSH_ERR_INVALID_FORMAT;
 	}
+	/* *tp is unsigned, so times before the epoch can't be represented */
+	if (tt < 0)
+		return SSH_ERR_INVALID_FORMAT;
 	/* success */
 	*tp = (uint64_t)tt;
 	return 0;
@@ -2603,6 +2676,21 @@ int
 path_absolute(const char *path)
 {
 	return (*path == '/') ? 1 : 0;
+}
+
+/*
+ * glob(3) error callback for configuration file Include directives.
+ * A directory that doesn't exist matches no files, but a failure to read
+ * one that does must not be mistaken for that: abort the glob instead.
+ */
+int
+include_glob_error(const char *path, int errnum)
+{
+	if (errnum == ENOENT || errnum == ENOTDIR)
+		return 0;
+	error("Include: unable to read directory %s: %s", path,
+	    strerror(errnum));
+	return 1;
 }
 
 void
@@ -2909,7 +2997,7 @@ subprocess(const char *tag, const char *command,
 			_exit(1);
 		}
 		/* stdin is pointed to /dev/null at this point */
-		if ((flags & SSH_SUBPROCESS_STDOUT_DISCARD) != 0 &&
+		if ((flags & SSH_SUBPROCESS_STDERR_DISCARD) != 0 &&
 		    dup2(STDIN_FILENO, STDERR_FILENO) == -1) {
 			error("%s: dup2: %s", tag, strerror(errno));
 			_exit(1);

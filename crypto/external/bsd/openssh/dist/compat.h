@@ -1,5 +1,5 @@
-/*	$NetBSD: compat.h,v 1.18 2023/07/28 04:27:30 rin Exp $	*/
-/* $OpenBSD: compat.h,v 1.62 2023/03/06 12:14:48 dtucker Exp $ */
+/*	$NetBSD: compat.h,v 1.19 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: compat.h,v 1.65 2026/12/21 05:43:06 djm Exp $ */
 
 /*
  * Copyright (c) 1999, 2000, 2001 Markus Friedl.  All rights reserved.
@@ -32,7 +32,7 @@
 #define SSH_BUG_SIGTYPE		0x00000002
 #define SSH_BUG_SIGTYPE74	0x00000004
 /* #define unused		0x00000008 */
-#define SSH_OLD_SESSIONID	0x00000010
+/* #define unused		0x00000010 */
 /* #define unused		0x00000020 */
 #define SSH_BUG_DEBUG		0x00000040
 /* #define unused		0x00000080 */
@@ -51,10 +51,10 @@
 #define SSH_BUG_EXTEOF		0x00200000
 #define SSH_BUG_PROBE		0x00400000
 /* #define unused		0x00800000 */
-#define SSH_OLD_FORWARD_ADDR	0x01000000
+/* #define unused		0x01000000 */
 /* #define unused		0x02000000 */
 #define SSH_NEW_OPENSSH		0x04000000
-#define SSH_BUG_DYNAMIC_RPORT	0x08000000
+/* #define unused		0x08000000 */
 #define SSH_BUG_CURVE25519PAD	0x10000000
 #define SSH_BUG_HOSTKEYS	0x20000000
 #define SSH_BUG_DHGEX_LARGE	0x40000000

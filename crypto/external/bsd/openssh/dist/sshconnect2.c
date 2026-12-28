@@ -1,5 +1,5 @@
-/*	$NetBSD: sshconnect2.c,v 1.56 2026/12/01 17:14:45 riastradh Exp $	*/
-/* $OpenBSD: sshconnect2.c,v 1.394 2026/09/16 00:31:27 djm Exp $ */
+/*	$NetBSD: sshconnect2.c,v 1.57 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: sshconnect2.c,v 1.403 2026/12/18 12:01:19 djm Exp $ */
 
 /*
  * Copyright (c) 2000 Markus Friedl.  All rights reserved.
@@ -27,7 +27,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: sshconnect2.c,v 1.56 2026/12/01 17:14:45 riastradh Exp $");
+__RCSID("$NetBSD: sshconnect2.c,v 1.57 2026/12/28 17:04:44 christos Exp $");
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -245,12 +245,14 @@ ssh_kex2(struct ssh *ssh, char *host, struct sockaddr_storage *hostaddr,
 
 	/*
 	 * If the user has not specified HostkeyAlgorithms, or has only
-	 * appended or removed algorithms from that list then prefer algorithms
-	 * that are in the list that are supported by known_hosts keys.
+	 * reordered, appended, or removed algorithms from that list, then
+	 * prefer algorithms that are in the list that are supported by
+	 * known_hosts keys.
 	 */
 	if (options.hostkeyalgorithms == NULL ||
 	    options.hostkeyalgorithms[0] == '-' ||
-	    options.hostkeyalgorithms[0] == '+')
+	    options.hostkeyalgorithms[0] == '+' ||
+	    options.hostkeyalgorithms[0] == '^')
 		use_known_hosts_order = 1;
 
 	/* Expand or fill in HostkeyAlgorithms */
@@ -661,13 +663,14 @@ input_userauth_failure(int type, uint32_t seq, struct ssh *ssh)
 	Authctxt *authctxt = ssh->authctxt;
 	char *authlist = NULL;
 	u_char partial;
+	int r = SSH_ERR_INTERNAL_ERROR;
 
 	if (authctxt == NULL)
-		fatal("input_userauth_failure: no authentication context");
+		fatal_f("no authentication context");
 
-	if (sshpkt_get_cstring(ssh, &authlist, NULL) != 0 ||
-	    sshpkt_get_u8(ssh, &partial) != 0 ||
-	    sshpkt_get_end(ssh) != 0)
+	if ((r = sshpkt_get_cstring(ssh, &authlist, NULL)) != 0 ||
+	    (r = sshpkt_get_u8(ssh, &partial)) != 0 ||
+	    (r = sshpkt_get_end(ssh)) != 0)
 		goto out;
 
 	if (partial != 0) {
@@ -680,9 +683,10 @@ input_userauth_failure(int type, uint32_t seq, struct ssh *ssh)
 
 	userauth(ssh, authlist);
 	authlist = NULL;
+	r = 0;
  out:
 	free(authlist);
-	return 0;
+	return r;
 }
 
 /*
@@ -800,15 +804,27 @@ userauth_gssapi(struct ssh *ssh)
 {
 	Authctxt *authctxt = (Authctxt *)ssh->authctxt;
 	Gssctxt *gssctxt = NULL;
-	OM_uint32 min;
+	OM_uint32 maj, min;
 	int r, ok = 0;
 	gss_OID mech = NULL;
 
 	/* Try one GSSAPI method at a time, rather than sending them all at
 	 * once. */
 
+	if (authctxt->gss_supported_mechs == NULL) {
+		maj = gss_indicate_mechs(&min, &authctxt->gss_supported_mechs);
+		if (GSS_ERROR(maj)) {
+			debug_f("gss_indicate_mechs failed");
+			if (authctxt->gss_supported_mechs != NULL) {
+				gss_release_oid_set(&min,
+				    &authctxt->gss_supported_mechs);
+				authctxt->gss_supported_mechs = NULL;
+			}
+			return 0;
+		}
+	}
 	if (authctxt->gss_supported_mechs == NULL)
-		gss_indicate_mechs(&min, &authctxt->gss_supported_mechs);
+		return 0;
 
 	/* Check to see whether the mechanism is usable before we offer it */
 	while (authctxt->mech_tried < authctxt->gss_supported_mechs->count &&
@@ -1051,7 +1067,7 @@ input_gssapi_error(int type, uint32_t plen, struct ssh *ssh)
 	    (r = sshpkt_get_cstring(ssh, &lang, NULL)) != 0)
 		goto out;
 	r = sshpkt_get_end(ssh);
-	debug("Server GSSAPI Error:\n%s", msg);
+	debug("Server GSSAPI Error: %s", msg);
  out:
 	free(msg);
 	free(lang);
@@ -1136,7 +1152,7 @@ input_userauth_passwd_changereq(int type, uint32_t seqnr, struct ssh *ssh)
 	    (r = sshpkt_get_cstring(ssh, &lang, NULL)) != 0)
 		goto out;
 	if ((len = strlen(info)) > 0) {
-		addnl = info[len] != '\n';
+		addnl = info[len - 1] != '\n';
 		fmprintf(stderr, "%s%s", info, addnl ? "\n" : "");
 	}
 	if ((r = sshpkt_start(ssh, SSH2_MSG_USERAUTH_REQUEST)) != 0 ||
@@ -1447,14 +1463,9 @@ sign_and_send_pubkey(struct ssh *ssh, Identity *id)
 		sshbuf_free(b);
 		if ((b = sshbuf_new()) == NULL)
 			fatal_f("sshbuf_new failed");
-		if (ssh->compat & SSH_OLD_SESSIONID) {
-			if ((r = sshbuf_putb(b, ssh->kex->session_id)) != 0)
-				fatal_fr(r, "sshbuf_putb");
-		} else {
-			if ((r = sshbuf_put_stringb(b,
-			    ssh->kex->session_id)) != 0)
-				fatal_fr(r, "sshbuf_put_stringb");
-		}
+		if ((r = sshbuf_put_stringb(b,
+		    ssh->kex->session_id)) != 0)
+			fatal_fr(r, "sshbuf_put_stringb");
 		skip = sshbuf_len(b);
 		if ((r = sshbuf_put_u8(b, SSH2_MSG_USERAUTH_REQUEST)) != 0 ||
 		    (r = sshbuf_put_cstring(b, authctxt->server_user)) != 0 ||
@@ -1867,6 +1878,7 @@ pubkey_prepare(struct ssh *ssh, Authctxt *authctxt)
 			    options.identity_files[i]);
 			continue;
 		}
+		options.certificates[i] = NULL;
 		id = xcalloc(1, sizeof(*id));
 		id->agent_fd = -1;
 		id->key = key;
@@ -1888,6 +1900,16 @@ pubkey_prepare(struct ssh *ssh, Authctxt *authctxt)
 			}
 			found = 0;
 			TAILQ_FOREACH(id, &files, next) {
+				/*
+				 * PKCS#11 keys are on this list too, but
+				 * only keys from the config file may
+				 * admit an agent key if IdentitiesOnly is
+				 * set; unlisted ones are removed below.
+				 */
+				if (options.identities_only &&
+				    id->key != NULL &&
+				    (id->key->flags & SSHKEY_FLAG_EXT) != 0)
+					continue;
 				/*
 				 * agent keys from the config file are
 				 * preferred
@@ -1937,6 +1959,8 @@ pubkey_prepare(struct ssh *ssh, Authctxt *authctxt)
 		/* If IdentitiesOnly set and key not found then don't use it */
 		if (!found && options.identities_only) {
 			TAILQ_REMOVE(&files, id, next);
+			sshkey_free(id->key);
+			free(id->filename);
 			freezero(id, sizeof(*id));
 		}
 	}
@@ -2135,11 +2159,11 @@ input_userauth_info_req(int type, uint32_t seq, struct ssh *ssh)
 	    (r = sshpkt_get_cstring(ssh, &lang, NULL)) != 0)
 		goto out;
 	if ((len = strlen(name)) > 0) {
-		addnl = name[len] != '\n';
+		addnl = name[len - 1] != '\n';
 		fmprintf(stderr, "%s%s", name, addnl ? "\n" : "");
 	}
 	if ((len = strlen(inst)) > 0) {
-		addnl = inst[len] != '\n';
+		addnl = inst[len - 1] != '\n';
 		fmprintf(stderr, "%s%s", inst, addnl ? "\n" : "");
 	}
 
@@ -2217,10 +2241,16 @@ ssh_keysign(struct ssh *ssh, struct sshkey *key, u_char **sigp, size_t *lenp,
 	}
 	if (pipe(from) == -1) {
 		error_f("pipe: %s", strerror(errno));
+		close(to[0]);
+		close(to[1]);
 		return -1;
 	}
 	if ((pid = fork()) == -1) {
 		error_f("fork: %s", strerror(errno));
+		close(to[0]);
+		close(to[1]);
+		close(from[0]);
+		close(from[1]);
 		return -1;
 	}
 	osigchld = ssh_signal(SIGCHLD, SIG_DFL);

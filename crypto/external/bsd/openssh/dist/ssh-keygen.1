@@ -1,5 +1,5 @@
-.\"	$NetBSD: ssh-keygen.1,v 1.44 2026/10/07 17:32:08 christos Exp $
-.\"	$OpenBSD: ssh-keygen.1,v 1.242 2026/10/01 07:08:05 djm Exp $
+.\"	$NetBSD: ssh-keygen.1,v 1.45 2026/12/28 17:04:44 christos Exp $
+.\"	$OpenBSD: ssh-keygen.1,v 1.264 2026/12/22 22:07:49 djm Exp $
 .\"
 .\" Author: Tatu Ylonen <ylo@cs.hut.fi>
 .\" Copyright (c) 1995 Tatu Ylonen <ylo@cs.hut.fi>, Espoo, Finland
@@ -36,7 +36,7 @@
 .\" (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
 .\" THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 .\"
-.Dd October 1 2026
+.Dd December 22 2026
 .Dt SSH-KEYGEN 1
 .Os
 .Sh NAME
@@ -52,7 +52,7 @@
 .Op Fl m Ar format
 .Op Fl N Ar new_passphrase
 .Op Fl O Ar option
-.Op Fl t Cm ecdsa | ecdsa-sk | ed25519 | ed25519-sk | mldsa44-ed25519 | rsa
+.Op Fl t Ar key_type
 .Op Fl w Ar provider
 .Op Fl Z Ar cipher
 .Nm ssh-keygen
@@ -162,6 +162,7 @@
 .Fl s Ar signature_file
 .Nm ssh-keygen
 .Fl Y Cm sign
+.Op Fl U
 .Op Fl O Ar option
 .Fl f Ar key_file
 .Fl n Ar namespace
@@ -174,6 +175,20 @@
 .Fl n Ar namespace
 .Fl s Ar signature_file
 .Op Fl r Ar revocation_file
+.Nm ssh-keygen
+.Fl Y Cm rawsign
+.Op Fl U
+.Op Fl m Ar format
+.Op Fl t Ar key_type
+.Fl f Ar key_file
+.Ar
+.Nm ssh-keygen
+.Fl Y Cm rawverify
+.Op Fl O Ar option
+.Op Fl t Ar key_type
+.Fl f Ar key_file
+.Fl s Ar signature_file
+.Op Ar file
 .Sh DESCRIPTION
 .Nm
 generates, manages and converts authentication keys for
@@ -186,7 +201,7 @@ The type of key to be generated is specified with the
 option.
 If invoked without any arguments,
 .Nm
-will generate an Ed25519 key.
+will generate an ECDSA key.
 .Pp
 .Nm
 is also used to generate groups for use in Diffie-Hellman group
@@ -207,10 +222,12 @@ Normally each user wishing to use SSH
 with public key authentication runs this once to create the authentication
 key in
 .Pa ~/.ssh/id_ecdsa ,
+.Pa ~/.ssh/id_ecdsa384_sk ,
 .Pa ~/.ssh/id_ecdsa_sk ,
 .Pa ~/.ssh/id_ed25519 ,
 .Pa ~/.ssh/id_ed25519_sk ,
-.Pa ~/.ssh/id_mldsa44_ed25519
+.Pa ~/.ssh/id_mldsa44_ed25519 ,
+.Pa ~/.ssh/id_mldsa87_p384
 or
 .Pa ~/.ssh/id_rsa .
 Additionally, the system administrator may use this to generate host keys,
@@ -272,8 +289,8 @@ should be placed to be activated.
 The options are as follows:
 .Bl -tag -width Ds
 .It Fl A
-Generate host keys of all default key types (rsa, ecdsa, mldsa44-ed25519 and
-ed25519) if they do not already exist.
+Generate host keys of all default key types (rsa, ecdsa, mldsa44-ed25519,
+mldsa87-p384 and ed25519) if they do not already exist.
 The host keys are generated with the default key file path,
 an empty passphrase, default bits for the key type, and default comment.
 If
@@ -303,7 +320,7 @@ flag determines the key length by selecting from one of three elliptic
 curve sizes: 256, 384 or 521 bits.
 Attempting to use bit lengths other than these three values for ECDSA keys
 will fail.
-ECDSA-SK, Ed25519 and Ed25519-SK keys have a fixed length and the
+Other type of keys have a fixed length and the
 .Fl b
 flag will be ignored.
 .It Fl C Ar comment
@@ -573,7 +590,6 @@ authenticator).
 Add or remove the requirement for signatures made using this key to first
 verify the user identity, e.g. by PIN or on-token biometrics.
 .El
-.Pp
 .It Fl Q
 Test whether keys have been revoked in a KRL.
 If the
@@ -615,14 +631,17 @@ by key ID or serial number.
 See the
 .Sx KEY REVOCATION LISTS
 section for details.
-.It Fl t Cm ecdsa | ecdsa-sk | ed25519 | ed25519-sk | mldsa44-ed25519 | rsa
+.It Fl t Ar key_type
 Specifies the type of key to create.
 The possible values are
-.Dq ecdsa ,
+.Dq ecdsa
+(the default),
 .Dq ecdsa-sk ,
-.Dq ed25519 (the default),
+.Dq ecdsa384-sk ,
+.Dq ed25519 ,
 .Dq ed25519-sk ,
-.Dq mldsa44-ed25519
+.Dq mldsa44-ed25519 ,
+.Dq mldsa87-p384 ,
 or
 .Dq rsa .
 .Pp
@@ -824,6 +843,61 @@ The revocation file may be a KRL or a one-per-line list of public keys.
 Successful verification by an authorized signer is signalled by
 .Nm
 returning a zero exit status.
+.It Fl Y Cm rawsign
+Cryptographically sign raw data using an SSH key without wrapping the
+signature or message in the SSHSIG format.
+The signature is emitted in the raw SSH wire format.
+When signing,
+.Nm
+accepts zero or more files to sign on the command-line - if no files
+(or
+.Dq - )
+are specified then
+.Nm
+will sign data presented on standard input.
+Signatures are written to the path of the input file with
+.Dq .sig
+appended, or to standard output if the message was read from standard input.
+If
+.Fl m Cm hexdump
+is specified, the signature is formatted as a hexdump instead of raw bytes.
+The key specified via
+.Fl f
+may be an OpenSSH key file (or a public key whose private half is held in
+.Xr ssh-agent 1 ) ,
+or a raw serialized SSH private key blob.
+.Pp
+Note that
+.Fl Y Cm rawsign
+is a low-level operation intended for use by developers only;
+general signing and verification should use
+.Fl Y Cm sign
+and
+.Fl Y Cm verify
+instead.
+.It Fl Y Cm rawverify
+Verify a raw SSH wire-format signature generated using
+.Nm
+.Fl Y Cm rawsign
+against the key specified via
+.Fl f
+(either an OpenSSH public key file or a raw serialized SSH public key blob)
+and the signature file specified via
+.Fl s .
+The message to verify is read from standard input unless a file path is
+supplied on the command-line.
+Successful verification is signalled by
+.Nm
+returning a zero exit status.
+.Pp
+Note that
+.Fl Y Cm rawverify
+is a low-level operation intended for use by developers only;
+general signing and verification should use
+.Fl Y Cm sign
+and
+.Fl Y Cm verify
+instead.
 .It Fl y
 This option will read a private
 OpenSSH format file and print an OpenSSH public key to stdout.
@@ -1079,7 +1153,8 @@ Allows X11 forwarding.
 Do not require signatures made using this key include demonstration
 of user presence (e.g. by having the user touch the authenticator).
 This option only makes sense for the FIDO authenticator algorithms
-.Cm ecdsa-sk
+.Cm ecdsa-sk ,
+.Cm ecdsa384-sk
 and
 .Cm ed25519-sk .
 .Pp
@@ -1094,7 +1169,8 @@ format.
 Require signatures made using this key indicate that the user was first
 verified, e.g. by PIN or on-token biometrics.
 This option only makes sense for the FIDO authenticator algorithms
-.Cm ecdsa-sk
+.Cm ecdsa-sk ,
+.Cm ecdsa384-sk
 and
 .Cm ed25519-sk .
 .El
@@ -1131,13 +1207,14 @@ authenticator hardware.
 These are combined by the hardware at authentication time to derive
 the real key that is used to sign authentication challenges.
 Supported key types are
-.Cm ecdsa-sk
+.Cm ecdsa-sk ,
+.Cm ecdsa384-sk
 and
 .Cm ed25519-sk .
 .Pp
 The options that are valid for FIDO keys are:
 .Bl -tag -width Ds
-.It Cm application
+.It Cm application Ns = Ns Ar origin
 Override the default FIDO application/origin string of
 .Dq ssh: .
 This may be useful when generating host or domain-specific resident keys.
@@ -1149,7 +1226,7 @@ FIDO authenticator during key generation.
 The challenge string may be used as part of an out-of-band
 protocol for key enrollment
 (a random challenge is used by default).
-.It Cm device
+.It Cm device Ns = Ns Ar path
 Explicitly specify a
 .Xr fido 4
 device to use, rather than letting the authenticator middleware select one.
@@ -1170,7 +1247,7 @@ Resident keys may be loaded off the authenticator using
 .Xr ssh-add 1 .
 Storing both parts of a key on a FIDO authenticator increases the likelihood
 of an attacker being able to use a stolen authenticator device.
-.It Cm user
+.It Cm user Ns = Ns Ar username
 A username to be associated with a resident key,
 overriding the empty default username.
 Specifying a username may be useful when generating multiple resident keys
@@ -1181,6 +1258,13 @@ each signature.
 Not all FIDO authenticators support this option.
 Currently PIN authentication is the only supported verification method,
 but other methods may be supported in the future.
+User verification may be enforced on the verifying side via the
+.Cm verify-required
+option in
+.Xr sshd 8
+authorized_keys or the
+.Nm
+allowed signers file.
 .It Cm write-attestation Ns = Ns Ar path
 May be used at key generation time to record the attestation data
 returned from FIDO authenticators during key generation.
@@ -1211,6 +1295,11 @@ certificates by serial number or key ID without having the complete original
 certificate on hand.
 A KRL specification consists of lines containing one of the following directives
 followed by a colon and some directive-specific information.
+Empty lines and leading or trailing whitespace are ignored.
+A
+.Ql #
+at the start of a line or following whitespace begins a comment that
+extends to the end of the line.
 .Bl -tag -width Ds
 .It Cm serial : Ar serial_number Ns Op - Ns Ar serial_number
 Revokes a certificate with the specified serial number.
@@ -1262,6 +1351,8 @@ It is also possible, given a KRL, to test whether it revokes a particular key
 The
 .Fl Q
 flag will query an existing KRL, testing each key specified on the command line.
+Files specified on the command line may contain multiple public keys,
+listed one per line, all of which will be tested.
 If any key listed on the command line has been revoked (or an error encountered)
 then
 .Nm
@@ -1294,28 +1385,65 @@ The options (if present) consist of comma-separated option specifications.
 No spaces are permitted, except within double quotes.
 The following option specifications are supported (note that option keywords
 are case-insensitive):
-.Bl -tag -width Ds
+.Pp
+.Bl -tag -width Ds -compact
 .It Cm cert-authority
 Indicates that this key is accepted as a certificate authority (CA) and
 that certificates signed by this CA may be accepted for verification.
-.It Cm namespaces Ns = Ns "namespace-list"
+Certificates must be signed using one of the default
+.Cm CASignatureAlgorithms
+listed in
+.Xr ssh_config 5 ;
+in particular, certificates signed using the legacy RSA-SHA1
+.Dq ssh-rsa
+algorithm are not accepted.
+.Pp
+.It Cm namespaces Ns = Ns Ar namespace-list
 Specifies a pattern-list of namespaces that are accepted for this key.
 If this option is present, the signature namespace embedded in the
 signature object and presented on the verification command-line must
 match the specified list before the key will be considered acceptable.
-.It Cm valid-after Ns = Ns "timestamp"
+.Pp
+.It Cm valid-after Ns = Ns Ar timestamp
 Indicates that the key is valid for use at or after the specified timestamp,
 which may be a date or time in the YYYYMMDD[Z] or YYYYMMDDHHMM[SS][Z] formats.
 Dates and times will be interpreted in the current system time zone unless
 suffixed with a Z character, which causes them to be interpreted in the UTC
 time zone.
-.It Cm valid-before Ns = Ns "timestamp"
+.Pp
+.It Cm valid-before Ns = Ns Ar timestamp
 Indicates that the key is valid for use at or before the specified timestamp.
+.Pp
+.It Cm touch-required
+.It Cm no-touch-required
+Add or remove the requirement that signatures made using this key include
+demonstration of user presence (e.g. by having the user touch the
+authenticator).
+By default, user presence is not required.
+This option only makes sense for the FIDO authenticator algorithms
+.Cm ecdsa-sk ,
+.Cm ecdsa384-sk
+and
+.Cm ed25519-sk .
+.Pp
+.It Cm verify-required
+.It Cm no-verify-required
+Add or remove the requirement that signatures made using this key attest that they verified
+the user, e.g. via a PIN.
+By default, user verification is not required.
+This option only makes sense for the FIDO authenticator algorithms
+.Cm ecdsa-sk ,
+.Cm ecdsa384-sk
+and
+.Cm ed25519-sk .
 .El
 .Pp
 When verifying signatures made by certificates, the expected principal
 name must match both the principals pattern in the allowed signers file and
 the principals embedded in the certificate itself.
+Certificates that contain critical options other than
+.Cm verify-required
+are refused, as are signatures that do not satisfy that option.
 .Pp
 An example allowed signers file:
 .Bd -literal -offset 3n
@@ -1325,6 +1453,10 @@ user1@example.com,user2@example.com ssh-rsa AAAAX1...
 *@example.com cert-authority ssh-ed25519 AAAB4...
 # A key that is accepted only for file signing.
 user2@example.com namespaces="file" ssh-ed25519 AAA41...
+# A FIDO key that must require touch when signing.
+user3@example.com touch-required sk-ssh-ed25519@openssh.com AAAAG...
+# A FIDO key that must attest user verification (e.g. PIN or biometric).
+user4@example.com verify-required sk-ssh-ed25519@openssh.com AAAAH...
 .Ed
 .Sh ENVIRONMENT
 .Bl -tag -width Ds
@@ -1336,36 +1468,38 @@ the built-in USB HID support.
 .Sh FILES
 .Bl -tag -width Ds -compact
 .It Pa ~/.ssh/id_ecdsa
+.It Pa ~/.ssh/id_ecdsa384_sk
 .It Pa ~/.ssh/id_ecdsa_sk
 .It Pa ~/.ssh/id_ed25519
 .It Pa ~/.ssh/id_ed25519_sk
 .It Pa ~/.ssh/id_mldsa44_ed25519
+.It Pa ~/.ssh/id_mldsa87_p384
 .It Pa ~/.ssh/id_rsa
-Contains the ECDSA, authenticator-hosted ECDSA, Ed25519,
-authenticator-hosted Ed25519 or RSA authentication identity of the user.
-This file should not be readable by anyone but the user.
+These files contain the authentication identities of the user.
+They should not be readable by anyone but the user.
 It is possible to
-specify a passphrase when generating the key; that passphrase will be
-used to encrypt the private part of this file using 128-bit AES.
-This file is not automatically accessed by
+specify a passphrase when generating a key; that passphrase will be
+used to encrypt the private part of the file using 128-bit AES.
+These files are not automatically accessed by
 .Nm
-but it is offered as the default file for the private key.
+but they are offered as the default file for the private key.
 .Xr ssh 1
-will read this file when a login attempt is made.
+will read these files when a login attempt is made.
 .Pp
 .It Pa ~/.ssh/id_ecdsa.pub
+.It Pa ~/.ssh/id_ecdsa384_sk.pub
 .It Pa ~/.ssh/id_ecdsa_sk.pub
 .It Pa ~/.ssh/id_ed25519.pub
 .It Pa ~/.ssh/id_ed25519_sk.pub
 .It Pa ~/.ssh/id_mldsa44_ed25519.pub
+.It Pa ~/.ssh/id_mldsa87_p384.pub
 .It Pa ~/.ssh/id_rsa.pub
-Contains the ECDSA, authenticator-hosted ECDSA, Ed25519,
-authenticator-hosted Ed25519 or RSA public key for authentication.
-The contents of this file should be added to
+These files contain public keys for authentication.
+The contents of a file should be added to
 .Pa ~/.ssh/authorized_keys
 on all machines
 where the user wishes to log in using public key authentication.
-There is no need to keep the contents of this file secret.
+There is no need to keep the contents of these files secret.
 .Pp
 .It Pa /etc/moduli
 Contains Diffie-Hellman groups used for DH-GEX.
@@ -1384,11 +1518,16 @@ The file format is described in
 .%D 2006
 .Re
 .Sh AUTHORS
-OpenSSH is a derivative of the original and free
-ssh 1.2.12 release by Tatu Ylonen.
-Aaron Campbell, Bob Beck, Markus Friedl, Niels Provos,
-Theo de Raadt and Dug Song
-removed many bugs, re-added newer features and
-created OpenSSH.
-Markus Friedl contributed the support for SSH
-protocol versions 1.5 and 2.0.
+.An -nosplit
+OpenSSH is a derivative of the original and free ssh 1.2.12 release by
+.An Tatu Ylonen .
+.An Aaron Campbell ,
+.An Bob Beck ,
+.An Markus Friedl ,
+.An Niels Provos ,
+.An Theo de Raadt ,
+and
+.An Dug Song
+removed many bugs, re-added newer features and created OpenSSH.
+.An Markus Friedl
+contributed the support for SSH protocol versions 1.5 and 2.0.

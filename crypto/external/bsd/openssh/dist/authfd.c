@@ -1,5 +1,5 @@
-/*	$NetBSD: authfd.c,v 1.30 2026/09/21 21:30:59 christos Exp $	*/
-/* $OpenBSD: authfd.c,v 1.144 2026/06/29 08:57:06 djm Exp $ */
+/*	$NetBSD: authfd.c,v 1.31 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: authfd.c,v 1.148 2026/12/18 12:16:24 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -38,7 +38,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: authfd.c,v 1.30 2026/09/21 21:30:59 christos Exp $");
+__RCSID("$NetBSD: authfd.c,v 1.31 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 #include <sys/un.h>
 #include <sys/socket.h>
@@ -92,6 +92,10 @@ ssh_get_authentication_socket_path(const char *authsocket, int *fdp)
 	int sock, oerrno;
 	struct sockaddr_un sunaddr;
 
+	if (fdp != NULL)
+		*fdp = -1;
+	if (authsocket == NULL || *authsocket == '\0')
+		return SSH_ERR_AGENT_NOT_PRESENT;
 	debug3_f("path '%s'", authsocket);
 	memset(&sunaddr, 0, sizeof(sunaddr));
 	sunaddr.sun_family = AF_UNIX;
@@ -605,13 +609,17 @@ ssh_add_identity_constrained(int sock, struct sshkey *key,
 	case KEY_RSA_CERT:
 	case KEY_ECDSA:
 	case KEY_ECDSA_CERT:
-	case KEY_ECDSA_SK:
-	case KEY_ECDSA_SK_CERT:
+	case KEY_ECDSA_P256_SK:
+	case KEY_ECDSA_P256_SK_CERT:
+	case KEY_ECDSA_P384_SK:
+	case KEY_ECDSA_P384_SK_CERT:
 #endif
 	case KEY_ED25519:
 	case KEY_ED25519_CERT:
 	case KEY_MLDSA44_ED25519:
 	case KEY_MLDSA44_ED25519_CERT:
+	case KEY_MLDSA87_P384:
+	case KEY_MLDSA87_P384_CERT:
 	case KEY_ED25519_SK:
 	case KEY_ED25519_SK_CERT:
 		type = constrained ?

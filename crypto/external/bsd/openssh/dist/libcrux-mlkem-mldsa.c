@@ -1,5 +1,5 @@
-/*	$NetBSD: libcrux-mlkem-mldsa.c,v 1.2 2026/09/21 23:01:54 christos Exp $	*/
-/* $OpenBSD: libcrux-mlkem-mldsa.c,v 1.1 2026/06/14 03:59:34 djm Exp $ */
+/*	$NetBSD: libcrux-mlkem-mldsa.c,v 1.3 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: libcrux-mlkem-mldsa.c,v 1.2 2026/12/05 00:42:45 djm Exp $ */
 
 /*
  * Copyright (c) 2026 Damien Miller <djm@mindrot.org>
@@ -17,7 +17,7 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 #include "includes.h"
-__RCSID("$NetBSD: libcrux-mlkem-mldsa.c,v 1.2 2026/09/21 23:01:54 christos Exp $");
+__RCSID("$NetBSD: libcrux-mlkem-mldsa.c,v 1.3 2026/12/28 17:04:43 christos Exp $");
 
 #include <sys/types.h>
 #include <stdint.h>
@@ -316,7 +316,6 @@ crypto_sign_mldsa65_verify(const uint8_t sig[MLDSA65_SIGBYTES],
 
 /* ML-DSA 87 */
 
-#if 0
 int
 crypto_sign_mldsa87_keypair(uint8_t pk[MLDSA87_PUBLICKEYBYTES],
     uint8_t sk[MLDSA87_SECRETKEYBYTES])
@@ -410,7 +409,6 @@ crypto_sign_mldsa87_verify(const uint8_t sig[MLDSA87_SIGBYTES],
 
 	return (res.tag == LIBCRUX_RESULT_OK) ? 0 : -1;
 }
-#endif
 
 void
 sha3_256(uint8_t digest[32], const uint8_t *data, size_t len)

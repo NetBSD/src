@@ -1,5 +1,5 @@
-/*	$NetBSD: sshsig.c,v 1.17 2026/04/08 18:58:41 christos Exp $	*/
-/* $OpenBSD: sshsig.c,v 1.41 2025/12/22 01:49:03 djm Exp $ */
+/*	$NetBSD: sshsig.c,v 1.18 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: sshsig.c,v 1.48 2026/12/15 08:44:32 djm Exp $ */
 
 /*
  * Copyright (c) 2019 Google LLC
@@ -17,8 +17,9 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 #include "includes.h"
-__RCSID("$NetBSD: sshsig.c,v 1.17 2026/04/08 18:58:41 christos Exp $");
+__RCSID("$NetBSD: sshsig.c,v 1.18 2026/12/28 17:04:44 christos Exp $");
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -36,6 +37,8 @@ __RCSID("$NetBSD: sshsig.c,v 1.17 2026/04/08 18:58:41 christos Exp $");
 #include "sshkey.h"
 #include "match.h"
 #include "digest.h"
+#include "myproposal.h"
+#include "sk-api.h"
 
 #define SIG_VERSION		0x01
 #define MAGIC_PREAMBLE		"SSHSIG"
@@ -634,6 +637,8 @@ sshsig_verify_fd(struct sshbuf *signature, int fd,
 
 struct sshsigopt {
 	int ca;
+	int require_user_presence;
+	int require_verify;
 	char *namespaces;
 	uint64_t valid_after, valid_before;
 };
@@ -656,6 +661,10 @@ sshsigopt_parse(const char *opts, const char *path, u_long linenum,
 		/* flag options */
 		if ((r = opt_flag("cert-authority", 0, &opts)) != -1) {
 			ret->ca = 1;
+		} else if ((r = opt_flag("touch-required", 1, &opts)) != -1) {
+			ret->require_user_presence = r == 1;
+		} else if ((r = opt_flag("verify-required", 1, &opts)) != -1) {
+			ret->require_verify = r == 1;
 		} else if (opt_match(&opts, "namespaces")) {
 			if (ret->namespaces != NULL) {
 				errstr = "multiple \"namespaces\" clauses";
@@ -836,17 +845,39 @@ parse_principals_key_and_options(const char *path, u_long linenum, char *line,
 	return r;
 }
 
+/*
+ * Certificate principals that match an allowed_signers pattern are returned
+ * to the caller as a comma-separated list and are printed one per line by
+ * ssh-keygen. A name that is empty or that contains a comma or a control
+ * character (e.g. newline) cannot be represented there: its fragments would
+ * be taken as names in their own right, none of which were matched against
+ * the allowed principals.
+ */
+static int
+valid_listed_principal(const char *principal)
+{
+	size_t i;
+
+	if (*principal == '\0')
+		return 0;
+	for (i = 0; principal[i] != '\0'; i++) {
+		if (principal[i] == ',' || iscntrl((u_char)principal[i]))
+			return 0;
+	}
+	return 1;
+}
+
 static int
 cert_filter_principals(const char *path, u_long linenum,
     char **principalsp, const struct sshkey *cert, uint64_t verify_time)
 {
-	char *cp, *oprincipals, *principals;
+	char *oprincipals, *principals;
 	const char *reason;
 	struct sshbuf *nprincipals;
 	int r = SSH_ERR_INTERNAL_ERROR, success = 0;
 	u_int i;
 
-	oprincipals = principals = *principalsp;
+	oprincipals = *principalsp;
 	*principalsp = NULL;
 
 	if ((nprincipals = sshbuf_new()) == NULL) {
@@ -854,24 +885,31 @@ cert_filter_principals(const char *path, u_long linenum,
 		goto out;
 	}
 
-	while ((cp = strsep(&principals, ",")) != NULL && *cp != '\0') {
-		/* Check certificate validity */
-		if ((r = sshkey_cert_check_authority(cert, 0, 0, verify_time,
-		    NULL, &reason)) != 0) {
-			debug("%s:%lu: principal \"%s\" not authorized: %s",
-			    path, linenum, cp, reason);
+	/* Check certificate validity */
+	if ((r = sshkey_cert_check_authority(cert, 0, 0, verify_time,
+	    NULL, &reason)) != 0) {
+		error("%s:%lu: certificate not authorized: %s",
+		    path, linenum, reason);
+		goto out;
+	}
+	/*
+	 * Return all principal names from the cert that are accepted by the
+	 * pattern-list as a whole, i.e. a negated match excludes the name.
+	 */
+	for (i = 0; i < cert->cert->nprincipals; i++) {
+		if (match_pattern_list(cert->cert->principals[i],
+		    oprincipals, 0) != 1)
+			continue;
+		if (!valid_listed_principal(cert->cert->principals[i])) {
+			error("%s:%lu: ignoring invalid certificate "
+			    "principal name", path, linenum);
 			continue;
 		}
-		/* Return all matching principal names from the cert */
-		for (i = 0; i < cert->cert->nprincipals; i++) {
-			if (match_pattern(cert->cert->principals[i], cp)) {
-				if ((r = sshbuf_putf(nprincipals, "%s%s",
-					sshbuf_len(nprincipals) != 0 ? "," : "",
-						cert->cert->principals[i])) != 0) {
-					error_f("buffer error");
-					goto out;
-				}
-			}
+		if ((r = sshbuf_putf(nprincipals, "%s%s",
+		    sshbuf_len(nprincipals) != 0 ? "," : "",
+		    cert->cert->principals[i])) != 0) {
+			error_f("buffer error");
+			goto out;
 		}
 	}
 	if (sshbuf_len(nprincipals) == 0) {
@@ -893,10 +931,65 @@ cert_filter_principals(const char *path, u_long linenum,
 	return success ? 0 : r;
 }
 
+/*
+ * Check the critical options of a certificate used for signing. The only
+ * critical option that is meaningful here is "verify-required", which is
+ * enforced against the signature details (if any); a certificate that
+ * carries any other critical option is refused, as sshd(8) does for unknown
+ * critical options.
+ */
+static int
+cert_check_critical_options(const struct sshkey *cert,
+    const struct sshkey_sig_details *sig_details, const char **reason)
+{
+	struct sshbuf *c = NULL;
+	char *name = NULL;
+	size_t len;
+	int r = SSH_ERR_INTERNAL_ERROR;
+
+	if ((c = sshbuf_fromb(cert->cert->critical)) == NULL) {
+		*reason = "Certificate critical options allocation failed";
+		return SSH_ERR_ALLOC_FAIL;
+	}
+	while (sshbuf_len(c) > 0) {
+		free(name);
+		name = NULL;
+		if ((r = sshbuf_get_cstring(c, &name, NULL)) != 0 ||
+		    (r = sshbuf_get_string_direct(c, NULL, &len)) != 0) {
+			*reason = "Certificate critical options corrupt";
+			goto out;
+		}
+		if (strcmp(name, "verify-required") != 0 || len != 0) {
+			*reason = "Certificate contains unsupported "
+			    "critical options";
+			r = SSH_ERR_KEY_CERT_INVALID;
+			goto out;
+		}
+		/*
+		 * sig_details is only present for FIDO signatures that
+		 * have been verified; find-principals doesn't have them.
+		 */
+		if (sig_details != NULL && (sig_details->sk_flags &
+		    SSH_SK_USER_VERIFICATION_REQD) == 0) {
+			*reason = "Certificate user verification "
+			    "requirement not met";
+			r = SSH_ERR_KEY_CERT_INVALID;
+			goto out;
+		}
+	}
+	/* success */
+	r = 0;
+ out:
+	free(name);
+	sshbuf_free(c);
+	return r;
+}
+
 static int
 check_allowed_keys_line(const char *path, u_long linenum, char *line,
     const struct sshkey *sign_key, const char *principal,
-    const char *sig_namespace, uint64_t verify_time, char **principalsp)
+    const char *sig_namespace, uint64_t verify_time,
+    const struct sshkey_sig_details *sig_details, char **principalsp)
 {
 	struct sshkey *found_key = NULL;
 	char *principals = NULL;
@@ -920,6 +1013,20 @@ check_allowed_keys_line(const char *path, u_long linenum, char *line,
 		debug("%s:%lu: matched key", path, linenum);
 	} else if (sigopts->ca && sshkey_is_cert(sign_key) &&
 	    sshkey_equal_public(sign_key->cert->signature_key, found_key)) {
+		/* Ensure that the CA used an acceptable signature algorithm */
+		if ((r = sshkey_check_cert_sigtype(sign_key,
+		    SSH_ALLOWED_CA_SIGALGS)) != 0) {
+			error("%s:%lu: certificate signed with disallowed "
+			    "algorithm %s", path, linenum,
+			    sign_key->cert->signature_type);
+			goto done;
+		}
+		if ((r = cert_check_critical_options(sign_key, sig_details,
+		    &reason)) != 0) {
+			error("%s:%lu: certificate not authorized: %s",
+			    path, linenum, reason);
+			goto done;
+		}
 		if (principal) {
 			/* Match certificate CA key with specified principal */
 			if ((r = sshkey_cert_check_authority(sign_key, 0, 0,
@@ -952,6 +1059,21 @@ check_allowed_keys_line(const char *path, u_long linenum, char *line,
 	    match_pattern_list(sig_namespace, sigopts->namespaces, 0) != 1) {
 		error("%s:%lu: key is not permitted for use in signature "
 		    "namespace \"%s\"", path, linenum, sig_namespace);
+		goto done;
+	}
+
+	/* Check FIDO user presence and verification requirements. */
+	if (sig_details != NULL && sigopts->require_user_presence &&
+	    (sig_details->sk_flags & SSH_SK_USER_PRESENCE_REQD) == 0) {
+		error("%s:%lu: signature rejected: user presence "
+		    "(authenticator touch) requirement not met",
+		    path, linenum);
+		goto done;
+	}
+	if (sig_details != NULL && sigopts->require_verify &&
+	    (sig_details->sk_flags & SSH_SK_USER_VERIFICATION_REQD) == 0) {
+		error("%s:%lu: signature rejected: user verification "
+		    "requirement not met", path, linenum);
 		goto done;
 	}
 
@@ -990,7 +1112,8 @@ check_allowed_keys_line(const char *path, u_long linenum, char *line,
 
 int
 sshsig_check_allowed_keys(const char *path, const struct sshkey *sign_key,
-    const char *principal, const char *sig_namespace, uint64_t verify_time)
+    const char *principal, const char *sig_namespace, uint64_t verify_time,
+    const struct sshkey_sig_details *sig_details)
 {
 	FILE *f = NULL;
 	char *line = NULL;
@@ -1010,7 +1133,7 @@ sshsig_check_allowed_keys(const char *path, const struct sshkey *sign_key,
 	while (getline(&line, &linesize, f) != -1) {
 		linenum++;
 		r = check_allowed_keys_line(path, linenum, line, sign_key,
-		    principal, sig_namespace, verify_time, NULL);
+		    principal, sig_namespace, verify_time, sig_details, NULL);
 		free(line);
 		line = NULL;
 		linesize = 0;
@@ -1050,7 +1173,7 @@ sshsig_find_principals(const char *path, const struct sshkey *sign_key,
 	while (getline(&line, &linesize, f) != -1) {
 		linenum++;
 		r = check_allowed_keys_line(path, linenum, line,
-		    sign_key, NULL, NULL, verify_time, principals);
+		    sign_key, NULL, NULL, verify_time, NULL, principals);
 		free(line);
 		line = NULL;
 		linesize = 0;

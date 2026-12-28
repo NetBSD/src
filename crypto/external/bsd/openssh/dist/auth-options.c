@@ -1,5 +1,5 @@
-/*	$NetBSD: auth-options.c,v 1.31 2026/10/07 17:32:06 christos Exp $	*/
-/* $OpenBSD: auth-options.c,v 1.103 2026/09/16 00:33:44 djm Exp $ */
+/*	$NetBSD: auth-options.c,v 1.32 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: auth-options.c,v 1.107 2026/12/23 22:25:55 djm Exp $ */
 
 /*
  * Copyright (c) 2018 Damien Miller <djm@mindrot.org>
@@ -18,7 +18,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth-options.c,v 1.31 2026/10/07 17:32:06 christos Exp $");
+__RCSID("$NetBSD: auth-options.c,v 1.32 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 #include <sys/queue.h>
 
@@ -81,6 +81,7 @@ cert_option_list(struct sshauthopt *opts, struct sshbuf *oblob,
 	char *name = NULL;
 	struct sshbuf *c = NULL, *data = NULL;
 	int r, ret = -1, found;
+	u_int nunsupported = 0;
 
 	if ((c = sshbuf_fromb(oblob)) == NULL) {
 		error_f("sshbuf_fromb failed");
@@ -170,7 +171,11 @@ cert_option_list(struct sshauthopt *opts, struct sshbuf *oblob,
 				error("Certificate critical option \"%s\" "
 				    "is not supported", name);
 				goto out;
-			} else {
+			} else if (nunsupported++ == 0) {
+				/*
+				 * Only log the first one; a certificate
+				 * may contain an arbitrary number of them.
+				 */
 				logit("Certificate extension \"%s\" "
 				    "is not supported", name);
 			}
@@ -181,6 +186,10 @@ cert_option_list(struct sshauthopt *opts, struct sshbuf *oblob,
 		}
 		free(name);
 		name = NULL;
+	}
+	if (nunsupported > 1) {
+		logit("Certificate has %u unsupported extensions",
+		    nunsupported);
 	}
 	/* successfully parsed all options */
 	ret = 0;
@@ -305,7 +314,11 @@ handle_permit(const char **optsp, int allow_bare_port,
 		*errstrp = "invalid permission port";
 		return -1;
 	}
-	/* XXX - add streamlocal support */
+	/*
+	 * XXX - add streamlocal support? Maybe not necessary as these can
+	 *       be controlled via filesystem permissions and are not a
+	 *       shared resource like TCP listeners.
+	 */
 	free(tmp);
 	/* Record it */
 	if ((permits = recallocarray(permits, npermits, npermits + 1,
@@ -613,8 +626,8 @@ sshauthopt_merge(const struct sshauthopt *primary,
 	/* Earliest expiry time should win */
 	if (primary->valid_before != 0)
 		ret->valid_before = primary->valid_before;
-	if (additional->valid_before != 0 &&
-	    additional->valid_before < ret->valid_before)
+	if (additional->valid_before != 0 && (ret->valid_before == 0 ||
+	    additional->valid_before < ret->valid_before))
 		ret->valid_before = additional->valid_before;
 
 	/*
@@ -824,11 +837,17 @@ sshauthopt_serialise(const struct sshauthopt *opts, struct sshbuf *m,
 	    0 : (u_int)opts->force_tun_device)) != 0)
 		return r;
 
-	/* String options; these may be NULL */
+	/*
+	 * String options; these may be NULL. In untrusted mode the
+	 * contents of the forced command are hidden, but its presence
+	 * must be preserved as PermitRootLogin=forced-commands-only
+	 * depends on it.
+	 */
 	if ((r = serialise_nullable_string(m,
 	    untrusted ? "yes" : opts->cert_principals)) != 0 ||
 	    (r = serialise_nullable_string(m,
-	    untrusted ? "true" : opts->force_command)) != 0 ||
+	    (untrusted && opts->force_command != NULL) ?
+	    "true" : opts->force_command)) != 0 ||
 	    (r = serialise_nullable_string(m,
 	    untrusted ? NULL : opts->required_from_host_cert)) != 0 ||
 	    (r = serialise_nullable_string(m,

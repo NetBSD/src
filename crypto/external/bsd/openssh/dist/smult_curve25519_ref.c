@@ -1,4 +1,4 @@
-/* $OpenBSD: smult_curve25519_ref.c,v 1.2 2013/11/02 22:02:14 markus Exp $ */
+/* $OpenBSD: smult_curve25519_ref.c,v 1.3 2026/12/14 01:07:45 djm Exp $ */
 /*
 version 20081011
 Matthew Dempsky
@@ -7,7 +7,7 @@ Derived from public domain code by D. J. Bernstein.
 */
 
 #include "includes.h"
-__RCSID("$NetBSD: smult_curve25519_ref.c,v 1.5 2017/04/18 18:41:46 christos Exp $");
+__RCSID("$NetBSD: smult_curve25519_ref.c,v 1.6 2026/12/28 17:04:44 christos Exp $");
 
 int crypto_scalarmult_curve25519(unsigned char *, const unsigned char *, const unsigned char *);
 
@@ -117,6 +117,14 @@ static void select(unsigned int p[64],unsigned int q[64],const unsigned int r[64
   unsigned int bminus1;
 
   bminus1 = b - 1;
+#if defined(__GNUC__) || defined(__clang__)
+  __asm__ volatile("" : "+r"(bminus1));
+#else
+  {
+    volatile unsigned int mask = bminus1;
+    bminus1 = mask;
+  }
+#endif
   for (j = 0;j < 64;++j) {
     t = bminus1 & (r[j] ^ s[j]);
     p[j] = s[j] ^ t;

@@ -1,5 +1,5 @@
-/*	$NetBSD: misc.h,v 1.34 2026/10/07 17:32:07 christos Exp $	*/
-/* $OpenBSD: misc.h,v 1.120 2026/09/16 06:23:16 djm Exp $ */
+/*	$NetBSD: misc.h,v 1.35 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: misc.h,v 1.123 2026/12/20 02:20:10 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -41,6 +41,7 @@ struct Forward {
 };
 
 int forward_equals(const struct Forward *, const struct Forward *);
+void forward_clear(struct Forward *);
 int permitopen_port(const char *p);
 
 int daemonized(void);
@@ -87,7 +88,7 @@ double	 convtime_double(const char *);
 int	 convtime(const char *);
 double	 convtime_double(const char *);
 const char *fmt_timeframe(time_t t);
-int	 tilde_expand(const char *, uid_t, char **);
+int	 tilde_expand(const char *, uid_t, int, char **);
 char	*tilde_expand_filename(const char *, uid_t);
 
 char	*dollar_expand(int *, const char *string, ...);
@@ -113,6 +114,7 @@ int	 parse_absolute_time(const char *, uint64_t *);
 void	 format_absolute_time(uint64_t, char *, size_t);
 int	 parse_pattern_interval(const char *, char **, double *);
 int	 path_absolute(const char *);
+int	 include_glob_error(const char *, int);
 int	 stdfd_devnull(int, int, int);
 int	 lib_contains_symbol(const char *, const char *);
 char	*get_homedir(void);

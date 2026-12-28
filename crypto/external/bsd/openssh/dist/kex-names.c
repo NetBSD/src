@@ -1,6 +1,6 @@
-/*	$NetBSD: kex-names.c,v 1.6 2026/09/21 21:30:59 christos Exp $	*/
-/* $OpenBSD: kex-names.c,v 1.7 2026/02/14 00:18:34 jsg Exp $ */
-/* $OpenBSD: kex-names.c,v 1.10 2026/08/08 07:27:54 djm Exp $ */
+/*	$NetBSD: kex-names.c,v 1.7 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: kex-names.c,v 1.13 2026/12/14 08:13:06 djm Exp $ */
+
 /*
  * Copyright (c) 2000, 2001 Markus Friedl.  All rights reserved.
  *
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: kex-names.c,v 1.6 2026/09/21 21:30:59 christos Exp $");
+__RCSID("$NetBSD: kex-names.c,v 1.7 2026/12/28 17:04:43 christos Exp $");
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -165,8 +165,7 @@ kex_names_valid(const char *names)
 		return 0;
 	if ((s = cp = strdup(names)) == NULL)
 		return 0;
-	for ((p = strsep(&cp, ",")); p && *p != '\0';
-	    (p = strsep(&cp, ","))) {
+	for ((p = strsep(&cp, ",")); p != NULL; (p = strsep(&cp, ","))) {
 		if (kex_alg_by_name(p) == NULL) {
 			error("Unsupported KEX algorithm \"%.100s\"", p);
 			free(s);
@@ -194,36 +193,48 @@ kex_has_any_alg(const char *proposal, const char *algs)
  * Concatenate algorithm names, avoiding duplicates in the process.
  * Caller must free returned string.
  */
-char *
-kex_names_cat(const char *a, const char *b)
+static int
+kex_names_append(char *ret, size_t len, const char *list)
 {
-	char *ret = NULL, *tmp = NULL, *cp, *p;
-	size_t len;
+	char *tmp, *cp, *p;
 
-	if (a == NULL || *a == '\0')
-		return strdup(b);
-	if (b == NULL || *b == '\0')
-		return strdup(a);
-	if (strlen(b) > 1024*1024)
-		return NULL;
-	len = strlen(a) + strlen(b) + 2;
-	if ((tmp = cp = strdup(b)) == NULL ||
-	    (ret = calloc(1, len)) == NULL) {
-		free(tmp);
-		return NULL;
-	}
-	strlcpy(ret, a, len);
-	for ((p = strsep(&cp, ",")); p && *p != '\0'; (p = strsep(&cp, ","))) {
-		if (kex_has_any_alg(ret, p))
-			continue; /* Algorithm already present */
-		if (strlcat(ret, ",", len) >= len ||
+	if (list == NULL || *list == '\0')
+		return 0;
+	if ((tmp = cp = strdup(list)) == NULL)
+		return -1;
+	for ((p = strsep(&cp, ",")); p != NULL; (p = strsep(&cp, ","))) {
+		if (*p == '\0' || (*ret != '\0' && kex_has_any_alg(ret, p)))
+			continue;
+		if ((*ret != '\0' && strlcat(ret, ",", len) >= len) ||
 		    strlcat(ret, p, len) >= len) {
 			free(tmp);
-			free(ret);
-			return NULL; /* Shouldn't happen */
+			return -1;
 		}
 	}
 	free(tmp);
+	return 0;
+}
+
+char *
+kex_names_cat(const char *a, const char *b)
+{
+	char *ret = NULL;
+	size_t len_a, len_b, len;
+
+	if (a == NULL && b == NULL)
+		return NULL;
+	len_a = a == NULL ? 0 : strlen(a);
+	len_b = b == NULL ? 0 : strlen(b);
+	if (len_a > 1024*1024 || len_b > 1024*1024)
+		return NULL;
+	len = len_a + len_b + 2;
+	if ((ret = calloc(1, len)) == NULL)
+		return NULL;
+	if (kex_names_append(ret, len, a) != 0 ||
+	    kex_names_append(ret, len, b) != 0) {
+		free(ret);
+		return NULL;
+	}
 	return ret;
 }
 
@@ -262,13 +273,12 @@ kex_assemble_names(char **listp, const char *def, const char *all)
 		list = tmp;
 	} else if (*list == '-') {
 		/* Remove names from default list */
-		if ((*listp = match_filter_denylist(def, list + 1)) == NULL) {
+		if ((ret = match_filter_denylist(def, list + 1)) == NULL) {
 			r = SSH_ERR_ALLOC_FAIL;
 			goto fail;
 		}
-		free(list);
 		/* filtering has already been done */
-		return 0;
+		goto done;
 	} else if (*list == '^') {
 		/* Place names at head of default list */
 		if ((tmp = kex_names_cat(list + 1, def)) == NULL) {
@@ -310,6 +320,7 @@ kex_assemble_names(char **listp, const char *def, const char *all)
 		free(ret);
 		ret = tmp;
 	}
+ done:
 	if (ret == NULL || *ret == '\0') {
 		/* An empty name-list is an error */
 		/* XXX better error code? */

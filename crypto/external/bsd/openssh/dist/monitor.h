@@ -1,5 +1,5 @@
-/*	$NetBSD: monitor.h,v 1.16 2026/04/08 18:58:41 christos Exp $	*/
-/* $OpenBSD: monitor.h,v 1.28 2026/03/02 02:40:15 djm Exp $ */
+/*	$NetBSD: monitor.h,v 1.17 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: monitor.h,v 1.30 2026/11/28 02:33:10 djm Exp $ */
 
 /*
  * Copyright 2002 Niels Provos <provos@citi.umich.edu>
@@ -80,6 +80,7 @@ struct monitor {
 	int			 m_log_sendfd;
 	struct kex		**m_pkex;
 	pid_t			 m_pid;
+	volatile sig_atomic_t	 m_child_reaped;
 };
 
 struct monitor *monitor_init(void);

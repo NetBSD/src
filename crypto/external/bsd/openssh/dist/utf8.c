@@ -1,5 +1,6 @@
-/*	$NetBSD: utf8.c,v 1.9 2020/05/28 17:05:49 christos Exp $	*/
-/* $OpenBSD: utf8.c,v 1.11 2020/05/01 06:28:52 djm Exp $ */
+/*	$NetBSD: utf8.c,v 1.10 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: utf8.c,v 1.13 2026/12/18 23:17:29 djm Exp $ */
+
 /*
  * Copyright (c) 2016 Ingo Schwarze <schwarze@openbsd.org>
  *
@@ -17,7 +18,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: utf8.c,v 1.9 2020/05/28 17:05:49 christos Exp $");
+__RCSID("$NetBSD: utf8.c,v 1.10 2026/12/28 17:04:44 christos Exp $");
 /*
  * Utility functions for multibyte-character handling,
  * in particular to sanitize untrusted strings for terminal output.
@@ -35,9 +36,28 @@ __RCSID("$NetBSD: utf8.c,v 1.9 2020/05/28 17:05:49 christos Exp $");
 
 #include "utf8.h"
 
+static int	 bidi_control(wchar_t);
 static int	 dangerous_locale(void);
 static int	 grow_dst(char **, size_t *, size_t, char **, size_t);
 
+/*
+ * wcwidth() reports a width of 0, not -1, for the Unicode explicit
+ * directional formatting characters (the embeddings, overrides and
+ * isolates, and the characters that end them), because they take up
+ * no columns.  They are not printable all the same: a terminal that
+ * implements the bidirectional algorithm shows the text after one of
+ * them in another order than it is stored in.  Have them handled like
+ * any other non-printable character.  This relies on wchar_t holding
+ * Unicode code points, which holds for the UTF-8 locales of the
+ * platforms we run on.
+ */
+
+static int
+bidi_control(wchar_t wc)
+{
+	return (wc >= 0x202a && wc <= 0x202e) ||  /* LRE, RLE, PDF, LRO, RLO */
+	    (wc >= 0x2066 && wc <= 0x2069);	  /* LRI, RLI, FSI, PDI */
+}
 
 /*
  * For US-ASCII and UTF-8 encodings, we can safely recover from
@@ -71,7 +91,12 @@ grow_dst(char **dst, size_t *sz, size_t maxsz, char **dp, size_t need)
 
 	if (*dp + need < *dst + *sz)
 		return 0;
-	tsz = *sz + 128;
+	/*
+	 * Grow geometrically to avoid recallocarray repeatedly having to
+	 * copy its buffer as the allocation grows.
+	 * Note: maxsz is always <=INT_MAX so we can't overflow the size_t;
+	 */
+	tsz = *sz + (*sz > 128 ? *sz : 128);
 	if (tsz > maxsz)
 		tsz = maxsz;
 	if ((tp = recallocarray(*dst, *sz, tsz, 1)) == NULL)
@@ -146,10 +171,12 @@ vasnmprintf(char **str, size_t maxsz, int *wp, const char *fmt, va_list ap)
 			 * is only returned for wp != NULL.
 			 */
 			width = 0;
-		} else if ((width = wcwidth(wc)) == -1 &&
-		    dangerous_locale()) {
-			ret = -1;
-			break;
+		} else {
+			width = bidi_control(wc) ? -1 : wcwidth(wc);
+			if (width == -1 && dangerous_locale()) {
+				ret = -1;
+				break;
+			}
 		}
 
 		/* Valid, printable character. */

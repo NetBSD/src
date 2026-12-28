@@ -1,5 +1,5 @@
-/*	$NetBSD: session.c,v 1.47 2026/10/07 17:32:08 christos Exp $	*/
-/* $OpenBSD: session.c,v 1.351 2026/09/16 00:25:50 djm Exp $ */
+/*	$NetBSD: session.c,v 1.48 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: session.c,v 1.360 2026/12/18 10:57:31 djm Exp $ */
 
 /*
  * Copyright (c) 1995 Tatu Ylonen <ylo@cs.hut.fi>, Espoo, Finland
@@ -36,7 +36,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: session.c,v 1.47 2026/10/07 17:32:08 christos Exp $");
+__RCSID("$NetBSD: session.c,v 1.48 2026/12/28 17:04:44 christos Exp $");
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <sys/un.h>
@@ -526,18 +526,16 @@ do_exec_pty(struct ssh *ssh, Session *s, const char *command)
 	 * simplifies code in server_loop.  The descriptor is bidirectional.
 	 * Do this before forking (and cleanup in the child) so as to
 	 * detect and gracefully fail out-of-fd conditions.
+	 * On failure s->ptyfd and s->ttyfd remain owned by the session and
+	 * are closed by session_pty_cleanup().
 	 */
 	if ((fdout = dup(ptyfd)) == -1) {
 		error_f("dup #1: %s", strerror(errno));
-		close(ttyfd);
-		close(ptyfd);
 		return -1;
 	}
 	/* we keep a reference to the pty master */
 	if ((ptymaster = dup(ptyfd)) == -1) {
 		error_f("dup #2: %s", strerror(errno));
-		close(ttyfd);
-		close(ptyfd);
 		close(fdout);
 		return -1;
 	}
@@ -548,8 +546,6 @@ do_exec_pty(struct ssh *ssh, Session *s, const char *command)
 		error_f("fork: %.100s", strerror(errno));
 		close(fdout);
 		close(ptymaster);
-		close(ttyfd);
-		close(ptyfd);
 		return -1;
 	case 0:
 		is_child = 1;
@@ -1265,13 +1261,6 @@ do_pwchange(Session *s)
 static void
 child_close_fds(struct ssh *ssh)
 {
-	extern int auth_sock;
-
-	if (auth_sock != -1) {
-		close(auth_sock);
-		auth_sock = -1;
-	}
-
 	if (ssh_packet_get_connection_in(ssh) ==
 	    ssh_packet_get_connection_out(ssh))
 		close(ssh_packet_get_connection_in(ssh));
@@ -1428,7 +1417,16 @@ do_child(struct ssh *ssh, Session *s, const char *command)
 
 	(void)closefrom(STDERR_FILENO + 1);
 
-	do_rc_files(ssh, s, shell);
+	/*
+	 * Don't run rc files or xauth for sessions forced to the in-process
+	 * sftp server (ForceCommand/command="internal-sftp"). Such users are
+	 * not supposed to execute anything: unlike internal-sftp itself, the
+	 * helper processes are traceable and could be taken over via another
+	 * sftp session.
+	 */
+	if (!s->forced || (s->is_subsystem != SUBSYSTEM_INT_SFTP &&
+	    s->is_subsystem != SUBSYSTEM_INT_SFTP_ERROR))
+		do_rc_files(ssh, s, shell);
 
 	/* restore SIGPIPE for child */
 	ssh_signal(SIGPIPE, SIG_DFL);
@@ -1582,12 +1580,12 @@ session_dump(void)
 }
 
 int
-session_open(Authctxt *authctxt, int chanid)
+session_open(struct ssh *ssh, Authctxt *authctxt, int chanid)
 {
 	Session *s = session_new();
 	debug("session_open: channel %d", chanid);
 	if (s == NULL) {
-		error("no more sessions");
+		channel_noisylog(ssh, SYSLOG_LEVEL_ERROR, "no more sessions");
 		return 0;
 	}
 	s->authctxt = authctxt;
@@ -1774,9 +1772,18 @@ session_subsystem_req(struct ssh *ssh, Session *s)
 	}
 
 	if (!success) {
-		logit("subsystem request for %.100s by user %s failed, %s",
+		channel_noisylog(ssh, SYSLOG_LEVEL_INFO,
+		    "subsystem request for %.100s by user %s failed, %s",
 		    s->subsys, s->pw->pw_name,
 		    found ? "execution failed" : "subsystem not found");
+		/*
+		 * The channel is still larval and may receive a shell, exec
+		 * or another subsystem request; don't leave it marked as a
+		 * subsystem.
+		 */
+		s->is_subsystem = SUBSYSTEM_NONE;
+		free(s->subsys);
+		s->subsys = NULL;
 	}
 
 	return success;
@@ -1807,7 +1814,8 @@ session_x11_req(struct ssh *ssh, Session *s)
 		success = session_setup_x11fwd(ssh, s);
 	else {
 		success = 0;
-		error("Invalid X11 forwarding data");
+		channel_noisylog(ssh, SYSLOG_LEVEL_ERROR,
+		    "Invalid X11 forwarding data");
 	}
 	if (!success) {
 		free(s->auth_proto);
@@ -1867,17 +1875,24 @@ static int
 session_env_req(struct ssh *ssh, Session *s)
 {
 	char *name, *val;
+	size_t namelen, vallen;
 	u_int i;
 	int r;
 
-	if ((r = sshpkt_get_cstring(ssh, &name, NULL)) != 0 ||
-	    (r = sshpkt_get_cstring(ssh, &val, NULL)) != 0 ||
+	if ((r = sshpkt_get_cstring(ssh, &name, &namelen)) != 0 ||
+	    (r = sshpkt_get_cstring(ssh, &val, &vallen)) != 0 ||
 	    (r = sshpkt_get_end(ssh)) != 0)
 		sshpkt_fatal(ssh, r, "%s: parse packet", __func__);
 
 	/* Don't set too many environment variables */
 	if (s->num_env > 128) {
-		debug2("Ignoring env request %s: too many env vars", name);
+		debug2_f("ignoring env request %s: too many env vars", name);
+		goto fail;
+	}
+	/* or accept oversize ones */
+	if (namelen > 2048 || vallen > 16384) {
+		debug2_f("ignoring env request %.128s: "
+		    "name or value too long", name);
 		goto fail;
 	}
 
@@ -1930,19 +1945,22 @@ session_signal_req(struct ssh *ssh, Session *s)
 
 	if ((r = sshpkt_get_cstring(ssh, &signame, NULL)) != 0 ||
 	    (r = sshpkt_get_end(ssh)) != 0) {
-		error_fr(r, "parse");
+		channel_noisylog_fr(ssh, r, SYSLOG_LEVEL_ERROR, "parse");
 		goto out;
 	}
 	if ((sig = name2sig(signame)) == -1) {
-		error_f("unsupported signal \"%s\"", signame);
+		channel_noisylog_f(ssh, SYSLOG_LEVEL_ERROR,
+		    "unsupported signal \"%.64s\"", signame);
 		goto out;
 	}
 	if (s->pid <= 0) {
-		error_f("no pid for session %d", s->self);
+		channel_noisylog_f(ssh, SYSLOG_LEVEL_ERROR,
+		    "no pid for session %d", s->self);
 		goto out;
 	}
 	if (s->forced || s->is_subsystem) {
-		error_f("refusing to send signal %s to %s session",
+		channel_noisylog_f(ssh, SYSLOG_LEVEL_ERROR,
+		    "refusing to send signal %s to %s session",
 		    signame, s->forced ? "forced-command" : "subsystem");
 		goto out;
 	}
@@ -1992,7 +2010,8 @@ session_input_channel_req(struct ssh *ssh, Channel *c, const char *rtype)
 	Session *s;
 
 	if ((s = session_by_channel(c->self)) == NULL) {
-		logit_f("no session %d req %.100s", c->self, rtype);
+		channel_noisylog_f(ssh, SYSLOG_LEVEL_INFO,
+		    "no session %d req %.100s", c->self, rtype);
 		return 0;
 	}
 	debug_f("session %d req %s", s->self, rtype);
@@ -2444,17 +2463,25 @@ do_cleanup(struct ssh *ssh, Authctxt *authctxt)
 		return;
 	called = 1;
 
-	if (authctxt == NULL || !authctxt->authenticated)
+	if (authctxt == NULL)
 		return;
 #ifdef KRB4
 	if (options.kerberos_ticket_cleanup)
 		krb4_cleanup_proc(authctxt);
 #endif
 #ifdef KRB5
-	if (options.kerberos_ticket_cleanup &&
-	    authctxt->krb5_ctx)
+	/*
+	 * Remove the ticket cache written by Kerberos password
+	 * authentication; if the login never completed there is no
+	 * session that could use it, regardless of KerberosTicketCleanup.
+	 */
+	if (authctxt->krb5_ctx && (options.kerberos_ticket_cleanup ||
+	    !authctxt->authenticated))
 		krb5_cleanup_proc(authctxt);
 #endif
+
+	if (!authctxt->authenticated)
+		return;
 
 #ifdef GSSAPI
 	if (options.gss_cleanup_creds)
@@ -2470,6 +2497,9 @@ do_cleanup(struct ssh *ssh, Authctxt *authctxt)
 
 	/* remove agent socket */
 	auth_sock_cleanup_proc(authctxt->pw);
+
+	/* remove the socket files of any remaining streamlocal listeners */
+	channel_stop_listening(ssh);
 
 	/* remove userauth info */
 	if (auth_info_file != NULL) {

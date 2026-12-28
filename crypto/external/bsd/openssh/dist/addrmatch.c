@@ -1,5 +1,5 @@
-/*	$NetBSD: addrmatch.c,v 1.16 2026/04/08 18:58:40 christos Exp $	*/
-/*	$OpenBSD: addrmatch.c,v 1.19 2026/02/14 00:18:34 jsg Exp $ */
+/*	$NetBSD: addrmatch.c,v 1.17 2026/12/28 17:04:43 christos Exp $	*/
+/*	$OpenBSD: addrmatch.c,v 1.21 2026/11/29 10:03:42 djm Exp $ */
 
 /*
  * Copyright (c) 2004-2008 Damien Miller <djm@mindrot.org>
@@ -18,7 +18,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: addrmatch.c,v 1.16 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: addrmatch.c,v 1.17 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 #include <netinet/in.h>
 
@@ -84,8 +84,11 @@ addr_match_list(const char *addr, const char *_list)
 			}
 			continue;
 		} else {
-			/* If CIDR parse failed, try wildcard string match */
-			if (addr != NULL && match_pattern(addr, cp) == 1)
+			/*
+			 * If CIDR parse failed, try wildcard string match.
+			 * This is case-insensitive, as the CIDR match is.
+			 */
+			if (addr != NULL && match_hostname(addr, cp) == 1)
 				goto foundit;
 		}
 	}
@@ -141,6 +144,7 @@ addr_match_cidr_list(const char *addr, const char *_list)
 			error_f("list entry \"%.100s\" contains invalid "
 			    "characters", cp);
 			ret = -1;
+			break;
 		}
 
 		/* Prefer CIDR address matching */

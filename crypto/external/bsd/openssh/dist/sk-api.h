@@ -1,5 +1,6 @@
-/*	$NetBSD: sk-api.h,v 1.2 2026/09/21 23:01:54 christos Exp $	*/
-/* $OpenBSD: sk-api.h,v 1.15 2022/07/20 03:29:14 djm Exp $ */
+/*	$NetBSD: sk-api.h,v 1.3 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: sk-api.h,v 1.16 2026/12/05 23:46:51 djm Exp $ */
+
 /*
  * Copyright (c) 2019 Google LLC
  *
@@ -31,6 +32,7 @@
 /* Algs */
 #define SSH_SK_ECDSA			0x00
 #define SSH_SK_ED25519			0x01
+#define SSH_SK_ECDSA_P384		0x02
 
 /* Error codes */
 #define SSH_SK_ERR_GENERAL		-1

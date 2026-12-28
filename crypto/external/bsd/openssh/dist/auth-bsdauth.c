@@ -1,5 +1,5 @@
-/*	$NetBSD: auth-bsdauth.c,v 1.10 2026/04/08 18:58:40 christos Exp $	*/
-/* $OpenBSD: auth-bsdauth.c,v 1.16 2026/02/06 01:24:36 djm Exp $ */
+/*	$NetBSD: auth-bsdauth.c,v 1.11 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: auth-bsdauth.c,v 1.17 2026/12/17 06:59:17 djm Exp $ */
 
 /*
  * Copyright (c) 2001 Markus Friedl.  All rights reserved.
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth-bsdauth.c,v 1.10 2026/04/08 18:58:40 christos Exp $");
+__RCSID("$NetBSD: auth-bsdauth.c,v 1.11 2026/12/28 17:04:43 christos Exp $");
 #include <sys/types.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -111,7 +111,7 @@ bsdauth_respond(void *ctx, u_int numresponses, char **responses)
 
 	authok = auth_userresponse(authctxt->as, responses[0], 0);
 	authctxt->as = NULL;
-	debug3("bsdauth_respond: <%s> = <%d>", responses[0], authok);
+	debug3("bsdauth_respond: authok = %d", authok);
 
 	return (authok == 0) ? -1 : 0;
 }

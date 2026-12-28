@@ -1,5 +1,5 @@
-/*	$NetBSD: ssh-rsa.c,v 1.22 2026/04/08 18:58:41 christos Exp $	*/
-/* $OpenBSD: ssh-rsa.c,v 1.84 2026/02/14 00:18:34 jsg Exp $ */
+/*	$NetBSD: ssh-rsa.c,v 1.23 2026/12/28 17:04:44 christos Exp $	*/
+/* $OpenBSD: ssh-rsa.c,v 1.87 2026/12/17 05:54:47 djm Exp $ */
 
 /*
  * Copyright (c) 2000, 2003 Markus Friedl <markus@openbsd.org>
@@ -18,7 +18,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: ssh-rsa.c,v 1.22 2026/04/08 18:58:41 christos Exp $");
+__RCSID("$NetBSD: ssh-rsa.c,v 1.23 2026/12/28 17:04:44 christos Exp $");
 #include <sys/types.h>
 
 #include <openssl/bn.h>
@@ -98,6 +98,8 @@ ssh_rsa_serialize_private(const struct sshkey *key, struct sshbuf *b,
 	RSA_get0_key(rsa, &rsa_n, &rsa_e, &rsa_d);
 	RSA_get0_factors(rsa, &rsa_p, &rsa_q);
 	RSA_get0_crt_params(rsa, NULL, NULL, &rsa_iqmp);
+	if (rsa_d == NULL)
+		return SSH_ERR_INVALID_ARGUMENT;
 
 	if (!sshkey_is_cert(key)) {
 		/* Note: can't reuse ssh_rsa_serialize_public: e, n vs. n, e */
@@ -189,6 +191,16 @@ ssh_rsa_copy_public(const struct sshkey *from, struct sshkey *to)
 }
 
 static int
+ssh_rsa_check_modulus_exponent(const BIGNUM *n, const BIGNUM *e)
+{
+	/* Same limit on the public exponent as libcrypto's public key ops */
+	if (BN_num_bits(n) > OPENSSL_RSA_SMALL_MODULUS_BITS &&
+	    BN_num_bits(e) > OPENSSL_RSA_MAX_PUBEXP_BITS)
+		return SSH_ERR_INVALID_FORMAT;
+	return 0;
+}
+
+static int
 ssh_rsa_deserialize_public(const char *ktype, struct sshbuf *b,
     struct sshkey *key)
 {
@@ -201,6 +213,10 @@ ssh_rsa_deserialize_public(const char *ktype, struct sshbuf *b,
 
 	if (sshbuf_get_bignum2(b, &rsa_e) != 0 ||
 	    sshbuf_get_bignum2(b, &rsa_n) != 0) {
+		ret = SSH_ERR_INVALID_FORMAT;
+		goto out;
+	}
+	if (ssh_rsa_check_modulus_exponent(rsa_n, rsa_e) != 0) {
 		ret = SSH_ERR_INVALID_FORMAT;
 		goto out;
 	}
@@ -234,7 +250,9 @@ ssh_rsa_deserialize_private(const char *ktype, struct sshbuf *b,
 	int r;
 	BIGNUM *rsa_n = NULL, *rsa_e = NULL, *rsa_d = NULL;
 	BIGNUM *rsa_iqmp = NULL, *rsa_p = NULL, *rsa_q = NULL;
-	BIGNUM *rsa_dmp1 = NULL, *rsa_dmq1 = NULL;
+	BIGNUM *rsa_dmp1 = NULL, *rsa_dmq1 = NULL, *rsa_pq = NULL;
+	const BIGNUM *n = NULL, *e = NULL;
+	BN_CTX *ctx = NULL;
 	RSA *rsa = NULL;
 
 	if (sshkey_is_cert(key)) {
@@ -250,7 +268,8 @@ ssh_rsa_deserialize_private(const char *ktype, struct sshbuf *b,
 		}
 		/* Note: can't reuse ssh_rsa_deserialize_public: e,n vs. n,e */
 		if ((r = sshbuf_get_bignum2(b, &rsa_n)) != 0 ||
-		    (r = sshbuf_get_bignum2(b, &rsa_e)) != 0)
+		    (r = sshbuf_get_bignum2(b, &rsa_e)) != 0 ||
+		    (r = ssh_rsa_check_modulus_exponent(rsa_n, rsa_e)) != 0)
 			goto out;
 		if (!RSA_set0_key(rsa, rsa_n, rsa_e, NULL)) {
 			r = SSH_ERR_LIBCRYPTO_ERROR;
@@ -262,6 +281,27 @@ ssh_rsa_deserialize_private(const char *ktype, struct sshbuf *b,
 	    (r = sshbuf_get_bignum2(b, &rsa_iqmp)) != 0 ||
 	    (r = sshbuf_get_bignum2(b, &rsa_p)) != 0 ||
 	    (r = sshbuf_get_bignum2(b, &rsa_q)) != 0)
+		goto out;
+	/*
+	 * libcrypto doesn't check that the private values belong to the
+	 * modulus, but the cost of using the key is determined by their
+	 * size, so check them here before they can be used to sign.
+	 */
+	RSA_get0_key(rsa, &n, &e, NULL);
+	if ((ctx = BN_CTX_new()) == NULL || (rsa_pq = BN_new()) == NULL) {
+		r = SSH_ERR_ALLOC_FAIL;
+		goto out;
+	}
+	if (BN_mul(rsa_pq, rsa_p, rsa_q, ctx) != 1) {
+		r = SSH_ERR_LIBCRYPTO_ERROR;
+		goto out;
+	}
+	if (BN_cmp(rsa_pq, n) != 0 || BN_cmp(rsa_d, n) >= 0 ||
+	    BN_cmp(rsa_iqmp, rsa_p) >= 0 || BN_cmp(e, n) >= 0) {
+		r = SSH_ERR_INVALID_FORMAT;
+		goto out;
+	}
+	if ((r = ssh_rsa_check_modulus_exponent(n, e)) != 0)
 		goto out;
 	if ((r = ssh_rsa_complete_crt_parameters(rsa_d, rsa_p, rsa_q,
 	    rsa_iqmp, &rsa_dmp1, &rsa_dmq1)) != 0)
@@ -303,6 +343,8 @@ ssh_rsa_deserialize_private(const char *ktype, struct sshbuf *b,
 	BN_clear_free(rsa_iqmp);
 	BN_clear_free(rsa_dmp1);
 	BN_clear_free(rsa_dmq1);
+	BN_clear_free(rsa_pq);
+	BN_CTX_free(ctx);
 	return r;
 }
 

@@ -1,5 +1,5 @@
-/*	$NetBSD: clientloop.h,v 1.21 2026/10/07 17:32:07 christos Exp $	*/
-/* $OpenBSD: clientloop.h,v 1.43 2026/09/23 21:42:39 djm Exp $ */
+/*	$NetBSD: clientloop.h,v 1.22 2026/12/28 17:04:43 christos Exp $	*/
+/* $OpenBSD: clientloop.h,v 1.44 2026/12/14 10:36:33 djm Exp $ */
 
 /*
  * Author: Tatu Ylonen <ylo@cs.hut.fi>
@@ -39,6 +39,7 @@
 #include <termios.h>
 
 struct ssh;
+struct Forward;
 
 /* Client side main loop for the interactive session. */
 int	 client_loop(struct ssh *, int, int, int);
@@ -58,6 +59,8 @@ int	 client_simple_escape_filter(struct ssh *, Channel *, const char *, int);
 /* Global request confirmation callbacks */
 typedef void global_confirm_cb(struct ssh *, int, uint32_t, void *);
 void	 client_register_global_confirm(global_confirm_cb *, void *);
+int	 client_confirm_remote_forward(struct ssh *, int, struct Forward *,
+	    char **);
 
 /* Channel request confirmation callbacks */
 enum confirm_action { CONFIRM_WARN = 0, CONFIRM_CLOSE, CONFIRM_TTY };
