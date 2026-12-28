@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2305 2026/12/28 17:27:32 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2306 2026/12/28 17:31:23 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -556,11 +556,11 @@ It is not part of the regular build.
 
 Package:	gdtoa
 Version:	2016-02-19
-Current Vers:	2018-06-18
+Current Vers:	2026-09-11
 Maintainer:	David M. Gay <dmg@acm.org>
 Archive Site:	http://www.netlib.org/fp/
 Home Page:	http://www.netlib.org/fp/
-Date:		2021-04-10
+Date:		2026-12-28
 Mailing List:	none
 Responsible:	kleink
 License:	BSD-like
