@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.547 2026/12/29 14:04:18 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.548 2026/12/29 14:12:48 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.547 2026/12/29 14:04:18 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.548 2026/12/29 14:12:48 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -163,7 +163,7 @@ unconst_tnode(const tnode_t *p)
 
 %}
 
-%expect 1
+%expect 0
 
 %union {
 	val_t	*y_val;
@@ -338,6 +338,7 @@ unconst_tnode(const tnode_t *p)
 %token			T_ATTRIBUTE
 
 %right	T_ALIGNAS T_ATTRIBUTE T_PACKED
+%right	T_LPAREN
 %right	T_LBRACK
 %right	T_ASM T_SYMBOLRENAME
 %right	T_TYPENAME
@@ -1501,7 +1502,7 @@ atomic:				/* helper */
 /* C99 6.7.3, C23 6.7.4.1 */
 type_qualifier:
 	T_QUAL
-|	atomic {
+|	atomic %prec T_LPAREN {
 		$$ = (type_qualifiers){ .tq_atomic = true };
 	}
 ;
