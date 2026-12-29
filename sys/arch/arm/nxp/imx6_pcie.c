@@ -1,4 +1,4 @@
-/*	$NetBSD: imx6_pcie.c,v 1.7 2023/05/04 13:29:33 bouyer Exp $	*/
+/*	$NetBSD: imx6_pcie.c,v 1.8 2026/12/29 02:45:32 hkenken Exp $	*/
 
 /*-
  * Copyright (c) 2019 Genetec Corporation.  All rights reserved.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: imx6_pcie.c,v 1.7 2023/05/04 13:29:33 bouyer Exp $");
+__KERNEL_RCSID(0, "$NetBSD: imx6_pcie.c,v 1.8 2026/12/29 02:45:32 hkenken Exp $");
 
 #include "opt_pci.h"
 #include "opt_fdt.h"
@@ -145,7 +145,12 @@ imx6_pcie_attach(device_t parent, device_t self, void *aux)
 	sc->sc_root_addr = addr;
 	sc->sc_root_size = size;
 
-	const int gpr_phandle = OF_finddevice("/soc/aips-bus/iomuxc-gpr");
+	const int gpr_phandle = of_find_bycompat(OF_finddevice("/"), "fsl,imx6q-iomuxc-gpr");
+	if (gpr_phandle == -1) {
+		aprint_error(": can't find gpr device\n");
+		return;
+	}
+
 	fdtbus_get_reg(gpr_phandle, 0, &addr, &size);
 	if (bus_space_map(sc->sc_iot, addr, size, 0, &sc->sc_gpr_ioh)) {
 		aprint_error_dev(self, "Cannot map registers\n");
