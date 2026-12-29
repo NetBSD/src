@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2322 2026/12/28 19:23:03 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2323 2026/12/29 14:04:59 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -766,7 +766,7 @@ run configure against the full distribution and adjust include/config_netbsd.h
 
 Package:	libdevmapper
 Version:	1.02.40
-Current Vers:	2.03.42
+Current Vers:	2.03.44
 Maintainer:	lvm-devel@redhat.com
 Archive Site:	ftp://sources.redhat.com/pub/lvm2/
 Home Page:	http://sources.redhat.com/lvm2/
@@ -945,11 +945,11 @@ Notes:
 
 Package:	mesa-demos
 Version:	8.1.0
-Current Vers:	8.4.0
+Current Vers:	9.0.0
 Maintainer:	mesa-git@?
 Archive Site:	ftp://ftp.freedesktop.org/pub/mesa/demos/
 Home Page:	http://www.mesa3d.org/
-Date:		2020-06-13
+Date:		2026-12-29
 Mailing List:
 Responsible:	riastradh, mrg
 License:	ISC
