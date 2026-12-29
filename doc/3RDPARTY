@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2336 2026/12/29 21:36:01 christos Exp $
+#	$NetBSD: 3RDPARTY,v 1.2337 2026/12/29 21:50:45 wiz Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1626,7 +1626,7 @@ Package:	mpc
 Version:	1.3.1
 Current Vers:	1.4.1
 Maintainer:
-Archive Site:	http://www.multiprecision.org/mpc/download/
+Archive Site:	https://ftp.gnu.org/gnu/mpc/
 Home Page:	http://www.multiprecision.org/mpc/
 Date:		2026-12-29
 Mailing List:	http://www.multiprecision.org/index.php?prog=mpc&page=development
