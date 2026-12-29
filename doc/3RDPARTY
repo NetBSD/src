@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2324 2026/12/29 14:08:58 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2325 2026/12/29 14:12:54 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1061,11 +1061,11 @@ We have lots of local fixes.
 
 Package:	OpenLDAP
 Version:	2.6.10
-Current Vers:	2.7.1
+Current Vers:	2.7.2
 Maintainer:	OpenLDAP Foundation
 Archive Site:	http://www.openldap.org/
 Home Page:	http://www.openldap.org/
-Date:		2026-09-27
+Date:		2026-12-29
 Mailing List:
 Responsible:
 License:	BSD (3-clause)
