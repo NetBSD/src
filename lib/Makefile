@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.318 2026/07/20 18:45:39 riastradh Exp $
+#	$NetBSD: Makefile,v 1.319 2026/12/29 00:53:59 thorpej Exp $
 #	from: @(#)Makefile	5.25.1.1 (Berkeley) 5/7/91
 
 .include <bsd.own.mk>
@@ -274,8 +274,10 @@ SUBDIR+=	../external/lgpl2/userspace-rcu/lib
 #==================== 3rd library dependency barrier ====================
 SUBDIR+=	.WAIT
 
+.if (${MKSSH} != "no")
 SUBDIR+=	../crypto/external/bsd/openssh/lib # depends on libcrypto, libz,
 						   # libfido2
+.endif
 SUBDIR+=	../crypto/external/bsd/netpgp/bindings/lua  # depends on netpgp/lib
 .if ${MKBIND} != "no"
 BINDLIB=	../external/mpl/bind/lib/	# depends on heimdal, libcrypto
