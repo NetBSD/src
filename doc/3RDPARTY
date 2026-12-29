@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2335 2026/12/29 19:17:52 christos Exp $
+#	$NetBSD: 3RDPARTY,v 1.2336 2026/12/29 21:36:01 christos Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -464,12 +464,12 @@ Notes:
 use file2netbsd
 
 Package:	flex
-Version:	2.6.4
+Version:	2.7.27
 Current Vers:	2.7.27
 Maintainer:	Will Estes <wlestes@users.sourceforge.net>
 Archive Site:	https://github.com/westes/flex/releases
 Home Page:	https://github.com/westes/flex
-Date:		2026-12-28
+Date:		2026-12-29
 Mailing List:	http://lists.sourceforge.net/mailman/listinfo/flex-announce
 Responsible:
 License:	BSD-like
