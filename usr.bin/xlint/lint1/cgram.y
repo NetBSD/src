@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.546 2026/12/29 13:14:37 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.547 2026/12/29 14:04:18 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.546 2026/12/29 13:14:37 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.547 2026/12/29 14:04:18 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -163,7 +163,7 @@ unconst_tnode(const tnode_t *p)
 
 %}
 
-%expect 7
+%expect 1
 
 %union {
 	val_t	*y_val;
@@ -340,6 +340,7 @@ unconst_tnode(const tnode_t *p)
 %right	T_ALIGNAS T_ATTRIBUTE T_PACKED
 %right	T_LBRACK
 %right	T_ASM T_SYMBOLRENAME
+%right	T_TYPENAME
 %left	T_THEN
 %left	T_ELSE
 
@@ -411,6 +412,7 @@ unconst_tnode(const tnode_t *p)
 %type	<y_sym>		member_declaration_list_with_rbrace
 %type	<y_sym>		member_declaration_list
 %type	<y_sym>		member_declaration
+/* No type for member_declaration_before_declarators. */
 %type	<y_sym>		notype_member_declarator_list
 %type	<y_sym>		type_member_declarator_list
 %type	<y_sym>		notype_member_declarator
@@ -1294,11 +1296,9 @@ member_declaration_list:
 /* K&R ???, C90 ???, C99 6.7.2.1, C11 6.7.2.1, C23 6.7.3.2 */
 /* Was named struct_declaration until C11. */
 member_declaration:
-	begin_type_qualifier_list end_type {
-		/* ^^ There is no check for the missing type-specifier. */
-		/* too late, i know, but getsym() compensates it */
-		set_sym_kind(SK_MEMBER);
-	} notype_member_declarator_list T_SEMI {
+	begin_type_qualifier_list end_type
+	    member_declaration_before_declarators
+	    notype_member_declarator_list T_SEMI {
 		set_sym_kind(SK_VCFT);
 		$$ = $4;
 	}
@@ -1332,6 +1332,14 @@ member_declaration:
 |	error T_SEMI {
 		set_sym_kind(SK_VCFT);
 		$$ = NULL;
+	}
+;
+
+member_declaration_before_declarators:
+	/* empty */ %prec T_ATTRIBUTE {
+		/* ^^ There is no check for the missing type-specifier. */
+		/* too late, i know, but getsym() compensates it */
+		set_sym_kind(SK_MEMBER);
 	}
 ;
 
