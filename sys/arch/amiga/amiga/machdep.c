@@ -1,4 +1,4 @@
-/*	$NetBSD: machdep.c,v 1.290 2026/12/24 18:01:09 thorpej Exp $	*/
+/*	$NetBSD: machdep.c,v 1.291 2026/12/29 21:57:59 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -49,7 +49,7 @@
 #include "empm.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.290 2026/12/24 18:01:09 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.291 2026/12/29 21:57:59 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -141,7 +141,6 @@ int	ser_open_speed;
 #ifdef DRACO
 vaddr_t drsupio_vaddr;
 vaddr_t drscsi_vaddr;
-vaddr_t drblt_vaddr;
 
 volatile u_int8_t *draco_intena, *draco_intpen, *draco_intfrc;
 volatile u_int8_t *draco_misc;
