@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2331 2026/12/29 14:32:40 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2332 2026/12/29 14:35:13 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -2359,11 +2359,11 @@ Notes:
 
 Package:	libfido2
 Version:	1.16.0
-Current Vers:	1.16.0
+Current Vers:	1.17.0
 Maintainer:	Yubico
-Archive Site:	https://github.com/Yubico/libfido2
+Archive Site:	https://developers.yubico.com/libfido2/Releases/
 Home Page:	https://developers.yubico.com/libfido2/
-Date:		2025-06-02
+Date:		2026-12-29
 Mailing List:
 Responsible:	christos
 License:	bsd
