@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.59 2026/12/29 09:19:31 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.60 2026/12/29 09:20:04 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -299,26 +299,26 @@
 #define   PMAPMD_EXTABLTY_10G_LRM	0x0002 /* 10GBASE-LRM */
 #define   PMAPMD_EXTABLTY_10G_CX4	0x0001 /* 10GBASE-CX4 */
 
-#define MDIO_PMAPMD_10G_EPON_EXTABLTY 12  /* 10G-EPON extended ability */
+#define MDIO_PMAPMD_EXTABLTY_10G_EPON 12  /* 10G-EPON extended ability */
 
-#define MDIO_PMAPMD_40G100GEXTABLTY 13 /* 40G/100G extended ability */
-#define   PMAPMD_40G100GEXTABLTY_40G_T	0x0040 /* 40GBASE-T */
+#define MDIO_PMAPMD_EXTABLTY_40G100G 13 /* 40G/100G extended ability */
+#define   PMAPMD_EXTABLTY_40G100G_40G_T	0x0040 /* 40GBASE-T */
 
 #define MDIO_PMAPMD_PKGID1	14  /* PMA/PMD package identifier 1 */
 #define MDIO_PMAPMD_PKGID2	15  /*				  2 */
 #define MDIO_PMAPMD_EEECAP	16  /* PMA/PMD EEE capability */
 #define MDIO_PMAPMD_EPOC	17  /* EPoC PMA/PMD ability */
-#define MDIO_PMAPMD_BASE_T1	18  /* BASE-T1 extended ability */
-#define   PMAPMD_BASE_T1_10G	0x0040
-#define   PMAPMD_BASE_T1_5G	0x0020
-#define   PMAPMD_BASE_T1_2P5G	0x0010
-#define   PMAPMD_BASE_T1_10_S	0x0008 /* 10BASE-T1S */
-#define   PMAPMD_BASE_T1_10_L	0x0004 /* 10BASE-T1L */
-#define   PMAPMD_BASE_T1_1000	0x0002
-#define   PMAPMD_BASE_T1_100	0x0001
+#define MDIO_PMAPMD_EXTABLTY_BASE_T1 18  /* BASE-T1 extended ability */
+#define   PMAPMD_EXTABLTY_BASE_T1_10G	0x0040
+#define   PMAPMD_EXTABLTY_BASE_T1_5G	0x0020
+#define   PMAPMD_EXTABLTY_BASE_T1_2P5G	0x0010
+#define   PMAPMD_EXTABLTY_BASE_T1_10_S	0x0008 /* 10BASE-T1S */
+#define   PMAPMD_EXTABLTY_BASE_T1_10_L	0x0004 /* 10BASE-T1L */
+#define   PMAPMD_EXTABLTY_BASE_T1_1000	0x0002
+#define   PMAPMD_EXTABLTY_BASE_T1_100	0x0001
 
-#define MDIO_PMAPMD_25G		19  /* 25G PMA/PMD extended ability */
-#define MDIO_PMAPMD_50G		20  /* 50G PMA/PMD extended ability */
+#define MDIO_PMAPMD_EXTABLTY_25G 19  /* 25G PMA/PMD extended ability */
+#define MDIO_PMAPMD_EXTABLTY_50G 20  /* 50G PMA/PMD extended ability */
 
 #define MDIO_PMAPMD_EXTABLTY_2P5G5G 21  /* 2.5G/5G PMA/PMD extended ability */
 #define   PMAPMD_EXTABLTY_2P5G5G_5G_KR	0x0008
@@ -326,11 +326,11 @@
 #define   PMAPMD_EXTABLTY_2P5G5G_5G_T	0x0002
 #define   PMAPMD_EXTABLTY_2P5G5G_2P5G_T	0x0001
 
-#define MDIO_PMAPMD_BASE_H	  22 /* BASE-H PMA/PMD extended ability */
-#define MDIO_PMAPMD_200G	  23 /* 200G PMA/PMD extended ability */
-#define MDIO_PMAPMD_400G	  24 /* 400G PMA/PMD extended ability */
+#define MDIO_PMAPMD_EXTABLTY_BASE_H	  22 /* BASE-H PMA/PMD extended ability */
+#define MDIO_PMAPMD_EXTABLTY_200G	  23 /* 200G PMA/PMD extended ability */
+#define MDIO_PMAPMD_EXTABLTY_400G	  24 /* 400G PMA/PMD extended ability */
 #define MDIO_PMAPMD_EXTABLTY2	  25 /* PMA/PMD extended ability 2 */
-#define MDIO_PMAPMD_40G_100G_EXTABLTY2 26 /* 40G/100G Extended Ability 2 */
+#define MDIO_PMAPMD_EXTABLTY_40G100G2 26 /* 40G/100G Extended Ability 2 */
 #define MDIO_PMAPMD_TXDIS_EXT	  27 /* PMD transmit disable extension */
 #define MDIO_PMAPMD_RXSIGDTCT_EXT 28 /* PMD receive signal detect ext. */
 #define MDIO_PMAPMD_CTRL3	  29 /* PMA/PMD control 3 */
@@ -338,8 +338,8 @@
 #define MDIO_PMAPMD_10P2B_STAT	  31 /* 10P/2B	       status */
 #define MDIO_PMAPMD_10P2B_LPCTRL  32 /* 10P/2B LP PMA/PMD control */
 #define MDIO_PMAPMD_10P2B_LPSTAT  33 /*			  status */
-#define MDIO_PMAPMD_BIDI_EXTABLTY1 34 /* BiDi PMA/PMD Extended Ability 1 */
-#define MDIO_PMAPMD_BIDI_EXTABLTY2 35 /*			       2 */
+#define MDIO_PMAPMD_EXTABLTY_BIDI1 34 /* BiDi PMA/PMD Extended Ability 1 */
+#define MDIO_PMAPMD_EXTABLTY_BIDI2 35 /*			       2 */
 #define MDIO_PMAPMD_10P2B_LLOSCNT     36 /* 10P/2B link loss counter */
 #define MDIO_PMAPMD_10P2B_RXSNRMGN    37 /* 10P/2B RX SNR margin */
 #define MDIO_PMAPMD_10P2B_LPRXSNRMGN  38 /* 10P/2B LP RX SNR margin */
@@ -567,9 +567,9 @@
 	/* Values from 824 to 899 are reserved */
 #define MDIO_PMAPMD_BASEH_CTRL		900 /* BASE-H PMA/PMD control */
 	/* Values from 901 to 999 are reserved */
-#define MDIO_PMAPMD_NX25GEPON_EXTABLTY1	1000 /* Nx25G-EPON PMA/PMD ext. abi1 */
-#define MDIO_PMAPMD_NX25GEPON_EXTABLTY2	1001 /*		  extended ability 2 */
-#define MDIO_PMAPMD_NX25GEPON_EXTABLTY3	1002 /*				   3 */
+#define MDIO_PMAPMD_EXTABLTY_NX25GEPON1	1000 /* Nx25G-EPON PMA/PMD ext. abi1 */
+#define MDIO_PMAPMD_EXTABLTY_NX25GEPON2	1001 /*		  extended ability 2 */
+#define MDIO_PMAPMD_EXTABLTY_NX25GEPON3	1002 /*				   3 */
 	/* Values from 1003 to 1099 are reserved */
 #define MDIO_PMAPMD_BASER_LPCOEFUPD(x)	    /* BASE-R LP coefficient update */\
 					(1100 + (x)) /* lane0 to 9 */
