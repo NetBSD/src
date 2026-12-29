@@ -1,4 +1,4 @@
-/*	$NetBSD: milter8.c,v 1.7 2026/05/09 18:49:17 christos Exp $	*/
+/*	$NetBSD: milter8.c,v 1.8 2026/12/29 19:16:36 christos Exp $	*/
 
 /*++
 /* NAME
@@ -493,6 +493,7 @@ static const NAME_CODE milter8_versions[] = {
 
 #define STR(x) vstring_str(x)
 #define LEN(x) VSTRING_LEN(x)
+#define END(x) vstring_end(x)
 
 /* milter8_def_reply - set persistent response */
 
@@ -581,6 +582,11 @@ static void milter8_close_stream(MILTER8 *milter)
     if (milter->fp != 0) {
 	(void) vstream_fclose(milter->fp);
 	milter->fp = 0;
+    }
+    /* 202611 coredump.ws + Claude Opus 5.5: avoid stale or leaked data. */
+    if (milter->m.macros) {
+        milter_macros_free(milter->m.macros);
+        milter->m.macros = 0;
     }
     milter->state = MILTER8_STAT_CLOSED;
 }
@@ -685,6 +691,8 @@ static int vmilter8_read_data(MILTER8 *milter, ssize_t *data_len, va_list ap)
 		return (milter8_comm_error(milter));
 	    }
 	    *data_len = 0;
+	    /* Qualys+Mythos: terminate string data before stale data. */
+	    VSTRING_TERMINATE(buf);
 	    break;
 
 	    /*
@@ -952,6 +960,64 @@ static int milter8_write_cmd(MILTER8 *milter, int command,...)
     va_end(ap2);
 
     return (err);
+}
+
+/* milter8_valid_smtp_reply - validate SMTP reply (after 202607 OpenAI) */
+
+static int milter8_valid_smtp_reply(VSTRING *buf)
+{
+    const unsigned char *cp = (unsigned char *) STR(buf);
+    const unsigned char *buf_end = cp + LEN(buf);
+
+    /* Exclude one terminal Milter protocol null from the reply text. */
+    if (buf_end > cp && buf_end[-1] == 0)
+	buf_end -= 1;
+
+    if (memchr(cp, 0, buf_end - cp) != 0)
+	return (0);
+
+    while (cp < buf_end) {
+	const unsigned char *line_end;
+	ssize_t line_len;
+	int     final;
+
+	/* Part of a breaking change, not allowed in stable release. */
+#ifdef SNAPSHOT
+	unsigned char code[3];
+	int     first = 1;
+
+#endif
+
+	/* A final line must not end in a line terminator. */
+	line_len = strcspn((const char *) cp, "\r\n");
+	line_end = cp + line_len;
+	final = (line_end == buf_end);
+
+	/* Each line must match /^ddd(-| )d?/. */
+	if (line_len < 4 || (cp[0] != '4' && cp[0] != '5') || !ISDIGIT(cp[1])
+	    || !ISDIGIT(cp[2]) || (cp[3] != (final ? ' ' : '-'))
+	    || (line_len > 4 && ISDIGIT(cp[4]) && cp[4] != cp[0]))
+	    return (0);
+
+	/* Part of a breaking change, not allowed in stable release. */
+#ifdef SNAPSHOT
+	if (first) {
+	    code[0] = cp[0];
+	    code[1] = cp[1];
+	    code[2] = cp[2];
+	    first = 0;
+	} else if (cp[0] != code[0] || cp[1] != code[1] || cp[2] != code[2]) {
+	    return (0);
+	}
+#endif
+	/* A non-final line must end in a line terminator. */
+	if (final)
+	    return (1);
+	if (line_end > buf_end - 2 || *line_end != '\r' || line_end[1] != '\n')
+	    return (0);
+	cp = line_end + 2;
+    }
+    return (0);
 }
 
 /* milter8_event - report event and receive reply */
@@ -1289,13 +1355,7 @@ static const char *milter8_event(MILTER8 *milter, int event,
 				  MILTER8_DATA_BUFFER, milter->buf,
 				  MILTER8_DATA_END) != 0)
 		MILTER8_EVENT_BREAK(milter->def_reply);
-	    /* XXX Enforce this for each line of a multi-line reply. */
-	    if ((STR(milter->buf)[0] != '4' && STR(milter->buf)[0] != '5')
-		|| !ISDIGIT(STR(milter->buf)[1])
-		|| !ISDIGIT(STR(milter->buf)[2])
-		|| (STR(milter->buf)[3] != ' ' && STR(milter->buf)[3] != '-')
-		|| (ISDIGIT(STR(milter->buf)[4])
-		    && (STR(milter->buf)[4] != STR(milter->buf)[0]))) {
+	    if (!milter8_valid_smtp_reply(milter->buf)) {
 		msg_warn("milter %s: malformed reply: %s",
 			 milter->m.name, STR(milter->buf));
 		milter8_conf_error(milter);
@@ -1311,10 +1371,11 @@ static const char *milter8_event(MILTER8 *milter, int event,
 		}
 	    }
 	    if (var_soft_bounce) {
-		for (cp = STR(milter->buf); /* void */ ; cp = next) {
+		for (cp = STR(milter->buf); cp < END(milter->buf) ; cp = next) {
 		    if (cp[0] == '5') {
 			cp[0] = '4';
-			if (cp[4] == '5')
+			/* Qualys+Mythos: add missing guard. */
+			if (cp + 4 < END(milter->buf) && cp[4] == '5')
 			    cp[4] = '4';
 		    }
 		    if ((next = strstr(cp, "\r\n")) == 0)
@@ -1625,8 +1686,11 @@ static const char *milter8_event(MILTER8 *milter, int event,
     /*
      * Clean up after aborted message body replacement.
      */
-    if (body_line_buf)
+    if (body_line_buf) {
+	 if (edit_resp == 0 && (retval == 0 || strchr("DS45", retval[0]) == 0))
+	    retval = "421 4.7.0 Service unavailable";
 	vstring_free(body_line_buf);
+    }
 
     /*
      * XXX Some cleanup clients ask the cleanup server to bounce mail for
@@ -1699,6 +1763,7 @@ static void milter8_connect(MILTER8 *milter)
 	    msg_warn("milter %s: bad protocol information: %s",
 		     milter->m.name, name);
 	    milter8_conf_error(milter);
+	    myfree(saved_version);
 	    return;
 	}
 	if (vers != 0)
@@ -1892,7 +1957,12 @@ static void milter8_connect(MILTER8 *milter)
 
     /*
      * Secondary negotiations: override lists of macro names.
+     *
+     * 202611 coredump.ws + Claude Opus 5.5: avoid stale data or memory leak.
      */
+    if (milter->m.macros)
+	msg_panic("%s: milter %s: macros exist",
+		  myname, milter->m.name);
     if (data_len > 0) {
 	VSTRING *buf = vstring_alloc(100);
 	UINT32_TYPE mac_type;

@@ -1,4 +1,4 @@
-/*	$NetBSD: dns_lookup.c,v 1.10 2026/05/09 18:49:15 christos Exp $	*/
+/*	$NetBSD: dns_lookup.c,v 1.11 2026/12/29 19:16:35 christos Exp $	*/
 
 /*++
 /* NAME
@@ -782,6 +782,8 @@ static int dns_get_rr(DNS_RR **list, const char *orig_name, DNS_REPLY *reply,
 	data_len = strlen(temp) + 1;
 	break;
     case T_SRV:
+        if (fixed->length < 3 * NS_INT16SZ)
+            return (DNS_RETRY);
 	GETSHORT(pref, pos);
 	GETSHORT(weight, pos);
 	GETSHORT(port, pos);
@@ -794,6 +796,8 @@ static int dns_get_rr(DNS_RR **list, const char *orig_name, DNS_REPLY *reply,
 	data_len = strlen(temp) + 1;
 	break;
     case T_MX:
+        if (fixed->length < NS_INT16SZ)
+            return (DNS_RETRY);
 	GETSHORT(pref, pos);
 	if (dn_expand(reply->buf, reply->end, pos, temp, sizeof(temp)) < 0)
 	    return (DNS_RETRY);

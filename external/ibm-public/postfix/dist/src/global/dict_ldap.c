@@ -1,4 +1,4 @@
-/*	$NetBSD: dict_ldap.c,v 1.7 2026/05/09 18:49:16 christos Exp $	*/
+/*	$NetBSD: dict_ldap.c,v 1.8 2026/12/29 19:16:35 christos Exp $	*/
 
 /*++
 /* NAME
@@ -1185,8 +1185,10 @@ static void dict_ldap_get_values(DICT_LDAP *dict_ldap, LDAPMessage *res,
 			break;
 		    }
 
-		    if (resloop != 0)
+		    if (resloop != 0) {
 			ldap_msgfree(resloop);
+			resloop = 0;
+		    }
 
 		    if (dict_ldap->dict.error != 0)
 			break;

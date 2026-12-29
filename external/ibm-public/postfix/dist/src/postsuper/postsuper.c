@@ -1,4 +1,4 @@
-/*	$NetBSD: postsuper.c,v 1.5 2025/02/25 19:15:48 christos Exp $	*/
+/*	$NetBSD: postsuper.c,v 1.6 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -1055,6 +1055,8 @@ static void super(const char **queues, int action)
 	     * number.
 	     */
 	    if ((action & ACTION_STRUCT)
+	    /* 202607 Qualys+Mythos: skip short paths. */
+		&& strlen(path) > SUFFIX_LEN
 		&& strcmp(path + (strlen(path) - SUFFIX_LEN), SUFFIX) == 0) {
 		path[strlen(path) - SUFFIX_LEN] = 0;	/* XXX */
 		if (!mail_queue_id_ok(path)) {

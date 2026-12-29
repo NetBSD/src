@@ -1,4 +1,4 @@
-/*	$NetBSD: open_as.c,v 1.2 2026/05/09 18:49:23 christos Exp $	*/
+/*	$NetBSD: open_as.c,v 1.3 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -91,7 +91,7 @@ VSTREAM *vstream_fopen_as(const char *path, int flags, mode_t mode,
 {
     int     fd;
 
-    if ((fd = open(path, flags, mode)) < 0)
+    if ((fd = open_as(path, flags, mode, euid, egid)) < 0)
 	return (0);
     return (vstream_fdopen(fd, flags));
 }

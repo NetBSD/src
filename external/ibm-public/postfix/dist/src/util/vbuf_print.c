@@ -1,4 +1,4 @@
-/*	$NetBSD: vbuf_print.c,v 1.6 2026/05/09 18:49:23 christos Exp $	*/
+/*	$NetBSD: vbuf_print.c,v 1.7 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -131,8 +131,11 @@
 	VBUF_SKIP(bp); \
     } while (0)
 #else
-#define VBUF_SNPRINTF(bp, sz, fmt, arg) do { \
-	if (VBUF_SPACE((bp), (sz)) != 0) \
+#define VBUF_SNPRINTF(bp, width_or_prec, type_space, fmt, arg) do { \
+	if ((width_or_prec) > INT_MAX - (type_space)) \
+	    msg_panic("vbuf_print: field width (%d + %lu) > INT_MAX", \
+		(width_or_prec), (unsigned long) (type_space)); \
+	if (VBUF_SPACE((bp), (width_or_prec) + (type_space)) != 0) \
 	    return (bp); \
 	sprintf((char *) (bp)->ptr, (fmt), (arg)); \
 	VBUF_SKIP(bp); \

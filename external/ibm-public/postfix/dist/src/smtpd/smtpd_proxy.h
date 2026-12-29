@@ -1,4 +1,4 @@
-/*	$NetBSD: smtpd_proxy.h,v 1.2 2026/05/09 18:49:21 christos Exp $	*/
+/*	$NetBSD: smtpd_proxy.h,v 1.3 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -40,6 +40,8 @@ typedef struct SMTPD_PROXY {
     const char *ehlo_name;
     const char *mail_from;
     int     reqtls_esmtp_hdr_seen;
+    int     last_text_rec;
+    VSTRING *data_buf;
 } SMTPD_PROXY;
 
 #define SMTPD_PROXY_FLAG_SPEED_ADJUST	(1<<0)

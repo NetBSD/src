@@ -1,4 +1,4 @@
-/*	$NetBSD: include.c,v 1.1.1.3 2026/12/29 19:12:51 christos Exp $	*/
+/*	$NetBSD: include.c,v 1.2 2026/12/29 19:16:35 christos Exp $	*/
 
 /*++
 /* NAME

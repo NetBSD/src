@@ -1,4 +1,4 @@
-/*	$NetBSD: tls_dane.c,v 1.7 2026/05/09 18:49:21 christos Exp $	*/
+/*	$NetBSD: tls_dane.c,v 1.8 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -455,7 +455,8 @@ void    tls_dane_add_fpt_digests(TLS_DANE *dane, int pkey_only,
 		     values->argv[i]);
 	    continue;
 	}
-	raw = vstring_alloc(ilen / 2);
+	/* 202611 coredump.ws + Claude Opus 5.5: avoid vstring_alloc(0). */
+	raw = vstring_alloc(ilen / 2 + 1);
 	if (hex_decode_opt(raw, cp, ilen, HEX_DECODE_FLAG_ALLOW_COLON) == 0) {
 	    myfree(raw);
 	    msg_warn("malformed fingerprint value: %.384s", values->argv[i]);
@@ -520,7 +521,7 @@ static int parse_tlsa_rr(TLS_DANE *dane, DNS_RR *rr)
 		  q, a, r, rr->type);
 
     /* Drop truncated records */
-    if ((dlen = rr->data_len - 3) < 0) {
+    if ((dlen = rr->data_len - 3) <= 0) {
 	msg_warn("%s%s%s: truncated TLSA RR length == %u",
 		 q, a, r, (unsigned) rr->data_len);
 	return (0);
@@ -1358,7 +1359,7 @@ int     main(int argc, char *argv[])
     SSL_dane_set_flags(tctx->con, DANE_FLAG_NO_DANE_EE_NAMECHECKS);
     SSL_dane_set_flags(tctx->con, X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS);
     for (i = 7; i < argc; ++i)
-	if (!SSL_add1_host(tctx->con, argv[i]))
+	if (!TLS_ADD1_HOST(tctx->con, argv[i]))
 	    msg_fatal("error adding hostname: %s", argv[i]);
     load_tlsa_args(tctx->con, argv);
     SSL_set_connect_state(tctx->con);

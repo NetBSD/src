@@ -1,4 +1,4 @@
-/*	$NetBSD: postlogd.c,v 1.4 2025/02/25 19:15:48 christos Exp $	*/
+/*	$NetBSD: postlogd.c,v 1.5 2026/12/29 19:16:36 christos Exp $	*/
 
 /*++
 /* NAME
@@ -154,10 +154,10 @@ static void postlogd_fallback(const char *buf)
 static void postlogd_service(int sock, char *unused_service,
 			             char **unused_argv)
 {
-    char    buf[DGRAM_BUF_SIZE];
+    char    buf[DGRAM_BUF_SIZE + 1];
     ssize_t len;
 
-    if ((len = recv(sock, buf, sizeof(buf), 0)) < 0) {
+    if ((len = recv(sock, buf, sizeof(buf) - 1, 0)) < 0) {
 	msg_warn("failed to receive message with recv: %m");
 	return;
     }
@@ -174,6 +174,9 @@ static void postlogd_service(int sock, char *unused_service,
     else {
 	char   *bp = buf;
 	char   *progname_pid;
+
+	/* 202606 Qualys+Mythos: null-terminate the buffer. */
+	buf[len] = 0;
 
 	/*
 	 * Avoid surprises: strip off the date, time, host, and program[pid]:

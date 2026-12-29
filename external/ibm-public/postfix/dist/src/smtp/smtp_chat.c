@@ -1,4 +1,4 @@
-/*	$NetBSD: smtp_chat.c,v 1.4 2022/10/08 16:12:49 christos Exp $	*/
+/*	$NetBSD: smtp_chat.c,v 1.5 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -320,7 +320,9 @@ SMTP_RESP *smtp_chat_resp(SMTP_SESSION *session)
 	if (chat_append_flag) {
 	    if (LEN(rdata.str_buf))
 		VSTRING_ADDCH(rdata.str_buf, '\n');
-	    vstring_strcat(rdata.str_buf, STR(session->buffer));
+	    /* 202611 macintog: count empty line towards reply size limit. */
+	    vstring_strcat(rdata.str_buf, *STR(session->buffer) != 0 ?
+			   STR(session->buffer) : "(empty line received)");
 	}
 
 	/*
@@ -415,7 +417,8 @@ SMTP_RESP *smtp_chat_resp(SMTP_SESSION *session)
     if (three_digs != 0) {
 	rdata.code = atoi(STR(session->buffer));
 	if (strchr("245", STR(session->buffer)[0]) != 0) {
-	    for (cp = STR(session->buffer) + 4; *cp == ' '; cp++)
+	    /* 202606 Qualys+Mythos: start loop immediately after 'ddd'. */
+	    for (cp = STR(session->buffer) + 3; *cp == ' '; cp++)
 		 /* void */ ;
 	    if ((len = dsn_valid(cp)) > 0 && *cp == *STR(session->buffer)) {
 		vstring_strncpy(rdata.dsn_buf, cp, len);

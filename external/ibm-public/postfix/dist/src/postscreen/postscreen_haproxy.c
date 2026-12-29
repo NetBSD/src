@@ -1,4 +1,4 @@
-/*	$NetBSD: postscreen_haproxy.c,v 1.3 2020/03/18 19:05:19 christos Exp $	*/
+/*	$NetBSD: postscreen_haproxy.c,v 1.4 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -89,6 +89,11 @@ static void psc_endpt_haproxy_event(int event, void *context)
     int     non_proxy = 0;
 
     switch (event) {
+    /* Qualys+Mythos: handle I/O exception as error. */
+    default:
+	msg_warn("haproxy read: unexpected event %d", event);
+	status = -1;
+	break;
     case EVENT_TIME:
 	msg_warn("haproxy read: time limit exceeded");
 	status = -1;

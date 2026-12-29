@@ -1,4 +1,4 @@
-/*	$NetBSD: cleanup_extracted.c,v 1.3 2025/02/25 19:15:44 christos Exp $	*/
+/*	$NetBSD: cleanup_extracted.c,v 1.4 2026/12/29 19:16:35 christos Exp $	*/
 
 /*++
 /* NAME
@@ -109,6 +109,8 @@ void    cleanup_extracted_process(CLEANUP_STATE *state, int type,
     char   *attr_value;
     const char *error_text;
     int     extra_opts;
+    int     mapped_type = type;
+    const char *mapped_buf = buf;
     int     junk;
 
 #ifdef DELAY_ACTION
@@ -170,9 +172,10 @@ void    cleanup_extracted_process(CLEANUP_STATE *state, int type,
 		     state->queue_id, attr_name);
 	    return;
 	}
+	/* 202606 Qualys+Mythos: don't clobber 'type' and 'buf'. */
 	if ((junk = rec_attr_map(attr_name)) != 0) {
-	    buf = attr_value;
-	    type = junk;
+	    mapped_buf = attr_value;
+	    mapped_type = junk;
 	}
     }
 
@@ -242,24 +245,25 @@ void    cleanup_extracted_process(CLEANUP_STATE *state, int type,
 	state->dsn_notify = 0;
 	return;
     }
-    if (type == REC_TYPE_DSN_ORCPT) {
+    if (mapped_type == REC_TYPE_DSN_ORCPT) {
 	if (state->dsn_orcpt) {
 	    msg_warn("%s: ignoring out-of-order DSN original recipient record <%.200s>",
 		     state->queue_id, state->dsn_orcpt);
 	    myfree(state->dsn_orcpt);
 	}
-	state->dsn_orcpt = mystrdup(buf);
+	state->dsn_orcpt = mystrdup(mapped_buf);
 	return;
     }
-    if (type == REC_TYPE_DSN_NOTIFY) {
+    if (mapped_type == REC_TYPE_DSN_NOTIFY) {
 	if (state->dsn_notify) {
 	    msg_warn("%s: ignoring out-of-order DSN notify record <%d>",
 		     state->queue_id, state->dsn_notify);
 	    state->dsn_notify = 0;
 	}
-	if (!alldig(buf) || (junk = atoi(buf)) == 0 || DSN_NOTIFY_OK(junk) == 0)
+	if (!alldig(mapped_buf) || (junk = atoi(mapped_buf)) == 0
+	    || DSN_NOTIFY_OK(junk) == 0)
 	    msg_warn("%s: ignoring malformed dsn notify record <%.200s>",
-		     state->queue_id, buf);
+		     state->queue_id, mapped_buf);
 	else
 	    state->qmgr_opts |=
 		QMGR_READ_FLAG_FROM_DSN(state->dsn_notify = junk);

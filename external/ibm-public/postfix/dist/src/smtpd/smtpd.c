@@ -1,4 +1,4 @@
-/*	$NetBSD: smtpd.c,v 1.22 2026/05/09 18:49:20 christos Exp $	*/
+/*	$NetBSD: smtpd.c,v 1.23 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -2608,10 +2608,6 @@ static int mail_cmd(SMTPD_STATE *state, int argc, SMTPD_TOKEN *argv)
     int     rate;
     int     dsn_envid = 0;
 
-    state->flags &= ~SMTPD_FLAGS_PER_MESSAGE;
-    state->encoding = 0;
-    state->dsn_ret = 0;
-
     /*
      * Sanity checks.
      * 
@@ -2642,6 +2638,25 @@ static int mail_cmd(SMTPD_STATE *state, int argc, SMTPD_TOKEN *argv)
 	smtpd_chat_reply(state, "501 5.5.4 Syntax: MAIL FROM:<address>");
 	return (-1);
     }
+
+    /*
+     * The following are set during MAIL FROM command parsing, and are not
+     * reset after syntax error.
+     * 
+     * 202610 Credit: coredump.ws with Claude Opus 5.5: move these resets after
+     * the nested MAIL FROM checks.
+     * 
+     * 202610 Credit: coredump.ws with Claude Opus 5.5: add missing resets for
+     * state->msg_size and state->sasl_sender.
+     */
+    state->flags &= ~SMTPD_FLAGS_PER_MESSAGE;
+    state->encoding = 0;
+    state->dsn_ret = 0;
+    state->msg_size = 0;
+#ifdef USE_SASL_AUTH
+    if (state->sasl_sender)
+	smtpd_sasl_mail_reset(state);
+#endif
 
     /*
      * XXX The client event count/rate control must be consistent in its use
@@ -2779,10 +2794,21 @@ static int mail_cmd(SMTPD_STATE *state, int argc, SMTPD_TOKEN *argv)
 	    return (-1);
 	}
     }
-    /* Fix 20161205: show the envelope sender in reject logging. */
-    PUSH_STRING(saved_sender, state->sender, STR(state->addr_buf));
-    err = smtpd_check_size(state, state->msg_size);
-    POP_STRING(saved_sender, state->sender);
+
+    /*
+     * 202610 Don't call smtpd_check_xxx() in stand-alone mode. Credit:
+     * coredump.ws with Claude Opus 5.5.
+     */
+    if (SMTPD_STAND_ALONE(state)) {
+	err = (ENFORCING_SIZE_LIMIT(var_message_limit)
+	       && state->msg_size > var_message_limit) ?
+	    "552 5.3.4 Message size exceeds fixed limit" : 0;
+    } else {
+	/* Fix 20161205: show the envelope sender in reject logging. */
+	PUSH_STRING(saved_sender, state->sender, STR(state->addr_buf));
+	err = smtpd_check_size(state, state->msg_size);
+	POP_STRING(saved_sender, state->sender);
+    }
     if (err != 0) {
 	smtpd_chat_reply(state, "%s", err);
 	return (-1);
@@ -3753,10 +3779,11 @@ static void receive_data_message(SMTPD_STATE *state,
 	start = vstring_str(state->buffer);
 	len = VSTRING_LEN(state->buffer);
 	if (first) {
+	    /* Qualys+Mythos: DOS in mbox line reading loop. */
 	    if (strncmp(start + strspn(start, ">"), "From ", 5) == 0) {
-		out_fprintf(out_stream, curr_rec_type,
-			    "X-Mailbox-Line: %s", start);
-		continue;
+		/* Qualys+Mythos: panic in smtpd_proxy*rec_fprintf(). */
+		out_record(out_stream, REC_TYPE_CONT, "X-Mailbox-Line: ", 16);
+		state->act_size += 16;
 	    }
 	    first = 0;
 	    if (len > 0 && IS_SPACE_TAB(start[0]))
@@ -3805,13 +3832,10 @@ static int common_post_message_handling(SMTPD_STATE *state)
 	&& SMTPD_STAND_ALONE(state) == 0
 	&& (err = smtpd_check_eod(state)) != 0) {
 	smtpd_chat_reply(state, "%s", err);
-	if (proxy) {
-	    smtpd_proxy_close(state);
-	} else {
-	    mail_stream_cleanup(state->dest);
-	    state->dest = 0;
-	    state->cleanup = 0;
-	}
+	/* 202607 OpenAI: reset state like normal end-of-data. */
+	chat_reset(state, var_smtpd_hist_thrsh);
+	mail_reset(state);
+	rcpt_reset(state);
 	return (-1);
     }
 
@@ -4012,6 +4036,21 @@ static int skip_bdat(SMTPD_STATE *state, off_t chunk_size,
     off_t   len;
 
     /*
+     * Skip inputs below 1.5 times the message size limit, staying in sync
+     * with the remote SMTP client. Otherwise, force a negative chunk_size
+     * value to disable reading and discarding input here, and to force a
+     * "lost connection" condition upon a later read operation.
+     */
+    if (ENFORCING_SIZE_LIMIT(var_message_limit)
+	&& state->act_size / 1.5 > var_message_limit - chunk_size / 1.5) {
+	chunk_size = -1;
+    } else if (state->act_size > OFF_T_MAX - chunk_size) {
+	state->act_size = OFF_T_MAX;
+    } else {
+	state->act_size += chunk_size;
+    }
+
+    /*
      * Read and discard content from the remote SMTP client. TODO: drop the
      * connection in case of overload.
      */
@@ -4029,11 +4068,24 @@ static int skip_bdat(SMTPD_STATE *state, off_t chunk_size,
     va_end(ap);
 
     /*
+     * Force a "lost connection" condition upon the next read operation.
+     */
+    if (chunk_size < 0) {
+	msg_warn("%s: too much BDAT content -- disabling further input from %s",
+		 state->queue_id ? state->queue_id : "NOQUEUE",
+		 state->namaddr);
+	shutdown(vstream_fileno(state->client), SHUT_RD);
+    }
+
+    /*
      * Reset state, or drop subsequent BDAT payloads until BDAT LAST or RSET.
      */
-    if (final_chunk)
+    if (final_chunk) {
+	chat_reset(state, var_smtpd_hist_thrsh);
 	mail_reset(state);
-    else
+	/* 202607 OpenAI: also reset recipient state. */
+	rcpt_reset(state);
+    } else
 	state->bdat_state = SMTPD_BDAT_STAT_ERROR;
     return (-1);
 }
@@ -4284,8 +4336,8 @@ static int bdat_cmd(SMTPD_STATE *state, int argc, SMTPD_TOKEN *argv)
 		    state->act_size += len + 2;
 		    if (*start == '.' && proxy != 0
 			&& state->bdat_prev_rec_type != REC_TYPE_CONT)
-			if (out_record(out_stream, REC_TYPE_CONT, ".", 1) < 0)
-			    state->err = out_error;
+			/* 202507 OpenAI: more robust dot-stuffing. */
+			vstring_prepend(state->bdat_get_buffer, ".", 1);
 		    if (state->err == CLEANUP_STAT_OK
 			&& out_record(out_stream, curr_rec_type,
 				      vstring_str(state->bdat_get_buffer),
@@ -4469,7 +4521,7 @@ static int vrfy_cmd(SMTPD_STATE *state, int argc, SMTPD_TOKEN *argv)
     /* Fix 20140707: Check the VRFY command. */
     if (smtputf8 == 0 && var_strict_smtputf8) {
 	if (*STR(state->addr_buf) && !allascii(STR(state->addr_buf))) {
-	    mail_reset(state);
+	    /* Wonyoung.Jung 20260811: don't reset SMTP state. */
 	    smtpd_chat_reply(state, "553 5.6.7 Must declare SMTPUTF8 to send unicode address");
 	    return (-1);
 	}
@@ -6035,6 +6087,8 @@ static void smtpd_proto(SMTPD_STATE *state)
 	for (;;) {
 	    if (state->flags & SMTPD_FLAG_HANGUP)
 		break;
+	    /* Flush the command history if it becomes large. */
+	    chat_reset(state, var_smtpd_hist_thrsh);
 	    smtp_stream_setup(state->client, var_smtpd_tmout,
 			      var_smtpd_req_deadline, 0);
 	    if (state->error_count >= var_smtpd_hard_erlim) {

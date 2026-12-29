@@ -1,4 +1,4 @@
-/*	$NetBSD: recipient.c,v 1.2 2017/02/14 01:16:45 christos Exp $	*/
+/*	$NetBSD: recipient.c,v 1.3 2026/12/29 19:16:35 christos Exp $	*/
 
 /*++
 /* NAME
@@ -217,6 +217,20 @@ int     deliver_recipient(LOCAL_STATE state, USER_ATTR usr_attr)
     state.level++;
     if (msg_verbose)
 	MSG_LOG_STATE(myname, state);
+
+    /*
+     * Global recursion safety check for loops that are not already broken
+     * locally, such as :include: files that directly :include: another
+     * file).
+     */
+    if (state.level > 100) {
+	msg_warn("recipient nesting limit exceeded for %s",
+		 state.msg_attr.rcpt.address);
+	dsb_simple(state.msg_attr.why, "5.4.6",
+		   "recipient nesting limit exceeded");
+	return (bounce_append(BOUNCE_FLAGS(state.request),
+			      BOUNCE_ATTR(state.msg_attr)));
+    }
 
     /*
      * Duplicate filter.

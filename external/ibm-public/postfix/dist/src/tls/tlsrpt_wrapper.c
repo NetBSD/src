@@ -1,4 +1,4 @@
-/*	$NetBSD: tlsrpt_wrapper.c,v 1.3 2026/05/09 18:49:21 christos Exp $	*/
+/*	$NetBSD: tlsrpt_wrapper.c,v 1.4 2026/12/29 19:16:37 christos Exp $	*/
 
 /*++
 /* NAME
@@ -584,7 +584,8 @@ int     trw_report_failure(TLSRPT_WRAPPER *trw,
     /* Give the local admin a clue. */
     msg_info("TLSRPT: status=failure, domain=%s, receiving_mx=%s[%s],"
 	     " failure_type=%s%s%s",
-	     trw->rpt_policy_domain, trw->rcv_mta_name, trw->rcv_mta_addr,
+	     trw->rpt_policy_domain, STR_OR_NULL(trw->rcv_mta_name),
+	     STR_OR_NULL(trw->rcv_mta_addr),
 	     trw_failure_type_to_string(failure_type),
 	     failure_reason ? ", failure_reason=" : "",
 	     failure_reason ? failure_reason : "");

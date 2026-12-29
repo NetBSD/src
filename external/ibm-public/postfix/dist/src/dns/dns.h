@@ -1,4 +1,4 @@
-/*	$NetBSD: dns.h,v 1.8 2026/05/09 18:49:15 christos Exp $	*/
+/*	$NetBSD: dns.h,v 1.9 2026/12/29 19:16:35 christos Exp $	*/
 
 #ifndef _DNS_H_INCLUDED_
 #define _DNS_H_INCLUDED_
@@ -54,6 +54,10 @@
 	(cp) += 4; \
 }
 
+#endif
+
+#ifndef NS_INT16SZ
+#define NS_INT16SZ	2
 #endif
 
  /*

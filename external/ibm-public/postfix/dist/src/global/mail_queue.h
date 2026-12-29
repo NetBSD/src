@@ -1,4 +1,4 @@
-/*	$NetBSD: mail_queue.h,v 1.4 2025/02/25 19:15:45 christos Exp $	*/
+/*	$NetBSD: mail_queue.h,v 1.5 2026/12/29 19:16:35 christos Exp $	*/
 
 #ifndef _MAIL_QUEUE_H_INCLUDED_
 #define _MAIL_QUEUE_H_INCLUDED_
@@ -107,12 +107,15 @@ extern int mail_queue_id_ok(const char *);
 	(((cp) = strrchr((path), MQID_LG_INUM_SEP)) != 0 \
 	    && ((cp) - (path) >= MQID_LG_TIME_PAD))
 
+/* 202607 Qualys+Mythos: skip short paths. */
 #define MQID_GET_INUM(path, inum, long_form, error) do { \
 	char *_cp; \
 	if (((long_form) = MQID_FIND_LG_INUM_SEPARATOR(_cp, (path))) != 0) { \
 	    MQID_LG_DECODE_INUM(_cp + 1, (inum), (error)); \
 	} else { \
-	    MQID_SH_DECODE_INUM((path) + MQID_SH_USEC_PAD, (inum), (error)); \
+	    if (strlen(path) > MQID_SH_USEC_PAD) \
+	      MQID_SH_DECODE_INUM((path) + MQID_SH_USEC_PAD, (inum), (error)); \
+	    else { (errno) = EINVAL; error = 1; } \
 	} \
     } while (0)
 

@@ -1,4 +1,4 @@
-/*	$NetBSD: nbdb_safe.h,v 1.2 2026/05/09 18:49:17 christos Exp $	*/
+/*	$NetBSD: nbdb_safe.h,v 1.3 2026/12/29 19:16:36 christos Exp $	*/
 
 #ifndef _NBDB_SAFE_H_INCLUDED_
 #define _NBDB_SAFE_H_INCLUDED_
@@ -27,6 +27,7 @@
   * Internal API.
   */
 extern bool nbdb_safe_for_uid(uid_t, const struct stat *);
+extern bool nbdb_safe_parent_for_uid(uid_t, const char *, const struct stat *);
 extern bool nbdb_safe_to_index_as_legacy_index_owner(
 				          const char *, const struct stat *,
 				          const char *, const struct stat *,

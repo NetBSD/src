@@ -1,4 +1,4 @@
-/*	$NetBSD: mail_version.h,v 1.8 2026/05/09 18:49:16 christos Exp $	*/
+/*	$NetBSD: mail_version.h,v 1.9 2026/12/29 19:16:35 christos Exp $	*/
 
 #ifndef _MAIL_VERSION_H_INCLUDED_
 #define _MAIL_VERSION_H_INCLUDED_
@@ -22,8 +22,8 @@
   * Patches change both the patchlevel and the release date. Snapshots have no
   * patchlevel; they change the release date only.
   */
-#define MAIL_RELEASE_DATE	"20260501"
-#define MAIL_VERSION_NUMBER	"3.11.2"
+#define MAIL_RELEASE_DATE	"20261122"
+#define MAIL_VERSION_NUMBER	"3.11.8"
 
 #ifdef SNAPSHOT
 #define MAIL_VERSION_DATE	"-" MAIL_RELEASE_DATE
