@@ -1,542 +1,363 @@
 # Polish translation for flex.
-# Copyright (C) 2007, 2012 The Flex Project (msgids)
+# Copyright (C) 2007, 2012, 2021, 2026 The Flex Project (msgids)
 # This file is distributed under the same license as the flex package.
 #
-# Jakub Bogusz <qboosh@pld-linux.org>, 2003-2012.
+# Jakub Bogusz <qboosh@pld-linux.org>, 2003-2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: flex 2.5.36\n"
+"Project-Id-Version: flex 2.7.12\n"
 "Report-Msgid-Bugs-To: flex-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2017-05-06 10:49-0400\n"
-"PO-Revision-Date: 2012-08-02 18:15+0200\n"
+"POT-Creation-Date: 2026-11-28 18:48+0000\n"
+"PO-Revision-Date: 2026-11-29 11:02+0100\n"
 "Last-Translator: Jakub Bogusz <qboosh@pld-linux.org>\n"
 "Language-Team: Polish <translation-team-pl@lists.sourceforge.net>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-2\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Bugs: Report translation errors to the Language-Team address.\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-#: src/buf.c:79
+#: src/buf.c:63
 msgid "Allocation of buffer to print string failed"
-msgstr "Przydzielenie bufora do wypisania ≥aÒcucha nie powiod≥o siÍ"
+msgstr "Przydzielenie bufora do wypisania ≈Ça≈Ñcucha nie powiod≈Ço siƒô"
 
-#: src/buf.c:107
-msgid "Allocation of buffer for line directive failed"
-msgstr "Przydzielenie bufora dla dyrektywy linii nie powiod≥o siÍ"
+#: src/ccl.c:82
+msgid "internal error: trying to add a char to a non-last ccl.\n"
+msgstr "b≈ÇƒÖd wewnƒôtrzny: pr√≥ba dodania znaku do ccl niebƒôdƒÖcego ostatnim.\n"
 
-#: src/buf.c:177
-msgid "Allocation of buffer for m4 def failed"
-msgstr "Przydzielenie bufora dla polecenia m4 def powiod≥o siÍ"
-
-#: src/buf.c:198
-msgid "Allocation of buffer for m4 undef failed"
-msgstr "Przydzielenie bufora dla polecenia m4 undef powiod≥o siÍ"
-
-#: src/dfa.c:59
+#. TRANSLATORS: This starts one line of the
+#. report written by the -b option. A
+#. "non-accepting" state is one in which no
+#. rule has been matched yet, so the
+#. scanner may have to back up to an
+#. earlier position in the input.
+#: src/dfa.c:68
 #, c-format
 msgid "State #%d is non-accepting -\n"
-msgstr "Stan #%d jest nieakceptuj±cy -\n"
+msgstr "Stan #%d jest nieakceptujƒÖcy -\n"
 
-#: src/dfa.c:119
+#. TRANSLATORS: "Trailing context"
+#. is the part of a rule that must
+#. match after the text of the rule,
+#. written r/s or with a $ at the
+#. end of the rule. It is dangerous
+#. when the two parts can match the
+#. same characters.
+#: src/dfa.c:134
 msgid "dangerous trailing context"
-msgstr "niebezpieczny kontekst koÒcowy"
+msgstr "niebezpieczny kontekst ko≈Ñcowy"
 
-#: src/dfa.c:159
+#. TRANSLATORS: The line numbers, in the flex input, of the rules
+#. that can still match from this state.
+#: src/dfa.c:176
+msgid "associated rule line numbers:"
+msgstr "numery linii powiƒÖzanych regu≈Ç:"
+
+#. TRANSLATORS: The characters that take the scanner from this state
+#. to another state.
+#: src/dfa.c:212
+msgid "out-transitions:"
+msgstr "przej≈õcia-wyj≈õciowe:"
+
+#. TRANSLATORS: The characters that have no transition from this
+#. state.
+#: src/dfa.c:222
+msgid "jam-transitions:"
+msgstr "przej≈õcia-zapƒôtlajƒÖce:"
+
+#: src/dfa.c:351
 #, c-format
-msgid " associated rule line numbers:"
-msgstr " numery linii powi±zanych regu≥:"
+msgid "consistency check failed in %s()"
+msgstr "kontrola sp√≥jno≈õci nie powiod≈Ça siƒô w %s()"
 
-#: src/dfa.c:193
-#, c-format
-msgid " out-transitions: "
-msgstr " przej∂cia-wyj∂ciowe: "
-
-#: src/dfa.c:201
-#, c-format
-msgid ""
-"\n"
-" jam-transitions: EOF "
-msgstr ""
-"\n"
-" przej∂cia-zapÍtlaj±ce: EOF "
-
-#: src/dfa.c:331
-msgid "consistency check failed in epsclosure()"
-msgstr "kontrola spÛjno∂ci nie powiod≥a siÍ w epsclosure()"
-
-#: src/dfa.c:419
-msgid ""
-"\n"
-"\n"
-"DFA Dump:\n"
-"\n"
-msgstr ""
-"\n"
-"\n"
-"Zrzut DFA:\n"
-"\n"
-
-#: src/dfa.c:587
+#: src/dfa.c:581
 msgid "could not create unique end-of-buffer state"
-msgstr "nie moøna utworzyÊ unikalnego stanu koÒca bufora"
+msgstr "nie mo≈ºna utworzyƒá unikalnego stanu ko≈Ñca bufora"
 
-#: src/dfa.c:608
+#. TRANSLATORS: %s is the name of a table in
+#. the generated scanner.
+#: src/dfa.c:761 src/gen.c:609 src/gen.c:688 src/gen.c:703 src/gen.c:743
+#: src/gen.c:803 src/gen.c:834 src/gen.c:873 src/gen.c:906 src/gen.c:961
+#: src/gen.c:967 src/gen.c:975 src/gen.c:993 src/gen.c:1001 src/gen.c:1050
+#: src/gen.c:1096
 #, c-format
-msgid "state # %d:\n"
-msgstr "stan # %d:\n"
+msgid "Could not write %s"
+msgstr "Nie mo≈ºna zapisaƒá %s"
 
-#: src/dfa.c:768
-msgid "Could not write yynxt_tbl[][]"
-msgstr "Nie moøna zapisaÊ yynxt_tbl[][]"
-
-#: src/dfa.c:1028
-msgid "bad transition character detected in sympartition()"
-msgstr "wykryto b≥Ídny znak przej∂cia w sympartition()"
-
-#: src/gen.c:480
-msgid ""
-"\n"
-"\n"
-"Equivalence Classes:\n"
-"\n"
-msgstr ""
-"\n"
-"\n"
-"Klasy rÛwnowaøno∂ci:\n"
-"\n"
-
-#: src/gen.c:669 src/gen.c:698 src/gen.c:1218
+#: src/dfa.c:1023
 #, c-format
-msgid "state # %d accepts: [%d]\n"
-msgstr "stan # %d akceptuje: [%d]\n"
+msgid "bad transition character detected in %s()"
+msgstr "wykryto b≈Çƒôdny znak przej≈õcia w %s()"
 
-#: src/gen.c:1115
+#: src/filter.c:54 src/filter.c:73 src/filter.c:108 src/misc.c:140
+#: src/misc.c:596 src/misc.c:612 src/misc.c:660
 #, c-format
-msgid "state # %d accepts: "
-msgstr "stan # %d akceptuje: "
+msgid "memory allocation failed in %s()"
+msgstr "nie uda≈Ço siƒô przydzieliƒá pamiƒôci w %s()"
 
-#: src/gen.c:1162
-msgid "Could not write yyacclist_tbl"
-msgstr "Nie moøna zapisaÊ yyacclist_tbl"
+#: src/filter.c:153
+msgid "pipe failed"
+msgstr "wywo≈Çanie pipe nie powiod≈Ço siƒô"
 
-#: src/gen.c:1236
-msgid "Could not write yyacc_tbl"
-msgstr "Nie moøna zapisaÊ yyacc_tbl"
+#: src/filter.c:156
+msgid "fork failed"
+msgstr "wywo≈Çanie fork nie powiod≈Ço siƒô"
 
-#: src/gen.c:1251 src/gen.c:1623 src/gen.c:1646
-msgid "Could not write ecstbl"
-msgstr "Nie moøna zapisaÊ ecstbl"
+#: src/filter.c:170 src/filter.c:181 src/filter.c:197 src/filter.c:249
+#: src/filter.c:254
+#, c-format
+msgid "%s failed"
+msgstr "%s nie powiod≈Ço siƒô"
 
-#: src/gen.c:1271
-msgid ""
-"\n"
-"\n"
-"Meta-Equivalence Classes:\n"
-msgstr ""
-"\n"
-"\n"
-"Klasy meta-rÛwnowaøno∂ci:\n"
+#: src/filter.c:187
+#, c-format
+msgid "exec of %s failed"
+msgstr "uruchomienie %s nie powiod≈Ço siƒô"
 
-#: src/gen.c:1293
-msgid "Could not write yymeta_tbl"
-msgstr "Nie moøna zapisaÊ yymeta_tbl"
+#: src/filter.c:303 src/filter.c:313 src/filter.c:427 src/main.c:521
+#, c-format
+msgid "error writing output file %s"
+msgstr "b≈ÇƒÖd podczas zapisu pliku wyj≈õciowego %s"
 
-#: src/gen.c:1352
-msgid "Could not write yybase_tbl"
-msgstr "Nie moøna zapisaÊ yybase_tbl"
+#: src/filter.c:307 src/filter.c:317 src/filter.c:431 src/main.c:525
+#, c-format
+msgid "error closing output file %s"
+msgstr "b≈ÇƒÖd podczas zamykania pliku wyj≈õciowego %s"
 
-#: src/gen.c:1384
-msgid "Could not write yydef_tbl"
-msgstr "Nie moøna zapisaÊ yydef_tbl"
+#: src/flexdef.h:872
+#, c-format
+msgid "%s: fatal internal error at %s:%d (%s): %s\n"
+msgstr "%s: krytyczny b≈ÇƒÖd wewnƒôtrzny w %s:%d (%s): %s\n"
 
-#: src/gen.c:1422
-msgid "Could not write yynxt_tbl"
-msgstr "Nie moøna zapisaÊ yynxt_tbl"
+#: src/flexdef.h:881
+#, c-format
+msgid "%s: fatal internal error at %s:%d %s\n"
+msgstr "%s: krytyczny b≈ÇƒÖd wewnƒôtrzny w %s:%d %s\n"
 
-#: src/gen.c:1456
-msgid "Could not write yychk_tbl"
-msgstr "Nie moøna zapisaÊ yychk_tbl"
-
-#: src/gen.c:1608 src/gen.c:1637
-msgid "Could not write ftbl"
-msgstr "Nie moøna zapisaÊ ftbl"
-
-#: src/gen.c:1614
-msgid "Could not write ssltbl"
-msgstr "Nie moøna zapisaÊ ssltbl"
-
-#: src/gen.c:1665
-msgid "Could not write eoltbl"
-msgstr "Nie moøna zapisaÊ eoltbl"
-
-#: src/gen.c:1722
-msgid "Could not write yynultrans_tbl"
-msgstr "Nie moøna zapisaÊ yynultrans_tbl"
-
-#: src/main.c:178
+#: src/main.c:175
 msgid "rule cannot be matched"
-msgstr "nie moøna dopasowaÊ regu≥y"
+msgstr "nie mo≈ºna dopasowaƒá regu≈Çy"
 
-#: src/main.c:183
-msgid "-s option given but default rule can be matched"
-msgstr "podano opcjÍ -s, ale domy∂lna regu≥a moøe byÊ dopasowana"
-
-#: src/main.c:221
-msgid "Can't use -+ with -l option"
-msgstr "Nie moøna uøyÊ -+ z opcj± -l"
-
-#: src/main.c:224
-msgid "Can't use -f or -F with -l option"
-msgstr "Nie moøna uøyÊ -f ani -F z opcj± -l"
-
-#: src/main.c:228
-msgid "Can't use --reentrant or --bison-bridge with -l option"
-msgstr "Nie moøna uøyÊ --reentrant ani --bison-bridge z opcj± -l"
-
-#: src/main.c:260
-msgid "-Cf/-CF and -Cm don't make sense together"
-msgstr "-Cf/-CF i -Cm razem nie maj± sensu"
-
-#: src/main.c:263
-msgid "-Cf/-CF and -I are incompatible"
-msgstr "-Cf/-CF i -I s± niekompatybilne"
-
-#: src/main.c:267
-msgid "-Cf/-CF are incompatible with lex-compatibility mode"
-msgstr "-Cf/-CF s± niekompatybilne z trybem kompatybilno∂ci z leksem"
-
-#: src/main.c:272
-msgid "-Cf and -CF are mutually exclusive"
-msgstr "-Cf i -CF wykluczaj± siÍ wzajemnie"
-
-#: src/main.c:276
-msgid "Can't use -+ with -CF option"
-msgstr "Nie moøna uøyÊ -+ z opcj± -CF"
-
-#: src/main.c:279
+#: src/main.c:185
 #, c-format
-msgid "%array incompatible with -+ option"
-msgstr "%array jest niekompatybilne z opcj± -+"
+msgid "%s option given but default rule can be matched"
+msgstr "podano opcjƒô %s, ale domy≈õlna regu≈Ça mo≈ºe byƒá dopasowana"
 
-#: src/main.c:284
-msgid "Options -+ and --reentrant are mutually exclusive."
-msgstr "Opcje -+ i --reentrant wykluczaj± siÍ wzajemnie."
-
-#: src/main.c:287
-msgid "bison bridge not supported for the C++ scanner."
-msgstr "pomost dla bisona nie jest obs≥ugiwany dla skanera C++."
-
-#: src/main.c:336 src/main.c:419
+#: src/main.c:333 src/scan.l:1160
 #, c-format
-msgid "could not create %s"
-msgstr "nie moøna utworzyÊ %s"
+msgid "can't open %s: %s"
+msgstr "nie mo≈ºna otworzyƒá %s: %s"
 
-#: src/main.c:431
-msgid "could not write tables header"
-msgstr "nie moøna zapisaÊ nag≥Ûwka tablic"
+#: src/main.c:342
+#, c-format
+msgid "can't write %s: %s"
+msgstr "nie mo≈ºna zapisaƒá %s: %s"
+
+#: src/main.c:373 src/main.c:430
+#, c-format
+msgid "Can't use %s with %s option"
+msgstr "Nie mo≈ºna u≈ºyƒá %s z opcjƒÖ %s"
+
+#: src/main.c:376 src/main.c:380
+#, c-format
+msgid "Can't use %s or %s with %s option"
+msgstr "Nie mo≈ºna u≈ºyƒá %s ani %s z opcjƒÖ %s"
+
+#: src/main.c:412
+#, c-format
+msgid "%s and %s don't make sense together"
+msgstr "%s i %s razem nie majƒÖ sensu"
+
+#: src/main.c:416
+#, c-format
+msgid "%s and %s are incompatible"
+msgstr "%s i %s sƒÖ niezgodne ze sobƒÖ"
+
+#: src/main.c:420
+#, c-format
+msgid "%s are incompatible with lex-compatibility mode"
+msgstr "%s sƒÖ niezgodne z trybem zgodno≈õci z leksem"
+
+#: src/main.c:425 src/main.c:442
+#, c-format
+msgid "Options %s and %s are mutually exclusive."
+msgstr "Opcje %s i %s wykluczajƒÖ siƒô wzajemnie."
 
 #: src/main.c:435
 #, c-format
-msgid "can't open skeleton file %s"
-msgstr "nie moøna otworzyÊ pliku szablonu %s"
+msgid "%s incompatible with %s option"
+msgstr "%s jest niezgodne z opcjƒÖ %s"
 
-#: src/main.c:450
-msgid "Prefix cannot include '[' or ']'"
-msgstr ""
+#: src/main.c:446
+msgid "bison bridge not supported for the C++ scanner."
+msgstr "pomost dla bisona nie jest obs≈Çugiwany dla skanera C++."
 
-#: src/main.c:474
-msgid "allocation of macro definition failed"
-msgstr "przydzielenie pamiÍci dla definicji makra nie powiod≥o siÍ"
+#: src/main.c:485 src/main.c:1309
+#, c-format
+msgid "could not create %s"
+msgstr "nie mo≈ºna utworzyƒá %s"
 
-#: src/main.c:521
+#: src/main.c:506
+#, c-format
+msgid "%s only meaningful for C++ scanners"
+msgstr "%s ma znaczenie tylko dla skaner√≥w C++"
+
+#: src/main.c:511
 #, c-format
 msgid "input error reading skeleton file %s"
-msgstr "b≥±d wej∂cia podczas odczytu pliku szablonu %s"
+msgstr "b≈ÇƒÖd wej≈õcia podczas odczytu pliku szablonu %s"
 
-#: src/main.c:525
+#: src/main.c:515
 #, c-format
 msgid "error closing skeleton file %s"
-msgstr "b≥±d podczas zamykania pliku szablonu %s"
+msgstr "b≈ÇƒÖd podczas zamykania pliku szablonu %s"
 
-#: src/main.c:709
-#, c-format
-msgid "error creating header file %s"
-msgstr "b≥±d podczas tworzenia pliku nag≥Ûwkowego %s"
-
-#: src/main.c:717
-#, c-format
-msgid "error writing output file %s"
-msgstr "b≥±d podczas zapisu pliku wyj∂ciowego %s"
-
-#: src/main.c:721
-#, c-format
-msgid "error closing output file %s"
-msgstr "b≥±d podczas zamykania pliku wyj∂ciowego %s"
-
-#: src/main.c:725
+#: src/main.c:529
 #, c-format
 msgid "error deleting output file %s"
-msgstr "b≥±d podczas usuwania pliku wyj∂ciowego %s"
+msgstr "b≈ÇƒÖd podczas usuwania pliku wyj≈õciowego %s"
 
-#: src/main.c:732
+#: src/main.c:536
 #, c-format
 msgid "No backing up.\n"
-msgstr "Bez zapamiÍtywania.\n"
+msgstr "Bez zapamiƒôtywania.\n"
 
-#: src/main.c:736
+#: src/main.c:539
 #, c-format
-msgid "%d backing up (non-accepting) states.\n"
-msgstr "%d zapamiÍtywanych stanÛw (nie akceptuj±cych).\n"
+msgid "%d backing up (non-accepting) state.\n"
+msgid_plural "%d backing up (non-accepting) states.\n"
+msgstr[0] "%d zapamiƒôtywany stan (nieakceptujƒÖcy).\n"
+msgstr[1] "%d zapamiƒôtywane stany (nieakceptujƒÖce).\n"
+msgstr[2] "%d zapamiƒôtywanych stan√≥w (nieakceptujƒÖcych).\n"
 
-#: src/main.c:740
+#: src/main.c:545
 #, c-format
 msgid "Compressed tables always back up.\n"
-msgstr "Skompresowane tablice zawsze zapamiÍtuj±.\n"
+msgstr "Skompresowane tablice zawsze zapamiƒôtujƒÖ.\n"
 
-#: src/main.c:743
+#: src/main.c:548
 #, c-format
 msgid "error writing backup file %s"
-msgstr "b≥±d podczas zapisu pliku raportu z zapamiÍtywania %s"
+msgstr "b≈ÇƒÖd podczas zapisu pliku raportu z zapamiƒôtywania %s"
 
-#: src/main.c:747
+#: src/main.c:552
 #, c-format
 msgid "error closing backup file %s"
-msgstr "b≥±d podczas zamykania pliku raportu z zapamiÍtywania %s"
+msgstr "b≈ÇƒÖd podczas zamykania pliku raportu z zapamiƒôtywania %s"
 
-#: src/main.c:752
-#, c-format
-msgid "%s version %s usage statistics:\n"
-msgstr "%s w wersji %s - statystyka uøycia:\n"
-
-#: src/main.c:755
-#, c-format
-msgid "  scanner options: -"
-msgstr "  opcje skanera: -"
-
-#: src/main.c:834
-#, c-format
-msgid "  %d/%d NFA states\n"
-msgstr "  %d/%d stanÛw NFA\n"
-
-#: src/main.c:836
-#, c-format
-msgid "  %d/%d DFA states (%d words)\n"
-msgstr "  %d/%d stanÛw DFA (%d s≥Ûw)\n"
-
-#: src/main.c:838
-#, c-format
-msgid "  %d rules\n"
-msgstr "  %d regu≥\n"
-
-#: src/main.c:843
-#, c-format
-msgid "  No backing up\n"
-msgstr "  Bez zapamiÍtywania\n"
-
-#: src/main.c:847
-#, c-format
-msgid "  %d backing-up (non-accepting) states\n"
-msgstr "  %d zapamiÍtywanych stanÛw (nie akceptuj±cych)\n"
-
-#: src/main.c:852
-#, c-format
-msgid "  Compressed tables always back-up\n"
-msgstr "  Skompresowane tablice zawsze zapamiÍtuj±\n"
-
-#: src/main.c:856
-#, c-format
-msgid "  Beginning-of-line patterns used\n"
-msgstr "  Uøytych wzorcÛw pocz±tek-linii\n"
-
-#: src/main.c:858
-#, c-format
-msgid "  %d/%d start conditions\n"
-msgstr "  %d/%d warunkÛw pocz±tkowych\n"
-
-#: src/main.c:862
-#, c-format
-msgid "  %d epsilon states, %d double epsilon states\n"
-msgstr "  %d stanÛw epsilonowych, %d stanÛw podwÛjnie epsilonowych\n"
-
-#: src/main.c:866
-#, c-format
-msgid "  no character classes\n"
-msgstr "  bez klas znakÛw\n"
-
-#: src/main.c:870
-#, c-format
-msgid "  %d/%d character classes needed %d/%d words of storage, %d reused\n"
-msgstr ""
-"  %d/%d klas znakÛw potrzebuje %d/%d s≥Ûw pamiÍci, %d ponownie uøytych\n"
-
-#: src/main.c:875
-#, c-format
-msgid "  %d state/nextstate pairs created\n"
-msgstr "  %d utworzonych par stan/nastÍpny-stan\n"
-
-#: src/main.c:878
-#, c-format
-msgid "  %d/%d unique/duplicate transitions\n"
-msgstr "  %d/%d przej∂Ê unikalny/duplikat\n"
-
-#: src/main.c:883
-#, c-format
-msgid "  %d table entries\n"
-msgstr "  %d elementÛw tablicy\n"
-
-#: src/main.c:891
-#, c-format
-msgid "  %d/%d base-def entries created\n"
-msgstr "  %d/%d utworzonych elementÛw base-def\n"
-
-#: src/main.c:895
-#, c-format
-msgid "  %d/%d (peak %d) nxt-chk entries created\n"
-msgstr "  %d/%d (maksymalnie %d) utworzonych elementÛw nxt-chk\n"
-
-#: src/main.c:899
-#, c-format
-msgid "  %d/%d (peak %d) template nxt-chk entries created\n"
-msgstr "  %d/%d (maksymalnie %d) utworzonych szablonowych elementÛw nxt-chk\n"
-
-#: src/main.c:903
-#, c-format
-msgid "  %d empty table entries\n"
-msgstr "  %d pustych elementÛw tablicy\n"
-
-#: src/main.c:905
-#, c-format
-msgid "  %d protos created\n"
-msgstr "  %d utworzonych prototypÛw\n"
-
-#: src/main.c:908
-#, c-format
-msgid "  %d templates created, %d uses\n"
-msgstr "  %d utworzonych szablonÛw, %d uøyÊ\n"
-
-#: src/main.c:916
-#, c-format
-msgid "  %d/%d equivalence classes created\n"
-msgstr "  %d/%d utworzonych klas rÛwnowaøno∂ci\n"
-
-#: src/main.c:924
-#, c-format
-msgid "  %d/%d meta-equivalence classes created\n"
-msgstr "  %d/%d utworzonych klas meta-rÛwnowaøno∂ci\n"
-
-#: src/main.c:930
-#, c-format
-msgid "  %d (%d saved) hash collisions, %d DFAs equal\n"
-msgstr "  %d (%d zachowanych) kolizji haszy, %d jednakowych DFA\n"
-
-#: src/main.c:932
-#, c-format
-msgid "  %d sets of reallocations needed\n"
-msgstr "  %d potrzebnych zbiorÛw realokacji\n"
-
-#: src/main.c:934
-#, c-format
-msgid "  %d total table entries needed\n"
-msgstr "  %d potrzebnych ogÛ≥em elementÛw tablicy\n"
-
-#: src/main.c:1008
+#: src/main.c:793
 #, c-format
 msgid "Internal error. flexopts are malformed.\n"
-msgstr "B≥±d wewnÍtrzny. ¨le sformu≥owane flexopts.\n"
+msgstr "B≈ÇƒÖd wewnƒôtrzny. ≈πle sformu≈Çowane flexopts.\n"
 
-#: src/main.c:1018
+#: src/main.c:803
 #, c-format
 msgid "Try `%s --help' for more information.\n"
-msgstr "`%s --help' poda wiÍcej informacji.\n"
+msgstr "`%s --help' poda wiƒôcej informacji.\n"
 
-#: src/main.c:1075
+#: src/main.c:864
 #, c-format
-msgid "unknown -C option '%c'"
-msgstr "nieznana opcja -C '%c'"
+msgid "unknown %s option '%c'"
+msgstr "nieznana opcja %s '%c'"
 
-#: src/main.c:1204
-#, c-format
-msgid "%s %s\n"
-msgstr "%s %s\n"
-
-#: src/main.c:1476
+#: src/main.c:1259
 msgid "fatal parse error"
-msgstr "krytyczny b≥±d analizy sk≥adni"
+msgstr "krytyczny b≈ÇƒÖd analizy sk≈Çadni"
 
-#: src/main.c:1508
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1293
+#, c-format
+msgid "the value of '%s' must be a C identifier"
+msgstr "warto≈õƒá '%s' musi byƒá identyfikatorem jƒôzyka C"
+
+#: src/main.c:1282
+msgid "the name of the header file must not contain '\"' with C++"
+msgstr "nazwa pliku nag≈Ç√≥wkowego nie mo≈ºe zawieraƒá '\"' dla C++"
+
+#: src/main.c:1323
+msgid "could not write tables header"
+msgstr "nie mo≈ºna zapisaƒá nag≈Ç√≥wka tablic"
+
+#: src/main.c:1329
+#, c-format
+msgid "can't open skeleton file %s"
+msgstr "nie mo≈ºna otworzyƒá pliku szablonu %s"
+
+#: src/main.c:1397
 #, c-format
 msgid "could not create backing-up info file %s"
-msgstr "nie moøna utworzyÊ pliku informacji o zapamiÍtywaniu %s"
+msgstr "nie mo≈ºna utworzyƒá pliku informacji o zapamiƒôtywaniu %s"
 
-#: src/main.c:1529
-#, c-format
-msgid "-l AT&T lex compatibility option entails a large performance penalty\n"
-msgstr "opcja -l zgodno∂ci z leksem AT&T powoduje duø± stratÍ wydajno∂ci\n"
-
-#: src/main.c:1532
-#, c-format
-msgid " and may be the actual source of other reported performance penalties\n"
-msgstr " i moøe byÊ przyczyn± innych zg≥aszanych strat wydajno∂ci\n"
-
-#: src/main.c:1538
+#: src/main.c:1417
 #, c-format
 msgid ""
-"%%option yylineno entails a performance penalty ONLY on rules that can match "
-"newline characters\n"
+"%s AT&T lex compatibility option entails a large performance penalty\n"
+" and may be the actual source of other reported performance penalties\n"
 msgstr ""
-"%%option yylineno powoduje straty wydajno∂ci TYLKO dla regu≥ dopasowuj±cych "
-"znak koÒca linii\n"
+"opcja zgodno≈õci z AT&T lex %s powoduje du≈ºƒÖ stratƒô wydajno≈õci\n"
+" i mo≈ºe byƒá przyczynƒÖ innych zg≈Çaszanych strat wydajno≈õci\n"
 
-#: src/main.c:1545
+#: src/main.c:1423
 #, c-format
-msgid "-I (interactive) entails a minor performance penalty\n"
-msgstr "-I (interaktywny) powoduje ma≥± stratÍ wydajno∂ci\n"
+msgid "%s entails a performance penalty ONLY on rules that can match newline characters\n"
+msgstr "%s powoduje straty wydajno≈õci TYLKO dla regu≈Ç dopasowujƒÖcych znak ko≈Ñca linii\n"
 
-#: src/main.c:1550
+#: src/main.c:1430
 #, c-format
-msgid "yymore() entails a minor performance penalty\n"
-msgstr "yymore() powoduje ma≥± stratÍ wydajno∂ci\n"
+msgid "%s (interactive) entails a minor performance penalty\n"
+msgstr "%s (interaktywny) powoduje ma≈ÇƒÖ stratƒô wydajno≈õci\n"
 
-#: src/main.c:1556
+#: src/main.c:1435
 #, c-format
-msgid "REJECT entails a large performance penalty\n"
-msgstr "REJECT powoduje duø± stratÍ wydajno∂ci\n"
+msgid "%s entails a minor performance penalty\n"
+msgstr "%s powoduje ma≈ÇƒÖ stratƒô wydajno≈õci\n"
 
-#: src/main.c:1561
+#: src/main.c:1441
+#, c-format
+msgid "%s entails a large performance penalty\n"
+msgstr "%s powoduje du≈ºƒÖ stratƒô wydajno≈õci\n"
+
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/main.c:1451
 #, c-format
 msgid "Variable trailing context rules entail a large performance penalty\n"
-msgstr ""
-"Regu≥y ze zmiennym koÒcowym kontekstem powoduj± duø± stratÍ wydajno∂ci\n"
+msgstr "Regu≈Çy ze zmiennym ko≈Ñcowym kontekstem powodujƒÖ du≈ºƒÖ stratƒô wydajno≈õci\n"
 
-#: src/main.c:1573
-msgid "REJECT cannot be used with -f or -F"
-msgstr "REJECT nie moøe byÊ uøyte z -f ani -F"
-
-#: src/main.c:1576
+#: src/main.c:1462
 #, c-format
-msgid "%option yylineno cannot be used with REJECT"
-msgstr "%option yylineno nie moøe byÊ uøyte z REJECT"
+msgid "%s cannot be used with %s or %s"
+msgstr "%s nie mo≈ºe byƒá u≈ºyte z %s ani %s"
 
-#: src/main.c:1579
-msgid "variable trailing context rules cannot be used with -f or -F"
-msgstr "regu≥y ze zmiennym koÒcowym kontekstem nie mog± byÊ uøyte z -f ani -F"
-
-#: src/main.c:1704
+#: src/main.c:1465
 #, c-format
-msgid "%option yyclass only meaningful for C++ scanners"
-msgstr "%option yyclass ma znaczenie tylko dla skanerÛw C++"
+msgid "%s cannot be used with %s"
+msgstr "%s nie mo≈ºe byƒá u≈ºyte z %s"
 
-#: src/main.c:1791
+#: src/main.c:1468
+#, c-format
+msgid "variable trailing context rules cannot be used with %s or %s"
+msgstr "regu≈Çy ze zmiennym ko≈Ñcowym kontekstem nie mogƒÖ byƒá u≈ºyte z %s ani %s"
+
+#: src/main.c:1504
+msgid "allocation of macro definition failed"
+msgstr "przydzielenie pamiƒôci dla definicji makra nie powiod≈Ço siƒô"
+
+#: src/main.c:1825
 #, c-format
 msgid "Usage: %s [OPTIONS] [FILE]...\n"
-msgstr "Sk≥adnia: %s [OPCJE] [PLIK]...\n"
+msgstr "Sk≈Çadnia: %s [OPCJE] [PLIK]...\n"
 
-#: src/main.c:1794
-#, fuzzy, c-format
+#: src/main.c:1826
+msgid "Generates programs that perform pattern-matching on text.\n"
+msgstr "Generowanie program√≥w wykonujƒÖcych na tek≈õcie dopasowywanie wzorc√≥w.\n"
+
+#: src/main.c:1829
 msgid ""
-"Generates programs that perform pattern-matching on text.\n"
-"\n"
 "Table Compression:\n"
 "  -Ca, --align      trade off larger tables for better memory alignment\n"
 "  -Ce, --ecs        construct equivalence classes\n"
@@ -547,7 +368,21 @@ msgid ""
 "  -f, --full        generate fast, large scanner. Same as -Cfr\n"
 "  -F, --fast        use alternate table representation. Same as -CFr\n"
 "  -Cem              default compression (same as --ecs --meta-ecs)\n"
-"\n"
+msgstr ""
+"Kompresja tablic:\n"
+"  -Ca, --align      u≈ºycie wiƒôkszych tablic dla lepszego wyr√≥wnania pamiƒôci\n"
+"  -Ce, --ecs        konstruowanie klas r√≥wnowa≈ºno≈õci\n"
+"  -Cf               niekompresowanie tablic; u≈ºycie reprezentacji -f\n"
+"  -CF               niekompresowanie tablic; u≈ºycie reprezentacji -F\n"
+"  -Cm, --meta-ecs   konstruowanie klas meta-r√≥wnowa≈ºno≈õci\n"
+"  -Cr, --read       u≈ºycie read() zamiast stdio dla wej≈õcia skanera\n"
+"  -f, --full        wygenerowanie szybkiego, wielkiego skanera. To samo co -Cfr\n"
+"  -F, --fast        u≈ºycie alternatywnej reprezentacji tablic. To samo co -CFr\n"
+"  -Cem              domy≈õlne kompresowanie (to samo co --ecs --meta-ecs)\n"
+
+#: src/main.c:1841
+#, c-format
+msgid ""
 "Debugging:\n"
 "  -d, --debug             enable debug mode in scanner\n"
 "  -b, --backup            write backing-up information to %s\n"
@@ -556,18 +391,42 @@ msgid ""
 "  -T, --trace             %s should run in trace mode\n"
 "  -w, --nowarn            do not generate warnings\n"
 "  -v, --verbose           write summary of scanner statistics to stdout\n"
-"      --hex               use hexadecimal numbers instead of octal in debug "
-"outputs\n"
-"\n"
+"      --hex               use hexadecimal numbers instead of octal in debug outputs\n"
+msgstr ""
+"Diagnostyka:\n"
+"  -d, --debug             w≈ÇƒÖczenie trybu diagnostycznego (debug) w skanerze\n"
+"  -b, --backup            zapisanie informacji o zapamiƒôtywaniu do %s\n"
+"  -p, --perf-report       wypisanie raportu o wydajno≈õci na stderr\n"
+"  -s, --nodefault         pominiƒôcie domy≈õlnej regu≈Çy ECHO dla niedopasowanego\n"
+"                            tekstu\n"
+"  -T, --trace             %s powinien dzia≈Çaƒá w trybie ≈õledzenia\n"
+"  -w, --nowarn            niegenerowanie ostrze≈ºe≈Ñ\n"
+"  -v, --verbose           wypisanie podsumowania statystyk skanera na stdout\n"
+"      --hex               liczby szesnastkowe zamiast √≥semkowych w diagnostyce\n"
+
+#: src/main.c:1853
+#, c-format
+msgid ""
 "Files:\n"
 "  -o, --outfile=FILE      specify output filename\n"
 "  -S, --skel=FILE         specify skeleton file\n"
 "  -t, --stdout            write scanner on stdout instead of %s\n"
 "      --yyclass=NAME      name of C++ class\n"
-"      --header-file=FILE   create a C header file in addition to the "
-"scanner\n"
+"      --header-file=FILE   write a header file in addition to the scanner\n"
 "      --tables-file[=FILE] write tables to FILE\n"
-"\n"
+"      --backup-file=FILE  write backing-up information to FILE\n"
+msgstr ""
+"Pliki:\n"
+"  -o, --outfile=PLIK      podanie nazwy pliku wyj≈õciowego\n"
+"  -S, --skel=PLIK         podanie pliku szablonu\n"
+"  -t, --stdout            zapis wyj≈õcia skanera na stdout zamiast %s\n"
+"      --yyclass=NAZWA     nazwa klasy C++\n"
+"      --header-file=PLIK   zapisanie pliku nag≈Ç√≥wkowego opr√≥cz skanera\n"
+"      --tables-file[=PLIK] zapisanie tablic do PLIKU\n"
+"      --backup-file=PLIK  zapisanie informacji o zapamiƒôtywaniu do PLIKU\n"
+
+#: src/main.c:1864
+msgid ""
 "Scanner behavior:\n"
 "  -7, --7bit              generate 7-bit scanner\n"
 "  -8, --8bit              generate 8-bit scanner\n"
@@ -577,19 +436,52 @@ msgid ""
 "  -X, --posix-compat      maximal compatibility with POSIX lex\n"
 "  -I, --interactive       generate interactive scanner (opposite of -B)\n"
 "      --yylineno          track line count in yylineno\n"
-"\n"
+msgstr ""
+"Zachowanie skanera:\n"
+"  -7, --7bit              wygenerowanie skanera 7-bitowego\n"
+"  -8, --8bit              wygenerowanie skanera 8-bitowego\n"
+"  -B, --batch             wygenerowanie skanera wsadowego (przeciwie≈Ñstwo -I)\n"
+"  -i, --case-insensitive  ignorowanie wielko≈õci liter we wzorcach\n"
+"  -l, --lex-compat        maksymalna kompatybilno≈õƒá z oryginalnym leksem\n"
+"  -X, --posix-compat      maksymalna kompatybilno≈õƒá z leksem POSIX\n"
+"  -I, --interactive       wygenerowanie skanera interaktywnego (przeciw. -B)\n"
+"      --yylineno          ≈õledzenie liczby linii w yylineno\n"
+
+#: src/main.c:1875
+msgid ""
 "Generated code:\n"
 "  -+,  --c++               generate C++ scanner class\n"
 "  -Dmacro[=defn]           #define macro defn  (default defn is '1')\n"
+"  -e,  --emit=LANG         Specify target language\n"
 "  -L,  --noline            suppress #line directives in scanner\n"
 "  -P,  --prefix=STRING     use STRING as prefix instead of \"yy\"\n"
-"  -R,  --reentrant         generate a reentrant C scanner\n"
-"       --bison-bridge      scanner for bison pure parser.\n"
+"  -R,  --reentrant         generate a reentrant scanner\n"
+msgstr ""
+"Generowany kod:\n"
+"  -+,  --c++               wygenerowanie klasy skanera w C++\n"
+"  -Dmakro[=defn]           #define makro defn  (domy≈õlne defn to '1')\n"
+"  -e,  --emit=JƒòZYK        okre≈õlenie jƒôzyka wynikowego\n"
+"  -L,  --noline            pominiƒôcie dyrektyw #line w skanerze\n"
+"  -P,  --prefix=≈ÅA≈ÉCUCH    u≈ºycie jako przedrostka ≈ÅA≈ÉCUCHA zamiast \"yy\"\n"
+"  -R,  --reentrant         wygenerowanie skanera wsp√≥≈Çbie≈ºnego\n"
+
+#: src/main.c:1882
+msgid ""
+"       --bison-bridge      scanner for Bison pure parser.\n"
 "       --bison-locations   include yylloc support.\n"
 "       --stdinit           initialize yyin/yyout to stdin/stdout\n"
 "       --nounistd          do not include <unistd.h>\n"
 "       --noFUNCTION        do not generate a particular FUNCTION\n"
-"\n"
+msgstr ""
+"       --bison-bridge      skaner dla czystego analizatora w bisonie\n"
+"       --bison-locations   dodanie obs≈Çugi yylloc\n"
+"       --stdinit           zainicjowanie yyin/yyout na stdin/stdout\n"
+"       --nounistd          niedo≈ÇƒÖczanie <unistd.h>\n"
+"       --noFUNKCJA         niegenerowanie podanej FUNKCJI\n"
+
+#: src/main.c:1889
+#, c-format
+msgid ""
 "Miscellaneous:\n"
 "  -c                      do-nothing POSIX option\n"
 "  -n                      do-nothing POSIX option\n"
@@ -597,121 +489,38 @@ msgid ""
 "  -h, --help              produce this help message\n"
 "  -V, --version           report %s version\n"
 msgstr ""
-"Generowanie programÛw wykonuj±cych na tek∂cie dopasowywanie wzorcÛw.\n"
-"\n"
-"Komprecja tablic:\n"
-"  -Ca, --align      uøycie wiÍkszych tablic dla lepszego wyrÛwnania pamiÍci\n"
-"  -Ce, --ecs        konstruowanie klas rÛwnowaøno∂ci\n"
-"  -Cf               nie kompresowanie tablic; uøycie reprezentacji -f\n"
-"  -CF               nie kompresowanie tablic; uøycie reprezentacji -F\n"
-"  -Cm, --meta-ecs   konstruowanie klas meta-rÛwnowaøno∂ci\n"
-"  -Cr, --read       uøycie read() zamiast stdio dla wej∂cia skanera\n"
-"  -f, --full        wygenerowanie szybkiego, wielkiego skanera. To samo co -"
-"Cfr\n"
-"  -F, --fast        uøycie alternatywnej reprezentacji tablic. To samo co -"
-"CFr\n"
-"  -Cem              domy∂lne kompresowanie (to samo co --ecs --meta-ecs)\n"
-"\n"
-"Diagnostyka:\n"
-"  -d, --debug             w≥±czenie trybu diagnostycznego (debug) w "
-"skanerze\n"
-"  -b, --backup            zapisanie informacji o zapamiÍtywaniu do %s\n"
-"  -p, --perf-report       wypisanie raportu o wydajno∂ci na stderr\n"
-"  -s, --nodefault         pominiÍcie domy∂lnej regu≥y ECHO dla "
-"niedopasowanego\n"
-"                            tekstu\n"
-"  -T, --trace             %s powinien dzia≥aÊ w trybie ∂ledzenia\n"
-"  -w, --nowarn            nie generowanie ostrzeøeÒ\n"
-"  -v, --verbose           wypisanie podsumowania statystyk skanera na "
-"stdout\n"
-"\n"
-"Pliki:\n"
-"  -o, --outfile=PLIK      podanie nazwy pliku wyj∂ciowego\n"
-"  -S, --skel=PLIK         podanie pliku szablonu\n"
-"  -t, --stdout            zapis wyj∂cia skanera na stdout zamiast %s\n"
-"      --yyclass=NAZWA     nazwa klasy C++\n"
-"      --header-file=PLIK   utworzenie pliku nag≥Ûwkowego C oprÛcz skanera\n"
-"      --tables-file[=PLIK] zapisanie tablic do PLIKU\n"
-"\n"
-"Zachowanie skanera:\n"
-"  -7, --7bit              wygenerowanie skanera 7-bitowego\n"
-"  -8, --8bit              wygenerowanie skanera 8-bitowego\n"
-"  -B, --batch             wygenerowanie skanera wsadowego (przeciwieÒstwo -"
-"I)\n"
-"  -i, --case-insensitive  ignorowanie wielko∂ci liter we wzorcach\n"
-"  -l, --lex-compat        maksymalna kompatybilno∂Ê z oryginalnym leksem\n"
-"  -X, --posix-compat      maksymalna kompatybilno∂Ê z leksem POSIX\n"
-"  -I, --interactive       wygenerowanie skanera interaktywnego (przeciw. -"
-"B)\n"
-"      --yylineno          ∂ledzenie liczby linii w yylineno\n"
-"\n"
-"Generowany kod:\n"
-"  -+,  --c++               wygenerowanie klasy skanera w C++\n"
-"  -Dmakro[=defn]           #define makro defn  (domy∂lne defn to '1')\n"
-"  -L,  --noline            pominiÍcie dyrektyw #line w skanerze\n"
-"  -P,  --prefix=£A—CUCH    uøycie jako prefiksu £A—CUCHA zamiast \"yy\"\n"
-"  -R,  --reentrant         wygenerowanie wielobieønego skanera w C\n"
-"       --bison-bridge      skaner dla czystego analizatora w bisonie\n"
-"       --bison-locations   dodanie obs≥ugi yylloc\n"
-"       --stdinit           zainicjowanie yyin/yyout na stdin/stdout\n"
-"       --noansi-definitions definicje funkcji w starym stylu\n"
-"       --noansi-prototypes  puste listy parametrÛw w prototypach\n"
-"       --nounistd          nie do≥±czanie <unistd.h>\n"
-"       --noFUNKCJA         nie generowanie podanej FUNKCJI\n"
-"\n"
-"RÛøne:\n"
-"  -c                      nic nie robi±ca opcja POSIX\n"
-"  -n                      nic nie robi±ca opcja POSIX\n"
+"R√≥≈ºne:\n"
+"  -c                      nic nierobiƒÖca opcja POSIX\n"
+"  -n                      nic nierobiƒÖca opcja POSIX\n"
 "  -?\n"
-"  -h, --help              wy∂wietlenie tego pomocnego opisu\n"
+"  -h, --help              wy≈õwietlenie tego tekstu pomocy\n"
 "  -V, --version           podanie wersji programu %s\n"
 
-#: src/misc.c:64
-msgid "allocation of sko_stack failed"
-msgstr "przydzielenie sko_stack nie powiod≥o siÍ"
-
-#: src/misc.c:100
+#: src/misc.c:116
 #, c-format
-msgid "name \"%s\" ridiculously long"
-msgstr "nazwa \"%s\" jest ∂miesznie d≥uga"
+msgid "bad character '%s' detected in %s()"
+msgstr "b≈Çƒôdny znak '%s' wykryty w %s()"
 
-#: src/misc.c:155
-msgid "memory allocation failed in allocate_array()"
-msgstr "nie uda≥o siÍ przydzieliÊ pamiÍci w allocate_array()"
-
-#: src/misc.c:205
-#, c-format
-msgid "bad character '%s' detected in check_char()"
-msgstr "b≥Ídny znak '%s' usuniÍty w check_char()"
-
-#: src/misc.c:210
+#: src/misc.c:121
 #, c-format
 msgid "scanner requires -8 flag to use the character %s"
-msgstr "skaner wymaga flagi -8 aby uøyÊ znaku %s"
+msgstr "skaner wymaga flagi -8 aby u≈ºyƒá znaku %s"
 
-#: src/misc.c:229
-#, fuzzy
-msgid "memory allocation failure in xstrdup()"
-msgstr "nie uda≥o siÍ przydzieliÊ pamiÍci w allocate_array()"
+#: src/misc.c:227
+#, c-format
+msgid "the value of '%s' must not contain '[' or ']'"
+msgstr "warto≈õƒá '%s' nie mo≈ºe zawieraƒá [ ani ]"
 
-#: src/misc.c:303
+#: src/misc.c:238
 #, c-format
 msgid "%s: fatal internal error, %s\n"
-msgstr "%s: krytyczny b≥±d wewnÍtrzny: %s\n"
+msgstr "%s: krytyczny b≈ÇƒÖd wewnƒôtrzny: %s\n"
 
-#: src/misc.c:671
+#: src/misc.c:594 src/misc.c:610
 msgid "attempt to increase array size failed"
-msgstr "prÛba zwiÍkszenia rozmiaru tablicy nie powiod≥a siÍ"
+msgstr "pr√≥ba zwiƒôkszenia rozmiaru tablicy nie powiod≈Ça siƒô"
 
-#: src/misc.c:795
-msgid "bad line in skeleton file"
-msgstr "b≥Ídna linia w pliku szablonu"
-
-#: src/misc.c:845
-msgid "memory allocation failed in yy_flex_xmalloc()"
-msgstr "nie uda≥o siÍ przydzieliÊ pamiÍci w yy_flex_xmalloc()"
-
-#: src/nfa.c:100
+#: src/nfa.c:102
 #, c-format
 msgid ""
 "\n"
@@ -720,245 +529,319 @@ msgid ""
 msgstr ""
 "\n"
 "\n"
-"********** pocz±tek zrzutu NFA ze stanem pocz±tkowym %d\n"
+"********** poczƒÖtek zrzutu NFA ze stanem poczƒÖtkowym %d\n"
 
-#: src/nfa.c:111
+#: src/nfa.c:171
 #, c-format
-msgid "state # %4d\t"
-msgstr "stan # %4d\t"
+msgid "empty machine in %s()"
+msgstr "pusty automat w %s()"
 
-#: src/nfa.c:126
-#, c-format
-msgid "********** end of dump\n"
-msgstr "********** koniec zrzutu\n"
-
-#: src/nfa.c:169
-msgid "empty machine in dupmachine()"
-msgstr "pusty automat w dupmachine()"
-
-#: src/nfa.c:234
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/nfa.c:240
 #, c-format
 msgid "Variable trailing context rule at line %d\n"
-msgstr "Regu≥a ze zmiennym koÒcowym kontekstem w linii %d\n"
+msgstr "Regu≈Ça ze zmiennym ko≈Ñcowym kontekstem w linii %d\n"
 
-#: src/nfa.c:357
-msgid "bad state type in mark_beginning_as_normal()"
-msgstr "b≥Ídny typ stanu w mark_beginning_as_normal()"
+#: src/nfa.c:363
+#, c-format
+msgid "bad state type in %s()"
+msgstr "b≈Çƒôdny typ stanu w %s()"
 
-#: src/nfa.c:595
+#: src/nfa.c:603
 #, c-format
 msgid "input rules are too complicated (>= %d NFA states)"
-msgstr "regu≥y wej∂ciowe s± zbyt skomplikowane (>= %d stanÛw NFA)"
+msgstr "regu≈Çy wej≈õciowe sƒÖ zbyt skomplikowane (>= %d stan√≥w NFA)"
 
-#: src/nfa.c:673
-msgid "found too many transitions in mkxtion()"
-msgstr "znaleziono zbyt duøo przej∂Ê w mkxtion()"
+#: src/nfa.c:681
+#, c-format
+msgid "found too many transitions in %s()"
+msgstr "znaleziono zbyt du≈ºo przej≈õƒá w %s()"
 
-#: src/nfa.c:699
+#: src/nfa.c:707
 #, c-format
 msgid "too many rules (> %d)!"
-msgstr "zbyt duøo regu≥ (> %d)!"
+msgstr "zbyt du≈ºo regu≈Ç (> %d)!"
 
-#: src/parse.y:159
+#: src/parse.y:166
 msgid "unknown error processing section 1"
-msgstr "nieznany b≥±d podczas przetwarzania sekcji 1"
+msgstr "nieznany b≈ÇƒÖd podczas przetwarzania sekcji 1"
 
-#: src/parse.y:184 src/parse.y:353
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off.
+#: src/parse.y:194 src/parse.y:421
 msgid "bad start condition list"
-msgstr "b≥Ídna lista warunkÛw pocz±tkowych"
+msgstr "b≈Çƒôdna lista warunk√≥w poczƒÖtkowych"
 
-#: src/parse.y:204
-msgid "Prefix must not contain [ or ]"
-msgstr ""
+#: src/parse.y:331
+#, c-format
+msgid "%s operator results in sub-optimal performance"
+msgstr "wyniki operatora %s o nieoptymalnej wydajno≈õci"
 
-#: src/parse.y:317
-msgid "unrecognized rule"
-msgstr "nierozpoznana regu≥a"
+#: src/parse.y:376
+#, c-format
+msgid "all start conditions already have %s rules"
+msgstr "wszystkie warunki poczƒÖtkowe ju≈º majƒÖ regu≈Çy %s"
 
-#: src/parse.y:436 src/parse.y:449 src/parse.y:518
+#: src/parse.y:385
+msgid "syntax error: this is not a valid rule"
+msgstr "b≈ÇƒÖd sk≈Çadni: nieprawid≈Çowa regu≈Ça"
+
+#: src/parse.y:428
+#, c-format
+msgid "undeclared start condition %s"
+msgstr "niezadeklarowany warunek poczƒÖtkowy %s"
+
+#: src/parse.y:436
+#, c-format
+msgid "<%s> specified twice"
+msgstr "<%s> okre≈õlone dwukrotnie"
+
+#: src/parse.y:472 src/parse.y:532
+#, c-format
+msgid "trailing context made variable due to preceding '%s' action"
+msgstr "ko≈Ñcowy kontekst sta≈Ç siƒô zmienny z powodu poprzedzajƒÖcej akcji '%s'"
+
+#. TRANSLATORS: "Trailing context" is the part of a
+#. rule that must match after the text of the rule,
+#. written r/s or with a $ at the end of the rule. A
+#. rule can have only one.
+#: src/parse.y:509 src/parse.y:522 src/parse.y:592
 msgid "trailing context used twice"
-msgstr "koÒcowy kontekst uøyty dwukrotnie"
+msgstr "ko≈Ñcowy kontekst u≈ºyty dwukrotnie"
 
-#: src/parse.y:554 src/parse.y:564 src/parse.y:637 src/parse.y:647
-msgid "bad iteration values"
-msgstr "b≥Ídne warto∂ci iteracji"
+#. TRANSLATORS: A "repeat range" is a pair of
+#. numbers in braces after a pattern, such as
+#. {2,5}, that sets how many times the
+#. pattern may repeat.
+#: src/parse.y:632 src/parse.y:643 src/parse.y:717 src/parse.y:728
+msgid "invalid repeat range in braces: the first number must not be larger than the second, and the second must be at least 1"
+msgstr "b≈Çƒôdny zakres powt√≥rze≈Ñ w nawiasach; pierwsza liczba nie mo≈ºe byƒá wiƒôksza ni≈º druga, a druga musi wynosiƒá przynajmniej 1"
 
-#: src/parse.y:582 src/parse.y:600 src/parse.y:665 src/parse.y:683
-msgid "iteration value must be positive"
-msgstr "warto∂Ê iteracji musi byÊ dodatnia"
+#: src/parse.y:662 src/parse.y:680 src/parse.y:747 src/parse.y:765
+msgid "the repeat count in braces must be at least 1"
+msgstr "licznik powt√≥rze≈Ñ w nawiasach musi wynosiƒá przynajmniej 1"
 
-#: src/parse.y:806 src/parse.y:816
+#: src/parse.y:888 src/parse.y:898
 #, c-format
 msgid "the character range [%c-%c] is ambiguous in a case-insensitive scanner"
-msgstr ""
-"przedzia≥ znakÛw [%c-%c] jest niejednoznaczny w skanerze ignoruj±cym "
-"wielko∂Ê liter"
+msgstr "przedzia≈Ç znak√≥w [%c-%c] jest niejednoznaczny w skanerze ignorujƒÖcym wielko≈õƒá liter"
 
-#: src/parse.y:821
+#: src/parse.y:903
 msgid "negative range in character class"
-msgstr "ujemny przedzia≥ w klasie znakÛw"
+msgstr "ujemny przedzia≈Ç w klasie znak√≥w"
 
-#: src/parse.y:918
-msgid "[:^lower:] is ambiguous in case insensitive scanner"
-msgstr ""
-"[:^lower:] jest niejednoznaczne w przypadku skanera ignoruj±cego wielko∂Ê "
-"liter"
+#: src/parse.y:1000
+msgid "[:^lower:] is ambiguous in a case-insensitive scanner"
+msgstr "[:^lower:] jest niejednoznaczne w przypadku skanera ignorujƒÖcego wielko≈õƒá liter"
 
-#: src/parse.y:924
-msgid "[:^upper:] ambiguous in case insensitive scanner"
-msgstr ""
-"[:^upper:] jest niejednoznaczne w przypadku skanera ignoruj±cego wielko∂Ê "
-"liter"
+#: src/parse.y:1006
+msgid "[:^upper:] is ambiguous in a case-insensitive scanner"
+msgstr "[:^upper:] jest niejednoznaczne w przypadku skanera ignorujƒÖcego wielko≈õƒá liter"
 
-#: src/scan.l:82 src/scan.l:644 src/scan.l:702
-msgid "Input line too long\n"
-msgstr "Linia wej∂ciowa zbyt d≥uga\n"
-
-#: src/scan.l:183
+#: src/parse.y:1050
 #, c-format
-msgid "malformed '%top' directive"
-msgstr "ºle sformu≥owana dyrektywa '%top'"
+msgid "multiple %s rules for start condition %s"
+msgstr "wiele regu≈Ç %s dla warunku poczƒÖtkowego %s"
 
-#: src/scan.l:205
+#: src/parse.y:1151
+#, c-format
+msgid "warning, %s"
+msgstr "uwaga, %s"
+
+#: src/regex.c:67
+#, c-format
+msgid "Unable to allocate buffer to report %s"
+msgstr "Nie uda≈Ço siƒô przydzieliƒá bufora, aby zg≈Çosiƒá %s"
+
+#: src/regex.c:90
+msgid "Unable to allocate a copy of the match"
+msgstr "Nie uda≈Ço siƒô przydzieliƒá kopii dopasowania"
+
+#: src/scan.l:73 src/scan.l:708 src/scan.l:761
+msgid "Input line too long\n"
+msgstr "Linia wej≈õciowa zbyt d≈Çuga\n"
+
+#: src/scan.l:201
+#, c-format
+msgid "malformed '%s' directive"
+msgstr "≈∫le sformu≈Çowana dyrektywa '%s'"
+
+#. TRANSLATORS: A "directive" is a line in the first section of the
+#. input that starts with a percent sign, such as %option or %top.
+#. Do not translate the directive names.
+#: src/scan.l:226
 #, no-c-format
 msgid "unrecognized '%' directive"
 msgstr "nierozpoznana dyrektywa '%'"
 
-#: src/scan.l:214
+#: src/scan.l:235
 msgid "Definition name too long\n"
-msgstr "Nazwa definizji zbyt d≥uga\n"
+msgstr "Nazwa definizji zbyt d≈Çuga\n"
 
-#: src/scan.l:309
+#: src/scan.l:299
+msgid "'#line' file name contains an m4 quote delimiter"
+msgstr "nazwa pliku '#line' zawiera separator cytujƒÖcy m4"
+
+#: src/scan.l:351
 msgid "Unmatched '{'"
 msgstr "Niesparowany '{'"
 
-#: src/scan.l:325
+#: src/scan.l:367
 #, c-format
 msgid "Definition value for {%s} too long\n"
-msgstr "Definicja warto∂ci dla {%s} zbyt d≥uga\n"
+msgstr "Definicja warto≈õci dla {%s} zbyt d≈Çuga\n"
 
-#: src/scan.l:342
+#: src/scan.l:384
 msgid "incomplete name definition"
 msgstr "niekompletna definicja nazwy"
 
-#: src/scan.l:467
+#: src/scan.l:526
 msgid "Option line too long\n"
-msgstr "Linia opcji zbyt d≥uga\n"
+msgstr "Linia opcji zbyt d≈Çuga\n"
 
-#: src/scan.l:475
+#: src/scan.l:539
 #, c-format
-msgid "unrecognized %%option: %s"
-msgstr "nierozpoznane %%option: %s"
+msgid "unrecognized %s: %s"
+msgstr "nierozpoznane %s: %s"
 
-#: src/scan.l:659 src/scan.l:832
-msgid "bad character class"
-msgstr "b≥Ídna klasa znakÛw"
-
-#: src/scan.l:709
+#: src/scan.l:768
 #, c-format
 msgid "undefined definition {%s}"
 msgstr "niezdefiniowana definicja {%s}"
 
-#: src/scan.l:772
+#: src/scan.l:831
 msgid "unbalanced parenthesis"
-msgstr ""
+msgstr "niesparowany nawias"
 
-#: src/scan.l:787
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. It is written between < and > in front of a
+#. rule.
+#: src/scan.l:850
 #, c-format
 msgid "bad <start condition>: %s"
-msgstr "b≥Ídny <warunek pocz±tkowy>: %s"
+msgstr "b≈Çƒôdny <warunek poczƒÖtkowy>: %s"
 
-#: src/scan.l:800
-msgid "missing quote"
-msgstr "brak cudzys≥owu"
+#: src/scan.l:863
+msgid "missing closing quotation mark: the line ended inside a quoted string"
+msgstr "brak zamykajƒÖcego cydzys≈Çowu: koniec linii wewnƒÖtrz cytowanego napisu"
 
-#: src/scan.l:866
+#: src/scan.l:895
+msgid "unterminated character class: the line ended before the closing ]"
+msgstr "niezako≈Ñczona klasa znaku: koniec linii przed zamykajƒÖcym ]"
+
+#: src/scan.l:929
 #, c-format
 msgid "bad character class expression: %s"
-msgstr "b≥Ídne wyraøenie klasy znakÛw: %s"
+msgstr "b≈Çƒôdne wyra≈ºenie klasy znak√≥w: %s"
 
-#: src/scan.l:888
+#: src/scan.l:951
 msgid "bad character inside {}'s"
-msgstr "b≥Ídny znak wewn±trz {}"
+msgstr "b≈Çƒôdny znak wewnƒÖtrz {}"
 
-#: src/scan.l:894
+#: src/scan.l:957
 msgid "missing }"
 msgstr "brak }"
 
-#: src/scan.l:972
+#: src/scan.l:1084
 msgid "EOF encountered inside an action"
-msgstr "EOF napotkany wewn±trz akcji"
+msgstr "EOF napotkany wewnƒÖtrz akcji"
 
-#: src/scan.l:977
+#: src/scan.l:1089
 msgid "EOF encountered inside pattern"
-msgstr "EOF napotkany wewn±trz wzorca"
+msgstr "EOF napotkany wewnƒÖtrz wzorca"
 
-#: src/scan.l:1010
+#: src/scan.l:1122
 #, c-format
-msgid "bad character: %s"
-msgstr "b≥Ídny znak: %s"
+msgid "unexpected character: %s"
+msgstr "niespodziewany znak: %s"
 
-#: src/scan.l:1038
+#: src/scan.l:1153
 #, c-format
-msgid "can't open %s"
-msgstr "nie moøna otworzyÊ %s"
+msgid "input file name must not contain '%s' or '%s'"
+msgstr "nazwa pliku wej≈õciowego nie mo≈ºe zawieraƒá '%s' ani '%s'"
 
-#: src/scanopt.c:259
+#: src/scanflags.c:70
+#, c-format
+msgid "Unable to allocate %zu of stack"
+msgstr "Nie uda≈Ço siƒô przydzieliƒá %zu stosu"
+
+#: src/scanopt.c:250
 #, c-format
 msgid "Usage: %s [OPTIONS]...\n"
-msgstr "Sk≥adnia: %s [OPCJE]...\n"
+msgstr "Sk≈Çadnia: %s [OPCJE]...\n"
 
-#: src/scanopt.c:524
+#: src/scanopt.c:486
 #, c-format
 msgid "option `%s' doesn't allow an argument\n"
 msgstr "opcja `%s' nie przyjmuje argumentu\n"
 
-#: src/scanopt.c:529
+#: src/scanopt.c:491
 #, c-format
 msgid "option `%s' requires an argument\n"
 msgstr "opcja `%s' wymaga argumentu\n"
 
-#: src/scanopt.c:533
+#: src/scanopt.c:495
 #, c-format
 msgid "option `%s' is ambiguous\n"
 msgstr "opcja `%s' jest niejednoznaczna\n"
 
-#: src/scanopt.c:537
+#: src/scanopt.c:499
 #, c-format
 msgid "Unrecognized option `%s'\n"
 msgstr "Nierozpoznana opcja `%s'\n"
 
-#: src/scanopt.c:541
+#: src/scanopt.c:503
 #, c-format
 msgid "Unknown error=(%d)\n"
-msgstr "Nieznany b≥±d=(%d)\n"
+msgstr "Nieznany b≈ÇƒÖd=(%d)\n"
 
-#: src/sym.c:92
+#: src/skeletons.c:140
+msgid "no such back end"
+msgstr "brak takiego zako≈Ñczenia"
+
+#: src/skeletons.c:209
+msgid "unterminated or too long property name"
+msgstr "niezako≈Ñczona lub zbyt d≈Çuga nazwa w≈Çasno≈õci"
+
+#: src/skeletons.c:218
+msgid "garbled property line"
+msgstr "zniekszta≈Çcona linia w≈Çasno≈õci"
+
+#: src/skeletons.c:227
+msgid "unterminated or too long property value"
+msgstr "niezako≈Ñczona lub zbyt d≈Çuga warto≈õƒá w≈Çasno≈õci"
+
+#: src/skeletons.c:274
+msgid "bad line in skeleton file"
+msgstr "b≈Çƒôdna linia w pliku szablonu"
+
+#: src/sym.c:93
 msgid "symbol table memory allocation failed"
-msgstr "nie uda≥o siÍ przydzieliÊ pamiÍci dla tablicy symboli"
+msgstr "nie uda≈Ço siƒô przydzieliƒá pamiƒôci dla tablicy symboli"
 
-#: src/sym.c:183
-msgid "name defined twice"
-msgstr "nazwa zdefiniowana dwukrotnie"
+#: src/sym.c:177
+#, c-format
+msgid "name \"%s\" is defined twice"
+msgstr "nazwa \"%s\" jest zdefiniowana dwukrotnie"
 
-#: src/sym.c:231
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. %s is its name.
+#: src/sym.c:223
 #, c-format
 msgid "start condition %s declared twice"
-msgstr "warunek pocz±tkowy %s zadeklarowany dwukrotnie"
+msgstr "warunek poczƒÖtkowy %s zadeklarowany dwukrotnie"
 
-#: src/yylex.c:57
-msgid "premature EOF"
-msgstr "przedwczesny EOF"
+#: src/tables.c:230
+msgid "error while writing tables"
+msgstr "b≈ÇƒÖd podczas zapisu tablic"
 
-#: src/yylex.c:200
-#, c-format
-msgid "End Marker\n"
-msgstr "Znacznik koÒca\n"
-
-#: src/yylex.c:206
-#, c-format
-msgid "*Something Weird* - tok: %d val: %d\n"
-msgstr "*Co∂ dziwnego* - tok: %d val: %d\n"
-
-#~ msgid "dynamic memory failure in copy_string()"
-#~ msgstr "niepowodzenie dynamicznej pamiÍci w copy_string()"
+#: src/yylex.c:58
+msgid "unexpected end of file: the line that starts the rules section is missing"
+msgstr "niespodziewany koniec pliku: brak linii rozpoczynajƒÖcej sekcjƒô regu≈Ç"

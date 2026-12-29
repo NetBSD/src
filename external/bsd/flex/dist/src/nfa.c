@@ -1,5 +1,7 @@
 /* nfa - NFA construction routines */
 
+/* SPDX-License-Identifier: BSD-3-Clause-flex */
+
 /*  Copyright (c) 1990 The Regents of the University of California. */
 /*  All rights reserved. */
 
@@ -108,7 +110,7 @@ void    dumpnfa (int state1)
 
 	/* for ( ns = firstst[state1]; ns <= lastst[state1]; ++ns ) */
 	for (ns = 1; ns <= lastnfa; ++ns) {
-		fprintf (stderr, _("state # %4d\t"), ns);
+		fprintf (stderr, "state # %4d\t", ns);
 
 		sym = transchar[ns];
 		tsp1 = trans1[ns];
@@ -123,7 +125,7 @@ void    dumpnfa (int state1)
 		fprintf (stderr, "\n");
 	}
 
-	fprintf (stderr, _("********** end of dump\n"));
+	fprintf (stderr, "********** end of dump\n");
 }
 
 
@@ -166,7 +168,7 @@ int     dupmachine (int mach)
 	}
 
 	if (state == 0)
-		flexfatal (_("empty machine in dupmachine()"));
+		lerr_fatal (_("empty machine in %s()"), "dupmachine");
 
 	state_offset = state - i + 1;
 
@@ -191,7 +193,7 @@ int     dupmachine (int mach)
  * context has variable length.
  */
 
-void    finish_rule (int mach, int variable_trail_rule, int headcnt, int trailcnt,
+void    finish_rule (int mach, bool variable_trail_rule, int headcnt, int trailcnt,
 		     int pcont_act)
 {
 	char    action_text[MAXLINE];
@@ -216,10 +218,10 @@ void    finish_rule (int mach, int variable_trail_rule, int headcnt, int trailcn
 	if (pcont_act && rule_has_nl[num_rules - 1])
 		rule_has_nl[num_rules] = true;
 
-	snprintf (action_text, sizeof(action_text), "case %d:\n", num_rules);
+	snprintf (action_text, sizeof(action_text), "M4_HOOK_NORMAL_STATE_CASE_ARM(%d)\n", num_rules);
 	add_action (action_text);
 	if (rule_has_nl[num_rules]) {
-		snprintf (action_text, sizeof(action_text), "/* rule %d can match eol */\n",
+		snprintf (action_text, sizeof(action_text), "M4_HOOK_COMMENT_OPEN rule %d can match eol M4_HOOK_COMMENT_CLOSE\n",
 			 num_rules);
 		add_action (action_text);
 	}
@@ -228,10 +230,14 @@ void    finish_rule (int mach, int variable_trail_rule, int headcnt, int trailcn
 	if (variable_trail_rule) {
 		rule_type[num_rules] = RULE_VARIABLE;
 
-		if (performance_report > 0)
+		if (env.performance_hint > 0)
 			fprintf (stderr,
-				 _
-				 ("Variable trailing context rule at line %d\n"),
+				 /* TRANSLATORS: A rule has "variable
+				    trailing context" when neither the text
+				    before the trailing context nor the
+				    trailing context itself has a fixed
+				    length. */
+				 _("Variable trailing context rule at line %d\n"),
 				 rule_linenum[num_rules]);
 
 		variable_trailing_context_rules = true;
@@ -244,50 +250,51 @@ void    finish_rule (int mach, int variable_trail_rule, int headcnt, int trailcn
 			/* Do trailing context magic to not match the trailing
 			 * characters.
 			 */
-			char   *scanner_cp = "YY_G(yy_c_buf_p) = yy_cp";
-			char   *scanner_bp = "yy_bp";
-
-			add_action
-				("*yy_cp = YY_G(yy_hold_char); /* undo effects of setting up yytext */\n");
+			add_action ("M4_HOOK_RELEASE_YYTEXT\n");
 
 			if (headcnt > 0) {
 				if (rule_has_nl[num_rules]) {
 					snprintf (action_text, sizeof(action_text),
-						"YY_LINENO_REWIND_TO(%s + %d);\n", scanner_bp, headcnt);
+						"M4_HOOK_LINE_FORWARD(%d)\n", headcnt);
 					add_action (action_text);
 				}
-				snprintf (action_text, sizeof(action_text), "%s = %s + %d;\n",
-					 scanner_cp, scanner_bp, headcnt);
+				snprintf (action_text, sizeof(action_text), "M4_HOOK_CHAR_FORWARD(%d)\n",
+					 headcnt);
 				add_action (action_text);
 			}
 
 			else {
 				if (rule_has_nl[num_rules]) {
 					snprintf (action_text, sizeof(action_text),
-						 "YY_LINENO_REWIND_TO(yy_cp - %d);\n", trailcnt);
+						 "M4_HOOK_LINE_REWIND(%d)\n", trailcnt);
 					add_action (action_text);
 				}
 
-				snprintf (action_text, sizeof(action_text), "%s -= %d;\n",
-					 scanner_cp, trailcnt);
+				snprintf (action_text, sizeof(action_text), "M4_HOOK_CHAR_REWIND(%d)\n",
+					 trailcnt);
 				add_action (action_text);
 			}
 
 			add_action
-				("YY_DO_BEFORE_ACTION; /* set up yytext again */\n");
+				("M4_HOOK_TAKE_YYTEXT\n");
 		}
 	}
 
 	/* Okay, in the action code at this point yytext and yyleng have
 	 * their proper final values for this rule, so here's the point
 	 * to do any user action.  But don't do it for continued actions,
-	 * as that'll result in multiple YY_RULE_SETUP's.
+	 * as that'll result in multiple rule-setup calls.
 	 */
 	if (!continued_action)
-		add_action ("YY_RULE_SETUP\n");
+		add_action ("M4_HOOK_SET_RULE_SETUP\n");
 
-	line_directive_out(NULL, 1);
-        add_action("[[");
+	/* The default rule has no source line in the .l file. A rule whose
+	 * action is '|' has no action text of its own, so a directive here
+	 * would point at the case label of the next rule. */
+	if (num_rules != default_rule && !continued_action) {
+		line_directive_out(NULL, infilename, linenum);
+		add_action("[[");
+	}
 }
 
 
@@ -353,8 +360,7 @@ void    mark_beginning_as_normal (int mach)
 		break;
 
 	default:
-		flexerror (_
-			   ("bad state type in mark_beginning_as_normal()"));
+		lerr (_("bad state type in %s()"), "mark_beginning_as_normal");
 		break;
 	}
 }
@@ -498,6 +504,8 @@ int     mkor (int first, int second)
 			mkxtion (finalst[second], orend);
 		}
 	}
+
+	firstst[first] = MIN(firstst[first], firstst[second]);
 
 	finalst[first] = orend;
 	return first;
@@ -644,9 +652,9 @@ current_mns);
 	else {
 		check_char (sym);
 
-		if (useecs)
+		if (ctrl.useecs)
 			/* Map NUL's to csize. */
-			mkechar (sym ? sym : csize, nextecm, ecgroup);
+			mkechar (sym ? sym : ctrl.csize, nextecm, ecgroup);
 	}
 
 	return lastnfa;
@@ -670,7 +678,7 @@ void    mkxtion (int statefrom, int stateto)
 
 	else if ((transchar[statefrom] != SYM_EPSILON) ||
 		 (trans2[statefrom] != NO_TRANSITION))
-		flexfatal (_("found too many transitions in mkxtion()"));
+		lerr_fatal (_("found too many transitions in %s()"), "mkxtion");
 
 	else {			/* second out-transition for an epsilon state */
 		++eps2;
@@ -689,10 +697,10 @@ void    new_rule (void)
 						      current_max_rules);
 		rule_linenum = reallocate_integer_array (rule_linenum,
 							 current_max_rules);
-		rule_useful = reallocate_integer_array (rule_useful,
-							current_max_rules);
-		rule_has_nl = reallocate_bool_array (rule_has_nl,
-						     current_max_rules);
+		rule_useful = reallocate_array(rule_useful,
+					current_max_rules, sizeof(char));
+		rule_has_nl = reallocate_array(rule_has_nl,
+					current_max_rules, sizeof(char));
 	}
 
 	if (num_rules > MAX_RULE)

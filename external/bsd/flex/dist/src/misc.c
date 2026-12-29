@@ -1,5 +1,7 @@
 /* misc - miscellaneous flex routines */
 
+/* SPDX-License-Identifier: BSD-3-Clause-flex */
+
 /*  Copyright (c) 1990 The Regents of the University of California. */
 /*  All rights reserved. */
 
@@ -30,85 +32,10 @@
 /*  IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED */
 /*  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR */
 /*  PURPOSE. */
+#include <errno.h>
+
 #include "flexdef.h"
 #include "tables.h"
-
-#define CMD_IF_TABLES_SER    "%if-tables-serialization"
-#define CMD_TABLES_YYDMAP    "%tables-yydmap"
-#define CMD_DEFINE_YYTABLES  "%define-yytables"
-#define CMD_IF_CPP_ONLY      "%if-c++-only"
-#define CMD_IF_C_ONLY        "%if-c-only"
-#define CMD_IF_C_OR_CPP      "%if-c-or-c++"
-#define CMD_NOT_FOR_HEADER   "%not-for-header"
-#define CMD_OK_FOR_HEADER    "%ok-for-header"
-#define CMD_PUSH             "%push"
-#define CMD_POP              "%pop"
-#define CMD_IF_REENTRANT     "%if-reentrant"
-#define CMD_IF_NOT_REENTRANT "%if-not-reentrant"
-#define CMD_IF_BISON_BRIDGE  "%if-bison-bridge"
-#define CMD_IF_NOT_BISON_BRIDGE  "%if-not-bison-bridge"
-#define CMD_ENDIF            "%endif"
-
-/* we allow the skeleton to push and pop. */
-struct sko_state {
-    bool dc; /**< do_copy */
-};
-static struct sko_state *sko_stack=0;
-static int sko_len=0,sko_sz=0;
-static void sko_push(bool dc)
-{
-    if(!sko_stack){
-        sko_sz = 1;
-        sko_stack = malloc(sizeof(struct sko_state) * (size_t) sko_sz);
-        if (!sko_stack)
-            flexfatal(_("allocation of sko_stack failed"));
-        sko_len = 0;
-    }
-    if(sko_len >= sko_sz){
-        sko_sz *= 2;
-        sko_stack = realloc(sko_stack,
-			sizeof(struct sko_state) * (size_t) sko_sz);
-    }
-    
-    /* initialize to zero and push */
-    sko_stack[sko_len].dc = dc;
-    sko_len++;
-}
-static void sko_peek(bool *dc)
-{
-    if(sko_len <= 0)
-        flex_die("peek attempt when sko stack is empty");
-    if(dc)
-        *dc = sko_stack[sko_len-1].dc;
-}
-static void sko_pop(bool* dc)
-{
-    sko_peek(dc);
-    sko_len--;
-    if(sko_len < 0)
-        flex_die("popped too many times in skeleton.");
-}
-
-/* Append "#define defname value\n" to the running buffer. */
-void action_define (const char *defname, int value)
-{
-	char    buf[MAXLINE];
-	char   *cpy;
-
-	if ((int) strlen (defname) > MAXLINE / 2) {
-		format_pinpoint_message (_
-					 ("name \"%s\" ridiculously long"),
-					 defname);
-		return;
-	}
-
-	snprintf (buf, sizeof(buf), "#define %s %d\n", defname, value);
-	add_action (buf);
-
-	/* track #defines so we can undef them when we're done. */
-	cpy = xstrdup(defname);
-	buf_append (&defs_buf, &cpy, 1);
-}
 
 /* Append "new_text" to the running buffer. */
 void add_action (const char *new_text)
@@ -116,15 +43,14 @@ void add_action (const char *new_text)
 	int     len = (int) strlen (new_text);
 
 	while (len + action_index >= action_size - 10 /* slop */ ) {
-		int     new_size = action_size * 2;
 
-		if (new_size <= 0)
+		if (action_size > INT_MAX / 2)
 			/* Increase just a little, to try to avoid overflow
 			 * on 16-bit machines.
 			 */
 			action_size += action_size / 8;
 		else
-			action_size = new_size;
+			action_size = action_size * 2;
 
 		action_array =
 			reallocate_character_array (action_array,
@@ -141,20 +67,7 @@ void add_action (const char *new_text)
 
 void   *allocate_array (int size, size_t element_size)
 {
-	void *mem;
-#if HAVE_REALLOCARRAY
-	/* reallocarray has built-in overflow detection */
-	mem = reallocarray(NULL, (size_t) size, element_size);
-#else
-	size_t num_bytes = (size_t) size * element_size;
-	mem = (size && SIZE_MAX / (size_t) size < element_size) ? NULL :
-		malloc(num_bytes);
-#endif
-	if (!mem)
-		flexfatal (_
-			   ("memory allocation failed in allocate_array()"));
-
-	return mem;
+	return reallocate_array(NULL, size, element_size);
 }
 
 
@@ -202,10 +115,10 @@ int intcmp (const void *a, const void *b)
 void check_char (int c)
 {
 	if (c >= CSIZE)
-		lerr (_("bad character '%s' detected in check_char()"),
-			readable_form (c));
+		lerr (_("bad character '%s' detected in %s()"),
+			readable_form (c), "check_char");
 
-	if (c >= csize)
+	if (c >= ctrl.csize)
 		lerr (_
 			("scanner requires -8 flag to use the character %s"),
 			readable_form (c));
@@ -226,7 +139,7 @@ char *xstrdup(const char *s)
 	char *s2;
 
 	if ((s2 = strdup(s)) == NULL)
-		flexfatal (_("memory allocation failure in xstrdup()"));
+		lerr_fatal (_("memory allocation failed in %s()"), "xstrdup");
 
 	return s2;
 }
@@ -236,19 +149,19 @@ char *xstrdup(const char *s)
 
 int cclcmp (const void *a, const void *b)
 {
-  if (!*(const unsigned char *) a)
-	return 1;
-  else
-	if (!*(const unsigned char *) b)
-	  return - 1;
+	if (!*(const unsigned char *) a)
+		return 1;
 	else
-	  return *(const unsigned char *) a - *(const unsigned char *) b;
+		if (!*(const unsigned char *) b)
+			return - 1;
+		else
+			return *(const unsigned char *) a - *(const unsigned char *) b;
 }
 
 
 /* dataend - finish up a block of data declarations */
 
-void dataend (void)
+void dataend (const char *endit)
 {
 	/* short circuit any output */
 	if (gentables) {
@@ -257,7 +170,8 @@ void dataend (void)
 			dataflush ();
 
 		/* add terminator for initialization; { for vi */
-		outn ("    } ;\n");
+		if (endit)
+			outn (endit);
 	}
 	dataline = 0;
 	datapos = 0;
@@ -268,11 +182,10 @@ void dataend (void)
 
 void dataflush (void)
 {
-	/* short circuit any output */
-	if (!gentables)
-		return;
+	assert (gentables);
 
-	outc ('\n');
+	if (datapos > 0)
+		outc ('\n');
 
 	if (++dataline >= NUMDATALINES) {
 		/* Put out a blank line so that the table is grouped into
@@ -293,6 +206,30 @@ void flexerror (const char *msg)
 {
 	fprintf (stderr, "%s: %s\n", program_name, msg);
 	flexend (1);
+}
+
+
+/* reject_brackets_in_option_value - bail out if a %option= value contains
+ * `[` or `]`.  Such characters break out of the m4 quoting scheme that
+ * flex uses to interpolate option values into m4 input (see PR #81 which
+ * added the same escaping for action / code-block contexts via
+ * ESCAPED_QSTART / ESCAPED_QEND in src/scan.l).  The OPTION-state
+ * quoted-string rule at src/scan.l:480 was never plumbed through that
+ * escape, so without this guard a malicious .l file can inject arbitrary
+ * m4 (e.g. m4_syscmd) into the output pipeline.
+ *
+ * Mirrors the existing prefix= guard that has been in parse.y since
+ * before PR #81.
+ */
+void reject_brackets_in_option_value (const char *opt_name, const char *val)
+{
+	if (val != NULL && (strchr (val, '[') || strchr (val, ']'))) {
+		char    msg[MAXLINE];
+		snprintf (msg, sizeof msg,
+		          _("the value of '%s' must not contain '[' or ']'"),
+		          opt_name);
+		flexerror (msg);
+	}
 }
 
 
@@ -334,39 +271,83 @@ void lerr_fatal (const char *msg, ...)
 }
 
 
-/* line_directive_out - spit out a "#line" statement */
-
-void line_directive_out (FILE *output_file, int do_infile)
+/* escape_filename - copy a file name, escaped for a C string literal
+ *
+ * A file name may hold any byte but NUL, while a C string literal may
+ * hold neither a '"' nor a '\' nor a newline.  Every file name that ends
+ * up between the quotes of a generated '#line' directive comes through
+ * here, so that the directive stays a single string literal whatever the
+ * name is.  The copy is truncated to fit and never cut inside an escape.
+ */
+void escape_filename (char *dst, size_t dstsz, const char *src)
 {
-	char    directive[MAXLINE], filename[MAXLINE];
-	char   *s1, *s2, *s3;
-	static const char line_fmt[] = "#line %d \"%s\"\n";
+	char   *d = dst;
+	char   *dend;
 
-	if (!gen_line_dirs)
+	if (dstsz == 0)
 		return;
 
-	s1 = do_infile ? infilename : "M4_YY_OUTFILE_NAME";
+	dend = dst + dstsz - 1;
 
-	if (do_infile && !s1)
-        s1 = "<stdin>";
-    
-	s2 = filename;
-	s3 = &filename[sizeof (filename) - 2];
+	for (; *src != '\0'; ++src) {
+		const char *esc;
 
-	while (s2 < s3 && *s1) {
-		if (*s1 == '\\' || *s1 == '"')
-			/* Escape the '\' or '"' */
-			*s2++ = '\\';
+		switch (*src) {
+		case '\\':
+			esc = "\\\\";
+			break;
+		case '"':
+			esc = "\\\"";
+			break;
+		case '\n':
+			esc = "\\n";
+			break;
+		case '\r':
+			esc = "\\r";
+			break;
+		default:
+			esc = NULL;
+			break;
+		}
 
-		*s2++ = *s1++;
+		if (esc != NULL) {
+			if (dend - d < 2)
+				break;
+			*d++ = esc[0];
+			*d++ = esc[1];
+		}
+		else {
+			if (dend - d < 1)
+				break;
+			*d++ = *src;
+		}
 	}
 
-	*s2 = '\0';
+	*d = '\0';
+}
 
-	if (do_infile)
-		snprintf (directive, sizeof(directive), line_fmt, linenum, filename);
+
+/* line_directive_out - spit out a "#line" statement or equivalent */
+void line_directive_out (FILE *output_file, char *path, int linenum)
+{
+	char	*trace_fmt = "m4_ifdef([[M4_HOOK_TRACE_LINE_FORMAT]], [[M4_HOOK_TRACE_LINE_FORMAT([[%d]], [[%s]])]])";
+	char    directive[MAXLINE*2], filename[MAXLINE];
+	char   *s1;
+
+	if (!ctrl.gen_line_dirs)
+		return;
+
+	s1 = (path != NULL) ? path : "M4_YY_OUTFILE_NAME";
+
+	if ((path != NULL) && !s1)
+		s1 = "<stdin>";
+
+	escape_filename (filename, sizeof (filename), s1);
+
+	if (path != NULL)
+		snprintf (directive, sizeof(directive), trace_fmt, linenum, filename);
 	else {
-		snprintf (directive, sizeof(directive), line_fmt, 0, filename);
+		snprintf (directive, sizeof(directive), trace_fmt, 0, filename);
 	}
 
 	/* If output_file is nil then we should put the directive in
@@ -424,7 +405,7 @@ void mk2data (int value)
 		out ("    ");
 
 	else
-		outc (',');
+	  outc (',');
 
 	++datapos;
 
@@ -453,7 +434,6 @@ void mkdata (int value)
 		out ("    ");
 	else
 		outc (',');
-
 	++datapos;
 
 	out_dec ("%5d", value);
@@ -464,11 +444,12 @@ void mkdata (int value)
 
 int myctoi (const char *array)
 {
-	int     val = 0;
+	long    val;
 
-	(void) sscanf (array, "%d", &val);
-
-	return val;
+	errno = 0;
+	val = strtol (array, NULL, 10);
+	/* -1 stands for a number too large for an int. */
+	return errno == ERANGE || val > INT_MAX ? -1 : (int) val;
 }
 
 
@@ -547,7 +528,7 @@ unsigned char myesc (unsigned char array[])
 }
 
 
-/* out - various flavors of outputing a (possibly formatted) string for the
+/* out - various flavors of outputting a (possibly formatted) string for the
  *	 generated scanner, keeping track of the line count.
  */
 
@@ -574,11 +555,6 @@ void out_hex (const char *fmt, unsigned int x)
 void out_str (const char *fmt, const char str[])
 {
 	fprintf (stdout,fmt, str);
-}
-
-void out_str3 (const char *fmt, const char s1[], const char s2[], const char s3[])
-{
-	fprintf (stdout,fmt, s1, s2, s3);
 }
 
 void out_str_dec (const char *fmt, const char str[], int n)
@@ -634,7 +610,7 @@ char   *readable_form (int c)
 		case '\v':
 			return "\\v";
 		default:
-			if(trace_hex)
+			if(env.trace_hex)
 				snprintf (rform, sizeof(rform), "\\x%.2x", (unsigned int) c);
 			else
 				snprintf (rform, sizeof(rform), "\\%.3o", (unsigned int) c);
@@ -659,146 +635,33 @@ char   *readable_form (int c)
 void   *reallocate_array (void *array, int size, size_t element_size)
 {
 	void *new_array;
-#if HAVE_REALLOCARRAY
-	/* reallocarray has built-in overflow detection */
-	new_array = reallocarray(array, (size_t) size, element_size);
+#ifdef HAVE_REALLOCARR
+	new_array = array;
+	if (reallocarr(&new_array, (size_t) size, element_size)) {
+		if (array)
+			flexfatal (_("attempt to increase array size failed"));
+		else
+			lerr_fatal (_("memory allocation failed in %s()"),
+				    "reallocate_array");
+	}
 #else
+# ifdef HAVE_REALLOCARRAY
+	new_array = reallocarray(array, (size_t) size, element_size);
+# else
+	/* Do manual overflow detection */
 	size_t num_bytes = (size_t) size * element_size;
 	new_array = (size && SIZE_MAX / (size_t) size < element_size) ? NULL :
 		realloc(array, num_bytes);
+# endif
+	if (!new_array) {
+		if (array)
+			flexfatal (_("attempt to increase array size failed"));
+		else
+			lerr_fatal (_("memory allocation failed in %s()"),
+				    "reallocate_array");
+	}
 #endif
-	if (!new_array)
-		flexfatal (_("attempt to increase array size failed"));
-
 	return new_array;
-}
-
-
-/* skelout - write out one section of the skeleton file
- *
- * Description
- *    Copies skelfile or skel array to stdout until a line beginning with
- *    "%%" or EOF is found.
- */
-void skelout (void)
-{
-	char    buf_storage[MAXLINE];
-	char   *buf = buf_storage;
-	bool   do_copy = true;
-
-    /* "reset" the state by clearing the buffer and pushing a '1' */
-    if(sko_len > 0)
-        sko_peek(&do_copy);
-    sko_len = 0;
-    sko_push(do_copy=true);
-
-
-	/* Loop pulling lines either from the skelfile, if we're using
-	 * one, or from the skel[] array.
-	 */
-	while (skelfile ?
-	       (fgets (buf, MAXLINE, skelfile) != NULL) :
-	       ((buf = (char *) skel[skel_ind++]) != 0)) {
-
-		if (skelfile)
-			chomp (buf);
-
-		/* copy from skel array */
-		if (buf[0] == '%') {	/* control line */
-			/* print the control line as a comment. */
-			if (ddebug && buf[1] != '#') {
-				if (buf[strlen (buf) - 1] == '\\')
-					out_str ("/* %s */\\\n", buf);
-				else
-					out_str ("/* %s */\n", buf);
-			}
-
-			/* We've been accused of using cryptic markers in the skel.
-			 * So we'll use emacs-style-hyphenated-commands.
-             * We might consider a hash if this if-else-if-else
-             * chain gets too large.
-			 */
-#define cmd_match(s) (strncmp(buf,(s),strlen(s))==0)
-
-			if (buf[1] == '%') {
-				/* %% is a break point for skelout() */
-				return;
-			}
-            else if (cmd_match (CMD_PUSH)){
-                sko_push(do_copy);
-                if(ddebug){
-                    out_str("/*(state = (%s) */",do_copy?"true":"false");
-                }
-                out_str("%s\n", buf[strlen (buf) - 1] =='\\' ? "\\" : "");
-            }
-            else if (cmd_match (CMD_POP)){
-                sko_pop(&do_copy);
-                if(ddebug){
-                    out_str("/*(state = (%s) */",do_copy?"true":"false");
-                }
-                out_str("%s\n", buf[strlen (buf) - 1] =='\\' ? "\\" : "");
-            }
-            else if (cmd_match (CMD_IF_REENTRANT)){
-                sko_push(do_copy);
-                do_copy = reentrant && do_copy;
-            }
-            else if (cmd_match (CMD_IF_NOT_REENTRANT)){
-                sko_push(do_copy);
-                do_copy = !reentrant && do_copy;
-            }
-            else if (cmd_match(CMD_IF_BISON_BRIDGE)){
-                sko_push(do_copy);
-                do_copy = bison_bridge_lval && do_copy;
-            }
-            else if (cmd_match(CMD_IF_NOT_BISON_BRIDGE)){
-                sko_push(do_copy);
-                do_copy = !bison_bridge_lval && do_copy;
-            }
-            else if (cmd_match (CMD_ENDIF)){
-                sko_pop(&do_copy);
-            }
-			else if (cmd_match (CMD_IF_TABLES_SER)) {
-                do_copy = do_copy && tablesext;
-			}
-			else if (cmd_match (CMD_TABLES_YYDMAP)) {
-				if (tablesext && yydmap_buf.elts)
-					outn ((char *) (yydmap_buf.elts));
-			}
-            else if (cmd_match (CMD_DEFINE_YYTABLES)) {
-                out_str("#define YYTABLES_NAME \"%s\"\n",
-                        tablesname?tablesname:"yytables");
-            }
-			else if (cmd_match (CMD_IF_CPP_ONLY)) {
-				/* only for C++ */
-                sko_push(do_copy);
-				do_copy = C_plus_plus;
-			}
-			else if (cmd_match (CMD_IF_C_ONLY)) {
-				/* %- only for C */
-                sko_push(do_copy);
-				do_copy = !C_plus_plus;
-			}
-			else if (cmd_match (CMD_IF_C_OR_CPP)) {
-				/* %* for C and C++ */
-                sko_push(do_copy);
-				do_copy = true;
-			}
-			else if (cmd_match (CMD_NOT_FOR_HEADER)) {
-				/* %c begin linkage-only (non-header) code. */
-				OUT_BEGIN_CODE ();
-			}
-			else if (cmd_match (CMD_OK_FOR_HEADER)) {
-				/* %e end linkage-only code. */
-				OUT_END_CODE ();
-			}
-			else {
-				flexfatal (_("bad line in skeleton file"));
-			}
-		}
-
-		else if (do_copy) 
-            outn (buf);
-	}			/* end while */
 }
 
 
@@ -815,7 +678,8 @@ void transition_struct_out (int element_v, int element_n)
 	if (!gentables)
 		return;
 
-	out_dec2 (" {%4d,%4d },", element_v, element_n);
+	out_dec2 ("M4_HOOK_TABLE_OPENER[[%4d]],[[%4d]]M4_HOOK_TABLE_CONTINUE", element_v, element_n);
+	outc ('\n');
 
 	datapos += TRANS_STRUCT_PRINT_LENGTH;
 
@@ -841,8 +705,8 @@ void   *yy_flex_xmalloc (int size)
 
 	result = malloc((size_t) size);
 	if (!result)
-		flexfatal (_
-			   ("memory allocation failed in yy_flex_xmalloc()"));
+		lerr_fatal (_("memory allocation failed in %s()"),
+			    "yy_flex_xmalloc");
 
 	return result;
 }
@@ -868,3 +732,21 @@ char   *chomp (char *str)
 		*p-- = 0;
 	return str;
 }
+
+void comment(const char *txt)
+{
+	char buf[MAXLINE];
+	bool eol;
+
+	strncpy(buf, txt, MAXLINE-1);
+	buf[MAXLINE-1] = '\0';
+	eol = buf[strlen(buf)-1] == '\n';
+
+	if (eol)
+		buf[strlen(buf)-1] = '\0';
+	out_str("M4_HOOK_COMMENT_OPEN [[%s]] M4_HOOK_COMMENT_CLOSE", buf);
+	if (eol)
+		outc ('\n');
+}
+
+

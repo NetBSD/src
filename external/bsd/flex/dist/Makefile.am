@@ -23,10 +23,10 @@
 
 # Possible values for DEFS:
 #
-# By default, flex generates 8-bit scanners when using table compression,
-# and 7-bit scanners when using uncompressed tables (-f or -F options).
-# For flex to always generate 8-bit scanners, add "-DDEFAULT_CSIZE=256"
-# to DEFS.
+# By default, flex generates 8-bit scanners.  To make scanners that use
+# uncompressed tables (-f or -F options) 7-bit unless -8 is given, add
+# "-DDEFAULT_CSIZE=128" to DEFS.  Such scanners read past their tables
+# when their input has a byte above 127.
 
 ACLOCAL_AMFLAGS = -I m4
 
@@ -38,8 +38,16 @@ dist_doc_DATA = \
 	README.md
 
 EXTRA_DIST = \
+	.codespellrc \
+	.githooks/commit-msg \
+	.githooks/pre-commit \
 	.indent.pro \
-	autogen.sh
+	INSTALL.md \
+	CONTRIBUTING.md
+
+dist_noinst_SCRIPTS = \
+	autogen.sh \
+	po/update_linguas.sh
 
 SUBDIRS = \
 	src \
@@ -49,11 +57,35 @@ SUBDIRS = \
 	tests \
 	tools
 
+# Convenience targets to build libfl only
+# These are actually wrappers around automake- and libtool-generated targets
+
+libfl:
+	cd src && $(MAKE) $(AM_MAKEFLAGS) libfl.la libfl.pc
+
+install-libfl:
+	cd src && \
+	$(MAKE) $(AM_MAKEFLAGS) lib_LTLIBRARIES=libfl.la \
+	pkgconfig_DATA=libfl.pc install-libLTLIBRARIES install-pkgconfigDATA
+
+uninstall-libfl:
+	cd src && \
+	$(MAKE) $(AM_MAKEFLAGS) \
+	lib_LTLIBRARIES=libfl.la pkgconfig_DATA=libfl.pc \
+	uninstall-libLTLIBRARIES uninstall-pkgconfigDATA
+
+# libfl.pc is cleaned via 'distclean' target
+clean-libfl:
+	cd src && \
+	$(MAKE) $(AM_MAKEFLAGS) lib_LTLIBRARIES=libfl.la clean-libLTLIBRARIES \
+	clean-libtool
+
 # Create the ChangeLog, but only if we're inside a git working directory
 
 ChangeLog: $(srcdir)/tools/git2cl
 	if [ -d $(srcdir)/.git ] ; then \
-		$(srcdir)/tools/git2cl > $@ \
+		(cd $(srcdir) && LC_ALL=C git log --pretty --numstat --summary) \
+			| $(srcdir)/tools/git2cl > $@ \
 	; fi
 
 indent:
@@ -63,4 +95,19 @@ install-exec-hook:
 	cd $(DESTDIR)$(bindir) && \
 		$(LN_S) -f flex$(EXEEXT) flex++$(EXEEXT)
 
-.PHONY: ChangeLog indent
+lint:
+	shellcheck -f gcc tests/*.sh src/*.sh *.sh
+
+# Is this tree ready to release? Check NEWS and the version, then run
+# distcheck. This fails between releases, when NEWS still has its
+# placeholder header, so it is not part of distcheck or check.
+releasecheck:
+	$(SHELL) $(srcdir)/tools/check-release -d $(srcdir)
+	@if grep -q "Don't you love it" $(srcdir)/configure; then \
+	  echo 'releasecheck: configure was made with a libtool older than 2.4.7, which fails on macOS 12 and later; bootstrap with libtool 2.4.7 or newer' >&2; \
+	  exit 1; \
+	fi
+	$(MAKE) $(AM_MAKEFLAGS) distcheck
+
+.PHONY: libfl install-libfl uninstall-libfl clean-libfl \
+	ChangeLog indent lint releasecheck

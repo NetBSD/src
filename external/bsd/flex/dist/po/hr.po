@@ -3,11 +3,17 @@
 # This file is put in the public domain.
 #
 # Tomislav Krznar <tomislav.krznar@gmail.com>, 2012.
+#
+# Messages marked "machine translation (Claude)" were written by an AI model
+# on 2026-11-07 for flex 2.6.5, because the Translation Project had no
+# current translation for them. A native speaker has not reviewed them.
+# They are replaced when the Translation Project supplies a translation.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: flex 2.5.37\n"
 "Report-Msgid-Bugs-To: flex-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2017-05-06 10:49-0400\n"
+"POT-Creation-Date: 2026-10-27 13:37-0400\n"
 "PO-Revision-Date: 2012-10-05 16:48+0200\n"
 "Last-Translator: Tomislav Krznar <tomislav.krznar@gmail.com>\n"
 "Language-Team: Croatian <lokalizacija@linux.hr>\n"
@@ -16,513 +22,391 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Bugs: Report translation errors to the Language-Team address.\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
-"%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Lokalize 1.4\n"
 
-#: src/buf.c:79
+# machine translation (Claude), not reviewed by a native speaker
+#: src/buf.c:63
 msgid "Allocation of buffer to print string failed"
-msgstr ""
+msgstr "dodjela međuspremnika za ispis niza nije uspjela"
 
-#: src/buf.c:107
-msgid "Allocation of buffer for line directive failed"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/ccl.c:82
+msgid "internal error: trying to add a char to a non-last ccl.\n"
+msgstr "interna greška: pokušaj dodavanja znaka u ccl koji nije posljednji.\n"
 
-#: src/buf.c:177
-msgid "Allocation of buffer for m4 def failed"
-msgstr ""
-
-#: src/buf.c:198
-msgid "Allocation of buffer for m4 undef failed"
-msgstr ""
-
-#: src/dfa.c:59
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: This starts one line of the
+#. report written by the -b option. A
+#. "non-accepting" state is one in which no
+#. rule has been matched yet, so the
+#. scanner may have to back up to an
+#. earlier position in the input.
+#: src/dfa.c:68
 #, c-format
 msgid "State #%d is non-accepting -\n"
-msgstr ""
+msgstr "Stanje #%d ne prihvaća -\n"
 
-#: src/dfa.c:119
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: "Trailing context"
+#. is the part of a rule that must
+#. match after the text of the rule,
+#. written r/s or with a $ at the
+#. end of the rule. It is dangerous
+#. when the two parts can match the
+#. same characters.
+#: src/dfa.c:134
 msgid "dangerous trailing context"
-msgstr ""
+msgstr "opasan prateći kontekst"
 
-#: src/dfa.c:159
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: The line numbers, in the flex input, of the rules
+#. that can still match from this state.
+#: src/dfa.c:176
+msgid "associated rule line numbers:"
+msgstr "brojevi redaka pridruženih pravila:"
+
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: The characters that take the scanner from this state
+#. to another state.
+#: src/dfa.c:212
+msgid "out-transitions:"
+msgstr "izlazni prijelazi:"
+
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: The characters that have no transition from this
+#. state.
+#: src/dfa.c:222
+msgid "jam-transitions:"
+msgstr "slijepi prijelazi:"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/dfa.c:351
 #, c-format
-msgid " associated rule line numbers:"
-msgstr ""
+msgid "consistency check failed in %s()"
+msgstr "provjera dosljednosti nije uspjela u %s()"
 
-#: src/dfa.c:193
-#, c-format
-msgid " out-transitions: "
-msgstr ""
-
-#: src/dfa.c:201
-#, c-format
-msgid ""
-"\n"
-" jam-transitions: EOF "
-msgstr ""
-
-#: src/dfa.c:331
-msgid "consistency check failed in epsclosure()"
-msgstr ""
-
-#: src/dfa.c:419
-msgid ""
-"\n"
-"\n"
-"DFA Dump:\n"
-"\n"
-msgstr ""
-
-#: src/dfa.c:587
+# machine translation (Claude), not reviewed by a native speaker
+#: src/dfa.c:581
 msgid "could not create unique end-of-buffer state"
-msgstr ""
+msgstr "nije moguće stvoriti jedinstveno stanje kraja međuspremnika"
 
-#: src/dfa.c:608
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: %s is the name of a table in
+#. the generated scanner.
+#: src/dfa.c:761 src/gen.c:591 src/gen.c:668 src/gen.c:683 src/gen.c:723
+#: src/gen.c:783 src/gen.c:814 src/gen.c:853 src/gen.c:886 src/gen.c:941
+#: src/gen.c:947 src/gen.c:955 src/gen.c:973 src/gen.c:981 src/gen.c:1030
+#: src/gen.c:1076
 #, c-format
-msgid "state # %d:\n"
-msgstr ""
+msgid "Could not write %s"
+msgstr "nije moguće zapisati %s"
 
-#: src/dfa.c:768
-msgid "Could not write yynxt_tbl[][]"
-msgstr ""
-
-#: src/dfa.c:1028
-msgid "bad transition character detected in sympartition()"
-msgstr ""
-
-#: src/gen.c:480
-msgid ""
-"\n"
-"\n"
-"Equivalence Classes:\n"
-"\n"
-msgstr ""
-
-#: src/gen.c:669 src/gen.c:698 src/gen.c:1218
+# machine translation (Claude), not reviewed by a native speaker
+#: src/dfa.c:1023
 #, c-format
-msgid "state # %d accepts: [%d]\n"
-msgstr ""
+msgid "bad transition character detected in %s()"
+msgstr "otkriven je neispravan znak prijelaza u %s()"
 
-#: src/gen.c:1115
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:54 src/filter.c:73 src/filter.c:108 src/misc.c:140
+#: src/misc.c:596 src/misc.c:612 src/misc.c:660
 #, c-format
-msgid "state # %d accepts: "
-msgstr ""
+msgid "memory allocation failed in %s()"
+msgstr "dodjela memorije nije uspjela u %s()"
 
-#: src/gen.c:1162
-msgid "Could not write yyacclist_tbl"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:153
+msgid "pipe failed"
+msgstr "pipe nije uspio"
 
-#: src/gen.c:1236
-msgid "Could not write yyacc_tbl"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:156
+msgid "fork failed"
+msgstr "fork nije uspio"
 
-#: src/gen.c:1251 src/gen.c:1623 src/gen.c:1646
-msgid "Could not write ecstbl"
-msgstr ""
-
-#: src/gen.c:1271
-msgid ""
-"\n"
-"\n"
-"Meta-Equivalence Classes:\n"
-msgstr ""
-
-#: src/gen.c:1293
-msgid "Could not write yymeta_tbl"
-msgstr ""
-
-#: src/gen.c:1352
-msgid "Could not write yybase_tbl"
-msgstr ""
-
-#: src/gen.c:1384
-msgid "Could not write yydef_tbl"
-msgstr ""
-
-#: src/gen.c:1422
-msgid "Could not write yynxt_tbl"
-msgstr ""
-
-#: src/gen.c:1456
-msgid "Could not write yychk_tbl"
-msgstr ""
-
-#: src/gen.c:1608 src/gen.c:1637
-msgid "Could not write ftbl"
-msgstr ""
-
-#: src/gen.c:1614
-msgid "Could not write ssltbl"
-msgstr ""
-
-#: src/gen.c:1665
-msgid "Could not write eoltbl"
-msgstr ""
-
-#: src/gen.c:1722
-msgid "Could not write yynultrans_tbl"
-msgstr ""
-
-#: src/main.c:178
-msgid "rule cannot be matched"
-msgstr ""
-
-#: src/main.c:183
-msgid "-s option given but default rule can be matched"
-msgstr ""
-
-#: src/main.c:221
-msgid "Can't use -+ with -l option"
-msgstr ""
-
-#: src/main.c:224
-msgid "Can't use -f or -F with -l option"
-msgstr ""
-
-#: src/main.c:228
-msgid "Can't use --reentrant or --bison-bridge with -l option"
-msgstr ""
-
-#: src/main.c:260
-msgid "-Cf/-CF and -Cm don't make sense together"
-msgstr ""
-
-#: src/main.c:263
-msgid "-Cf/-CF and -I are incompatible"
-msgstr ""
-
-#: src/main.c:267
-msgid "-Cf/-CF are incompatible with lex-compatibility mode"
-msgstr ""
-
-#: src/main.c:272
-msgid "-Cf and -CF are mutually exclusive"
-msgstr ""
-
-#: src/main.c:276
-msgid "Can't use -+ with -CF option"
-msgstr ""
-
-#: src/main.c:279
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:170 src/filter.c:181 src/filter.c:197 src/filter.c:249
+#: src/filter.c:254
 #, c-format
-msgid "%array incompatible with -+ option"
-msgstr ""
+msgid "%s failed"
+msgstr "%s nije uspjelo"
 
-#: src/main.c:284
-msgid "Options -+ and --reentrant are mutually exclusive."
-msgstr ""
-
-#: src/main.c:287
-msgid "bison bridge not supported for the C++ scanner."
-msgstr ""
-
-#: src/main.c:336 src/main.c:419
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:187
 #, c-format
-msgid "could not create %s"
-msgstr ""
+msgid "exec of %s failed"
+msgstr "exec od %s nije uspio"
 
-#: src/main.c:431
-msgid "could not write tables header"
-msgstr ""
-
-#: src/main.c:435
-#, c-format
-msgid "can't open skeleton file %s"
-msgstr ""
-
-#: src/main.c:450
-msgid "Prefix cannot include '[' or ']'"
-msgstr ""
-
-#: src/main.c:474
-msgid "allocation of macro definition failed"
-msgstr ""
-
-#: src/main.c:521
-#, c-format
-msgid "input error reading skeleton file %s"
-msgstr ""
-
-#: src/main.c:525
-#, c-format
-msgid "error closing skeleton file %s"
-msgstr "greška pri zatvaranju datoteke predloška %s"
-
-#: src/main.c:709
-#, c-format
-msgid "error creating header file %s"
-msgstr "greška pri stvaranju datoteke zaglavlja %s"
-
-#: src/main.c:717
+#: src/filter.c:297 src/filter.c:307 src/filter.c:421 src/main.c:490
 #, c-format
 msgid "error writing output file %s"
 msgstr "greška pri pisanju izlazne datoteke %s"
 
-#: src/main.c:721
+#: src/filter.c:301 src/filter.c:311 src/filter.c:425 src/main.c:494
 #, c-format
 msgid "error closing output file %s"
 msgstr "greška pri zatvaranju izlazne datoteke %s"
 
-#: src/main.c:725
+# machine translation (Claude), not reviewed by a native speaker
+#: src/flexdef.h:864
+#, c-format
+msgid "%s: fatal internal error at %s:%d (%s): %s\n"
+msgstr "%s: fatalna interna greška na %s:%d (%s): %s\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/flexdef.h:873
+#, c-format
+msgid "%s: fatal internal error at %s:%d %s\n"
+msgstr "%s: fatalna interna greška na %s:%d %s\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:175
+msgid "rule cannot be matched"
+msgstr "pravilo se ne može podudariti"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:185
+#, c-format
+msgid "%s option given but default rule can be matched"
+msgstr "opcija %s je zadana, ali se zadano pravilo može podudariti"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:314 src/scan.l:1094
+#, c-format
+msgid "can't open %s: %s"
+msgstr "nije moguće otvoriti %s: %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:342 src/main.c:399
+#, c-format
+msgid "Can't use %s with %s option"
+msgstr "Nije moguće koristiti %s s opcijom %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:345 src/main.c:349
+#, c-format
+msgid "Can't use %s or %s with %s option"
+msgstr "Nije moguće koristiti %s ili %s s opcijom %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:381
+#, c-format
+msgid "%s and %s don't make sense together"
+msgstr "%s i %s nemaju smisla zajedno"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:385
+#, c-format
+msgid "%s and %s are incompatible"
+msgstr "%s i %s su nekompatibilni"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:389
+#, c-format
+msgid "%s are incompatible with lex-compatibility mode"
+msgstr "%s su nekompatibilni s načinom kompatibilnosti s lexom"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:394 src/main.c:411
+#, c-format
+msgid "Options %s and %s are mutually exclusive."
+msgstr "Opcije %s i %s se međusobno isključuju."
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:404
+#, c-format
+msgid "%s incompatible with %s option"
+msgstr "%s je nekompatibilno s opcijom %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:415
+msgid "bison bridge not supported for the C++ scanner."
+msgstr "bison most nije podržan za C++ skener."
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:454 src/main.c:1271
+#, c-format
+msgid "could not create %s"
+msgstr "nije moguće stvoriti %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:475
+#, c-format
+msgid "%s only meaningful for C++ scanners"
+msgstr "%s ima smisla samo za C++ skenere"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:480
+#, c-format
+msgid "input error reading skeleton file %s"
+msgstr "greška ulaza pri čitanju datoteke predloška %s"
+
+#: src/main.c:484
+#, c-format
+msgid "error closing skeleton file %s"
+msgstr "greška pri zatvaranju datoteke predloška %s"
+
+#: src/main.c:498
 #, c-format
 msgid "error deleting output file %s"
 msgstr "greška pri uklanjanju izlazne datoteke %s"
 
-#: src/main.c:732
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:505
 #, c-format
 msgid "No backing up.\n"
-msgstr ""
+msgstr "Nema vraćanja.\n"
 
-#: src/main.c:736
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:508
 #, c-format
-msgid "%d backing up (non-accepting) states.\n"
-msgstr ""
+msgid "%d backing up (non-accepting) state.\n"
+msgid_plural "%d backing up (non-accepting) states.\n"
+msgstr[0] "%d stanje s vraćanjem (neprihvaćajuće).\n"
+msgstr[1] "%d stanja s vraćanjem (neprihvaćajuća).\n"
+msgstr[2] "%d stanja s vraćanjem (neprihvaćajuća).\n"
 
-#: src/main.c:740
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:514
 #, c-format
 msgid "Compressed tables always back up.\n"
-msgstr ""
+msgstr "Komprimirane tablice uvijek vraćaju.\n"
 
-#: src/main.c:743
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:517
 #, c-format
 msgid "error writing backup file %s"
-msgstr ""
+msgstr "greška pri pisanju datoteke sigurnosne kopije %s"
 
-#: src/main.c:747
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:521
 #, c-format
 msgid "error closing backup file %s"
-msgstr ""
+msgstr "greška pri zatvaranju datoteke sigurnosne kopije %s"
 
-#: src/main.c:752
-#, c-format
-msgid "%s version %s usage statistics:\n"
-msgstr ""
-
-#: src/main.c:755
-#, c-format
-msgid "  scanner options: -"
-msgstr ""
-
-#: src/main.c:834
-#, c-format
-msgid "  %d/%d NFA states\n"
-msgstr ""
-
-#: src/main.c:836
-#, c-format
-msgid "  %d/%d DFA states (%d words)\n"
-msgstr ""
-
-#: src/main.c:838
-#, c-format
-msgid "  %d rules\n"
-msgstr ""
-
-#: src/main.c:843
-#, c-format
-msgid "  No backing up\n"
-msgstr ""
-
-#: src/main.c:847
-#, c-format
-msgid "  %d backing-up (non-accepting) states\n"
-msgstr ""
-
-#: src/main.c:852
-#, c-format
-msgid "  Compressed tables always back-up\n"
-msgstr ""
-
-#: src/main.c:856
-#, c-format
-msgid "  Beginning-of-line patterns used\n"
-msgstr ""
-
-#: src/main.c:858
-#, c-format
-msgid "  %d/%d start conditions\n"
-msgstr ""
-
-#: src/main.c:862
-#, c-format
-msgid "  %d epsilon states, %d double epsilon states\n"
-msgstr ""
-
-#: src/main.c:866
-#, c-format
-msgid "  no character classes\n"
-msgstr ""
-
-#: src/main.c:870
-#, c-format
-msgid "  %d/%d character classes needed %d/%d words of storage, %d reused\n"
-msgstr ""
-
-#: src/main.c:875
-#, c-format
-msgid "  %d state/nextstate pairs created\n"
-msgstr ""
-
-#: src/main.c:878
-#, c-format
-msgid "  %d/%d unique/duplicate transitions\n"
-msgstr ""
-
-#: src/main.c:883
-#, c-format
-msgid "  %d table entries\n"
-msgstr ""
-
-#: src/main.c:891
-#, c-format
-msgid "  %d/%d base-def entries created\n"
-msgstr ""
-
-#: src/main.c:895
-#, c-format
-msgid "  %d/%d (peak %d) nxt-chk entries created\n"
-msgstr ""
-
-#: src/main.c:899
-#, c-format
-msgid "  %d/%d (peak %d) template nxt-chk entries created\n"
-msgstr ""
-
-#: src/main.c:903
-#, c-format
-msgid "  %d empty table entries\n"
-msgstr ""
-
-#: src/main.c:905
-#, c-format
-msgid "  %d protos created\n"
-msgstr ""
-
-#: src/main.c:908
-#, c-format
-msgid "  %d templates created, %d uses\n"
-msgstr ""
-
-#: src/main.c:916
-#, c-format
-msgid "  %d/%d equivalence classes created\n"
-msgstr ""
-
-#: src/main.c:924
-#, c-format
-msgid "  %d/%d meta-equivalence classes created\n"
-msgstr ""
-
-#: src/main.c:930
-#, c-format
-msgid "  %d (%d saved) hash collisions, %d DFAs equal\n"
-msgstr ""
-
-#: src/main.c:932
-#, c-format
-msgid "  %d sets of reallocations needed\n"
-msgstr ""
-
-#: src/main.c:934
-#, c-format
-msgid "  %d total table entries needed\n"
-msgstr ""
-
-#: src/main.c:1008
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:762
 #, c-format
 msgid "Internal error. flexopts are malformed.\n"
-msgstr ""
+msgstr "Interna greška. flexopts su neispravne.\n"
 
-#: src/main.c:1018
+#: src/main.c:772
 #, c-format
 msgid "Try `%s --help' for more information.\n"
 msgstr "Pokušajte „%s --help” za više informacija.\n"
 
-#: src/main.c:1075
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:833
 #, c-format
-msgid "unknown -C option '%c'"
-msgstr "nepoznata -C opcija „%c”"
+msgid "unknown %s option '%c'"
+msgstr "nepoznata %s opcija „%c”"
 
-#: src/main.c:1204
-#, c-format
-msgid "%s %s\n"
-msgstr "%s %s\n"
-
-#: src/main.c:1476
+#: src/main.c:1222
 msgid "fatal parse error"
 msgstr "fatalna greška analize"
 
-#: src/main.c:1508
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1283
+msgid "could not write tables header"
+msgstr "nije moguće zapisati zaglavlje tablica"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1287
+#, c-format
+msgid "can't open skeleton file %s"
+msgstr "nije moguće otvoriti datoteku predloška %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1355
 #, c-format
 msgid "could not create backing-up info file %s"
-msgstr ""
+msgstr "nije moguće stvoriti datoteku s informacijama o vraćanju %s"
 
-#: src/main.c:1529
-#, c-format
-msgid "-l AT&T lex compatibility option entails a large performance penalty\n"
-msgstr ""
-
-#: src/main.c:1532
-#, c-format
-msgid " and may be the actual source of other reported performance penalties\n"
-msgstr ""
-
-#: src/main.c:1538
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1375
 #, c-format
 msgid ""
-"%%option yylineno entails a performance penalty ONLY on rules that can match "
-"newline characters\n"
+"%s AT&T lex compatibility option entails a large performance penalty\n"
+" and may be the actual source of other reported performance penalties\n"
 msgstr ""
+"AT&T lex opcija kompatibilnosti %s uzrokuje veliki gubitak performansi\n"
+" i može biti stvarni izvor drugih prijavljenih gubitaka performansi\n"
 
-#: src/main.c:1545
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1381
 #, c-format
-msgid "-I (interactive) entails a minor performance penalty\n"
-msgstr ""
+msgid ""
+"%s entails a performance penalty ONLY on rules that can match newline "
+"characters\n"
+msgstr "%s uzrokuje gubitak performansi SAMO kod pravila koja se mogu podudarati sa znakovima novog retka\n"
 
-#: src/main.c:1550
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1388
 #, c-format
-msgid "yymore() entails a minor performance penalty\n"
-msgstr ""
+msgid "%s (interactive) entails a minor performance penalty\n"
+msgstr "%s (interaktivno) uzrokuje mali gubitak performansi\n"
 
-#: src/main.c:1556
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1393
 #, c-format
-msgid "REJECT entails a large performance penalty\n"
-msgstr ""
+msgid "%s entails a minor performance penalty\n"
+msgstr "%s uzrokuje mali gubitak performansi\n"
 
-#: src/main.c:1561
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1399
+#, c-format
+msgid "%s entails a large performance penalty\n"
+msgstr "%s uzrokuje veliki gubitak performansi\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/main.c:1409
 #, c-format
 msgid "Variable trailing context rules entail a large performance penalty\n"
-msgstr ""
+msgstr "Pravila s promjenjivim pratećim kontekstom uzrokuju veliki gubitak performansi\n"
 
-#: src/main.c:1573
-msgid "REJECT cannot be used with -f or -F"
-msgstr ""
-
-#: src/main.c:1576
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1420
 #, c-format
-msgid "%option yylineno cannot be used with REJECT"
-msgstr ""
+msgid "%s cannot be used with %s or %s"
+msgstr "%s se ne može koristiti s %s ili %s"
 
-#: src/main.c:1579
-msgid "variable trailing context rules cannot be used with -f or -F"
-msgstr ""
-
-#: src/main.c:1704
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1423
 #, c-format
-msgid "%option yyclass only meaningful for C++ scanners"
-msgstr ""
+msgid "%s cannot be used with %s"
+msgstr "%s se ne može koristiti s %s"
 
-#: src/main.c:1791
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1426
+#, c-format
+msgid "variable trailing context rules cannot be used with %s or %s"
+msgstr "pravila s promjenjivim pratećim kontekstom ne mogu se koristiti s %s ili %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1462
+msgid "allocation of macro definition failed"
+msgstr "dodjela definicije makroa nije uspjela"
+
+#: src/main.c:1780
 #, c-format
 msgid "Usage: %s [OPTIONS] [FILE]...\n"
 msgstr "Uporaba: %s [OPCIJE] [DATOTEKA]...\n"
 
-#: src/main.c:1794
-#, c-format
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1781
+msgid "Generates programs that perform pattern-matching on text.\n"
+msgstr "Stvara programe koji obavljaju podudaranje uzoraka u tekstu.\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1784
 msgid ""
-"Generates programs that perform pattern-matching on text.\n"
-"\n"
 "Table Compression:\n"
 "  -Ca, --align      trade off larger tables for better memory alignment\n"
 "  -Ce, --ecs        construct equivalence classes\n"
@@ -533,7 +417,22 @@ msgid ""
 "  -f, --full        generate fast, large scanner. Same as -Cfr\n"
 "  -F, --fast        use alternate table representation. Same as -CFr\n"
 "  -Cem              default compression (same as --ecs --meta-ecs)\n"
-"\n"
+msgstr ""
+"Sažimanje tablica:\n"
+"  -Ca, --align      žrtvuj veće tablice za bolje poravnanje memorije\n"
+"  -Ce, --ecs        konstruiraj klase ekvivalencije\n"
+"  -Cf               ne sažimaj tablice; koristi -f prikaz\n"
+"  -CF               ne sažimaj tablice; koristi -F prikaz\n"
+"  -Cm, --meta-ecs   konstruiraj meta-klase ekvivalencije\n"
+"  -Cr, --read       koristi read() umjesto stdio za ulaz skenera\n"
+"  -f, --full        stvori brzi, veliki skener. Isto kao -Cfr\n"
+"  -F, --fast        koristi alternativni prikaz tablica. Isto kao -CFr\n"
+"  -Cem              zadano sažimanje (isto kao --ecs --meta-ecs)\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1796
+#, c-format
+msgid ""
 "Debugging:\n"
 "  -d, --debug             enable debug mode in scanner\n"
 "  -b, --backup            write backing-up information to %s\n"
@@ -544,7 +443,21 @@ msgid ""
 "  -v, --verbose           write summary of scanner statistics to stdout\n"
 "      --hex               use hexadecimal numbers instead of octal in debug "
 "outputs\n"
-"\n"
+msgstr ""
+"Otklanjanje grešaka:\n"
+"  -d, --debug             uključi način otklanjanja grešaka u skeneru\n"
+"  -b, --backup            zapiši informacije o vraćanju u %s\n"
+"  -p, --perf-report       zapiši izvješće o performansama na stderr\n"
+"  -s, --nodefault         potisni zadano pravilo koje radi ECHO nepodudarnog teksta\n"
+"  -T, --trace             %s treba raditi u načinu praćenja\n"
+"  -w, --nowarn            ne stvaraj upozorenja\n"
+"  -v, --verbose           zapiši sažetak statistike skenera na stdout\n"
+"      --hex               koristi heksadecimalne umjesto oktalnih brojeva u izlazu otklanjanja grešaka\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1808
+#, c-format
+msgid ""
 "Files:\n"
 "  -o, --outfile=FILE      specify output filename\n"
 "  -S, --skel=FILE         specify skeleton file\n"
@@ -553,7 +466,20 @@ msgid ""
 "      --header-file=FILE   create a C header file in addition to the "
 "scanner\n"
 "      --tables-file[=FILE] write tables to FILE\n"
-"\n"
+"      --backup-file=FILE  write backing-up information to FILE\n"
+msgstr ""
+"Datoteke:\n"
+"  -o, --outfile=DATOTEKA  odredi ime izlazne datoteke\n"
+"  -S, --skel=DATOTEKA     odredi datoteku predloška\n"
+"  -t, --stdout            zapiši skener na stdout umjesto %s\n"
+"      --yyclass=IME       ime C++ klase\n"
+"      --header-file=DATOTEKA   stvori C datoteku zaglavlja uz skener\n"
+"      --tables-file[=DATOTEKA] zapiši tablice u DATOTEKU\n"
+"      --backup-file=DATOTEKA   zapiši informacije o vraćanju u DATOTEKU\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1819
+msgid ""
 "Scanner behavior:\n"
 "  -7, --7bit              generate 7-bit scanner\n"
 "  -8, --8bit              generate 8-bit scanner\n"
@@ -563,19 +489,55 @@ msgid ""
 "  -X, --posix-compat      maximal compatibility with POSIX lex\n"
 "  -I, --interactive       generate interactive scanner (opposite of -B)\n"
 "      --yylineno          track line count in yylineno\n"
-"\n"
+msgstr ""
+"Ponašanje skenera:\n"
+"  -7, --7bit              stvori 7-bitni skener\n"
+"  -8, --8bit              stvori 8-bitni skener\n"
+"  -B, --batch             stvori skener za skupnu obradu (suprotno od -I)\n"
+"  -i, --case-insensitive  zanemari veličinu slova u uzorcima\n"
+"  -l, --lex-compat        najveća kompatibilnost s izvornim lexom\n"
+"  -X, --posix-compat      najveća kompatibilnost s POSIX lexom\n"
+"  -I, --interactive       stvori interaktivni skener (suprotno od -B)\n"
+"      --yylineno          prati broj redaka u yylineno\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1830
+msgid ""
 "Generated code:\n"
 "  -+,  --c++               generate C++ scanner class\n"
 "  -Dmacro[=defn]           #define macro defn  (default defn is '1')\n"
+"  -e,  --emit=LANG         Specify target language\n"
 "  -L,  --noline            suppress #line directives in scanner\n"
 "  -P,  --prefix=STRING     use STRING as prefix instead of \"yy\"\n"
-"  -R,  --reentrant         generate a reentrant C scanner\n"
-"       --bison-bridge      scanner for bison pure parser.\n"
+"  -R,  --reentrant         generate a reentrant scanner\n"
+msgstr ""
+"Generirani kôd:\n"
+"  -+,  --c++               stvori C++ klasu skenera\n"
+"  -Dmacro[=defn]           #define macro defn  (zadani defn je „1”)\n"
+"  -e,  --emit=JEZIK        odredi ciljni jezik\n"
+"  -L,  --noline            potisni #line direktive u skeneru\n"
+"  -P,  --prefix=NIZ        koristi NIZ kao prefiks umjesto „yy”\n"
+"  -R,  --reentrant         stvori reentrantni skener\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1837
+msgid ""
+"       --bison-bridge      scanner for Bison pure parser.\n"
 "       --bison-locations   include yylloc support.\n"
 "       --stdinit           initialize yyin/yyout to stdin/stdout\n"
 "       --nounistd          do not include <unistd.h>\n"
 "       --noFUNCTION        do not generate a particular FUNCTION\n"
-"\n"
+msgstr ""
+"       --bison-bridge      skener za Bisonov čisti parser.\n"
+"       --bison-locations   uključi podršku za yylloc.\n"
+"       --stdinit           inicijaliziraj yyin/yyout na stdin/stdout\n"
+"       --nounistd          ne uključuj <unistd.h>\n"
+"       --noFUNKCIJA        ne stvaraj određenu FUNKCIJU\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1844
+#, c-format
+msgid ""
 "Miscellaneous:\n"
 "  -c                      do-nothing POSIX option\n"
 "  -n                      do-nothing POSIX option\n"
@@ -583,288 +545,439 @@ msgid ""
 "  -h, --help              produce this help message\n"
 "  -V, --version           report %s version\n"
 msgstr ""
+"Razno:\n"
+"  -c                      POSIX opcija bez učinka\n"
+"  -n                      POSIX opcija bez učinka\n"
+"  -?\n"
+"  -h, --help              prikaži ovu poruku pomoći\n"
+"  -V, --version           prijavi verziju programa %s\n"
 
-#: src/misc.c:64
-msgid "allocation of sko_stack failed"
-msgstr ""
-
-#: src/misc.c:100
+# machine translation (Claude), not reviewed by a native speaker
+#: src/misc.c:116
 #, c-format
-msgid "name \"%s\" ridiculously long"
-msgstr ""
+msgid "bad character '%s' detected in %s()"
+msgstr "otkriven je neispravan znak „%s” u %s()"
 
-#: src/misc.c:155
-msgid "memory allocation failed in allocate_array()"
-msgstr ""
-
-#: src/misc.c:205
-#, c-format
-msgid "bad character '%s' detected in check_char()"
-msgstr ""
-
-#: src/misc.c:210
+# machine translation (Claude), not reviewed by a native speaker
+#: src/misc.c:121
 #, c-format
 msgid "scanner requires -8 flag to use the character %s"
-msgstr ""
+msgstr "skener zahtijeva zastavicu -8 za korištenje znaka %s"
 
-#: src/misc.c:229
-#, fuzzy
-msgid "memory allocation failure in xstrdup()"
-msgstr "alokacija memorije za tablicu simbola nije uspjela"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1293
+#, c-format
+msgid "the value of '%s' must be a C identifier"
+msgstr "vrijednost „%s” mora biti C identifikator"
 
-#: src/misc.c:303
+# machine translation (Claude), not reviewed by a native speaker
+#: src/misc.c:227
+#, c-format
+msgid "the value of '%s' must not contain '[' or ']'"
+msgstr "vrijednost „%s” ne smije sadržavati „[” ili „]”"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/misc.c:238
 #, c-format
 msgid "%s: fatal internal error, %s\n"
-msgstr ""
+msgstr "%s: fatalna interna greška, %s\n"
 
-#: src/misc.c:671
+# machine translation (Claude), not reviewed by a native speaker
+#: src/misc.c:594 src/misc.c:610
 msgid "attempt to increase array size failed"
-msgstr ""
+msgstr "pokušaj povećanja veličine polja nije uspio"
 
-#: src/misc.c:795
-msgid "bad line in skeleton file"
-msgstr "neispravan redak u datoteci predloška"
-
-#: src/misc.c:845
-msgid "memory allocation failed in yy_flex_xmalloc()"
-msgstr ""
-
-#: src/nfa.c:100
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:102
 #, c-format
 msgid ""
 "\n"
 "\n"
 "********** beginning dump of nfa with start state %d\n"
 msgstr ""
+"\n"
+"\n"
+"********** početak ispisa nfa s početnim stanjem %d\n"
 
-#: src/nfa.c:111
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:171
 #, c-format
-msgid "state # %4d\t"
-msgstr ""
+msgid "empty machine in %s()"
+msgstr "prazan stroj u %s()"
 
-#: src/nfa.c:126
-#, c-format
-msgid "********** end of dump\n"
-msgstr ""
-
-#: src/nfa.c:169
-msgid "empty machine in dupmachine()"
-msgstr ""
-
-#: src/nfa.c:234
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/nfa.c:240
 #, c-format
 msgid "Variable trailing context rule at line %d\n"
-msgstr ""
+msgstr "Pravilo s promjenjivim pratećim kontekstom u retku %d\n"
 
-#: src/nfa.c:357
-msgid "bad state type in mark_beginning_as_normal()"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:358
+#, c-format
+msgid "bad state type in %s()"
+msgstr "neispravna vrsta stanja u %s()"
 
-#: src/nfa.c:595
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:598
 #, c-format
 msgid "input rules are too complicated (>= %d NFA states)"
-msgstr ""
+msgstr "ulazna pravila su previše složena (>= %d NFA stanja)"
 
-#: src/nfa.c:673
-msgid "found too many transitions in mkxtion()"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:676
+#, c-format
+msgid "found too many transitions in %s()"
+msgstr "pronađeno je previše prijelaza u %s()"
 
-#: src/nfa.c:699
+#: src/nfa.c:702
 #, c-format
 msgid "too many rules (> %d)!"
 msgstr "previše pravila (> %d)!"
 
-#: src/parse.y:159
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:167
 msgid "unknown error processing section 1"
-msgstr ""
+msgstr "nepoznata greška pri obradi odjeljka 1"
 
-#: src/parse.y:184 src/parse.y:353
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off.
+#: src/parse.y:195 src/parse.y:390
 msgid "bad start condition list"
-msgstr ""
+msgstr "neispravan popis početnih uvjeta"
 
-#: src/parse.y:204
-msgid "Prefix must not contain [ or ]"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:300
+#, c-format
+msgid "%s operator results in sub-optimal performance"
+msgstr "operator %s dovodi do neoptimalnih performansi"
 
-#: src/parse.y:317
-msgid "unrecognized rule"
-msgstr "neprepoznato pravilo"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:345
+#, c-format
+msgid "all start conditions already have %s rules"
+msgstr "svi početni uvjeti već imaju %s pravila"
 
-#: src/parse.y:436 src/parse.y:449 src/parse.y:518
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:354
+msgid "syntax error: this is not a valid rule"
+msgstr "sintaktička greška: ovo nije ispravno pravilo"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:397
+#, c-format
+msgid "undeclared start condition %s"
+msgstr "nedeklarirani početni uvjet %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:405
+#, c-format
+msgid "<%s> specified twice"
+msgstr "<%s> je naveden dvaput"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:441 src/parse.y:501
+#, c-format
+msgid "trailing context made variable due to preceding '%s' action"
+msgstr "prateći kontekst je postao promjenjiv zbog prethodne „%s” radnje"
+
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: "Trailing context" is the part of a
+#. rule that must match after the text of the rule,
+#. written r/s or with a $ at the end of the rule. A
+#. rule can have only one.
+#: src/parse.y:478 src/parse.y:491 src/parse.y:561
 msgid "trailing context used twice"
-msgstr ""
+msgstr "prateći kontekst je korišten dvaput"
 
-#: src/parse.y:554 src/parse.y:564 src/parse.y:637 src/parse.y:647
-msgid "bad iteration values"
-msgstr "neispravne vrijednosti iteracije"
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A "repeat range" is a pair of
+#. numbers in braces after a pattern, such as
+#. {2,5}, that sets how many times the
+#. pattern may repeat.
+#: src/parse.y:601 src/parse.y:612 src/parse.y:686 src/parse.y:697
+msgid ""
+"invalid repeat range in braces: the first number must not be larger than the "
+"second, and the second must be at least 1"
+msgstr "neispravan raspon ponavljanja u zagradama: prvi broj ne smije biti veći od drugog, a drugi mora biti barem 1"
 
-#: src/parse.y:582 src/parse.y:600 src/parse.y:665 src/parse.y:683
-msgid "iteration value must be positive"
-msgstr "vrijednost iteracije mora biti pozitivna"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:631 src/parse.y:649 src/parse.y:716 src/parse.y:734
+msgid "the repeat count in braces must be at least 1"
+msgstr "broj ponavljanja u zagradama mora biti barem 1"
 
-#: src/parse.y:806 src/parse.y:816
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:857 src/parse.y:867
 #, c-format
 msgid "the character range [%c-%c] is ambiguous in a case-insensitive scanner"
-msgstr ""
+msgstr "raspon znakova [%c-%c] je dvosmislen u skeneru koji ne razlikuje veličinu slova"
 
-#: src/parse.y:821
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:872
 msgid "negative range in character class"
-msgstr ""
+msgstr "negativan raspon u klasi znakova"
 
-#: src/parse.y:918
-msgid "[:^lower:] is ambiguous in case insensitive scanner"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:969
+msgid "[:^lower:] is ambiguous in a case-insensitive scanner"
+msgstr "[:^lower:] je dvosmisleno u skeneru koji ne razlikuje veličinu slova"
 
-#: src/parse.y:924
-msgid "[:^upper:] ambiguous in case insensitive scanner"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:975
+msgid "[:^upper:] is ambiguous in a case-insensitive scanner"
+msgstr "[:^upper:] je dvosmisleno u skeneru koji ne razlikuje veličinu slova"
 
-#: src/scan.l:82 src/scan.l:644 src/scan.l:702
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:1019
+#, c-format
+msgid "multiple %s rules for start condition %s"
+msgstr "više %s pravila za početni uvjet %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:1117
+#, c-format
+msgid "warning, %s"
+msgstr "upozorenje, %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/regex.c:60
+#, c-format
+msgid "Unable to allocate buffer to report %s"
+msgstr "nije moguće dodijeliti međuspremnik za prijavu %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/regex.c:83
+msgid "Unable to allocate a copy of the match"
+msgstr "nije moguće dodijeliti kopiju podudaranja"
+
+#: src/scan.l:73 src/scan.l:671 src/scan.l:724
 msgid "Input line too long\n"
 msgstr "Ulazni redak je predugačak\n"
 
-#: src/scan.l:183
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:186
 #, c-format
-msgid "malformed '%top' directive"
-msgstr ""
+msgid "malformed '%s' directive"
+msgstr "neispravna „%s” direktiva"
 
-#: src/scan.l:205
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A "directive" is a line in the first section of the
+#. input that starts with a percent sign, such as %option or %top.
+#. Do not translate the directive names.
+#: src/scan.l:211
 #, no-c-format
 msgid "unrecognized '%' directive"
-msgstr ""
+msgstr "neprepoznata „%” direktiva"
 
-#: src/scan.l:214
+#: src/scan.l:220
 msgid "Definition name too long\n"
 msgstr "Ime definicije je predugačko\n"
 
-#: src/scan.l:309
+#: src/scan.l:315
 msgid "Unmatched '{'"
 msgstr "Neuparena „{”"
 
-#: src/scan.l:325
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:331
 #, c-format
 msgid "Definition value for {%s} too long\n"
-msgstr ""
+msgstr "Vrijednost definicije za {%s} je predugačka\n"
 
-#: src/scan.l:342
+#: src/scan.l:348
 msgid "incomplete name definition"
 msgstr "nepotpuna definicija imena"
 
-#: src/scan.l:467
+#: src/scan.l:490
 msgid "Option line too long\n"
 msgstr "Redak opcija je predugačak\n"
 
-#: src/scan.l:475
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:501
 #, c-format
-msgid "unrecognized %%option: %s"
-msgstr ""
+msgid "unrecognized %s: %s"
+msgstr "neprepoznato %s: %s"
 
-#: src/scan.l:659 src/scan.l:832
-msgid "bad character class"
-msgstr "neispravan razred znakova"
-
-#: src/scan.l:709
+#: src/scan.l:731
 #, c-format
 msgid "undefined definition {%s}"
 msgstr "nedefinirana definicija {%s}"
 
-#: src/scan.l:772
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:794
 msgid "unbalanced parenthesis"
-msgstr ""
+msgstr "neuparena zagrada"
 
-#: src/scan.l:787
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. It is written between < and > in front of a
+#. rule.
+#: src/scan.l:813
 #, c-format
 msgid "bad <start condition>: %s"
-msgstr ""
+msgstr "neispravan <početni uvjet>: %s"
 
-#: src/scan.l:800
-msgid "missing quote"
-msgstr "nedostaje navodnik"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:826
+msgid "missing closing quotation mark: the line ended inside a quoted string"
+msgstr "nedostaje završni navodnik: redak je završio unutar niza u navodnicima"
 
-#: src/scan.l:866
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:858
+msgid "unterminated character class: the line ended before the closing ]"
+msgstr "nezavršena klasa znakova: redak je završio prije završne ]"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:892
 #, c-format
 msgid "bad character class expression: %s"
-msgstr ""
+msgstr "neispravan izraz klase znakova: %s"
 
-#: src/scan.l:888
+#: src/scan.l:914
 msgid "bad character inside {}'s"
 msgstr "neispravan znak unutar {}"
 
-#: src/scan.l:894
+#: src/scan.l:920
 msgid "missing }"
 msgstr "nedostaje }"
 
-#: src/scan.l:972
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:1028
 msgid "EOF encountered inside an action"
-msgstr ""
+msgstr "naišlo se na EOF unutar radnje"
 
-#: src/scan.l:977
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:1033
 msgid "EOF encountered inside pattern"
-msgstr ""
+msgstr "naišlo se na EOF unutar uzorka"
 
-#: src/scan.l:1010
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:1066
 #, c-format
-msgid "bad character: %s"
-msgstr "neispravan znak: %s"
+msgid "unexpected character: %s"
+msgstr "neočekivani znak: %s"
 
-#: src/scan.l:1038
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scanflags.c:70
 #, c-format
-msgid "can't open %s"
-msgstr "ne mogu otvoriti %s"
+msgid "Unable to allocate %zu of stack"
+msgstr "nije moguće dodijeliti %zu stoga"
 
-#: src/scanopt.c:259
+#: src/scanopt.c:250
 #, c-format
 msgid "Usage: %s [OPTIONS]...\n"
 msgstr "Uporaba: %s [OPCIJE]...\n"
 
-#: src/scanopt.c:524
+#: src/scanopt.c:486
 #, c-format
 msgid "option `%s' doesn't allow an argument\n"
 msgstr "opcija „%s” ne dozvoljava argument\n"
 
-#: src/scanopt.c:529
+#: src/scanopt.c:491
 #, c-format
 msgid "option `%s' requires an argument\n"
 msgstr "opcija „%s” zahtijeva argument\n"
 
-#: src/scanopt.c:533
+#: src/scanopt.c:495
 #, c-format
 msgid "option `%s' is ambiguous\n"
 msgstr "opcija „%s” je višeznačna\n"
 
-#: src/scanopt.c:537
+#: src/scanopt.c:499
 #, c-format
 msgid "Unrecognized option `%s'\n"
 msgstr "Neprepoznata opcija „%s”\n"
 
-#: src/scanopt.c:541
+#: src/scanopt.c:503
 #, c-format
 msgid "Unknown error=(%d)\n"
 msgstr "Nepoznata greška=(%d)\n"
 
-#: src/sym.c:92
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:118
+msgid "no such back end"
+msgstr "ne postoji takav back end"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:182
+msgid "unterminated or too long property name"
+msgstr "nezavršeno ili predugačko ime svojstva"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:191
+msgid "garbled property line"
+msgstr "oštećen redak svojstva"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:200
+msgid "unterminated or too long property value"
+msgstr "nezavršena ili predugačka vrijednost svojstva"
+
+#: src/skeletons.c:247
+msgid "bad line in skeleton file"
+msgstr "neispravan redak u datoteci predloška"
+
+#: src/sym.c:93
 msgid "symbol table memory allocation failed"
 msgstr "alokacija memorije za tablicu simbola nije uspjela"
 
-#: src/sym.c:183
-msgid "name defined twice"
-msgstr "ime je dvaput definirano"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/sym.c:177
+#, c-format
+msgid "name \"%s\" is defined twice"
+msgstr "ime „%s” je definirano dvaput"
 
-#: src/sym.c:231
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. %s is its name.
+#: src/sym.c:223
 #, c-format
 msgid "start condition %s declared twice"
-msgstr ""
+msgstr "početni uvjet %s je deklariran dvaput"
 
-#: src/yylex.c:57
-msgid "premature EOF"
-msgstr "preuranjen EOF"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/tables.c:230
+msgid "error while writing tables"
+msgstr "greška pri pisanju tablica"
 
-#: src/yylex.c:200
+# machine translation (Claude), not reviewed by a native speaker
+#: src/yylex.c:58
+msgid ""
+"unexpected end of file: the line that starts the rules section is missing"
+msgstr "neočekivani kraj datoteke: nedostaje redak koji počinje odjeljak pravila"
+
+#~ msgid "bad iteration values"
+#~ msgstr "neispravne vrijednosti iteracije"
+
+#~ msgid "iteration value must be positive"
+#~ msgstr "vrijednost iteracije mora biti pozitivna"
+
+#~ msgid "bad character class"
+#~ msgstr "neispravan razred znakova"
+
+#~ msgid "missing quote"
+#~ msgstr "nedostaje navodnik"
+
+#~ msgid "premature EOF"
+#~ msgstr "preuranjen EOF"
+
 #, c-format
-msgid "End Marker\n"
-msgstr "Oznaka kraja\n"
+#~ msgid "End Marker\n"
+#~ msgstr "Oznaka kraja\n"
 
-#: src/yylex.c:206
 #, c-format
-msgid "*Something Weird* - tok: %d val: %d\n"
-msgstr "*Nešto je čudno* - simbol: %d vrijednost: %d\n"
+#~ msgid "*Something Weird* - tok: %d val: %d\n"
+#~ msgstr "*Nešto je čudno* - simbol: %d vrijednost: %d\n"
+
+#~ msgid "error creating header file %s"
+#~ msgstr "greška pri stvaranju datoteke zaglavlja %s"
+
+#~ msgid "%s %s\n"
+#~ msgstr "%s %s\n"
