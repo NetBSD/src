@@ -1,4 +1,4 @@
-/*	$NetBSD: kobj_machdep.c,v 1.7 2026/12/29 08:04:05 skrll Exp $	*/
+/*	$NetBSD: kobj_machdep.c,v 1.8 2026/12/29 15:33:12 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2014,2023 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 
-__RCSID("$NetBSD: kobj_machdep.c,v 1.7 2026/12/29 08:04:05 skrll Exp $");
+__RCSID("$NetBSD: kobj_machdep.c,v 1.8 2026/12/29 15:33:12 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -222,8 +222,8 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 			last_hi20.local = ELF_ST_BIND(sym->st_info) == STB_LOCAL;
 
 			/*
-			 * If this is the 2nd pass then and the symbol is
-			 * local then it's already been fixed up.
+			 * If this is the 2nd pass and the symbol is local
+			 * then it's already been fixed up.
 			 */
 			if (!local && last_hi20.local) {
 //				last_hi20.global = false;
