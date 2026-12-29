@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.63 2026/12/29 09:21:47 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.64 2026/12/29 09:22:14 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -1055,7 +1055,7 @@
 	/* Values from 415 to 599 are reserved */
 	/* Values from 632 to 799 are reserved */
 	/* Values from 812 to 1799 are reserved */
-#define MDIO_PHYXS_TSYNC_CSP	   1800 /* TimeSync PHY XS capability */
+#define MDIO_PHYXS_TSYNC_CAP	   1800 /* TimeSync PHY XS capability */
 #define MDIO_PHYXS_TSYNC_TXMAXDLYL 1801 /* TimeSync PHY XS TX MAX delay L */
 #define MDIO_PHYXS_TSYNC_TXMAXDLYH 1802 /*				H */
 #define MDIO_PHYXS_TSYNC_TXMINDLYL 1803 /*		      MIN delay L */
