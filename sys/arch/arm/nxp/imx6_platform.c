@@ -1,4 +1,4 @@
-/*	$NetBSD: imx6_platform.c,v 1.11 2025/11/28 08:27:08 skrll Exp $	*/
+/*	$NetBSD: imx6_platform.c,v 1.12 2026/12/29 02:27:01 hkenken Exp $	*/
 
 /*-
  * Copyright (c) 2019 Genetec Corporation.  All rights reserved.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: imx6_platform.c,v 1.11 2025/11/28 08:27:08 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: imx6_platform.c,v 1.12 2026/12/29 02:27:01 hkenken Exp $");
 
 #include "arml2cc.h"
 #include "opt_console.h"
@@ -261,7 +261,7 @@ imx_platform_mpstart(void)
 	bus_space_write_4(bst, bsh, SCU_CTL,
 	    bus_space_read_4(bst, bsh, SCU_CTL) | SCU_CTL_SCU_ENA);
 
-	bus_space_unmap(bst, bsh, AIPS1_SRC_SIZE);
+	bus_space_unmap(bst, bsh, IMX6_ARMCORE_SIZE);
 
 	if (bus_space_map(bst, IMX6_AIPS1_BASE + AIPS1_SRC_BASE, AIPS1_SRC_SIZE, 0, &bsh) != 0)
 		panic("couldn't map SRC");
