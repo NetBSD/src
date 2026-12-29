@@ -1,4 +1,4 @@
-/*	$NetBSD: sshd-session.c,v 1.19 2026/12/28 17:04:44 christos Exp $	*/
+/*	$NetBSD: sshd-session.c,v 1.20 2026/12/29 02:15:27 riastradh Exp $	*/
 /* $OpenBSD: sshd-session.c,v 1.38 2026/12/20 00:51:50 djm Exp $ */
 
 /*
@@ -30,7 +30,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: sshd-session.c,v 1.19 2026/12/28 17:04:44 christos Exp $");
+__RCSID("$NetBSD: sshd-session.c,v 1.20 2026/12/29 02:15:27 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -810,7 +810,7 @@ main(int ac, char **av)
 	const char *remote_ip, *rdomain;
 	char *line, *laddr, *logfile = NULL;
 	u_int i;
-	u_int64_t ibytes, obytes;
+	uint64_t ibytes, obytes;
 	mode_t new_umask;
 	Authctxt *authctxt;
 	struct connection_info *connection_info = NULL;
