@@ -1,4 +1,4 @@
-/* $NetBSD: parse.c,v 1.4 2025/10/19 15:59:19 nia Exp $ */
+/* $NetBSD: parse.c,v 1.5 2026/12/29 02:26:45 nia Exp $ */
 /*-
  * Copyright (c) 2021 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -72,7 +72,6 @@ compare_control(const void *pa, const void *pb)
 		} else if (strstr(b->info.label.name, AudioNmaster) != NULL) {
 			return 1;
 		}
-		return strcmp(a->info.label.name, b->info.label.name);
 	}
 	return 0;
 }
@@ -129,12 +128,12 @@ aiomixer_parse(struct aiomixer *aio)
 		control = &class->controls[class->numcontrols++];
 		control->info = info;
 	}
-	qsort(aio->classes, aio->numclasses,
+	mergesort(aio->classes, aio->numclasses,
 	    sizeof(struct aiomixer_class),
 	    compare_class);
 	for (i = 0; i < aio->numclasses; ++i) {
 		class = &aio->classes[i];
-		qsort(class->controls, class->numcontrols,
+		mergesort(class->controls, class->numcontrols,
 		    sizeof(struct aiomixer_control),
 		    compare_control);
 	}
