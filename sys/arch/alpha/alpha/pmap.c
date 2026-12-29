@@ -1,4 +1,4 @@
-/* $NetBSD: pmap.c,v 1.309 2026/06/10 21:24:11 andvar Exp $ */
+/* $NetBSD: pmap.c,v 1.310 2026/12/29 17:24:50 thorpej Exp $ */
 
 /*-
  * Copyright (c) 1998, 1999, 2000, 2001, 2007, 2008, 2020
@@ -135,7 +135,7 @@
 
 #include <sys/cdefs.h>			/* RCS ID & Copyright macro defns */
 
-__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.309 2026/06/10 21:24:11 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.310 2026/12/29 17:24:50 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -3513,6 +3513,11 @@ pmap_kptpage_alloc(paddr_t *pap)
 
 	struct vm_page * const pg = pmap_physpage_alloc(PGU_NORMAL);
 	if (__predict_true(pg != NULL)) {
+		/*
+		 * Ensure zero-init of the PT page is observed before it's
+		 * visible in the tree.
+		 */
+		membar_producer();
 		*pap = VM_PAGE_TO_PHYS(pg);
 		return true;
 	}
@@ -3702,6 +3707,11 @@ pmap_ptpage_alloc(pmap_t pmap, pt_entry_t * const pte, int const usage)
 	const pt_entry_t npte = ((VM_PAGE_TO_PHYS(pg) >> PGSHIFT) << PG_SHIFT) |
 	    PG_V | PG_KRE | PG_KWE | PG_WIRED;
 
+	/*
+	 * Ensure zero-init of the PT page is observed before it's visible
+	 * in the tree.
+	 */
+	membar_producer();
 	atomic_store_relaxed(pte, npte);
 
 	return (0);
