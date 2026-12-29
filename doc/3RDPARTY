@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2333 2026/12/29 14:36:47 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2334 2026/12/29 14:38:21 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -2415,11 +2415,11 @@ re-encoded subsets follow the convention used by the upstream.
 
 Package:	Spleen
 Version:	1.9.1
-Current Vers:	1.9.1
+Current Vers:	2.3.0
 Maintainer:	Frederic Cambus
-Archive Site:	https://github.com/fcambus/spleen
+Archive Site:	https://github.com/fcambus/spleen/releases
 Home Page:	https://github.com/fcambus/spleen
-Date:		2021-06-13
+Date:		2026-12-29
 Mailing List:
 Responsible:	fcambus
 License:	BSD (2-clause)
