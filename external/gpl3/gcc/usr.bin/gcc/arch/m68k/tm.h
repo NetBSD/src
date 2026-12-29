@@ -20,6 +20,9 @@
 #ifndef HEAP_TRAMPOLINES_INIT
 # define HEAP_TRAMPOLINES_INIT 0
 #endif
+#ifndef NBSD_M68K_DEFAULT_TUNE
+# define NBSD_M68K_DEFAULT_TUNE u68020_60
+#endif
 #ifndef MOTOROLA
 # define MOTOROLA 1
 #endif

@@ -39,9 +39,30 @@ along with GCC; see the file COPYING3.  If not see
 #undef LONG_DOUBLE_TYPE_SIZE
 #define LONG_DOUBLE_TYPE_SIZE (TARGET_68020 ? 80 : 64)
 
+/* We un-define OPTION_DEFAULT_SPECS here because otherwise the
+   the configure step forces upon us a --with-cpu=<default cpu>,
+   which when behaves as if -m<default cpu> were passed explicitly.
+   This is not what we want.  TARGET_CPU_DEFAULT will already pick
+   our default CPU for us, and we want to select a default tune if
+   nothing else is specified explcitly.  */
+#undef OPTION_DEFAULT_SPECS
+
+/* If no other default tuning was specified at configure time and
+   this specific NetBSD configuration has a default tuning, apply it.  */
+#if !defined(M68K_DEFAULT_TUNE) && defined(NBSD_M68K_DEFAULT_TUNE)
+#define M68K_DEFAULT_TUNE NBSD_M68K_DEFAULT_TUNE
+#endif
+
 #undef SUBTARGET_OVERRIDE_OPTIONS
 #define SUBTARGET_OVERRIDE_OPTIONS					\
   {									\
+    /* If we end up with no m68k_cpu_entry because we took the default,	\
+       assign m68k_cpu_entry to the entry that was selected so that	\
+       all the other logic works as if -mcpu=... was selected.  */	\
+    if (! m68k_cpu_entry)						\
+      {									\
+        m68k_cpu_entry = entry;						\
+      }									\
     if (TARGET_COLDFIRE)						\
       {									\
 	target_flags |= MASK_STRICT_ALIGNMENT | MASK_CF_HWDIV;		\

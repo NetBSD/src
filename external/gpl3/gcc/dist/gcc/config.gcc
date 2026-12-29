@@ -2451,6 +2451,7 @@ m68010-*-netbsdelf* | m68k-*-netbsdelf* | m5407-*-netbsdelf*)
 	*)
 		with_arch=${with_arch:-m68k}
 		tmake_file="${tmake_file} m68k/t-floatlib"
+		tm_defines="${tm_defines} NBSD_M68K_DEFAULT_TUNE=u68020_60"
 		;;
 	esac
 	default_cf_cpu=5475
