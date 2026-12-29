@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.61 2026/12/29 09:20:28 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.62 2026/12/29 09:21:20 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -50,6 +50,7 @@
  *	CAP:	Capability
  *	CTRL:	Control
  *	EXTABLTY: Extended Ability
+ *	INDICAT: Indicator or Indication
  *	MGN:	Margin
  *	MULTGT: MultiGBASE-T
  *	RX:	Receive
@@ -528,7 +529,7 @@
 #define MDIO_PMAPMD_PMAOHSTAT2		166 /*			   2 */
 	/* Values from 167 to 169 are reserved */
 #define MDIO_PMAPMD_BASER_FECABLTY	170 /* BASE-R FEC ability */
-#define   PMAPMD_BASER_FEC_ERRIND	0x0002 /* FEC Error Indication */
+#define   PMAPMD_BASER_FEC_ERRINDICAT	0x0002 /* FEC Error Indication */
 #define   PMAPMD_BASER_FEC_FEC		0x0001 /* FEC function */
 
 #define MDIO_PMAPMD_BASER_FECCTRL	171 /* BASE-R FEC control */
@@ -775,14 +776,14 @@
 #define   PCS_CTRL1_SPEED_10G	  PCS_CTRL1_SPEED_SEL52
 
 #define MDIO_PCS_STAT1		1   /* PCS status 1 */
-#define    PCS_STAT1_TX_LPI_RCVD 0x0800	/* TX LPI Received */
-#define    PCS_STAT1_RX_LPI_RCVD 0x0400	/* RX		   */
-#define    PCS_STAT1_TX_LPI_INDI 0x0200	/* TX LPI Indication */
-#define    PCS_STAT1_RX_LPI_INDI 0x0100	/* RX		     */
-#define    PCS_STAT1_FAULT	 0x0080	/* Fault condition detected */
-#define    PCS_STAT1_CLKSTOP_LPI 0x0040	/* Clock Stop capable */
-#define    PCS_STAT1_LINK	 0x0004 /* Link up */
-#define    PCS_STAT1_LOWPWR_ABLTY 0x0002
+#define    PCS_STAT1_TX_LPI_RCVD    0x0800 /* TX LPI Received */
+#define    PCS_STAT1_RX_LPI_RCVD    0x0400 /* RX	      */
+#define    PCS_STAT1_TX_LPI_INDICAT 0x0200 /* TX LPI Indication */
+#define    PCS_STAT1_RX_LPI_INDICAT 0x0100 /* RX		*/
+#define    PCS_STAT1_FAULT	    0x0080 /* Fault condition detected */
+#define    PCS_STAT1_CLKSTOP_LPI    0x0040 /* Clock Stop capable */
+#define    PCS_STAT1_LINK	    0x0004 /* Link up */
+#define    PCS_STAT1_LOWPWR_ABLTY   0x0002
 
 #define MDIO_PCS_DEVID1		2   /* PCS device identifier 1 */
 #define MDIO_PCS_DEVID2		3   /*			     2 */
@@ -1134,7 +1135,7 @@
 #define MDIO_TC_10P2B_CRCERRCNT	   24 /* 10P/2B TC CRC error counter */
 #define MDIO_TC_10P2B_TPSCOVIOCNT1 25 /* 10P/2B TPS-TC coding violat. cnt. 1 */
 #define MDIO_TC_10P2B_TPSCOVIOCNT2 26 /*				   2 */
-#define MDIO_TC_10P2B_INDIC	   27 /* 10P/2B TC indications */
+#define MDIO_TC_10P2B_INDICAT	   27 /* 10P/2B TC indications */
 	/* Values from 28 to 1799 are reserved */
 #define MDIO_TC_TSYNC_CAP	1800 /* TimeSync TC capability */
 #define MDIO_TC_TSYNC_TXMAXDLYL	1801 /* TimeSync TC TX MAX delay L */
