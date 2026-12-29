@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.54 2026/12/29 09:12:50 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.55 2026/12/29 09:13:12 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -498,7 +498,7 @@
 					(400 + (x)) /* lane0 to 7 */
 #define MDIO_PMAPMD_4HGAUI_CTLE2(x)	/* 400GAUI-16 recomm. CTLE */ \
 					(408 + (x)) /* lane8 to 15 */
-	/* Values from 410 to 499 are reserved */
+	/* Values from 416 to 499 are reserved */
 #define MDIO_PMAPMD_50G4HGAUI_TXREQRXDIR(x) /* {5,10,20,40}0GAUI-n TX eq. */ \
 					(500 + (x)) /* RX dir. lane0 to 15 */
 #define MDIO_PMAPMD_50G4HGAUI_TXREQTXDIR(x) /* {5,10,20,40}0GAUI-n TX eq. */ \
@@ -588,6 +588,7 @@
 #define MDIO_PMAPMD_TSYNC_RXMINDLYL 1807 /*		     RX MIN delay L */
 #define MDIO_PMAPMD_TSYNC_RXMINDLYH 1808 /*				  H */
 	/* Values from 1809 to 1899 are reserved */
+	/* Values from 1902 to 1906 are reserved */
 	/* Values from 1959 to 2099 are reserved */
 	/* Value 2101 is reserved */
 	/* Values from 2103 to 2199 are reserved */
@@ -835,13 +836,16 @@
 #define MDIO_PCS_10GPRBERMONTMRCTRL 80 /* 10(/1)G-PR(X) BER monitor tmr ctrl */
 #define MDIO_PCS_10GPRBERMONSTAT    81 /* 10(/1)G-PR(X) BER monitor status */
 #define MDIO_PCS_10GPRBERMONTHRCTRL 82 /* 10(/1)G-PR(X) BER mntr thresh ctrl */
-	/* Values from 83 to 199 are reserved */
+	/* Values from 135 to 199 are reserved */
 #define MDIO_PCS_BIPERRCNT(x)	    /* BIP Error Counter */	\
 				(200 + (x)) /* lane 0 to 19 */
 	/* Values from 220 to 399 are reserved */
 #define MDIO_PCS_PCSLMAP(x)	    /* PCS Lane Mapping */	\
 				(400 + (x)) /* lane 0 to 19 */
-	/* Values from 420 to 1799 are reserved */
+	/* Values from 420 to 499 are reserved */
+	/* Values from 523 to 599 are reserved */
+	/* Values from 632 to 799 are reserved */
+	/* Values from 812 to 1799 are reserved */
 #define MDIO_PCS_TSYNC_CAP	 1800 /* TimeSync PCS capability */
 #define MDIO_PCS_TSYNC_TXMAXDLYL 1801 /* TimeSync PCS TX MAX delay L */
 #define MDIO_PCS_TSYNC_TXMAXDLYH 1802 /*			   H */
@@ -851,7 +855,11 @@
 #define MDIO_PCS_TSYNC_RXMAXDLYH 1806 /*			   H */
 #define MDIO_PCS_TSYNC_RXMINDLYL 1807 /*		 MIN delay L */
 #define MDIO_PCS_TSYNC_RXMINDLYH 1808 /*			   H */
-	/* Values from 1809 to 32767 are reserved */
+	/* Values from 1809 to 2277 are reserved */
+	/* Values from 2280 to 2290 are reserved */
+	/* Values from 2295 to 2303 are reserved */
+	/* Value 2307 is reserved */
+	/* Values from 2325 to 32767 are reserved */
 	/* Values from 32768 to 65535 are vendor specific */
 
 /*
@@ -907,7 +915,14 @@
 #define   PHYXS_10GXGXSLNSTAT_SYNC_LANE(x) (1U << (x))	/* Lane X Sync */
 
 #define MDIO_PHYXS_10GXGXSTSCTRL 25 /* 10G PHY XGXS test control */
-	/* Values from 26 to 1799 are reserved */
+	/* Values from 26 to 31 are reserved */
+	/* Values from 33 to 41 are reserved */
+	/* Values from 43 to 49 are reserved */
+	/* Value 51 is reserved */
+	/* Value 54 is reserved */
+	/* Values from 415 to 599 are reserved */
+	/* Values from 632 to 799 are reserved */
+	/* Values from 812 to 1799 are reserved */
 #define MDIO_PHYXS_TSYNC_CSP	   1800 /* TimeSync PHY XS capability */
 #define MDIO_PHYXS_TSYNC_TXMAXDLYL 1801 /* TimeSync PHY XS TX MAX delay L */
 #define MDIO_PHYXS_TSYNC_TXMAXDLYH 1802 /*				H */
@@ -943,7 +958,14 @@
 	/* Value 23 is reserved */
 #define MDIO_DTEXS_10GXGXSLNSTAT 24 /* 10G DTE XGXS lane status */
 #define MDIO_DTEXS_10GXGXSTSCTRL 25 /* 10G DTE XGXS test control */
-	/* Values from 26 to 1799 are reserved */
+	/* Values from 26 to 31 are reserved */
+	/* Values from 33 to 41 are reserved */
+	/* Values from 43 to 49 are reserved */
+	/* Value 51 is reserved */
+	/* Value 54 is reserved */
+	/* Values from 415 to 599 are reserved */
+	/* Values from 632 to 799 are reserved */
+	/* Values from 812 to 1799 are reserved */
 #define MDIO_DTEXS_TSYNC_CAP	   1800 /* TimeSync DTE XS capability */
 #define MDIO_DTEXS_TSYNC_TXMAXDLYL 1801 /* TimeSync DTE XS TX MAX delay L */
 #define MDIO_DTEXS_TSYNC_TXMAXDLYH 1802 /*				H */
