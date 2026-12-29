@@ -1,6 +1,8 @@
-/*	$NetBSD: scanflags.c,v 1.3 2017/01/02 17:45:27 christos Exp $	*/
+/*	$NetBSD: scanflags.c,v 1.4 2026/12/29 21:33:43 christos Exp $	*/
 
 /* scanflags - flags used by scanning. */
+
+/* SPDX-License-Identifier: BSD-3-Clause-flex */
 
 /*  Copyright (c) 1990 The Regents of the University of California. */
 /*  All rights reserved. */
@@ -33,7 +35,7 @@
 /*  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR */
 /*  PURPOSE. */
 #include "flexdef.h"
-__RCSID("$NetBSD: scanflags.c,v 1.3 2017/01/02 17:45:27 christos Exp $");
+__RCSID("$NetBSD: scanflags.c,v 1.4 2026/12/29 21:33:43 christos Exp $");
 
 scanflags_t* _sf_stk = NULL;
 size_t _sf_top_ix=0, _sf_max=0;
@@ -64,6 +66,7 @@ sf_init (void)
 {
     assert(_sf_stk == NULL);
     _sf_max = 32;
+    _sf_top_ix = 0;
     _sf_stk = malloc(sizeof(scanflags_t) * _sf_max);
     if (!_sf_stk)
         lerr_fatal(_("Unable to allocate %zu of stack"), sizeof(scanflags_t));

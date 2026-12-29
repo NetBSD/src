@@ -1,4 +1,4 @@
-/*	$NetBSD: gettext.h,v 1.2 2016/01/09 17:38:57 christos Exp $	*/
+/*	$NetBSD: gettext.h,v 1.3 2026/12/29 21:33:43 christos Exp $	*/
 
 /* Convenience header for conditional use of GNU <libintl.h>.
    Copyright (C) 1995-1998, 2000-2002 Free Software Foundation, Inc.
@@ -22,7 +22,7 @@
 #define _LIBGETTEXT_H 1
 
 /* NLS can be disabled through the configure --disable-nls option.  */
-#if ENABLE_NLS
+#ifdef ENABLE_NLS
 
 /* Get declarations of GNU message catalog functions.  */
 # include <libintl.h>

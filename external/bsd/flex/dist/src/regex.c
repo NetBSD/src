@@ -1,6 +1,8 @@
-/*	$NetBSD: regex.c,v 1.4 2018/12/23 16:27:17 christos Exp $	*/
+/*	$NetBSD: regex.c,v 1.5 2026/12/29 21:33:43 christos Exp $	*/
 
 /** regex - regular expression functions related to POSIX regex lib. */
+
+/* SPDX-License-Identifier: BSD-3-Clause-flex */
 
 /*  This file is part of flex. */
 
@@ -23,24 +25,26 @@
 /*  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR */
 /*  PURPOSE. */
 #include "flexdef.h"
-__RCSID("$NetBSD: regex.c,v 1.4 2018/12/23 16:27:17 christos Exp $");
-
-static const char* REGEXP_LINEDIR = "^#line ([[:digit:]]+) \"(.*)\"";
-static const char* REGEXP_BLANK_LINE = "^[[:space:]]*$";
+__RCSID("$NetBSD: regex.c,v 1.5 2026/12/29 21:33:43 christos Exp $");
 
 regex_t regex_linedir; /**< matches line directives */
-regex_t regex_blank_line; /**< matches blank lines */
+static bool regex_linedir_compiled = false;
 
 
 /** Initialize the regular expressions.
  * @return true upon success.
  */
-bool flex_init_regex(void)
+bool flex_init_regex(const char *traceline_re)
 {
-    flex_regcomp(&regex_linedir, REGEXP_LINEDIR, REG_EXTENDED);
-    flex_regcomp(&regex_blank_line, REGEXP_BLANK_LINE, REG_EXTENDED);
-
-    return true;
+	if (regex_linedir_compiled) {
+		regfree(&regex_linedir);
+		regex_linedir_compiled = false;
+	}
+	if (traceline_re != NULL) {
+		flex_regcomp(&regex_linedir, traceline_re, REG_EXTENDED);
+		regex_linedir_compiled = true;
+	}
+	return true;
 }
 
 /** Compiles a regular expression or dies trying.
@@ -50,7 +54,7 @@ bool flex_init_regex(void)
  */
 void flex_regcomp(regex_t *preg, const char *regex, int cflags)
 {
-    int err;
+	int err;
 
 	memset (preg, 0, sizeof (regex_t));
 
@@ -61,7 +65,7 @@ void flex_regcomp(regex_t *preg, const char *regex, int cflags)
 
 		errbuf = malloc(errbuf_sz * sizeof(char));
 		if (!errbuf)
-			flexfatal(_("Unable to allocate buffer to report regcomp"));
+			lerr_fatal (_("Unable to allocate buffer to report %s"), "regcomp");
 		n = snprintf(errbuf, errbuf_sz, "regcomp for \"%s\" failed: ", regex);
 		regerror(err, preg, errbuf+n, errbuf_sz-(size_t)n);
 
@@ -105,7 +109,7 @@ char   *regmatch_cpy (regmatch_t * m, char *dest, const char *src)
 	}
 
 	snprintf (dest, (size_t) regmatch_len(m), "%s", src + m->rm_so);
-    return dest;
+	return dest;
 }
 
 /** Get the length in characters of the match.

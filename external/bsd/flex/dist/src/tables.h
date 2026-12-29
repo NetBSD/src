@@ -1,4 +1,4 @@
-/*	$NetBSD: tables.h,v 1.3 2017/01/02 17:45:27 christos Exp $	*/
+/*	$NetBSD: tables.h,v 1.4 2026/12/29 21:33:43 christos Exp $	*/
 
 /*  tables.h - tables serialization code
  *
@@ -74,7 +74,6 @@ int     yytbl_hdr_fwrite (struct yytbl_writer *wr,
 			  const struct yytbl_hdr *th);
 int     yytbl_data_fwrite (struct yytbl_writer *wr, struct yytbl_data *td);
 void    yytbl_data_compress (struct yytbl_data *tbl);
-struct yytbl_data *mkftbl (void);
 
 
 #ifdef __cplusplus

@@ -1,6 +1,8 @@
-/*	$NetBSD: libmain.c,v 1.6 2019/01/27 03:19:42 oster Exp $	*/
+/*	$NetBSD: libmain.c,v 1.7 2026/12/29 21:33:43 christos Exp $	*/
 
 /* libmain - flex run-time support library "main" function */
+
+/* SPDX-License-Identifier: BSD-3-Clause-flex */
 
 /*  This file is part of flex. */
 
@@ -25,7 +27,7 @@
 #ifndef HAVE_NBTOOL_CONFIG_H
 #include <sys/cdefs.h>
 #ifdef __RCSID
-__RCSID("$NetBSD: libmain.c,v 1.6 2019/01/27 03:19:42 oster Exp $");
+__RCSID("$NetBSD: libmain.c,v 1.7 2026/12/29 21:33:43 christos Exp $");
 #endif
 #endif
 

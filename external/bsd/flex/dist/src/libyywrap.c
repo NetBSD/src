@@ -1,6 +1,8 @@
-/*	$NetBSD: libyywrap.c,v 1.5 2019/01/27 03:01:48 alnsn Exp $	*/
+/*	$NetBSD: libyywrap.c,v 1.6 2026/12/29 21:33:43 christos Exp $	*/
 
 /* libyywrap - flex run-time support library "yywrap" function */
+
+/* SPDX-License-Identifier: BSD-3-Clause-flex */
 
 /*  This file is part of flex. */
 
@@ -25,7 +27,7 @@
 #ifndef HAVE_NBTOOL_CONFIG_H
 #include <sys/cdefs.h>
 #ifdef __RCSID
-__RCSID("$NetBSD: libyywrap.c,v 1.5 2019/01/27 03:01:48 alnsn Exp $");
+__RCSID("$NetBSD: libyywrap.c,v 1.6 2026/12/29 21:33:43 christos Exp $");
 #endif
 #endif
 

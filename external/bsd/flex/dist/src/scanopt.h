@@ -1,4 +1,4 @@
-/*	$NetBSD: scanopt.h,v 1.3 2017/01/02 17:45:27 christos Exp $	*/
+/*	$NetBSD: scanopt.h,v 1.4 2026/12/29 21:33:43 christos Exp $	*/
 
 /* flex - tool to generate fast lexical analyzers */
 
@@ -78,7 +78,7 @@ extern  "C" {
 
 /* Initializes scanner and checks option list for errors.
  * Parameters:
- *   options - Array of options.
+ *   options - Array of ctrl.
  *   argc    - Same as passed to main().
  *   argv    - Same as passed to main(). First element is skipped.
  *   flags   - Control behavior.
@@ -112,7 +112,7 @@ extern  "C" {
  *              If return is zero, then optindex is the NEXT valid option index.
  *
  * Return:  > 0 on success. Return value is from optspec_t->rval.
- *         == 0 if at end of options.
+ *         == 0 if at end of ctrl.
  *          < 0 on error (return value is an error code).
  *
  */
