@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.55 2026/12/29 09:13:12 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.56 2026/12/29 09:13:35 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -49,6 +49,7 @@
  *	BASER:	BASE-R
  *	CAP:	Capability
  *	CTRL:	Control
+ *	EXTABLTY: Extended Ability
  *	STAT:	Status
  *	MGN:	Margin
  *	MULTGT: MultiGBASE-T
@@ -259,7 +260,7 @@
 #define   PMAPMD_STAT2_RXFAULT_ABLTY	0x1000 /* Receive fault ability */
 #define   PMAPMD_STAT2_TXFAULT		0x0800 /* Transmit fault */
 #define   PMAPMD_STAT2_RXFAULT		0x0400 /* Receive fault */
-#define   PMAPMD_STAT2_EXT_ABLTY	0x0200 /* has extended abilities */
+#define   PMAPMD_STAT2_EXTABLTY		0x0200 /* has Extended Abilities */
 #define   PMAPMD_STAT2_PMDTXDIS_ABLTY	0x0100 /* PMD TX disable ability */
 #define   PMAPMD_STAT2_10G_SR_ABLTY	0x0080 /* PMA/PMD 10GBASE-SR ability */
 #define   PMAPMD_STAT2_10G_LR_ABLTY	0x0040 /* PMA/PMD 10GBASE-LR ability */
@@ -319,7 +320,7 @@
 #define MDIO_PMAPMD_200G	  23 /* 200G PMA/PMD extended ability */
 #define MDIO_PMAPMD_400G	  24 /* 400G PMA/PMD extended ability */
 #define MDIO_PMAPMD_EXTABLTY2	  25 /* PMA/PMD extended ability 2 */
-#define MDIO_PMAPMD_40_100_EXA2	  26 /* 40G/100G extended ability 2 */
+#define MDIO_PMAPMD_40G_100G_EXTABLTY2 26 /* 40G/100G Extended Ability 2 */
 #define MDIO_PMAPMD_TXDIS_EXT	  27 /* PMD transmit disable extension */
 #define MDIO_PMAPMD_RXSIGDTCT_EXT 28 /* PMD receive signal detect ext. */
 #define MDIO_PMAPMD_CTRL3	  29 /* PMA/PMD control 3 */
@@ -327,8 +328,8 @@
 #define MDIO_PMAPMD_10P2B_STAT	  31 /* 10P/2B	       status */
 #define MDIO_PMAPMD_10P2B_LPCTRL  32 /* 10P/2B LP PMA/PMD control */
 #define MDIO_PMAPMD_10P2B_LPSTAT  33 /*			  status */
-#define MDIO_PMAPMD_BIDI_EXA1	  34 /* BiDi PMA/PMD extended ability 1 */
-#define MDIO_PMAPMD_BIDI_EXA2	  35 /*				      2 */
+#define MDIO_PMAPMD_BIDI_EXTABLTY1 34 /* BiDi PMA/PMD Extended Ability 1 */
+#define MDIO_PMAPMD_BIDI_EXTABLTY2 35 /*			       2 */
 #define MDIO_PMAPMD_10P2B_LLOSCNT     36 /* 10P/2B link loss counter */
 #define MDIO_PMAPMD_10P2B_RXSNRMGN    37 /* 10P/2B RX SNR margin */
 #define MDIO_PMAPMD_10P2B_LPRXSNRMGN  38 /* 10P/2B LP RX SNR margin */
