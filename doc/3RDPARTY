@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2327 2026/12/29 14:17:26 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2328 2026/12/29 14:21:18 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1701,10 +1701,11 @@ Notes:
 
 Package:	TrouSerS
 Version:	0.3.14
-Current Vers:	0.3.14
+Current Vers:	0.3.15
 Maintainer:	http://trousers.sourceforge.net
-Archive Site:	http://trousers.sourceforge.net
+Archive Site:	https://sourceforge.net/projects/trousers/files/trousers/
 Home Page:	http://trousers.sourceforge.net
+Date:		2026-12-29
 Mailing List:	http://trousers.sourceforge.net
 Responsible:	christos
 License:	CPL
