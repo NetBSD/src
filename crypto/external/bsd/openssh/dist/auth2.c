@@ -1,4 +1,4 @@
-/*	$NetBSD: auth2.c,v 1.39 2026/12/28 17:04:43 christos Exp $	*/
+/*	$NetBSD: auth2.c,v 1.40 2026/12/29 02:05:35 riastradh Exp $	*/
 /* $OpenBSD: auth2.c,v 1.180 2026/12/18 07:12:29 djm Exp $ */
 
 /*
@@ -26,7 +26,7 @@
  */
 
 #include "includes.h"
-__RCSID("$NetBSD: auth2.c,v 1.39 2026/12/28 17:04:43 christos Exp $");
+__RCSID("$NetBSD: auth2.c,v 1.40 2026/12/29 02:05:35 riastradh Exp $");
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -407,12 +407,8 @@ userauth_finish(struct ssh *ssh, int authenticated, const char *packet_method,
 
 	/* Special handling for root */
 	if (authenticated && authctxt->pw->pw_uid == 0 &&
-	    !auth_root_allowed(ssh, method)) {
+	    !auth_root_allowed(ssh, method))
 		authenticated = 0;
-#ifdef SSH_AUDIT_EVENTS
-		PRIVSEP(audit_event(SSH_LOGIN_ROOT_DENIED));
-#endif
-	}
 
 	if (authenticated && options.num_auth_methods != 0) {
 		if (!auth2_update_methods_lists(authctxt, method, submethod)) {
