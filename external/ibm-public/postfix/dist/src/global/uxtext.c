@@ -1,4 +1,4 @@
-/*	$NetBSD: uxtext.c,v 1.1.1.2 2020/03/18 18:59:34 christos Exp $	*/
+/*	$NetBSD: uxtext.c,v 1.1.1.3 2026/12/29 19:12:51 christos Exp $	*/
 
 /*++
 /* NAME
@@ -145,8 +145,7 @@ VSTRING *uxtext_quote_append(VSTRING *quoted, const char *unquoted,
 VSTRING *uxtext_quote(VSTRING *quoted, const char *unquoted, const char *special)
 {
     VSTRING_RESET(quoted);
-    uxtext_quote_append(quoted, unquoted, special);
-    return (quoted);
+    return (uxtext_quote_append(quoted, unquoted, special));
 }
 
 /* uxtext_unquote_append - quoted data to unquoted */

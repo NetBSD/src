@@ -1,4 +1,4 @@
-/*	$NetBSD: postqueue.c,v 1.1.1.10 2026/05/09 18:39:20 christos Exp $	*/
+/*	$NetBSD: postqueue.c,v 1.1.1.11 2026/12/29 19:12:52 christos Exp $	*/
 
 /*++
 /* NAME
@@ -433,10 +433,11 @@ static void show_queue(int mode)
 	    stat = vstream_pclose(showq);
 	}
 	argv_free(argv);
-	myfree(showq_path);
+	/* 202606 Qualys+Mythos: don't free() text before logging. */
 	if (stat != 0)
 	    msg_fatal_status(stat < 0 ? EX_OSERR : EX_SOFTWARE,
 			     "Error running %s", showq_path);
+	myfree(showq_path);
     }
 
     /*

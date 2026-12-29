@@ -1,4 +1,4 @@
-/*	$NetBSD: xsasl_dovecot_server.c,v 1.1.1.9 2026/05/09 18:39:25 christos Exp $	*/
+/*	$NetBSD: xsasl_dovecot_server.c,v 1.1.1.10 2026/12/29 19:12:56 christos Exp $	*/
 
 /*++
 /* NAME
@@ -315,7 +315,7 @@ static int xsasl_dovecot_server_connect(XSASL_DOVECOT_SERVER_IMPL *xp)
 	cmd = line;
 	line = split_at(line, '\t');
 
-	if (strcmp(cmd, "VERSION") == 0) {
+	if (strcmp(cmd, "VERSION") == 0 && line != NULL) {
 	    if (sscanf(line, "%u\t%u", &major_version, &minor_version) != 2) {
 		msg_warn("SASL: Protocol version error");
 		break;

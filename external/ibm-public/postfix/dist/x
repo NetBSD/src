@@ -1,0 +1,705 @@
+30663a30664,31367
+> 
+> 20260507
+> 
+> 	Fix for 'uninitialized value' error. Viktor Dukhovni. File:
+> 	auxiliary/collate/collate.pl.
+>  
+> 20260508
+> 
+> 	Claude AI finding: signed integer overshift (util/vstring.h).
+> 	Brought to our attention by Robert Sayre.
+> 
+> 20260509
+> 
+> 	Bitrot fixes: deprecation warning with OpenSSL 4.0
+> 	(tls/tls_dane.c); race condition fix in a test script
+> 	(tls/tls_dane.sh). Viktor Dukhovni.
+> 
+> 20260513
+> 
+> 	Bitrot: builds with musl libc were using the obsolete
+> 	NO_SNPRINTF code path in vbuf_print.c. File: util/sys_defs.h.
+> 
+> 20260514
+> 
+> 	Bitrot: the obsolete NO_SNPRINTF code path in vbuf_print.c
+> 	wasn't updated for Claude Code findings. File: util/vbuf_print.c.
+> 
+> 20250515
+> 
+> 	Portability: The __MAXINT__(T) macro, to determine the
+> 	maximal signed value for objects of type T, was using
+> 	implementation-defined behavior (shift one bit into the
+> 	sign position). This works today but may break later.
+> 	Reported by Kamil Frankowicz. File: util/sys_defs.h.
+> 
+> 20260524
+> 
+> 	Bugfix (defect introduced: Postfix 3.1, date 20150607):
+> 	null pointer read and heap data overread in the Postfix
+> 	SMTP client's smtp_dns_reply_filter. Problem reported by
+> 	TristanInSec, found with ASAN. Also reported by other people.
+> 	Reproduction and real-world impact researched by Wietse.
+> 	File: dns/dns_strrecord.c.
+> 
+> 	This is a different problem than the one that was introduced
+> 	later in Postfix 3.6.
+> 
+> 	The root cause is a missing 'break' statement after the
+> 	code that converts a TLSA record to string.
+> 
+> 	Reproduction:
+> 	=============
+> 
+> 	The problem happens when smtp_dns_reply_filter is configured
+> 	(this is disabled by default); the Postfix SMTP client is
+> 	configured to use opportunistic or mandatory DANE authentication
+> 	(this is disabled by default); the destination domain
+> 	publishes a TLSA record that is empty or shorter than 20
+> 	bytes; and the OS is configured to use a resolver that
+> 	passes such a TLSA record. For example, a zero-length TLSA
+> 	record is blocked by BIND, Google DNS, OpenDNS, and by
+> 	configurations that use systemd-resolved (the default on
+> 	many LINUX systems); it is passed by Cloudflare, Quad9 DNS,
+> 	and unbound, as long as these resolvers are used without
+> 	systemd-resolved.
+> 
+> 	Impact statement:
+> 	=================
+> 
+> 	SMTP client termination with a null pointer read crash when
+> 	the TLSA record length is zero; or an SMTP client data
+> 	overread (or rarely, SMTP client termination with a read
+> 	segfault crash) when 0 < record length < 20 bytes. The
+> 	overread content is not disclosed.
+> 
+> 	The impact of SMTP client crashes is easily overstated.
+> 	That said, crashes must be eliminated regardless of their
+> 	impact.
+> 
+> 	On systems that deliver fewer than one message per minute,
+> 	an SMTP client crash can result in a delay of up to one
+> 	minute for email delivery to other destination domains.  On
+> 	systems with a larger traffic volume, the impact of a null
+> 	pointer or other segfault crash on deliveries to other
+> 	destination domains is minor because Postfix reuses SMTP
+> 	client processes and replaces a failed process within seconds
+> 	(self-healing); the practical impact is believed to be no
+> 	worse than that of an uncooperative receiver that tarpits
+> 	SMTP connections from Postfix to one or more destination
+> 	domains under their control (by replying within Postfix
+> 	SMTP client read time limits which are several minutes by
+> 	default).
+> 
+> 20260529
+> 
+> 	Robustness: the Postfix SMTP server will no longer receive
+> 	(and discard) an unlimited amount of text while receiving
+> 	a long SMTP command line. Problem introduced: Postfix 2.9,
+> 	date: 20110205; reported by Michael Wollner (Ibonok). Under
+> 	high load conditions, the amount of text was already limited
+> 	by a 10-second deadline to receive an SMTP command. File:
+> 	global/smtp_stream.c.
+> 
+> 	Robustness: with the above change the Postfix SMTP client
+> 	will no longer receive (and discard) an unlimited amount
+> 	of text while receiving a long SMTP response line.
+> 
+> 	Robustness: do not receive (and discard) unlimited amounts
+> 	of data with BDAT commands. Problem introduced: Postfix
+> 	3.4, date: 20180825; found during code maintenance. File:
+> 	smtpd/smtpd.c.
+> 
+> 	Impact statement:
+> 	=================
+> 
+> 	Postfix should not receive and discard unlimited amounts
+> 	of input in SMTP commands, but fixing that will not
+> 	fundamentally change the situation.
+> 
+> 	By design, any SMTP client can force a server to receive
+> 	(and discard) an unlimited amount of text.  For example,
+> 	an attacker can repeatedly send messages that are a little
+> 	under the server's message size limit and abort each
+> 	transaction a before reaching the message end. When sending
+> 	a message with the "DATA" command, an attacker would
+> 	disconnect instead of sending <CR><LF>.<CR><LF>; and when
+> 	sending a message with the "BDAT" command, an attacker would
+> 	send "RSET" instead of "BDAT LAST".
+> 
+> 	To mitigate such abuse, Postfix can rate-limit the number
+> 	of message transactions from the same IP address or address
+> 	range (see smtpd_client_message_rate_limit and *prefix_length
+> 	parameters). Such a defense is ineffective when faced with
+> 	a distributed attack (botnet); for that, postscreen combined
+> 	with an IP reputation service (DNSBL) may be more effective.
+> 
+> 20260531
+> 
+> 	Bugfix: (defect introduced: Postfix 3.6, date: 20200710):
+> 	panic (assertion failure and voluntary crash) while parsing
+> 	a TLSA reply with length 3. Found during code maintenance.
+> 	See below for root cause, reproduction, and impact.
+> 
+> 	Root cause:
+> 	===========
+> 
+> 	An incorrect test 'length < 3' instead of 'length <= 3'
+> 	causes a safety check to fail when a TLSA parser attempts
+> 	to create zero-length storage for a non-existent TLSA
+> 	certificate association data field.
+> 
+> 	Reproduction:
+> 	=============
+> 
+> 	The problem happens when the Postfix SMTP client is configured
+> 	to use opportunistic or mandatory DANE authentication (this
+> 	is disabled by default); a destination domain publishes a
+> 	TLSA record with a length of three bytes; and the OS is
+> 	configured to use a resolver that passes such a TLSA record.
+> 	For example, a length-three TLSA record is blocked by BIND,
+> 	and by configurations that use systemd-resolved (the default
+> 	on many LINUX systems). It is passed by many other resolvers.
+> 
+> 	This bug enables an attack that is more potent than the
+> 	TLSA parsing bug introduced with Postfix 3.1.
+> 
+> 	- An attack with a length-three TLSA reply does not depend
+> 	on smtp_dns_reply_filter configuration.
+> 
+> 	- An attack with a length-three TLSA reply propagates through
+> 	more resolvers than an attack with a length-zero TLSA reply.
+> 
+> 	Impact statement:
+> 	=================
+> 
+> 	SMTP client voluntary termination (crash) after an assertion
+> 	failure. This is a fail-safe mechanism.
+> 
+> 	The impact of SMTP client crashes (voluntary or not) is
+> 	easily overstated. That said, crashes must be eliminated
+> 	regardless of their impact.
+> 
+> 	On systems that deliver fewer than one message per minute,
+> 	an SMTP client crash can result in a delay of up to one
+> 	minute for email delivery to other destination domains.
+> 
+> 	On systems with a larger traffic volume, the impact of an
+> 	SMTP client crash on deliveries to other destination domains
+> 	is minor because Postfix reuses SMTP client processes and
+> 	replaces a failed process within seconds (self-healing);
+> 	the practical impact is believed to be no worse than that
+> 	of an uncooperative receiver that tarpits SMTP connections
+> 	from Postfix to one or more destination domains under their
+> 	control (by replying within Postfix SMTP client read time
+> 	limits which are several minutes by default).
+> 
+> 20260608
+> 
+> 	Bugfix (defect introduced: Postfix 3.0, date: 20140708):
+> 	the SMTP client did not xtext_quote a '+' character in a
+> 	DSN ORCPT parameter value. A strict receiver implementation
+> 	could reject or discard the parameter value, but this has
+> 	never been reported to happen. Found during code maintenance.
+> 	File: smtp_proto.c.
+> 
+> 20260618
+> 
+> 	Hardening: make sure that optimizers will not delete a
+> 	memset() call in myfree() that wipes memory. File: mymalloc.c.
+> 
+> 	Bug (defect introduced: Postfix 3.1, date: 20151129): a
+> 	missing return statement in the SHOWQ_CLEANUP_AND_RETURN()
+> 	macro. A local user could submit a crafted message that
+> 	triggered a read-after-free and panic() in the unprivileged
+> 	showq daemon (which scans the mail queue for the 'postqueue
+> 	-f' and 'mailq' commands). This could happen only before a
+> 	message had been picked up by the pickup(8) daemon. Problem
+> 	reported by Qualys, assisted by Claude Mythos Preview. File:
+> 	showq.c.
+> 
+> 20260619
+> 
+> 	Bug (defect introduced: Postfix 3.4, date: 20190121): missing
+> 	null termination in a postlogd process that was started
+> 	with an EMPTY maillog_file setting, while receiving a message
+> 	from a postlog command that was started with a NON-EMPTY
+> 	maillog_file setting. Under these contradicting conditions,
+> 	an unprivileged attacker could cause postlogd to write null
+> 	bytes to stack memory as it tokenized text outside the
+> 	receive buffer, and possibly gain 'postfix' privilege.
+> 	Problem reported by Qualys, assisted by Claude Mythos
+> 	Preview. File: postlogd.c.
+> 
+> 20260621
+> 
+> 	Bug (defect introduced: postfix-3.11.0-RC1, date: 20251222):
+> 	heap memory over-read in the cleanup daemon as it handled
+> 	a milter "shutdown" reply. The over-read memory was logged
+> 	after masking unprintable content. Problem reported by
+> 	Qualys, assisted by Claude Mythos Preview. File: cleanup_milter.c.
+> 
+> 	Bug (defect introduced: Postfix 2.3, date: 20050526): limited
+> 	(<= 11 byte) heap over-read in the cleanup daemon. This
+> 	could be triggered by local user with a crafted queue file,
+> 	but the over-read content was not disclosed and there was
+> 	no other impact. Problem reported by Qualys, assisted by
+> 	Claude Mythos Preview. File: cleanup_extracted.c.
+> 
+> 	Maintainer future proofing: allow zero-length memory
+> 	allocation requests. Many people have experience with systems
+> 	that allow this, therefore it should not trigger a panic
+> 	in Postfix. File: mymalloc.c.
+> 
+> 20260623
+> 
+> 	Bug (defect introduced: Postfix 2.3, date: 20060611): double
+> 	ldap_msgfree(resloop) call during error handling when
+> 	special_result_attribute is configured. An attacker who
+> 	controls the LDAP server or can play attacker-in-the-middle
+> 	could corrupt heap memory. Reported by Qualys, assisted by
+> 	Claude Mythos Preview. File: dict_ldap.c.
+> 
+> 20260624
+> 
+> 	Bug (defect introduced: Postfix < alpha, date: 1997): missing
+> 	recursion guard while processing :include: files that
+> 	directly include other :include: files in local(8) aliases
+> 	or .forward files. This could result in exhausting stack
+> 	space (segfault) or file handles (fatal error). This is not
+> 	a global DOS; it affected at most two parallel delivery
+> 	processes for the local recipient who created the condition.
+> 	Reported by Qualys, assisted by Claude Mythos Preview. File:
+> 	local/include.c.
+> 
+> 	Safety: added a global nesting guard. File: local/recipient.c.
+> 
+> 20260625
+> 
+> 	Bug (defect introduced: Postfix 2.7, date: 20090617):
+> 	out-of-memory condition with remote input in the postscreen
+> 	dummy SMTP engine. This dummy engine is used after PREGREET
+> 	or DNSBL checks fail, or when "after 220" protocol checks
+> 	are enabled. Reported by Qualys, assisted by Claude Mythos
+> 	Preview. File: postscreen_smtpd.c.
+> 
+> 	Bug (defect introduced: Postfix 2.0, date: 20030619): file
+> 	system DOS: with smtpd_proxy_filter enabled, the before-filter
+> 	SMTP server did not enforce the message size limit for
+> 	mailbox From_ lines at the beginning of a message. With
+> 	smtpd_proxy_filter disabled, the file size limit was still
+> 	enforced by the cleanup daemon. Reported by Qualys, assisted
+> 	by Claude Mythos Preview. File: smtpd.c.
+> 
+> 	Bug (defect introduced: Postfix 2.1, date: 20030619): SMTP
+> 	server panic() in smtpd_proxy_filter when handling long
+> 	mailbox From_ lines at the beginning of a message. Reported
+> 	by Qualys, assisted by Claude Mythos Preview. File: smtpd.c.
+> 
+> 	Bug: (defect introduced: Postfix 3.10, date: 20240925):
+> 	NULL pointer read in the TLSRPT client, caused by missing
+> 	STR_OR_NULL() wrappers. Reported by Qualys, assisted by
+> 	Claude Mythos Preview. File: tlsrpt_wrapper.c.
+> 
+> 	Bug (defect introduced: Postfix 3.11, date: 20260219): In
+> 	the non-BerkeleyDB re-indexing server, vstream_fopen_as()
+> 	ignored the uid and gid arguments and opened a database
+> 	source file read-only as the 'postfix' user instead of the
+> 	file owner. Reported by Qualys, assisted by Claude Mythos
+> 	Preview. File: open_as.c.
+> 
+> 20260627
+> 
+> 	Future proofing: use the correct device name in DEV_PATH()
+> 	macro. Reported by Qualys, assisted by Claude Mythos Preview.
+> 	File: tlsmgr.c.
+> 
+> 	Bug (defect introduced: Postfix 2.2. date: 20040829): after
+> 	a RAND_bytes() call failure, do not rely on stack-based
+> 	pseudo-randomness for tlsmgr seed generation, and for timing
+> 	jitter of tlsmgr seed refresh intervals. Reported by Qualys,
+> 	assisted by Claude Mythos Preview. File: tlsmgr.c.
+> 
+> 	Bug (defect introduced: Postfix 2.3, date: 20060711): In
+> 	the Milter client, null-terminate the SMFIR_REPLYCODE
+> 	response data to exclude stale data when processing the
+> 	result as a C string. Reported by Qualys, assisted by Claude
+> 	Mythos Preview. File: milter8.c.
+> 
+> 	Bug (defect introduced: Postfix 2.3, date: 20060711):
+> 	one-byte heap over-write in the Milter client with
+> 	soft_bounce=yes while processing a malformed SMFIR_REPLYCODE
+> 	Milter response. An attacker who controls the Milter or who
+> 	can play attacker-in-the-middle could corrupt heap memory.
+> 	Reported by Qualys, assisted by Claude Mythos Preview. File:
+> 	milter8.c.
+> 
+> 20260628
+> 
+> 	Bug (defect introduced: Postfix < alpha, date: 19971221):
+> 	a signal handler in the postdrop command could call unlink()
+> 	with a pathname that was already wiped and free()d, but not
+> 	yet reused. Reported by Qualys, assisted by Claude Mythos
+> 	Preview. File: postdrop.c.
+> 
+> 20260806
+> 
+> 	Bug (defect introduced: Postfix 2.10, date: 20120617):
+> 	uninitialized memory read in postscreen HaProxy client after
+> 	remote I/O exception, causing garbage to be logged. Reported
+> 	by Qualys, assisted by Claude Mythos Preview. File:
+> 	postscreen_haproxy.c.
+> 
+> 	Latent bug (defect introduced: Postfix 2.7, date: 20090618):
+> 	uninitialized memory read after dnsblog(8) returns a string
+> 	that is not an IPv4 address. Reported by Qualys, assisted
+> 	by Claude Mythos Preview. File: postscreen_dnsbl.c.
+> 
+> 	Bug (defect introduced: Postfix 2.8, date: 20100914):
+> 	read-after-free in the PSC_CALL_BACK_NOTIFY() macro. This
+> 	had no effect on program execution, because myfree() wiped
+> 	memory, and that memory was not yet reused. Problem reported
+> 	by Qualys, assisted by Claude Mythos Preview. File:
+> 	postscreen_dnsbl.c.
+> 
+> 	Bug (defect introduced: before Postfix alpha, date 19970424):
+> 	the DNS client could read up to two bytes past the end of
+> 	an MX record, before discovering that the record was too
+> 	short. This behavior was later copied with SRV records,
+> 	potentially over-reading up to six bytes. Problem reported
+> 	by Qualys, assisted by Claude Mythos Preview. File:
+> 	dns_lookup.c.
+> 
+> 	Bug (defect introduced: before Postfix alpha, date: 19971106):
+> 	'int' over-shift, in the queue file record-length parser.
+> 	Postfix programs do not generate such records, but an
+> 	attacker could cause postdrop to reject input or panic().
+> 	Reported by Qualys, assisted by Claude Mythos Preview. File:
+> 	record.c.
+> 
+> 	Bug (defect introduced: Postfix 2.2, date: 20050117):
+> 	non-transitive comparison of IPv4 addresses. Reported by
+> 	Qualys, assisted by Claude Mythos Preview. File: sock_addr.c.
+> 
+> 	Read after free (no privilege escalation) in debug logging
+> 	(defect introduced: Postfix 2.2, date: 20050117). Reported
+> 	by Qualys, assisted by Claude Mythos Preview. File:
+> 	util/inet_connect.c.
+> 
+> 	Bug (defect introduced: Postfix 2.4, date: 20051222): null
+> 	pointer read crash while parsing a malformed Dovecot AUTH
+> 	server response. Reported by Qualys, assisted by Claude
+> 	Mythos Preview. File: xsasl_dovecot_server.c.
+> 
+> 	Bug (defect introduced: Postfix 1.0, date: 20000928): the
+> 	fast flush server, used by the SMTP command "ETRN", and by
+> 	the commands "postqueue -s site" and "postqueue -i queue_id"
+> 	(and their sendmail(1) equivalents), used the wrong duplicate
+> 	suppression API, resulting in too many queue scans by the
+> 	queue manager. Reported by Qualys, assisted by Claude Mythos
+> 	Preview. File: flush.c.
+> 
+> 	Bug (defect introduced: Postfix 1,1, date: 20010524): the
+> 	postsuper command under-read a very short queue filename.
+> 	No crash, information leak, or privilege escalation. Reported
+> 	by Qualys, assisted by Claude Mythos Preview. Files:
+> 	postsuper.c, mail_queue.h.
+> 
+> 	Bug (defect introduced: Postfix 3.4, date: 20180805): missing
+> 	SMTP server reset of RCPT TO state after a BDAT command
+> 	error. A crafted remote SMTP client could then send a DATA
+> 	command without MAIL FROM or RCPT TO, and crash a Postfix
+> 	SMTP daemon process with a null pointer read error. Reported
+> 	by OpenAI Security. File: smtpd/smtpd.c.
+> 
+> 	Bug (introduced: Postfix 2.2, date: 20041102): missing SMTP
+> 	server resets of MAIL FROM and RCPT TO command state after
+> 	smtpd_end_of_data_restrictions rejected a message. This
+> 	resulted in SMTP protocol state desynchronization between
+> 	the remote SMTP client and the Postfix SMTP server.
+> 
+> 	A crafted remote SMTP client could then send RCPT TO and
+> 	DATA without MAIL FROM, and deliver a second message. Then,
+> 	smtpd_end_of_data_restrictions skipped check_recipient_access
+> 	constraints, because a recipient counter was > 1. Reported
+> 	by OpenAI Security. File: smtpd/smtpd.c.
+> 
+> 	As reported by OpenAI Security, the failure to reset MAIL
+> 	FROM and RCPT TO state also affected Milter support (added
+> 	in Postfix 2.3). Here, after a Milter replied with "accept
+> 	this message" based on the message envelope, and
+> 	smtpd_end_of_data_restrictions rejected the message, the
+> 	Postfix SMTP server as before accepted RCPT TO and DATA
+> 	without MAIL FROM, and smtpd_end_of_data_restrictions as
+> 	before skipped check_recipient_access constraints for the
+> 	second message. Under these conditions, the Postfix Milter
+> 	client remained in the "accept this message" state, skipping
+> 	Milter policy enforcement for the second message.
+> 
+> 	Bug (defect introduced: Postfix 3.4, date: 20180805): SMTP
+> 	server command history memory exhaustion with a large number
+> 	of very small BDAT requests. Reported by OpenAI security.
+> 	File: smtpd.c.
+> 
+> 	Bug (defect introduced: Postfix 1.1, date: 20021116): address
+> 	verification cache poisoning. A local user could use the
+> 	postdrop command to submit an address verification probe
+> 	with envelope or message content that Postfix rejected
+> 	later, resulting in a negative address verification cache
+> 	entry for that address. On systems that enable address
+> 	verification, the negative address verification cache entry
+> 	would force the Postfix SMTP server to reject a message
+> 	that it should accept (denial of service). Problem reported
+> 	by OpenAI Security. File: postdrop.c.
+> 
+> 	Queue hygiene: the postdrop command accepted the null record
+> 	type which the rest of Postfix ingnores. Reported by OpenAI
+> 	Security. File: postdrop.c.
+> 
+> 20260903
+> 
+> 	Bug (defect introduced: Postfix 2.3, date: 20050323): the
+> 	SMTP client enhanced status code parser could process stale
+> 	data. Reported by Qualys, assisted by Claude Mythos Preview.
+> 	File: smtp_chat.c.
+> 
+> 	Bug (defect introduced: Postfix 3.0, date: 20141117): don't
+> 	free() text before logging a fatal error message. Reported
+> 	by Qualys, assisted by Claude Mythos Preview. File:
+> 	postqueue.c.
+> 
+> 	Hardening: in the non-BerkeleyDB migration service, delay
+> 	the decision between running postmap or postalias until
+> 	after the database file/directory owner/permission checks.
+> 	The benefit from making the decision early (better error
+> 	messages) was not worth the risk. Qualys, assisted by Claude
+> 	Mythos Preview. Files: nbdb_process.c, nbdb_process_test.c.
+> 
+> 	Hardened the database parent directory permission checks
+> 	for automatic re-indexing with the non-Berkeley-DB migration
+> 	service. Files: nbdb_safe.c, nbdb_safe.h, nbdb_safe_test.c,
+> 	nbdb_process_test.c.
+> 
+> 	Bug (defect introduced: Postfix-beta, date: 19990119): the
+> 	pipe(8) delivery agent deleted a command-line argument if
+> 	the argument contained $user AND $user expanded to an empty
+> 	string, breaking the positional order of arguments. This
+> 	was a workaround for a problem that hopefully no longer
+> 	exists. Reported by Qualys, assisted by Claude Mythos
+> 	Preview. File: pipe/pipe.c.
+> 
+> 	Code hygiene: in the SMTP client protocol engine, evaluate
+> 	the RETURN() macro argument before freeing resources.
+> 	Reported by Qualys, assisted by Claude Mythos Preview. File:
+> 	smtp_proto.c.
+> 
+> 	Code hygiene: myrealloc(ptr, 0) still resulted in a panic.
+> 	Reported by Qualys, assisted by Claude Mythos Preview. Also
+> 	adopt a mystrndup() fix from Postfix 3.12. File: mymalloc.c.
+> 
+> 	The postmap and postalias commands now log a warning when
+> 	creating a root-owned database file in a directory that is
+> 	not owned by root. They log that the database source file,
+> 	indexed file(s), and parent directory should have the same
+> 	owner, to prevent a privilege-escalation attack. Problem
+> 	reported by OpenAI Security, remediation strategy (don't
+> 	break PROD) by Wietse. Files: postalias.c, postmap.c.
+> 
+> 	Hardening command-line email submission: the postdrop
+> 	command now disallows null and line-break characters in
+> 	queue file envelope records (line-break characters in other
+> 	queue file records are already neutralized by default with
+> 	"cleanup_replace_stray_cr_lf = yes").
+> 
+> 	The new constraint not only eliminates line-break injection
+> 	into local mailbox files as reported by OpenAI Security,
+> 	but also prevents other forms of misuse. Later, this
+> 	constraint may be moved into the Postfix core. Fix by Wietse.
+> 	File: postdrop.c.
+> 
+> 	Shut up nagging from multiple AIs and harden the virtual
+> 	delivery agent against an evil SQL database. File:
+> 	virtual/mailbox.c.
+> 
+> 	Bug (defect introduced: Postfix 3.4, date: 20180303): the
+> 	MySQL client setting "tls_verify_cert = yes" had no effect
+> 	with Oracle MySQL 8 and later. Report and fix by OpenAI
+> 	Security. File: dict_mysql.c.
+> 
+> 	Isolation: stamp Postfix SMTP server TLS session tickets
+> 	with their master.cf service name. With this, an SMTP server
+> 	defined in master.cf will no longer accept tickets issued
+> 	by a different SMTP server defined in the same master.cf
+> 	file. Fix by OpenAI security. File: tls_server.c.
+> 
+> 	Bug (introduced: Postfix 2.3, date: 20060629): a malicious
+> 	Milter or attacker-in-the-middle could trigger a null-terminated
+> 	heap memory overread in the SMTP daemon while formatting a
+> 	malformed multiline response. Fix from OpenAI Security
+> 	adopted with minor changes. Files: milter8.c, smtpd_chat.c.
+> 
+> 	Bug (introduced: Postfix 3.9, date: 20240106) SMTP smuggling
+> 	was still possible with smtpd_proxy_filter (disabled by
+> 	default) when the after-filter SMTP server used the default
+> 	policy settings "smtpd_forbid_bare_newline_exclusions =
+> 	$mynetworks" and "smtpd_forbid_bare_newline = normalize".
+> 	Reported by OpenAI Security. Fix by Wietse. Files:
+> 	smtpd_proxy.[hc].
+> 
+> 	Bug (introduced: Postfix 3.11, date: 20250917): SMTP smuggling
+> 	was possible with smtpd_proxy_filter (disabled by default)
+> 	when the before-filter SMTP server added a "Require-TLS-ESMTP:
+> 	yes" message header, due to implementation edge cases.
+> 	Adding this header is enabled with the "requiretls_esmtp_header
+> 	= yes" default setting. Reported by OpenAI Security. Fix
+> 	by Wietse. Files: smtpd_proxy.[hc].
+>  
+> 	Cleanup: as suggested by OpenAI Security, eliminate stray
+> 	CR characters from the smtpd_proxy_filter input stream.
+> 	The before-proxy-filter SMTP server already eliminated stray
+> 	LF. File: smtpd/smtpd_proxy.[hc].
+> 
+> 	Portability: OpenBSD does not define NS_INT16SZ. Brad Smith.
+> 	File: dns.h.
+> 
+> 	Shut up nagging about allowing gid==0 in database responses.
+> 	File: virtual/mailbox.c.
+> 
+> 	Bug (defect introduced: Postfix 3.0, date: 20140707): null
+> 	pointer read error after receiving MAIL FROM, RCPT TO, and
+> 	VRFY with an UTF8 address but no SMTPUTF8 parameter. This
+> 	requires "smtputf8_enable = yes" (the default) and
+> 	"strict_smtputf8 = yes" (not default). With this, the SMTP
+> 	server did an unnecessary MAIL FROM reset without RCPT TO
+> 	reset. A crafted remote SMTP client could then send a DATA
+> 	command and crash the Postfix SMTP server with a null pointer
+> 	read error. Reported by Wonyoung Jung (정원영). File:
+> 	smtpd/smtpd.c.
+> 
+> 20261030
+> 
+> 	Bugfix (defect introduced: Postfix 1.0 and various later):
+> 	a nested "MAIL FROM" command could reset ESMTP parameters
+> 	for the still active "MAIL FROM" transaction; ESMTP parameters
+> 	specified in a rejected "MAIL FROM" command could leak into
+> 	the next "MAIL FROM" transaction. Fixed by resetting "MAIL
+> 	FROM" ESMTP parameters after the check for nested "MAIL
+> 	FROM" commands, and by adding missing SIZE and AUTH
+> 	initializations. Problem and fix by coredump.ws with Claude
+> 	Opus 5.5. File: smtpd.c.
+> 
+> 	Bugfix (defect introduced: Postfix 3.11, date: 20251104):
+> 	With Milter support enabled, and "non_empty_end_of_header_action
+> 	= add_header" (not the default), Postfix wrote the "MIME-Error:"
+> 	header AFTER a dummy "header append" PTR record. This caused
+> 	Postfix's Milter client to treat that header as body content
+> 	instead of header content. Problem and fix by coredump.ws,
+> 	assisted by Claude Opus 5.5. File: cleanup_message.c.
+> 
+> 20261101
+> 
+> 	Bugfix (defect introduced: Postfix alpha, date: 19980804):
+> 	null pointer read error in "sendmail -bs" stand-alone mode
+> 	while rejecting a large SIZE parameter value in a MAIL FROM
+> 	command. Problem report and fix by coredump.ws assisted
+> 	by Claude Opus 5.5. File: smtpd.c.
+> 
+> 	Bugfix (defect introduced: Postfix 3.6, date: 20200725):
+> 	when parsing TLS protocol bounds, Postfix treated a bare
+> 	"<=" or ">=" (i.e. not attached to a protocol name) as
+> 	"<=0x0" or ">=0x0" (i.e. no upper or lower bound). These
+> 	forms are now treated as a syntax error. Except, to avoid
+> 	breaking existing configurations, Postfix will treat ">=
+> 	SPACE protocol-name" as ">=protocol-name, and "<= SPACE
+> 	protocol-name" as "<=protocol-name". Problem reported by
+> 	coredump.ws, assisted by Claude Opus 5.5. Fix by Wietse.
+> 	File: tls_misc.c.
+> 
+> 20261102
+> 
+> 	Bugfix (defect introduced: Postfix 2.3, date: 20060511):
+> 	When "milter_default_action = accept", and a Milter connection
+> 	was lost or aborted while a "replace body" request was in
+> 	progress, the Postfix cleanup daemon committed the queue
+> 	file in an undefined state (with pre-replacement body content
+> 	which would still be consistent with the 'default accept'
+> 	policy, or with partial new content which caused the message
+> 	to end up in the "corrupt" queue). Reported by OpenAI
+> 	Security and other parties. Fix by Wietse (don't accept).
+> 	File: milter8.c.
+> 
+> 20261105
+> 
+> 	Bugfix (defect introduced: before Postfix alpha, date:
+> 	19970514): Whitespace in an envelope address domain portion
+> 	caused corruption of the mailbox From_ line that separates
+> 	messages. Problem reported by coredump.ws with assistance
+> 	from Claude Opus 5.5. Fix by Wietse: replace the domain
+> 	portion with "domain.invalid". File: global/mailbox.c. File:
+> 	mailbox.c.
+> 
+> 20261108
+> 
+> 	Bugfix (defect introduced: Postfix 2.5, date: 20071123):
+> 	When Postfix negotiated a new non_smtpd_milters connection
+> 	and the Milter sent a list of macro names, Postfix replaced
+> 	a previously received list from that Milter without freeing
+> 	the old list's memory, resulting in a small memory leak.
+> 	If the Milter did not send a per-milter macro name list
+> 	over a new connection, Postfix reused the list that was
+> 	received over an earlier connection with that same Milter.
+> 	Report and fix by coredump.ws assisted by Claude Opus 5.5.
+> 	File: milter8.c.
+> 
+> 20261111
+> 
+> 	Bugfix (defect introduced: Postfix 3.6, date: 20200718):
+> 	panic() while parsing a TLS policy with a 1-character
+> 	"match=" fingerprint. Report and fix by coredump.ws assisted
+> 	by Claude Opus 5.5. File: tls_dane.c.
+> 
+> 	Bugfix (defect introduced: Postfix 3.0, date: 20140715):
+> 	With "smtputf8_enable = yes" (default setting) the Postfix
+> 	SMTP client could send unencoded content in the ORCPT
+> 	parameter while sending RCPT TO, because the internal
+> 	uxtext_quote() function failed to propagate an error
+> 	condition. This bug is unlikely in practice, because the
+> 	Postfix SMTP server accepts non-UTF8 content in an ORCPT
+> 	parameter only with "smtputf8_enable = no" (not a default
+> 	setting). Reported by coredump.ws, found with fuzzing. File:
+> 	uxtext.c.
+> 
+> 	Robustness (defect introduced: Postfix 2.3, date: 20060511):
+> 	a hostile DNS operator could return up to 100 MX hostnames
+> 	to the Postfix SMTP client, and deliberately let each SMTP
+> 	server IP address lookup request time out. Problem reported
+> 	by coredump.ws assisted by pf-outbound. Fix by Wietse: stop
+> 	making queries after their combined elapsed time exceeds
+> 	100s per delivery request. File: smtp_addr.c.
+> 
+> 2026113
+> 
+> 	Safety: don't panic when vstring_alloc() is called with a
+> 	zero-length argument. File: vstring.c.
+> 
+> 20261115
+> 
+> 	Bug (defect introduced: Postfix before alpha, date: 19971211):
+> 	The Postfix SMTP client did not count an empty reply line
+> 	towards the reply size limit, but still added an empty line
+> 	entry to the in-memory session history. An SMTP server that
+> 	replies with a stream of empty lines could run an SMTP
+> 	client process out of memory and degrade performance of
+> 	concurrent deliveries. Problem report by macintog, fix by
+> 	Wietse and macintog. File: smtp_chat.c.
+> 
+> 20261116
+> 
+> 	Bugfix (defect introduced: Postfix beta, date: 19981104):
+> 	a compromised mailing list manager could replace a local(8)
+> 	:include: file, referenced in a root-owned alias database,
+> 	with a hardlink or symlink to a restricted file (not world
+> 	readable), and reveal that file's content in bounce messages.
+> 	Reported by Anton Klingspor assisted with AI, fixed by
+> 	Wietse. File: local/include.c.

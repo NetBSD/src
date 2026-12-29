@@ -1,4 +1,4 @@
-/*	$NetBSD: dns_strrecord.c,v 1.1.1.2 2023/12/23 20:24:54 christos Exp $	*/
+/*	$NetBSD: dns_strrecord.c,v 1.1.1.3 2026/12/29 19:12:50 christos Exp $	*/
 
 /*++
 /* NAME
@@ -101,6 +101,8 @@ char   *dns_strrecord(VSTRING *buf, DNS_RR *rr)
 	} else {
 	    vstring_sprintf_append(buf, "[truncated record]");
 	}
+	/* 202605 Missing break found by TristanInSec using ASAN. */
+	break;
 
 	/*
 	 * We use the SOA record TTL to determine the negative reply TTL. We
