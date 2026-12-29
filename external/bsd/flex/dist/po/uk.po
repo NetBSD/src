@@ -1,0 +1,1254 @@
+# Ukrainian translations for flex.
+# Copyright (C) 2017 The Flex Project (msgids)
+# This file is distributed under the same license as the flex package.
+#
+# Viktor Shepel <shepelvictor@bigmir.net>, 2017.
+# Yuri Chornoivan <yurchor@ukr.net>, 2017, 2022, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: flex 2.7.12\n"
+"Report-Msgid-Bugs-To: flex-devel@lists.sourceforge.net\n"
+"POT-Creation-Date: 2026-11-28 18:48+0000\n"
+"PO-Revision-Date: 2026-11-29 20:08+0200\n"
+"Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
+"Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Bugs: Report translation errors to the Language-Team address.\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Lokalize 25.12.1\n"
+
+#: src/buf.c:63
+msgid "Allocation of buffer to print string failed"
+msgstr "Не вдалось виділити буфер для рядка, що виводиться"
+
+#: src/ccl.c:82
+msgid "internal error: trying to add a char to a non-last ccl.\n"
+msgstr "внутрішня помилка: спроба додати символ до неостаннього ccl.\n"
+
+#. TRANSLATORS: This starts one line of the
+#. report written by the -b option. A
+#. "non-accepting" state is one in which no
+#. rule has been matched yet, so the
+#. scanner may have to back up to an
+#. earlier position in the input.
+#: src/dfa.c:68
+#, c-format
+msgid "State #%d is non-accepting -\n"
+msgstr "Стан #%d не є допустимим -\n"
+
+#. TRANSLATORS: "Trailing context"
+#. is the part of a rule that must
+#. match after the text of the rule,
+#. written r/s or with a $ at the
+#. end of the rule. It is dangerous
+#. when the two parts can match the
+#. same characters.
+#: src/dfa.c:134
+msgid "dangerous trailing context"
+msgstr "небезпечний замикаючий контекст"
+
+#. TRANSLATORS: The line numbers, in the flex input, of the rules
+#. that can still match from this state.
+#: src/dfa.c:176
+msgid "associated rule line numbers:"
+msgstr "номери рядків пов'язаного правила:"
+
+#. TRANSLATORS: The characters that take the scanner from this state
+#. to another state.
+#: src/dfa.c:212
+msgid "out-transitions:"
+msgstr "out-переходи: "
+
+#. TRANSLATORS: The characters that have no transition from this
+#. state.
+#: src/dfa.c:222
+msgid "jam-transitions:"
+msgstr "jam-переходи:"
+
+#: src/dfa.c:351
+#, c-format
+msgid "consistency check failed in %s()"
+msgstr "помилка при перевірці на цілісність у %s()"
+
+#: src/dfa.c:581
+msgid "could not create unique end-of-buffer state"
+msgstr "неможливо створити унікальний стан end_of_buffer"
+
+#. TRANSLATORS: %s is the name of a table in
+#. the generated scanner.
+#: src/dfa.c:761 src/gen.c:609 src/gen.c:688 src/gen.c:703 src/gen.c:743
+#: src/gen.c:803 src/gen.c:834 src/gen.c:873 src/gen.c:906 src/gen.c:961
+#: src/gen.c:967 src/gen.c:975 src/gen.c:993 src/gen.c:1001 src/gen.c:1050
+#: src/gen.c:1096
+#, c-format
+msgid "Could not write %s"
+msgstr "Не вдалося записати %s"
+
+#: src/dfa.c:1023
+#, c-format
+msgid "bad transition character detected in %s()"
+msgstr "виявлено невірний символ переходу у %s()"
+
+#: src/filter.c:54 src/filter.c:73 src/filter.c:108 src/misc.c:140
+#: src/misc.c:596 src/misc.c:612 src/misc.c:660
+#, c-format
+msgid "memory allocation failed in %s()"
+msgstr "помилка розміщення у пам'яті у %s()"
+
+#: src/filter.c:153
+msgid "pipe failed"
+msgstr "помилка pipe"
+
+#: src/filter.c:156
+msgid "fork failed"
+msgstr "невдале розгалуження"
+
+#: src/filter.c:170 src/filter.c:181 src/filter.c:197 src/filter.c:249
+#: src/filter.c:254
+#, c-format
+msgid "%s failed"
+msgstr "помилка %s"
+
+#: src/filter.c:187
+#, c-format
+msgid "exec of %s failed"
+msgstr "помилка виконання %s"
+
+#: src/filter.c:303 src/filter.c:313 src/filter.c:427 src/main.c:521
+#, c-format
+msgid "error writing output file %s"
+msgstr "помилка запису у вихідний файл %s"
+
+#: src/filter.c:307 src/filter.c:317 src/filter.c:431 src/main.c:525
+#, c-format
+msgid "error closing output file %s"
+msgstr "помилка закриття вихідного файла %s"
+
+#: src/flexdef.h:872
+#, c-format
+msgid "%s: fatal internal error at %s:%d (%s): %s\n"
+msgstr "%s: фатальна внутрішня помилка у %s:%d (%s): %s\n"
+
+#: src/flexdef.h:881
+#, c-format
+msgid "%s: fatal internal error at %s:%d %s\n"
+msgstr "%s: фатальна внутрішня помилка у %s:%d %s\n"
+
+#: src/main.c:175
+msgid "rule cannot be matched"
+msgstr "неможливо застосувати правило"
+
+#: src/main.c:185
+#, c-format
+msgid "%s option given but default rule can be matched"
+msgstr "вказано параметр %s, але правило за замовчуванням може бути застосоване"
+
+#: src/main.c:333 src/scan.l:1160
+#, c-format
+msgid "can't open %s: %s"
+msgstr "неможливо відкрити %s: %s"
+
+#: src/main.c:342
+#, c-format
+msgid "can't write %s: %s"
+msgstr "не вдалося записати %s: %s"
+
+#: src/main.c:373 src/main.c:430
+#, c-format
+msgid "Can't use %s with %s option"
+msgstr "Неможливо використовувати %s з параметром %s"
+
+#: src/main.c:376 src/main.c:380
+#, c-format
+msgid "Can't use %s or %s with %s option"
+msgstr "Неможливо використовувати %s або %s з параметром %s"
+
+#: src/main.c:412
+#, c-format
+msgid "%s and %s don't make sense together"
+msgstr "Параметри %s і %s разом не мають сенсу"
+
+#: src/main.c:416
+#, c-format
+msgid "%s and %s are incompatible"
+msgstr "Параметри %s і %s несумісні"
+
+#: src/main.c:420
+#, c-format
+msgid "%s are incompatible with lex-compatibility mode"
+msgstr "-%s несумісний з режимом сумісності з lex"
+
+#: src/main.c:425 src/main.c:442
+#, c-format
+msgid "Options %s and %s are mutually exclusive."
+msgstr "Параметри %s і %s не можна використовувати одночасно."
+
+#: src/main.c:435
+#, c-format
+msgid "%s incompatible with %s option"
+msgstr "%s несумісний з параметром %s"
+
+#: src/main.c:446
+msgid "bison bridge not supported for the C++ scanner."
+msgstr "bison bridge не підтримується для сканера C++."
+
+#: src/main.c:485 src/main.c:1309
+#, c-format
+msgid "could not create %s"
+msgstr "неможливо створити %s"
+
+#: src/main.c:506
+#, c-format
+msgid "%s only meaningful for C++ scanners"
+msgstr "%s має сенс тільки для сканерів C++"
+
+#: src/main.c:511
+#, c-format
+msgid "input error reading skeleton file %s"
+msgstr "помилка читання файла-каркаса %s"
+
+#: src/main.c:515
+#, c-format
+msgid "error closing skeleton file %s"
+msgstr "помилка при закритті файла-каркаса %s"
+
+#: src/main.c:529
+#, c-format
+msgid "error deleting output file %s"
+msgstr "помилка видалення вихідного файла %s"
+
+#: src/main.c:536
+#, c-format
+msgid "No backing up.\n"
+msgstr "Резервне копіювання вимкнено.\n"
+
+#: src/main.c:539
+#, c-format
+msgid "%d backing up (non-accepting) state.\n"
+msgid_plural "%d backing up (non-accepting) states.\n"
+msgstr[0] "резервне копіювання %d (недопустимих) станів.\n"
+msgstr[1] "резервне копіювання %d (недопустимих) станів.\n"
+msgstr[2] "резервне копіювання %d (недопустимих) станів.\n"
+
+#: src/main.c:545
+#, c-format
+msgid "Compressed tables always back up.\n"
+msgstr "Створення резервних копій стислих таблиць виконується завжди.\n"
+
+#: src/main.c:548
+#, c-format
+msgid "error writing backup file %s"
+msgstr "помилка запису резервної копії файла %s"
+
+#: src/main.c:552
+#, c-format
+msgid "error closing backup file %s"
+msgstr "помилка закриття резервної копії файла %s"
+
+#: src/main.c:793
+#, c-format
+msgid "Internal error. flexopts are malformed.\n"
+msgstr "Внутрішня помилка. Неправильне значення flexopts.\n"
+
+#: src/main.c:803
+#, c-format
+msgid "Try `%s --help' for more information.\n"
+msgstr "Спробуйте «%s --help» для отримання більш докладного опису.\n"
+
+#: src/main.c:864
+#, c-format
+msgid "unknown %s option '%c'"
+msgstr "невідоме значення %s для параметра «%c»"
+
+#: src/main.c:1259
+msgid "fatal parse error"
+msgstr "фатальна помилка розбору"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1293
+#, c-format
+msgid "the value of '%s' must be a C identifier"
+msgstr "значення «%s» має бути ідентифікатором C"
+
+#: src/main.c:1282
+msgid "the name of the header file must not contain '\"' with C++"
+msgstr "у назві файла заголовка не повинно бути «\"» для C++"
+
+#: src/main.c:1323
+msgid "could not write tables header"
+msgstr "Неможливо записати заголовок таблиць"
+
+#: src/main.c:1329
+#, c-format
+msgid "can't open skeleton file %s"
+msgstr "Неможливо відкрити файл-каркас %s"
+
+#: src/main.c:1397
+#, c-format
+msgid "could not create backing-up info file %s"
+msgstr "неможливо створити резервну копію інформаційного файла %s"
+
+#: src/main.c:1417
+#, c-format
+msgid ""
+"%s AT&T lex compatibility option entails a large performance penalty\n"
+" and may be the actual source of other reported performance penalties\n"
+msgstr ""
+"Параметр сумісності з lex AT&T (%s) призводить до значного зниження продуктивності\n"
+" і також може бути істинним джерелом проблем з продуктивністю\n"
+
+#: src/main.c:1423
+#, c-format
+msgid "%s entails a performance penalty ONLY on rules that can match newline characters\n"
+msgstr "%s спричиняє значне зниження продуктивності ТІЛЬКИ для правил, котрі описують символи нового рядка\n"
+
+#: src/main.c:1430
+#, c-format
+msgid "%s (interactive) entails a minor performance penalty\n"
+msgstr "%s (інтерактивний) спричиняє незначне зниження продуктивності\n"
+
+#: src/main.c:1435
+#, c-format
+msgid "%s entails a minor performance penalty\n"
+msgstr "%s спричиняє незначне зниження продуктивності\n"
+
+#: src/main.c:1441
+#, c-format
+msgid "%s entails a large performance penalty\n"
+msgstr "%s спричиняє значне зниження продуктивності\n"
+
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/main.c:1451
+#, c-format
+msgid "Variable trailing context rules entail a large performance penalty\n"
+msgstr "Правила котрі мають замикаючий контекст змінної довжини значно знижують продуктивність\n"
+
+#: src/main.c:1462
+#, c-format
+msgid "%s cannot be used with %s or %s"
+msgstr "%s не може бути використано разом з %s або %s"
+
+#: src/main.c:1465
+#, c-format
+msgid "%s cannot be used with %s"
+msgstr "%s не можна використовувати разом з %s"
+
+#: src/main.c:1468
+#, c-format
+msgid "variable trailing context rules cannot be used with %s or %s"
+msgstr "правила, які мають замикаючий контекст змінної довжини не можуть бути використані з %s або %s"
+
+#: src/main.c:1504
+msgid "allocation of macro definition failed"
+msgstr "Не вдалось розмістити визначення макросу"
+
+#: src/main.c:1825
+#, c-format
+msgid "Usage: %s [OPTIONS] [FILE]...\n"
+msgstr "Використання: %s [ПАРАМЕТРИ] [ФАЙЛ]…\n"
+
+#: src/main.c:1826
+msgid "Generates programs that perform pattern-matching on text.\n"
+msgstr "Створює програми, які виконують пошук у тексті за взірцем.\n"
+
+#: src/main.c:1829
+msgid ""
+"Table Compression:\n"
+"  -Ca, --align      trade off larger tables for better memory alignment\n"
+"  -Ce, --ecs        construct equivalence classes\n"
+"  -Cf               do not compress tables; use -f representation\n"
+"  -CF               do not compress tables; use -F representation\n"
+"  -Cm, --meta-ecs   construct meta-equivalence classes\n"
+"  -Cr, --read       use read() instead of stdio for scanner input\n"
+"  -f, --full        generate fast, large scanner. Same as -Cfr\n"
+"  -F, --fast        use alternate table representation. Same as -CFr\n"
+"  -Cem              default compression (same as --ecs --meta-ecs)\n"
+msgstr ""
+"Стискання таблиці:\n"
+"  -Ca, --align      пожертвувати більшими таблицями заради кращого вирівнювання в пам’яті\n"
+"  -Ce, --ecs        побудувати класи еквівалентності\n"
+"  -Cf               не стискати таблиці; використати представлення -f\n"
+"  -CF               не стискати таблиці; використати представлення -F\n"
+"  -Cm, --meta-ecs   побудувати класи метаеквівалентності\n"
+"  -Cr, --read       використати read() замість stdio для вхідних даних сканера\n"
+"  -f, --full        створити швидкий, великий сканер. Те саме, що і -Cfr\n"
+"  -F, --fast        використати альтернативне представлення таблиці. Те саме, що і -CFr\n"
+"  -Cem              типове представлення (те саме, що і --ecs --meta-ecs)\n"
+
+#: src/main.c:1841
+#, c-format
+msgid ""
+"Debugging:\n"
+"  -d, --debug             enable debug mode in scanner\n"
+"  -b, --backup            write backing-up information to %s\n"
+"  -p, --perf-report       write performance report to stderr\n"
+"  -s, --nodefault         suppress default rule to ECHO unmatched text\n"
+"  -T, --trace             %s should run in trace mode\n"
+"  -w, --nowarn            do not generate warnings\n"
+"  -v, --verbose           write summary of scanner statistics to stdout\n"
+"      --hex               use hexadecimal numbers instead of octal in debug outputs\n"
+msgstr ""
+"Діагностика:\n"
+"  -d, --debug             увімкнути у сканері режим діагностики\n"
+"  -b, --backup            записати резервні відомості до %s\n"
+"  -p, --perf-report       записати звіт щодо швидкодії до stderr\n"
+"  -s, --nodefault         придушити типове правило для ПОВТОРЕННЯ невідповідного тексту\n"
+"  -T, --trace             %s має запускатися у режимі трасування\n"
+"  -w, --nowarn            не створювати попереджень\n"
+"  -v, --verbose           записати резюме статистики сканера до stdout\n"
+"      --hex               використати шістнадцяткові числа замість вісімкових у діагностичному виведенні\n"
+
+#: src/main.c:1853
+#, c-format
+msgid ""
+"Files:\n"
+"  -o, --outfile=FILE      specify output filename\n"
+"  -S, --skel=FILE         specify skeleton file\n"
+"  -t, --stdout            write scanner on stdout instead of %s\n"
+"      --yyclass=NAME      name of C++ class\n"
+"      --header-file=FILE   write a header file in addition to the scanner\n"
+"      --tables-file[=FILE] write tables to FILE\n"
+"      --backup-file=FILE  write backing-up information to FILE\n"
+msgstr ""
+"Файли:\n"
+"  -o, --outfile=ФАЙЛ      вказати назву файла результатів\n"
+"  -S, --skel=ФАЙЛ         вказати базовий файл\n"
+"  -t, --stdout            записати сканер до stdout, а не до %s\n"
+"      --yyclass=НАЗВА     вказати назву класу C++\n"
+"      --header-file=ФАЙЛ   записати файл заголовка на додачу до сканера\n"
+"      --tables-file[=ФАЙЛ] записати таблиці до ФАЙЛа\n"
+"      --backup-file=ФАЙЛ  записати резервні відомості до файла ФАЙЛ\n"
+
+#: src/main.c:1864
+msgid ""
+"Scanner behavior:\n"
+"  -7, --7bit              generate 7-bit scanner\n"
+"  -8, --8bit              generate 8-bit scanner\n"
+"  -B, --batch             generate batch scanner (opposite of -I)\n"
+"  -i, --case-insensitive  ignore case in patterns\n"
+"  -l, --lex-compat        maximal compatibility with original lex\n"
+"  -X, --posix-compat      maximal compatibility with POSIX lex\n"
+"  -I, --interactive       generate interactive scanner (opposite of -B)\n"
+"      --yylineno          track line count in yylineno\n"
+msgstr ""
+"Поведінка сканера:\n"
+"  -7, --7bit              створити 7-бітовий сканер\n"
+"  -8, --8bit              створити 8-бітовий сканер\n"
+"  -B, --batch             створити пакетний сканер (протилежне до -I)\n"
+"  -i, --case-insensitive  ігнорувати регістр символів у взірцях\n"
+"  -l, --lex-compat        максимальна сумісність із оригінальним lex\n"
+"  -X, --posix-compat      максимальна сумісність з lex з POSIX\n"
+"  -I, --interactive       створити інтерактивний сканер (протилежне до -B)\n"
+"      --yylineno          стежити за кількістю рядків у yylineno\n"
+
+#: src/main.c:1875
+msgid ""
+"Generated code:\n"
+"  -+,  --c++               generate C++ scanner class\n"
+"  -Dmacro[=defn]           #define macro defn  (default defn is '1')\n"
+"  -e,  --emit=LANG         Specify target language\n"
+"  -L,  --noline            suppress #line directives in scanner\n"
+"  -P,  --prefix=STRING     use STRING as prefix instead of \"yy\"\n"
+"  -R,  --reentrant         generate a reentrant scanner\n"
+msgstr ""
+"Створений код:\n"
+"  -+,  --c++               створити клас сканера C++\n"
+"  -Dmacro[=defn]           #define макрос defn  (типовим defn є '1')\n"
+"  -e,  --emit=LANG         вказати мову призначення\n"
+"  -L,  --noline            придушити інструкції #line у сканері\n"
+"  -P,  --prefix=РЯДОК      використати РЯДОК як префікс замість \"yy\"\n"
+"  -R,  --reentrant         створити сканер із повторним входом\n"
+
+#: src/main.c:1882
+msgid ""
+"       --bison-bridge      scanner for Bison pure parser.\n"
+"       --bison-locations   include yylloc support.\n"
+"       --stdinit           initialize yyin/yyout to stdin/stdout\n"
+"       --nounistd          do not include <unistd.h>\n"
+"       --noFUNCTION        do not generate a particular FUNCTION\n"
+msgstr ""
+"       --bison-bridge      сканер для чистого обробника Bison.\n"
+"       --bison-locations   включити підтримку yylloc.\n"
+"       --stdinit           ініціалізувати yyin/yyout у stdin/stdout\n"
+"       --nounistd          не включати <unistd.h>\n"
+"       --noФУНКЦІЯ         не створювати певну ФУНКЦІЮ\n"
+
+#: src/main.c:1889
+#, c-format
+msgid ""
+"Miscellaneous:\n"
+"  -c                      do-nothing POSIX option\n"
+"  -n                      do-nothing POSIX option\n"
+"  -?\n"
+"  -h, --help              produce this help message\n"
+"  -V, --version           report %s version\n"
+msgstr ""
+"Інше:\n"
+"  -c                      параметр do-nothing POSIX\n"
+"  -n                      параметр do-nothing POSIX\n"
+"  -?\n"
+"  -h, --help              вивести це довідкове повідомлення\n"
+"  -V, --version           вивести версію %s\n"
+
+#: src/misc.c:116
+#, c-format
+msgid "bad character '%s' detected in %s()"
+msgstr "помилковий символ «%s» виявлено у %s()"
+
+#: src/misc.c:121
+#, c-format
+msgid "scanner requires -8 flag to use the character %s"
+msgstr "для використання символу %s сканер потребує опцію -8"
+
+#: src/misc.c:227
+#, c-format
+msgid "the value of '%s' must not contain '[' or ']'"
+msgstr "значення «%s» не повинно містити «[» або «]»"
+
+#: src/misc.c:238
+#, c-format
+msgid "%s: fatal internal error, %s\n"
+msgstr "%s: фатальна внутрішня помилка, %s\n"
+
+#: src/misc.c:594 src/misc.c:610
+msgid "attempt to increase array size failed"
+msgstr "помилка при спробі збільшити розмір масиву"
+
+#: src/nfa.c:102
+#, c-format
+msgid ""
+"\n"
+"\n"
+"********** beginning dump of nfa with start state %d\n"
+msgstr ""
+"\n"
+"\n"
+"********** початок дампу НСА з початковим станом %d\n"
+
+#: src/nfa.c:171
+#, c-format
+msgid "empty machine in %s()"
+msgstr "помилкова машина у %s()"
+
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/nfa.c:240
+#, c-format
+msgid "Variable trailing context rule at line %d\n"
+msgstr "Правило із замикаючим контекстом змінної довжини у стрічці %d\n"
+
+#: src/nfa.c:363
+#, c-format
+msgid "bad state type in %s()"
+msgstr "помилковий тип стану у %s()"
+
+#: src/nfa.c:603
+#, c-format
+msgid "input rules are too complicated (>= %d NFA states)"
+msgstr "вхідні правила занадто складні (>= %d станів НСА)"
+
+#: src/nfa.c:681
+#, c-format
+msgid "found too many transitions in %s()"
+msgstr "знайдено забагато переходів у %s()"
+
+#: src/nfa.c:707
+#, c-format
+msgid "too many rules (> %d)!"
+msgstr "занадто багато правил (> %d)!"
+
+#: src/parse.y:166
+msgid "unknown error processing section 1"
+msgstr "невідома помилка при обробці розділу 1"
+
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off.
+#: src/parse.y:194 src/parse.y:421
+msgid "bad start condition list"
+msgstr "невірний список початкових умов"
+
+#: src/parse.y:331
+#, c-format
+msgid "%s operator results in sub-optimal performance"
+msgstr "Оператор %s призведе до неоптимальної швидкодії"
+
+#: src/parse.y:376
+#, c-format
+msgid "all start conditions already have %s rules"
+msgstr "усі початкові умови вже мають правила %s"
+
+#: src/parse.y:385
+msgid "syntax error: this is not a valid rule"
+msgstr "синтаксична помилка: не правило є некоректним"
+
+#: src/parse.y:428
+#, c-format
+msgid "undeclared start condition %s"
+msgstr "неоголошений початок умови %s"
+
+#: src/parse.y:436
+#, c-format
+msgid "<%s> specified twice"
+msgstr "<%s> вказано двічі"
+
+#: src/parse.y:472 src/parse.y:532
+#, c-format
+msgid "trailing context made variable due to preceding '%s' action"
+msgstr "кінцевий контекст став контекстом змінної довжини через попередню дію «%s»"
+
+#. TRANSLATORS: "Trailing context" is the part of a
+#. rule that must match after the text of the rule,
+#. written r/s or with a $ at the end of the rule. A
+#. rule can have only one.
+#: src/parse.y:509 src/parse.y:522 src/parse.y:592
+msgid "trailing context used twice"
+msgstr "замикаючий контекст використано двічі"
+
+#. TRANSLATORS: A "repeat range" is a pair of
+#. numbers in braces after a pattern, such as
+#. {2,5}, that sets how many times the
+#. pattern may repeat.
+#: src/parse.y:632 src/parse.y:643 src/parse.y:717 src/parse.y:728
+msgid "invalid repeat range in braces: the first number must not be larger than the second, and the second must be at least 1"
+msgstr "некоректний діапазон повторень у дужках: перше число не повинно бути більшим за друге, а друге має бути рівним щонайменше 1"
+
+#: src/parse.y:662 src/parse.y:680 src/parse.y:747 src/parse.y:765
+msgid "the repeat count in braces must be at least 1"
+msgstr "кількість повторень у дужках має бути рівною принаймні 1"
+
+#: src/parse.y:888 src/parse.y:898
+#, c-format
+msgid "the character range [%c-%c] is ambiguous in a case-insensitive scanner"
+msgstr "використання діапазону символів [%c-%c] є двозначним для сканера, що не чутливий до регістру символів"
+
+#: src/parse.y:903
+msgid "negative range in character class"
+msgstr "символьний клас описано діапазоном, перший елемент котрого більший за останній"
+
+#: src/parse.y:1000
+msgid "[:^lower:] is ambiguous in a case-insensitive scanner"
+msgstr "використання [:^lower:] є невизначеним для сканера, що не чутливий до регістру символів"
+
+#: src/parse.y:1006
+msgid "[:^upper:] is ambiguous in a case-insensitive scanner"
+msgstr "використання [:^upper:] є невизначеним для сканера, що не чутливий до регістру символів"
+
+#: src/parse.y:1050
+#, c-format
+msgid "multiple %s rules for start condition %s"
+msgstr "декілька правил %s для початку умови %s"
+
+#: src/parse.y:1151
+#, c-format
+msgid "warning, %s"
+msgstr "попередження: %s"
+
+#: src/regex.c:67
+#, c-format
+msgid "Unable to allocate buffer to report %s"
+msgstr "Не вдалося розмістити у пам'яті буфер для звіту %s"
+
+#: src/regex.c:90
+msgid "Unable to allocate a copy of the match"
+msgstr "Не вдалося розмістити у пам'яті копію відповідника"
+
+#: src/scan.l:73 src/scan.l:708 src/scan.l:761
+msgid "Input line too long\n"
+msgstr "Занадто довгий вхідний рядок\n"
+
+#: src/scan.l:201
+#, c-format
+msgid "malformed '%s' directive"
+msgstr "помилкове форматування інструкції «%s»"
+
+#. TRANSLATORS: A "directive" is a line in the first section of the
+#. input that starts with a percent sign, such as %option or %top.
+#. Do not translate the directive names.
+#: src/scan.l:226
+#, no-c-format
+msgid "unrecognized '%' directive"
+msgstr "нерозпізнана директива «%»"
+
+#: src/scan.l:235
+msgid "Definition name too long\n"
+msgstr "Визначення має занадто довге ім'я\n"
+
+#: src/scan.l:299
+msgid "'#line' file name contains an m4 quote delimiter"
+msgstr "назва файла «#line» містить роздільник m4"
+
+#: src/scan.l:351
+msgid "Unmatched '{'"
+msgstr "Непарна «{»"
+
+#: src/scan.l:367
+#, c-format
+msgid "Definition value for {%s} too long\n"
+msgstr "Визначення {%s} має занадто довге значення\n"
+
+#: src/scan.l:384
+msgid "incomplete name definition"
+msgstr "неповне визначення імені"
+
+#: src/scan.l:526
+msgid "Option line too long\n"
+msgstr "Занадто довгий параметр\n"
+
+#: src/scan.l:539
+#, c-format
+msgid "unrecognized %s: %s"
+msgstr "нерозпізнаний %s: %s"
+
+#: src/scan.l:768
+#, c-format
+msgid "undefined definition {%s}"
+msgstr "нерозпізнане визначення {%s}"
+
+#: src/scan.l:831
+msgid "unbalanced parenthesis"
+msgstr "незбалансовані круглі дужки"
+
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. It is written between < and > in front of a
+#. rule.
+#: src/scan.l:850
+#, c-format
+msgid "bad <start condition>: %s"
+msgstr "помилкова <початкова умова>: %s"
+
+#: src/scan.l:863
+msgid "missing closing quotation mark: the line ended inside a quoted string"
+msgstr "пропущено завершальну позначку лапок: рядок завершився всередині рядка у лапках"
+
+#: src/scan.l:895
+msgid "unterminated character class: the line ended before the closing ]"
+msgstr "незавершений клас символів: рядок завершився до завершальної ]"
+
+#: src/scan.l:929
+#, c-format
+msgid "bad character class expression: %s"
+msgstr "символьний клас заданий некоректним виразом: %s"
+
+#: src/scan.l:951
+msgid "bad character inside {}'s"
+msgstr "неприйнятний символ всередині {}"
+
+#: src/scan.l:957
+msgid "missing }"
+msgstr "відсутній }"
+
+#: src/scan.l:1084
+msgid "EOF encountered inside an action"
+msgstr "знайдено EOF всередині коду котрий асоційований з правилом"
+
+#: src/scan.l:1089
+msgid "EOF encountered inside pattern"
+msgstr "знайдено EOF всередині шаблону, що задає правило"
+
+#: src/scan.l:1122
+#, c-format
+msgid "unexpected character: %s"
+msgstr "неочікуваний символ: %s"
+
+#: src/scan.l:1153
+#, c-format
+msgid "input file name must not contain '%s' or '%s'"
+msgstr "у назві файла вхідних даних не може міститися «%s» або «%s»"
+
+#: src/scanflags.c:70
+#, c-format
+msgid "Unable to allocate %zu of stack"
+msgstr "Не вдалося розмістити %zu стека"
+
+#: src/scanopt.c:250
+#, c-format
+msgid "Usage: %s [OPTIONS]...\n"
+msgstr "Використання: %s [ПАРАМЕТРИ]…\n"
+
+#: src/scanopt.c:486
+#, c-format
+msgid "option `%s' doesn't allow an argument\n"
+msgstr "параметр «%s» повинен використовуватись без аргументу\n"
+
+#: src/scanopt.c:491
+#, c-format
+msgid "option `%s' requires an argument\n"
+msgstr "параметр «% s» повинен використовуватись з аргументом\n"
+
+#: src/scanopt.c:495
+#, c-format
+msgid "option `%s' is ambiguous\n"
+msgstr "параметр «%s» є двозначним\n"
+
+#: src/scanopt.c:499
+#, c-format
+msgid "Unrecognized option `%s'\n"
+msgstr "Нерозпізнаний параметр «%s»\n"
+
+#: src/scanopt.c:503
+#, c-format
+msgid "Unknown error=(%d)\n"
+msgstr "Невідома помилка=(%d)\n"
+
+#: src/skeletons.c:140
+msgid "no such back end"
+msgstr "такого модуля немає"
+
+#: src/skeletons.c:209
+msgid "unterminated or too long property name"
+msgstr "незавершена або надто довга назва властивості"
+
+#: src/skeletons.c:218
+msgid "garbled property line"
+msgstr "нечітка межа рядка властивості"
+
+#: src/skeletons.c:227
+msgid "unterminated or too long property value"
+msgstr "незавершене або надто довге значення властивості"
+
+#: src/skeletons.c:274
+msgid "bad line in skeleton file"
+msgstr "невідомий рядок у файлі-каркасі"
+
+#: src/sym.c:93
+msgid "symbol table memory allocation failed"
+msgstr "помилка виділення пам'яті для таблиці символів"
+
+#: src/sym.c:177
+#, c-format
+msgid "name \"%s\" is defined twice"
+msgstr "назву «%s» визначено двічі"
+
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. %s is its name.
+#: src/sym.c:223
+#, c-format
+msgid "start condition %s declared twice"
+msgstr "початкова умова %s описана двічі"
+
+#: src/tables.c:230
+msgid "error while writing tables"
+msgstr "помилка під час записування таблиць"
+
+#: src/yylex.c:58
+msgid "unexpected end of file: the line that starts the rules section is missing"
+msgstr "неочікуваний кінець файла: пропущено рядок, який починає розділ правил"
+
+#~ msgid "Allocation of buffer for line directive failed"
+#~ msgstr "Не вдалось виділити буфер для рядкової директиви"
+
+#~ msgid "Allocation of buffer for m4 def failed"
+#~ msgstr "Не вдалось виділити буфер для m4 def"
+
+#~ msgid "Allocation of buffer for m4 undef failed"
+#~ msgstr "Не вдалось виділити буфер для m4 undef"
+
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "DFA Dump:\n"
+#~ "\n"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Дамп ДСА:\n"
+#~ "\n"
+
+#, c-format
+#~ msgid "state # %d:\n"
+#~ msgstr "стан # %d:\n"
+
+#~ msgid "Could not write yynxt_tbl[][]"
+#~ msgstr "Неможливо записати yynxt_tbl[][]"
+
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "Equivalence Classes:\n"
+#~ "\n"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Класи еквівалентності:\n"
+#~ "\n"
+
+#, c-format
+#~ msgid "state # %d accepts: [%d]\n"
+#~ msgstr "стан # %d приймає: [%d]\n"
+
+#, c-format
+#~ msgid "state # %d accepts: "
+#~ msgstr "стан # %d приймає: "
+
+#~ msgid "Could not write yyacclist_tbl"
+#~ msgstr "Неможливо записати yyacclist_tbl"
+
+#~ msgid "Could not write yyacc_tbl"
+#~ msgstr "Неможливо записати yyacc_tbl"
+
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "Meta-Equivalence Classes:\n"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Мета-Еквівалентні Класи:\n"
+
+#~ msgid "Could not write yymeta_tbl"
+#~ msgstr "Неможливо записати yymeta_tbl"
+
+#~ msgid "Could not write yybase_tbl"
+#~ msgstr "Неможливо записати yybase_tbl"
+
+#~ msgid "Could not write yydef_tbl"
+#~ msgstr "Неможливо записати yydef_tbl"
+
+#~ msgid "Could not write yynxt_tbl"
+#~ msgstr "Неможливо записати yynxt_tbl"
+
+#~ msgid "Could not write yychk_tbl"
+#~ msgstr "Неможливо записати yychk_tbl"
+
+#~ msgid "Could not write ftbl"
+#~ msgstr "Неможливо записати ftbl"
+
+#~ msgid "Could not write ssltbl"
+#~ msgstr "Неможливо записати ssltbl"
+
+#~ msgid "Could not write eoltbl"
+#~ msgstr "Неможливо записати eoltbl"
+
+#~ msgid "Could not write yynultrans_tbl"
+#~ msgstr "Неможливо записати yynultrans_tbl"
+
+#~ msgid "Can't use --reentrant or --bison-bridge with -l option"
+#~ msgstr "Неможливо використовувати --reentrant або --bison-bridge з параметром -l"
+
+#~ msgid "-Cf and -CF are mutually exclusive"
+#~ msgstr "Параметри -Cf і -CF є взаємовиключними"
+
+#~ msgid "Can't use -+ with -CF option"
+#~ msgstr "Неможливо використовувати -+ з параметром -CF"
+
+#~ msgid "Prefix cannot include '[' or ']'"
+#~ msgstr "Префікс не може містити «[» або «]»"
+
+#, c-format
+#~ msgid "error creating header file %s"
+#~ msgstr "помилка створення файла-заголовку %s"
+
+#, c-format
+#~ msgid "%s version %s usage statistics:\n"
+#~ msgstr "статистика використання %s версії %s:\n"
+
+#, c-format
+#~ msgid "  scanner options: -"
+#~ msgstr "  параметри сканера: -"
+
+#, c-format
+#~ msgid "  %d/%d NFA states\n"
+#~ msgstr "  %d/%d станів НСА\n"
+
+#, c-format
+#~ msgid "  %d/%d DFA states (%d words)\n"
+#~ msgstr "  %d/%d станів ДСА (%d слів)\n"
+
+#, c-format
+#~ msgid "  %d rules\n"
+#~ msgstr "  %d правил\n"
+
+#, c-format
+#~ msgid "  No backing up\n"
+#~ msgstr " Резервне копіювання вимкнено\n"
+
+#, c-format
+#~ msgid "  %d backing-up (non-accepting) states\n"
+#~ msgstr " резервне копіювання %d (недопустимих) станів\n"
+
+#, c-format
+#~ msgid "  Compressed tables always back-up\n"
+#~ msgstr " Створення резервних копій стислих таблиць виконується завжди\n"
+
+#, c-format
+#~ msgid "  Beginning-of-line patterns used\n"
+#~ msgstr " Використовуються шаблони початку рядка\n"
+
+#, c-format
+#~ msgid "  %d/%d start conditions\n"
+#~ msgstr "  %d/%d початкових умов\n"
+
+#, c-format
+#~ msgid "  %d epsilon states, %d double epsilon states\n"
+#~ msgstr "  %d епсилон-станів, %d подвійних епсилон-станів\n"
+
+#, c-format
+#~ msgid "  no character classes\n"
+#~ msgstr "  відсутні класи символів\n"
+
+#, c-format
+#~ msgid "  %d/%d character classes needed %d/%d words of storage, %d reused\n"
+#~ msgstr "  %d/%d символьних класів потребують %d/%d слів для зберігання, %d використано вдруге\n"
+
+#, c-format
+#~ msgid "  %d state/nextstate pairs created\n"
+#~ msgstr " створено %d пар стан/наступний-стан\n"
+
+#, c-format
+#~ msgid "  %d/%d unique/duplicate transitions\n"
+#~ msgstr "  %d/%d унікальних/повторюваних переходів\n"
+
+#, c-format
+#~ msgid "  %d table entries\n"
+#~ msgstr "  %d елементів таблиці\n"
+
+#, c-format
+#~ msgid "  %d/%d base-def entries created\n"
+#~ msgstr " створено %d/%d base-def елементів\n"
+
+#, c-format
+#~ msgid "  %d/%d (peak %d) nxt-chk entries created\n"
+#~ msgstr "  створено %d/%d (пік %d) записів nxt-chk\n"
+
+#, c-format
+#~ msgid "  %d/%d (peak %d) template nxt-chk entries created\n"
+#~ msgstr "  створено %d/%d (пік %d) шаблонних записів nxt-chk\n"
+
+#, c-format
+#~ msgid "  %d empty table entries\n"
+#~ msgstr "  %d порожніх елементів таблиці\n"
+
+#, c-format
+#~ msgid "  %d protos created\n"
+#~ msgstr "  створено %d прототипів\n"
+
+#, c-format
+#~ msgid "  %d templates created, %d uses\n"
+#~ msgstr "  створено %d шаблонів, %d використовується\n"
+
+#, c-format
+#~ msgid "  %d/%d equivalence classes created\n"
+#~ msgstr "  створено класів еквівалентності %d/%d\n"
+
+#, c-format
+#~ msgid "  %d/%d meta-equivalence classes created\n"
+#~ msgstr "  створено класів мета-еквівалентності %d/%d\n"
+
+#, c-format
+#~ msgid "  %d (%d saved) hash collisions, %d DFAs equal\n"
+#~ msgstr "  %d (%d записано) колізій хеш-таблиці, %d еквівалентних ДСА\n"
+
+#, c-format
+#~ msgid "  %d sets of reallocations needed\n"
+#~ msgstr "  потрібно %d наборів повторних розміщень\n"
+
+#, c-format
+#~ msgid "  %d total table entries needed\n"
+#~ msgstr "  всього потрібно %d елементів таблиці\n"
+
+#, c-format
+#~ msgid "%s %s\n"
+#~ msgstr "%s %s\n"
+
+#, c-format
+#~ msgid "-l AT&T lex compatibility option entails a large performance penalty\n"
+#~ msgstr "Параметр -l сумісності з AT&T lex спричиняє значне зниження продуктивності\n"
+
+#, c-format
+#~ msgid "%option yylineno cannot be used with REJECT"
+#~ msgstr "%option yylineno не може бути використано з REJECT"
+
+#, c-format
+#~ msgid ""
+#~ "Generates programs that perform pattern-matching on text.\n"
+#~ "\n"
+#~ "Table Compression:\n"
+#~ "  -Ca, --align      trade off larger tables for better memory alignment\n"
+#~ "  -Ce, --ecs        construct equivalence classes\n"
+#~ "  -Cf               do not compress tables; use -f representation\n"
+#~ "  -CF               do not compress tables; use -F representation\n"
+#~ "  -Cm, --meta-ecs   construct meta-equivalence classes\n"
+#~ "  -Cr, --read       use read() instead of stdio for scanner input\n"
+#~ "  -f, --full        generate fast, large scanner. Same as -Cfr\n"
+#~ "  -F, --fast        use alternate table representation. Same as -CFr\n"
+#~ "  -Cem              default compression (same as --ecs --meta-ecs)\n"
+#~ "\n"
+#~ "Debugging:\n"
+#~ "  -d, --debug             enable debug mode in scanner\n"
+#~ "  -b, --backup            write backing-up information to %s\n"
+#~ "  -p, --perf-report       write performance report to stderr\n"
+#~ "  -s, --nodefault         suppress default rule to ECHO unmatched text\n"
+#~ "  -T, --trace             %s should run in trace mode\n"
+#~ "  -w, --nowarn            do not generate warnings\n"
+#~ "  -v, --verbose           write summary of scanner statistics to stdout\n"
+#~ "      --hex               use hexadecimal numbers instead of octal in debug outputs\n"
+#~ "\n"
+#~ "Files:\n"
+#~ "  -o, --outfile=FILE      specify output filename\n"
+#~ "  -S, --skel=FILE         specify skeleton file\n"
+#~ "  -t, --stdout            write scanner on stdout instead of %s\n"
+#~ "      --yyclass=NAME      name of C++ class\n"
+#~ "      --header-file=FILE   create a C header file in addition to the scanner\n"
+#~ "      --tables-file[=FILE] write tables to FILE\n"
+#~ "\n"
+#~ "Scanner behavior:\n"
+#~ "  -7, --7bit              generate 7-bit scanner\n"
+#~ "  -8, --8bit              generate 8-bit scanner\n"
+#~ "  -B, --batch             generate batch scanner (opposite of -I)\n"
+#~ "  -i, --case-insensitive  ignore case in patterns\n"
+#~ "  -l, --lex-compat        maximal compatibility with original lex\n"
+#~ "  -X, --posix-compat      maximal compatibility with POSIX lex\n"
+#~ "  -I, --interactive       generate interactive scanner (opposite of -B)\n"
+#~ "      --yylineno          track line count in yylineno\n"
+#~ "\n"
+#~ "Generated code:\n"
+#~ "  -+,  --c++               generate C++ scanner class\n"
+#~ "  -Dmacro[=defn]           #define macro defn  (default defn is '1')\n"
+#~ "  -L,  --noline            suppress #line directives in scanner\n"
+#~ "  -P,  --prefix=STRING     use STRING as prefix instead of \"yy\"\n"
+#~ "  -R,  --reentrant         generate a reentrant C scanner\n"
+#~ "       --bison-bridge      scanner for bison pure parser.\n"
+#~ "       --bison-locations   include yylloc support.\n"
+#~ "       --stdinit           initialize yyin/yyout to stdin/stdout\n"
+#~ "       --nounistd          do not include <unistd.h>\n"
+#~ "       --noFUNCTION        do not generate a particular FUNCTION\n"
+#~ "\n"
+#~ "Miscellaneous:\n"
+#~ "  -c                      do-nothing POSIX option\n"
+#~ "  -n                      do-nothing POSIX option\n"
+#~ "  -?\n"
+#~ "  -h, --help              produce this help message\n"
+#~ "  -V, --version           report %s version\n"
+#~ msgstr ""
+#~ "Генерує програми, що знаходять шаблони у тексті.\n"
+#~ "\n"
+#~ "Стиснення таблиць:\n"
+#~ "  -Ca, --align       вирівняти таблиці у пам'яті збільшивши розмір\n"
+#~ "                     їх елементів\n"
+#~ "  -Ce, --ecs         створювати класи еквівалентності\n"
+#~ "  -Cf                не стискати таблиці; використовувати -f представлення\n"
+#~ "  -CF                не стискати таблиці; використовувати -F представлення\n"
+#~ "  -Cm, --meta-ecs    створювати класи мета-еквівалентності\n"
+#~ "  -Cr, --read        використати read() замість stdio як\n"
+#~ "                     вхідні дані сканера\n"
+#~ "  -f, --full         створити швидкий, великий сканер. Теж саме, що -Cfr\n"
+#~ "  -F, --fast         застосувати альтернативний опис таблиць.\n"
+#~ "                     Теж саме, що -CFr\n"
+#~ "  -Cem               степінь стиснення за замовчуванням\n"
+#~ "                     (теж саме, що --ecs --meta-ecs)\n"
+#~ "\n"
+#~ "Налагодження:\n"
+#~ "  -d, --debug             увімкнути режим налагодження сканера\n"
+#~ "  -b, --backup            записати резервну копію до %s\n"
+#~ "  -p, --perf-report       записати звіт про продуктивність до stderr\n"
+#~ "  -s, --nodefault         припинити вивід тексту (ECHO до stdout)\n"
+#~ "                          що не збігається з жодним правилом\n"
+#~ "  -T, --trace             %s повинен запускатися у режимі трасування\n"
+#~ "  -w, --nowarn            не видавати попереджень\n"
+#~ "  -v, --verbose           записати підсумкову статистику сканера до stdout\n"
+#~ "      --hex               шістнадцяткові числа замість вісімкових у діагностиці\n"
+#~ "\n"
+#~ "Файли:\n"
+#~ "  -o, --outfile=ФАЙЛ        вказати ім'я вихідного файла\n"
+#~ "  -S, --skel=ФАЙЛ           вказати файл каркасу\n"
+#~ "  -t, --stdout              записати сканер до stdout замість %s\n"
+#~ "      --yyclass=ІМ'Я        ім'я класу C++\n"
+#~ "      --header-file=ФАЙЛ    створити C файл заголовок сканера\n"
+#~ "      --tables-file[=ФАЙЛ]  записати таблиці у ФАЙЛ\n"
+#~ "\n"
+#~ "Поведінка сканера:\n"
+#~ "  -7, --7bit              створити 7-бітний сканер\n"
+#~ "  -8, --8bit              створити 8-бітний сканер\n"
+#~ "  -B, --batch             створити пакетний сканер\n"
+#~ "                          (протилежна за властивостями до опції -I)\n"
+#~ "  -i, --case-insensitive  ігнорувати регістр символів у шаблонах\n"
+#~ "  -l, --lex-compat        максимальна сумісність з оригінальним lex\n"
+#~ "  -X, --posix-compat      максимальна сумісність з POSIX lex\n"
+#~ "  -I, --interactive       створити інтерактивний сканер\n"
+#~ "                          (протилежна за властивостями до опції -B)\n"
+#~ "      --yylineno          відслідковувати число рядків у yylineno\n"
+#~ "\n"
+#~ "Генерація коду:\n"
+#~ "  -+,  --c++                створити C++ клас сканера\n"
+#~ "  -Dmacro[=defn]            #define macro defn (за замовчуванням defn='1')\n"
+#~ "  -L,  --noline             не створювати #line директиви для сканера\n"
+#~ "  -P,  --prefix=РЯДОК       використати РЯДОК як префікс замість «yy»\n"
+#~ "  -R,  --reentrant          генерувати реентерабельний C-сканер\n"
+#~ "       --bison-bridge       сканер тільки для bison аналізатору\n"
+#~ "       --bison-locations    додати підтримку yylloc\n"
+#~ "       --stdinit            ініціалізувати yyin/yyout до stdin/stdout\n"
+#~ "       --nounistd           не додавати <unistd.h>\n"
+#~ "       --noФУНКЦІЯ          не генерувати задану функцію ФУНКЦІЯ\n"
+#~ "\n"
+#~ "Інше:\n"
+#~ "  -с                      недіючий POSIX параметр\n"
+#~ "  -n                      недіючий POSIX параметр\n"
+#~ "  -?\n"
+#~ "  -h, --help              показати цю довідку\n"
+#~ "  -V, --version           показати версію %s\n"
+
+#~ msgid "allocation of sko_stack failed"
+#~ msgstr "не вдалось отримати пам’ять під sko_stack"
+
+#, c-format
+#~ msgid "name \"%s\" ridiculously long"
+#~ msgstr "ім'я «%s» занадто довге"
+
+#~ msgid "memory allocation failed in allocate_array()"
+#~ msgstr "помилка виділення пам'яті у allocate_array()"
+
+#~ msgid "memory allocation failed in yy_flex_xmalloc()"
+#~ msgstr "помилка виділення пам'яті у yy_flex_xmalloc()"
+
+#, c-format
+#~ msgid "state # %4d\t"
+#~ msgstr "стан # %4d\t"
+
+#, c-format
+#~ msgid "********** end of dump\n"
+#~ msgstr "********** кінець дампу\n"
+
+#~ msgid "bad state type in mark_beginning_as_normal()"
+#~ msgstr "невідомий тип стану у mark_beginning_as_normal()"
+
+#~ msgid "unrecognized rule"
+#~ msgstr "нерозпізнане правило"
+
+#~ msgid "bad iteration values"
+#~ msgstr "невірно сформований діапазон ітерацій"
+
+#~ msgid "iteration value must be positive"
+#~ msgstr "кількість ітерацій повинна бути додатнім числом"
+
+#~ msgid "bad character class"
+#~ msgstr "помилковий символьний клас"
+
+#~ msgid "missing quote"
+#~ msgstr "відсутні лапки"
+
+#~ msgid "premature EOF"
+#~ msgstr "неочікуваний EOF"
+
+#, c-format
+#~ msgid "End Marker\n"
+#~ msgstr "Мітка кінця\n"
+
+#, c-format
+#~ msgid "*Something Weird* - tok: %d val: %d\n"
+#~ msgstr "*Щось не так* — tok: %d val: %d\n"
+
+#~ msgid "dynamic memory failure in copy_string()"
+#~ msgstr "помилка під час роботи з динамічною пам’яттю у copy_string()"

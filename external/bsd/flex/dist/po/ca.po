@@ -3,558 +3,391 @@
 # This file is distributed under the same licence as the flex package.
 # Jordi Mallach <jordi@sindominio.net>, 2002, 2003, 2006, 2008, 2012.
 #
+# Messages marked "machine translation (Claude)" were written by an AI model
+# on 2026-11-07 for flex 2.6.5, because the Translation Project had no
+# current translation for them. A native speaker has not reviewed them.
+# They are replaced when the Translation Project supplies a translation.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: flex 2.5.37\n"
 "Report-Msgid-Bugs-To: flex-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2017-05-06 10:49-0400\n"
+"POT-Creation-Date: 2026-10-27 13:37-0400\n"
 "PO-Revision-Date: 2012-12-04 17:36+0100\n"
 "Last-Translator: Jordi Mallach <jordi@sindominio.net>\n"
 "Language-Team: Catalan <ca@dodds.net>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Bugs: Report translation errors to the Language-Team address.\n"
 
-#: src/buf.c:79
+#: src/buf.c:63
 msgid "Allocation of buffer to print string failed"
 msgstr "Ha fallat l'assignació d'un búfer per imprimir la cadena"
 
-#: src/buf.c:107
-msgid "Allocation of buffer for line directive failed"
-msgstr "Ha fallat l'assignació d'un buffer per a la directiva de línia"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/ccl.c:82
+msgid "internal error: trying to add a char to a non-last ccl.\n"
+msgstr "error intern: s'ha intentat afegir un caràcter a una ccl que no és l'última.\n"
 
-#: src/buf.c:177
-msgid "Allocation of buffer for m4 def failed"
-msgstr "Ha fallat l'assignació d'un búfer per la definició m4"
-
-#: src/buf.c:198
-msgid "Allocation of buffer for m4 undef failed"
-msgstr "Ha fallat l'assignació d'un búfer per la indefinició m4"
-
-#: src/dfa.c:59
+#. TRANSLATORS: This starts one line of the
+#. report written by the -b option. A
+#. "non-accepting" state is one in which no
+#. rule has been matched yet, so the
+#. scanner may have to back up to an
+#. earlier position in the input.
+#: src/dfa.c:68
 #, c-format
 msgid "State #%d is non-accepting -\n"
 msgstr "L'estat #%d és no-acceptar -\n"
 
-#: src/dfa.c:119
+#. TRANSLATORS: "Trailing context"
+#. is the part of a rule that must
+#. match after the text of the rule,
+#. written r/s or with a $ at the
+#. end of the rule. It is dangerous
+#. when the two parts can match the
+#. same characters.
+#: src/dfa.c:134
 msgid "dangerous trailing context"
 msgstr "Context posterior perillós"
 
-#: src/dfa.c:159
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: The line numbers, in the flex input, of the rules
+#. that can still match from this state.
+#: src/dfa.c:176
+msgid "associated rule line numbers:"
+msgstr "números de línia de les regles associades:"
+
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: The characters that take the scanner from this state
+#. to another state.
+#: src/dfa.c:212
+msgid "out-transitions:"
+msgstr "transicions de sortida:"
+
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: The characters that have no transition from this
+#. state.
+#: src/dfa.c:222
+msgid "jam-transitions:"
+msgstr "transicions de bloqueig:"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/dfa.c:351
 #, c-format
-msgid " associated rule line numbers:"
-msgstr " números de línia associats a la regla:"
+msgid "consistency check failed in %s()"
+msgstr "ha fallat la comprovació de consistència en %s()"
 
-#: src/dfa.c:193
-#, c-format
-msgid " out-transitions: "
-msgstr " fi de transicions: "
-
-#: src/dfa.c:201
-#, c-format
-msgid ""
-"\n"
-" jam-transitions: EOF "
-msgstr ""
-"\n"
-" transicions de bloqueig: EOF "
-
-#: src/dfa.c:331
-msgid "consistency check failed in epsclosure()"
-msgstr "la comprovació de consistència ha fallat en epsclosure()"
-
-#: src/dfa.c:419
-msgid ""
-"\n"
-"\n"
-"DFA Dump:\n"
-"\n"
-msgstr ""
-"\n"
-"\n"
-"Bolcat AFD:\n"
-"\n"
-
-#: src/dfa.c:587
+#: src/dfa.c:581
 msgid "could not create unique end-of-buffer state"
 msgstr "no s'ha pogut crear un estat únic de final-de-búfer"
 
-#: src/dfa.c:608
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: %s is the name of a table in
+#. the generated scanner.
+#: src/dfa.c:761 src/gen.c:591 src/gen.c:668 src/gen.c:683 src/gen.c:723
+#: src/gen.c:783 src/gen.c:814 src/gen.c:853 src/gen.c:886 src/gen.c:941
+#: src/gen.c:947 src/gen.c:955 src/gen.c:973 src/gen.c:981 src/gen.c:1030
+#: src/gen.c:1076
 #, c-format
-msgid "state # %d:\n"
-msgstr "estat # %d:\n"
+msgid "Could not write %s"
+msgstr "no s'ha pogut escriure %s"
 
-#: src/dfa.c:768
-msgid "Could not write yynxt_tbl[][]"
-msgstr "No s'ha pogut escriure yynxt_tbl[][]"
-
-#: src/dfa.c:1028
-msgid "bad transition character detected in sympartition()"
-msgstr "caràcter de transició incorrecte detectat en sympartition()"
-
-#: src/gen.c:480
-msgid ""
-"\n"
-"\n"
-"Equivalence Classes:\n"
-"\n"
-msgstr ""
-"\n"
-"\n"
-"Classes d'equivalència:\n"
-"\n"
-
-#: src/gen.c:669 src/gen.c:698 src/gen.c:1218
+# machine translation (Claude), not reviewed by a native speaker
+#: src/dfa.c:1023
 #, c-format
-msgid "state # %d accepts: [%d]\n"
-msgstr "l'estat # %d accepta: [%d]\n"
+msgid "bad transition character detected in %s()"
+msgstr "s'ha detectat un caràcter de transició incorrecte en %s()"
 
-#: src/gen.c:1115
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:54 src/filter.c:73 src/filter.c:108 src/misc.c:140
+#: src/misc.c:596 src/misc.c:612 src/misc.c:660
 #, c-format
-msgid "state # %d accepts: "
-msgstr "l'estat # %d accepta: "
+msgid "memory allocation failed in %s()"
+msgstr "ha fallat l'assignació de memòria en %s()"
 
-#: src/gen.c:1162
-msgid "Could not write yyacclist_tbl"
-msgstr "No s'ha pogut escriure yyacclist_tbl"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:153
+msgid "pipe failed"
+msgstr "ha fallat pipe"
 
-#: src/gen.c:1236
-msgid "Could not write yyacc_tbl"
-msgstr "No s'ha pogut escriure yyacc_tbl"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:156
+msgid "fork failed"
+msgstr "ha fallat fork"
 
-#: src/gen.c:1251 src/gen.c:1623 src/gen.c:1646
-msgid "Could not write ecstbl"
-msgstr "No s'ha pogut escriure ecstbl"
-
-#: src/gen.c:1271
-msgid ""
-"\n"
-"\n"
-"Meta-Equivalence Classes:\n"
-msgstr ""
-"\n"
-"\n"
-"Classes de metaequivalència:\n"
-
-#: src/gen.c:1293
-msgid "Could not write yymeta_tbl"
-msgstr "No s'ha pogut escriure yymeta_tbl"
-
-#: src/gen.c:1352
-msgid "Could not write yybase_tbl"
-msgstr "No s'ha pogut escriure yybase_tbl"
-
-#: src/gen.c:1384
-msgid "Could not write yydef_tbl"
-msgstr "No s'ha pogut escriure yydef_tbl"
-
-#: src/gen.c:1422
-msgid "Could not write yynxt_tbl"
-msgstr "No s'ha pogut escriure yynxt_tbl"
-
-#: src/gen.c:1456
-msgid "Could not write yychk_tbl"
-msgstr "No s'ha pogut escriure yychk_tbl"
-
-#: src/gen.c:1608 src/gen.c:1637
-msgid "Could not write ftbl"
-msgstr "No s'ha pogut escriure ftbl"
-
-#: src/gen.c:1614
-msgid "Could not write ssltbl"
-msgstr "No s'ha pogut escriure ssltbl"
-
-#: src/gen.c:1665
-msgid "Could not write eoltbl"
-msgstr "No s'ha pogut escriure eoltbl"
-
-#: src/gen.c:1722
-msgid "Could not write yynultrans_tbl"
-msgstr "No s'ha pogut escriure yynultrans_tbl"
-
-#: src/main.c:178
-msgid "rule cannot be matched"
-msgstr "no es pot satisfer la regla"
-
-#: src/main.c:183
-msgid "-s option given but default rule can be matched"
-msgstr "S'ha especificat l'opció -s però es pot aplicar la regla per defecte"
-
-#: src/main.c:221
-msgid "Can't use -+ with -l option"
-msgstr "No es pot fer servir -+ amb l'opció -l"
-
-#: src/main.c:224
-msgid "Can't use -f or -F with -l option"
-msgstr "No es pot fer servir -f o -F amb l'opció -l"
-
-#: src/main.c:228
-msgid "Can't use --reentrant or --bison-bridge with -l option"
-msgstr "No es pot fer servir --reentrant o --bison-bridge amb l'opció -l"
-
-#: src/main.c:260
-msgid "-Cf/-CF and -Cm don't make sense together"
-msgstr "-Cf/-CF i -Cm no tenen sentit juntes"
-
-#: src/main.c:263
-msgid "-Cf/-CF and -I are incompatible"
-msgstr "-Cf/-CF i -I són incompatibles"
-
-#: src/main.c:267
-msgid "-Cf/-CF are incompatible with lex-compatibility mode"
-msgstr "-Cf/-CF són incompatibles amb el mode de compatibilitat amb lex"
-
-#: src/main.c:272
-msgid "-Cf and -CF are mutually exclusive"
-msgstr "-Cf i -CF són mútuament excloents"
-
-#: src/main.c:276
-msgid "Can't use -+ with -CF option"
-msgstr "No es pot fer servir -+ amb l'opció -CF"
-
-#: src/main.c:279
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:170 src/filter.c:181 src/filter.c:197 src/filter.c:249
+#: src/filter.c:254
 #, c-format
-msgid "%array incompatible with -+ option"
-msgstr "%array és incompatible amb l'opció -+"
+msgid "%s failed"
+msgstr "ha fallat %s"
 
-#: src/main.c:284
-msgid "Options -+ and --reentrant are mutually exclusive."
-msgstr "Les opcions -+ i --reentrant són mútuament excloents"
-
-#: src/main.c:287
-msgid "bison bridge not supported for the C++ scanner."
-msgstr "No es suporta «bison bridge» per a l'analitzador de C++"
-
-#: src/main.c:336 src/main.c:419
+# machine translation (Claude), not reviewed by a native speaker
+#: src/filter.c:187
 #, c-format
-msgid "could not create %s"
-msgstr "no s'ha pogut crear %s"
+msgid "exec of %s failed"
+msgstr "ha fallat l'execució (exec) de %s"
 
-#: src/main.c:431
-msgid "could not write tables header"
-msgstr "no s'ha pogut crear la capçalera de les taules"
-
-#: src/main.c:435
-#, c-format
-msgid "can't open skeleton file %s"
-msgstr "No es pot obrir el fitxer d'esquema %s"
-
-#: src/main.c:450
-msgid "Prefix cannot include '[' or ']'"
-msgstr ""
-
-#: src/main.c:474
-msgid "allocation of macro definition failed"
-msgstr "Ha fallat l'assignació de la definició de la macro"
-
-#: src/main.c:521
-#, c-format
-msgid "input error reading skeleton file %s"
-msgstr "error d'entrada al llegir el fitxer d'esquema %s"
-
-#: src/main.c:525
-#, c-format
-msgid "error closing skeleton file %s"
-msgstr "s'ha produït un error en tancar el fitxer d'esquema %s"
-
-#: src/main.c:709
-#, c-format
-msgid "error creating header file %s"
-msgstr "s'ha produït un error en crear el fitxer de capçalera %s"
-
-#: src/main.c:717
+#: src/filter.c:297 src/filter.c:307 src/filter.c:421 src/main.c:490
 #, c-format
 msgid "error writing output file %s"
 msgstr "s'ha produït un error en escriure el fitxer d'eixida %s"
 
-#: src/main.c:721
+#: src/filter.c:301 src/filter.c:311 src/filter.c:425 src/main.c:494
 #, c-format
 msgid "error closing output file %s"
 msgstr "s'ha produït un error en tancar el fitxer d'eixida %s"
 
-#: src/main.c:725
+# machine translation (Claude), not reviewed by a native speaker
+#: src/flexdef.h:864
+#, c-format
+msgid "%s: fatal internal error at %s:%d (%s): %s\n"
+msgstr "%s: error intern fatal en %s:%d (%s): %s\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/flexdef.h:873
+#, c-format
+msgid "%s: fatal internal error at %s:%d %s\n"
+msgstr "%s: error intern fatal en %s:%d %s\n"
+
+#: src/main.c:175
+msgid "rule cannot be matched"
+msgstr "no es pot satisfer la regla"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:185
+#, c-format
+msgid "%s option given but default rule can be matched"
+msgstr "s'ha indicat l'opció %s però la regla per defecte es pot satisfer"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:314 src/scan.l:1094
+#, c-format
+msgid "can't open %s: %s"
+msgstr "no es pot obrir %s: %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:342 src/main.c:399
+#, c-format
+msgid "Can't use %s with %s option"
+msgstr "No es pot usar %s amb l'opció %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:345 src/main.c:349
+#, c-format
+msgid "Can't use %s or %s with %s option"
+msgstr "No es pot usar %s ni %s amb l'opció %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:381
+#, c-format
+msgid "%s and %s don't make sense together"
+msgstr "%s i %s no tenen sentit junts"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:385
+#, c-format
+msgid "%s and %s are incompatible"
+msgstr "%s i %s són incompatibles"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:389
+#, c-format
+msgid "%s are incompatible with lex-compatibility mode"
+msgstr "%s són incompatibles amb el mode de compatibilitat amb lex"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:394 src/main.c:411
+#, c-format
+msgid "Options %s and %s are mutually exclusive."
+msgstr "Les opcions %s i %s són mútuament excloents."
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:404
+#, c-format
+msgid "%s incompatible with %s option"
+msgstr "%s és incompatible amb l'opció %s"
+
+#: src/main.c:415
+msgid "bison bridge not supported for the C++ scanner."
+msgstr "No es suporta «bison bridge» per a l'analitzador de C++"
+
+#: src/main.c:454 src/main.c:1271
+#, c-format
+msgid "could not create %s"
+msgstr "no s'ha pogut crear %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:475
+#, c-format
+msgid "%s only meaningful for C++ scanners"
+msgstr "%s només té sentit per als analitzadors de C++"
+
+#: src/main.c:480
+#, c-format
+msgid "input error reading skeleton file %s"
+msgstr "error d'entrada al llegir el fitxer d'esquema %s"
+
+#: src/main.c:484
+#, c-format
+msgid "error closing skeleton file %s"
+msgstr "s'ha produït un error en tancar el fitxer d'esquema %s"
+
+#: src/main.c:498
 #, c-format
 msgid "error deleting output file %s"
 msgstr "s'ha produït un error en suprimir el fitxer d'eixida %s"
 
-#: src/main.c:732
+#: src/main.c:505
 #, c-format
 msgid "No backing up.\n"
 msgstr "No hi ha retrocés.\n"
 
-#: src/main.c:736
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:508
 #, c-format
-msgid "%d backing up (non-accepting) states.\n"
-msgstr "%d estats de retrocés (no-acceptació).\n"
+msgid "%d backing up (non-accepting) state.\n"
+msgid_plural "%d backing up (non-accepting) states.\n"
+msgstr[0] "%d estat de retrocés (no acceptant).\n"
+msgstr[1] "%d estats de retrocés (no acceptants).\n"
 
-#: src/main.c:740
+#: src/main.c:514
 #, c-format
 msgid "Compressed tables always back up.\n"
 msgstr "Les taules comprimides sempre impliquen un retard.\n"
 
-#: src/main.c:743
+#: src/main.c:517
 #, c-format
 msgid "error writing backup file %s"
 msgstr "s'ha produït un error en escriure el fitxer de còpia de seguretat %s"
 
-#: src/main.c:747
+#: src/main.c:521
 #, c-format
 msgid "error closing backup file %s"
 msgstr "s'ha produït un error en tancar el fitxer de còpia de seguretat %s"
 
-#: src/main.c:752
-#, c-format
-msgid "%s version %s usage statistics:\n"
-msgstr "estadístiques d'ús de %s versió %s:\n"
-
-#: src/main.c:755
-#, c-format
-msgid "  scanner options: -"
-msgstr "  opcions de l'analitzador: -"
-
-# NFA == Autómata finit no-determinista. jm
-#: src/main.c:834
-#, c-format
-msgid "  %d/%d NFA states\n"
-msgstr "  %d/%d estats AFN\n"
-
-# DFA == Autómata finit deterministic. jm
-#: src/main.c:836
-#, c-format
-msgid "  %d/%d DFA states (%d words)\n"
-msgstr "  %d/%d estats AFD (%d paraules)\n"
-
-#: src/main.c:838
-#, c-format
-msgid "  %d rules\n"
-msgstr "  %d regles\n"
-
-#: src/main.c:843
-#, c-format
-msgid "  No backing up\n"
-msgstr "  Sense retrocés\n"
-
-#: src/main.c:847
-#, c-format
-msgid "  %d backing-up (non-accepting) states\n"
-msgstr "  %d estats de retrocés (no-acceptació)\n"
-
-# Es refereix a còpia de seguretat, o retrocés? jm
-#: src/main.c:852
-#, c-format
-msgid "  Compressed tables always back-up\n"
-msgstr "  Sempre es realitza còpia de seguretat de les taules comprimides\n"
-
-#: src/main.c:856
-#, c-format
-msgid "  Beginning-of-line patterns used\n"
-msgstr "  Utilitzats patrons de principi-de-línia\n"
-
-#: src/main.c:858
-#, c-format
-msgid "  %d/%d start conditions\n"
-msgstr "  %d/%d condicions d'activació\n"
-
-#: src/main.c:862
-#, c-format
-msgid "  %d epsilon states, %d double epsilon states\n"
-msgstr "  %d estats èpsilon, %d estats doble èpsilon\n"
-
-#: src/main.c:866
-#, c-format
-msgid "  no character classes\n"
-msgstr "  sense classes de caràcter\n"
-
-#: src/main.c:870
-#, c-format
-msgid "  %d/%d character classes needed %d/%d words of storage, %d reused\n"
-msgstr ""
-"  les classes de caràcters %d/%d necessitaren %d/%d paraules de magatzement, "
-"%d reutilitzades\n"
-
-#: src/main.c:875
-#, c-format
-msgid "  %d state/nextstate pairs created\n"
-msgstr "  %d parells estat/estat-següent creats\n"
-
-#: src/main.c:878
-#, c-format
-msgid "  %d/%d unique/duplicate transitions\n"
-msgstr "  %d/%d transicions úniques/duplicades\n"
-
-#: src/main.c:883
-#, c-format
-msgid "  %d table entries\n"
-msgstr "  %d entrades de la taula\n"
-
-#: src/main.c:891
-#, c-format
-msgid "  %d/%d base-def entries created\n"
-msgstr "  %d/%d entrades base-def creades\n"
-
-#: src/main.c:895
-#, c-format
-msgid "  %d/%d (peak %d) nxt-chk entries created\n"
-msgstr "  %d/%d (pic %d) entrades nxt-chk creades\n"
-
-#: src/main.c:899
-#, c-format
-msgid "  %d/%d (peak %d) template nxt-chk entries created\n"
-msgstr "  %d/%d (pic %d) entrades de plantilla nxt-chk creades\n"
-
-#: src/main.c:903
-#, c-format
-msgid "  %d empty table entries\n"
-msgstr "  %d entrades de la tabla buides\n"
-
-#: src/main.c:905
-#, c-format
-msgid "  %d protos created\n"
-msgstr "  %d prototips creats\n"
-
-#: src/main.c:908
-#, c-format
-msgid "  %d templates created, %d uses\n"
-msgstr "  %d plantilles creades, %d usos\n"
-
-#: src/main.c:916
-#, c-format
-msgid "  %d/%d equivalence classes created\n"
-msgstr "  %d/%d classes d'equivalència creades\n"
-
-#: src/main.c:924
-#, c-format
-msgid "  %d/%d meta-equivalence classes created\n"
-msgstr "  %d/%d classes de meta-equivalència creades\n"
-
-# Hash? jm
-# segons un company de treballa que estudia a la UOC, allí
-# les "hashtables" s'anomenen "taules de DISPERSIÓ". En aquest context
-# no sé que dir-te. ear
-#: src/main.c:930
-#, c-format
-msgid "  %d (%d saved) hash collisions, %d DFAs equal\n"
-msgstr "  %d (%d desades) col·lisions d'ubicació («hash»), %d AFD iguals\n"
-
-#: src/main.c:932
-#, c-format
-msgid "  %d sets of reallocations needed\n"
-msgstr "  es necessiten %d conjunts de relocalització\n"
-
-#: src/main.c:934
-#, c-format
-msgid "  %d total table entries needed\n"
-msgstr "  es necessiten %d entrades totals de la taula\n"
-
-#: src/main.c:1008
+#: src/main.c:762
 #, c-format
 msgid "Internal error. flexopts are malformed.\n"
 msgstr "Error intern. Els flexopts estan malformats.\n"
 
-#: src/main.c:1018
+#: src/main.c:772
 #, c-format
 msgid "Try `%s --help' for more information.\n"
 msgstr "Proveu «%s --help» per a obtindre més informació.\n"
 
-#: src/main.c:1075
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:833
 #, c-format
-msgid "unknown -C option '%c'"
-msgstr "opció de -C desconeguda «%c»"
-
-#: src/main.c:1204
-#, c-format
-msgid "%s %s\n"
-msgstr "%s %s\n"
+msgid "unknown %s option '%c'"
+msgstr "opció %s desconeguda «%c»"
 
 # Hmm. No se si açò està be. jm
-#: src/main.c:1476
+#: src/main.c:1222
 msgid "fatal parse error"
 msgstr "s'ha produït un error fatal d'anàlisi sintàctic"
 
-#: src/main.c:1508
+#: src/main.c:1283
+msgid "could not write tables header"
+msgstr "no s'ha pogut crear la capçalera de les taules"
+
+#: src/main.c:1287
+#, c-format
+msgid "can't open skeleton file %s"
+msgstr "No es pot obrir el fitxer d'esquema %s"
+
+#: src/main.c:1355
 #, c-format
 msgid "could not create backing-up info file %s"
 msgstr "no s'ha pogut crear un fitxer d'informació del retrocés %s"
 
-#: src/main.c:1529
-#, c-format
-msgid "-l AT&T lex compatibility option entails a large performance penalty\n"
-msgstr ""
-"-l l'opció de compatibilitat amb AT&T lex implica una penalització del "
-"rendiment molt gran\n"
-
-#: src/main.c:1532
-#, c-format
-msgid " and may be the actual source of other reported performance penalties\n"
-msgstr ""
-" i pot ser l'origen real d'altres penalitzacions del rendiment notificades\n"
-
-#: src/main.c:1538
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1375
 #, c-format
 msgid ""
-"%%option yylineno entails a performance penalty ONLY on rules that can match "
-"newline characters\n"
+"%s AT&T lex compatibility option entails a large performance penalty\n"
+" and may be the actual source of other reported performance penalties\n"
 msgstr ""
-"l'%%opció yylineno implica una penalització del rendiment NOMÉS en regles "
-"que poden fer coincidir caràcters de nova línia\n"
+"L'opció de compatibilitat amb lex d'AT&T %s implica una penalització del rendiment molt gran\n"
+" i pot ser l'origen real d'altres penalitzacions del rendiment comunicades\n"
 
-#: src/main.c:1545
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1381
 #, c-format
-msgid "-I (interactive) entails a minor performance penalty\n"
-msgstr "-I (interactiu) implica una xicoteta penalització del rendiment\n"
+msgid ""
+"%s entails a performance penalty ONLY on rules that can match newline "
+"characters\n"
+msgstr "%s implica una penalització del rendiment NOMÉS en les regles que poden coincidir amb caràcters de nova línia\n"
 
-#: src/main.c:1550
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1388
 #, c-format
-msgid "yymore() entails a minor performance penalty\n"
-msgstr "yymore() implica una xicoteta penalització del rendiment\n"
+msgid "%s (interactive) entails a minor performance penalty\n"
+msgstr "%s (interactiu) implica una penalització del rendiment petita\n"
 
-#: src/main.c:1556
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1393
 #, c-format
-msgid "REJECT entails a large performance penalty\n"
-msgstr "REJECT implica una penalització del rendiment molt gran\n"
+msgid "%s entails a minor performance penalty\n"
+msgstr "%s implica una penalització del rendiment petita\n"
 
-#: src/main.c:1561
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1399
+#, c-format
+msgid "%s entails a large performance penalty\n"
+msgstr "%s implica una penalització del rendiment molt gran\n"
+
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/main.c:1409
 #, c-format
 msgid "Variable trailing context rules entail a large performance penalty\n"
 msgstr ""
 "Les regles de context posterior variable implica una penalització del "
 "rendiment molt gran\n"
 
-#: src/main.c:1573
-msgid "REJECT cannot be used with -f or -F"
-msgstr "REJECT no es pot fer servir amb -f o -F"
-
-#: src/main.c:1576
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1420
 #, c-format
-msgid "%option yylineno cannot be used with REJECT"
-msgstr "l'%opció yylineno no es pot fer servir amb REJECT"
+msgid "%s cannot be used with %s or %s"
+msgstr "%s no es pot usar amb %s ni %s"
 
-#: src/main.c:1579
-msgid "variable trailing context rules cannot be used with -f or -F"
-msgstr ""
-"Les regles de context posterior variable no es poden utilitzar amb -f o -F"
-
-#: src/main.c:1704
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1423
 #, c-format
-msgid "%option yyclass only meaningful for C++ scanners"
-msgstr "l'%opció yyclass només té sentit per a analitzadors de C++"
+msgid "%s cannot be used with %s"
+msgstr "%s no es pot usar amb %s"
 
-#: src/main.c:1791
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1426
+#, c-format
+msgid "variable trailing context rules cannot be used with %s or %s"
+msgstr "les regles de context posterior variable no es poden usar amb %s ni %s"
+
+#: src/main.c:1462
+msgid "allocation of macro definition failed"
+msgstr "Ha fallat l'assignació de la definició de la macro"
+
+#: src/main.c:1780
 #, c-format
 msgid "Usage: %s [OPTIONS] [FILE]...\n"
 msgstr "Forma d'ús: %s [OPCIONS] [FITXER]...\n"
 
-# Al grep jo sempre he traduït match com a coincidir. No sé, no m'agrada
-# molt això de text emparellat.
-# Encara que coincident tampoc no m'acaba de convéncer. ear
-# I que faig amb "reentrant" i "parser"? jm
-#: src/main.c:1794
-#, fuzzy, c-format
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1781
+msgid "Generates programs that perform pattern-matching on text.\n"
+msgstr "Genera programes que realitzen cerca de patrons en text.\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1784
 msgid ""
-"Generates programs that perform pattern-matching on text.\n"
-"\n"
 "Table Compression:\n"
 "  -Ca, --align      trade off larger tables for better memory alignment\n"
 "  -Ce, --ecs        construct equivalence classes\n"
@@ -565,7 +398,22 @@ msgid ""
 "  -f, --full        generate fast, large scanner. Same as -Cfr\n"
 "  -F, --fast        use alternate table representation. Same as -CFr\n"
 "  -Cem              default compression (same as --ecs --meta-ecs)\n"
-"\n"
+msgstr ""
+"Compressió de taules:\n"
+"  -Ca, --align      sacrificar taules més grans per una millor alineació de memòria\n"
+"  -Ce, --ecs        construir classes d'equivalència\n"
+"  -Cf               no comprimir les taules; usar la representació -f\n"
+"  -CF               no comprimir les taules; usar la representació -F\n"
+"  -Cm, --meta-ecs   construir classes de metaequivalència\n"
+"  -Cr, --read       usar read() en lloc de stdio per a l'entrada de l'analitzador\n"
+"  -f, --full        generar un analitzador ràpid i gran. Igual que -Cfr\n"
+"  -F, --fast        usar una representació alternativa de taules. Igual que -CFr\n"
+"  -Cem              compressió per defecte (igual que --ecs --meta-ecs)\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1796
+#, c-format
+msgid ""
 "Debugging:\n"
 "  -d, --debug             enable debug mode in scanner\n"
 "  -b, --backup            write backing-up information to %s\n"
@@ -576,7 +424,21 @@ msgid ""
 "  -v, --verbose           write summary of scanner statistics to stdout\n"
 "      --hex               use hexadecimal numbers instead of octal in debug "
 "outputs\n"
-"\n"
+msgstr ""
+"Depuració:\n"
+"  -d, --debug             activar el mode de depuració a l'analitzador\n"
+"  -b, --backup            escriure la informació de retrocés a %s\n"
+"  -p, --perf-report       escriure l'informe de rendiment a stderr\n"
+"  -s, --nodefault         suprimir la regla per defecte que fa ECHO del text sense coincidència\n"
+"  -T, --trace             %s s'ha d'executar en mode de traça\n"
+"  -w, --nowarn            no generar avisos\n"
+"  -v, --verbose           escriure a stdout un resum de les estadístiques de l'analitzador\n"
+"      --hex               usar nombres hexadecimals en lloc d'octals a la sortida de depuració\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1808
+#, c-format
+msgid ""
 "Files:\n"
 "  -o, --outfile=FILE      specify output filename\n"
 "  -S, --skel=FILE         specify skeleton file\n"
@@ -585,7 +447,20 @@ msgid ""
 "      --header-file=FILE   create a C header file in addition to the "
 "scanner\n"
 "      --tables-file[=FILE] write tables to FILE\n"
-"\n"
+"      --backup-file=FILE  write backing-up information to FILE\n"
+msgstr ""
+"Fitxers:\n"
+"  -o, --outfile=FITXER    especificar el nom del fitxer de sortida\n"
+"  -S, --skel=FITXER       especificar el fitxer d'esquema\n"
+"  -t, --stdout            escriure l'analitzador a stdout en lloc de %s\n"
+"      --yyclass=NOM       nom de la classe de C++\n"
+"      --header-file=FITXER   crear un fitxer de capçalera C a més de l'analitzador\n"
+"      --tables-file[=FITXER] escriure les taules a FITXER\n"
+"      --backup-file=FITXER   escriure la informació de retrocés a FITXER\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1819
+msgid ""
 "Scanner behavior:\n"
 "  -7, --7bit              generate 7-bit scanner\n"
 "  -8, --8bit              generate 8-bit scanner\n"
@@ -595,19 +470,55 @@ msgid ""
 "  -X, --posix-compat      maximal compatibility with POSIX lex\n"
 "  -I, --interactive       generate interactive scanner (opposite of -B)\n"
 "      --yylineno          track line count in yylineno\n"
-"\n"
+msgstr ""
+"Comportament de l'analitzador:\n"
+"  -7, --7bit              generar un analitzador de 7 bits\n"
+"  -8, --8bit              generar un analitzador de 8 bits\n"
+"  -B, --batch             generar un analitzador per lots (oposat a -I)\n"
+"  -i, --case-insensitive  ignorar majúscules i minúscules als patrons\n"
+"  -l, --lex-compat        màxima compatibilitat amb el lex original\n"
+"  -X, --posix-compat      màxima compatibilitat amb el lex de POSIX\n"
+"  -I, --interactive       generar un analitzador interactiu (oposat a -B)\n"
+"      --yylineno          comptar les línies a yylineno\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1830
+msgid ""
 "Generated code:\n"
 "  -+,  --c++               generate C++ scanner class\n"
 "  -Dmacro[=defn]           #define macro defn  (default defn is '1')\n"
+"  -e,  --emit=LANG         Specify target language\n"
 "  -L,  --noline            suppress #line directives in scanner\n"
 "  -P,  --prefix=STRING     use STRING as prefix instead of \"yy\"\n"
-"  -R,  --reentrant         generate a reentrant C scanner\n"
-"       --bison-bridge      scanner for bison pure parser.\n"
+"  -R,  --reentrant         generate a reentrant scanner\n"
+msgstr ""
+"Codi generat:\n"
+"  -+,  --c++               generar una classe d'analitzador de C++\n"
+"  -Dmacro[=defn]           #define macro defn  (el valor per defecte de defn és «1»)\n"
+"  -e,  --emit=LLENGUA      especificar el llenguatge de destinació\n"
+"  -L,  --noline            suprimir les directives #line a l'analitzador\n"
+"  -P,  --prefix=CADENA     usar CADENA com a prefix en lloc de «yy»\n"
+"  -R,  --reentrant         generar un analitzador reentrant\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1837
+msgid ""
+"       --bison-bridge      scanner for Bison pure parser.\n"
 "       --bison-locations   include yylloc support.\n"
 "       --stdinit           initialize yyin/yyout to stdin/stdout\n"
 "       --nounistd          do not include <unistd.h>\n"
 "       --noFUNCTION        do not generate a particular FUNCTION\n"
-"\n"
+msgstr ""
+"       --bison-bridge      analitzador per a l'analitzador sintàctic pur de Bison.\n"
+"       --bison-locations   incloure suport de yylloc.\n"
+"       --stdinit           inicialitzar yyin/yyout amb stdin/stdout\n"
+"       --nounistd          no incloure <unistd.h>\n"
+"       --noFUNCIÓ          no generar una FUNCIÓ concreta\n"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1844
+#, c-format
+msgid ""
 "Miscellaneous:\n"
 "  -c                      do-nothing POSIX option\n"
 "  -n                      do-nothing POSIX option\n"
@@ -615,124 +526,46 @@ msgid ""
 "  -h, --help              produce this help message\n"
 "  -V, --version           report %s version\n"
 msgstr ""
-"Genera programes que realitzen emparellaments de patrons en text.\n"
-"\n"
-"Compressió de taules:\n"
-"  -Ca, --align      renuncia a taules més grans a canvi de una millor "
-"alineació\n"
-"  -Ce, --ecs        construeix classes d'equivalència\n"
-"  -Cf               no comprimeixes les taules; utilitza la representació -"
-"f\n"
-"  -CF               no comprimeixes les taules; utilitza la representació -"
-"F\n"
-"  -Cm, --meta-ecs   construeix classes de metaequivalència\n"
-"  -Cr, --read       utilitza read() en lloc de stdio com a entrada de "
-"l'analitzador\n"
-"  -f, --full        genera un analitzador ràpid i gran. El mateix que -Cfr\n"
-"  -F, --fast        usa una representació alternativa de taules. El mateix "
-"que -CFr\n"
-"  -Cem              compressió per defecte (el mateix que --ecs --meta-ecs)\n"
-"\n"
-"Depuració:\n"
-"  -d, --debug             activa el mode de depuració en l'analitzador\n"
-"  -b, --backup            escriu l'informació dels retrocessos en %s\n"
-"  -p, --perf-report       escriu l'informe de rendiment en stderr\n"
-"  -s, --nodefault         suprimeix la regla per defecte de visualitzar "
-"(ECHO) el text no emparellat\n"
-"  -T, --trace             %s hauria d'executar-se en mode traça\n"
-"  -w, --nowarn            no generes avisos\n"
-"  -v, --verbose           escriu un resum de les estadístiques de "
-"l'analitzador en stdout\n"
-"\n"
-"Fitxers:\n"
-"  -o, --outfile=FITXER    especifica el fitxer d'eixida\n"
-"  -S, --skel=FITXER       especifica el fitxer d'esquema\n"
-"  -t, --stdout            escriu l'analitzador en stdout en lloc de %s\n"
-"      --yyclass=NOM       nom de la classe C++\n"
-"      --header-file=FITXER   crea un fitxer de capçaleres de C a més de "
-"l'analitzador\n"
-"      --tables-file=[FITXER] escriu les taules en FITXER\n"
-"\n"
-"Comportament de l'analitzador:\n"
-"  -7, --7bit              genera un analitzador de 7 bits\n"
-"  -8, --8bit              genera un analitzador de 8 bits\n"
-"  -B, --batch             genera un analitzador no interactiu (el contrari a "
-"-I)\n"
-"  -i, --case-insensitive  Ignora les diferències de majúscules i minúscules "
-"en els patrons\n"
-"  -l, --lex-compat        compatibilitat màxima amb el lex original\n"
-"  -X, --posix-compat      compatibilitat màxima amb el lex POSIX\n"
-"  -I, --interactive       genera un analitzador interactiu (el contrari a -"
-"B)\n"
-"      --yylineno          traça el compte de línies en yylineno\n"
-"\n"
-"Codi generat:\n"
-"  -+,  --c++               genera un analitzador de la classe C++\n"
-"  -Dmacro[=defn]           #define macro defn (defn és «1» per defecte)\n"
-"  -L,  --noline            suprimeix les directives #line en l'analitzador\n"
-"  -P,  --prefix=CADENA     utilitza CADENA com prefix en comptes de «yy»\n"
-"  -R,  --reentrant         genera un analitzador de C reentrant\n"
-"       --bison-bridge      analitzador per a l'analitzador pur de bison\n"
-"       --bison-locations   inclou suport per a yylloc\n"
-"       --stdinit           inicialitza yyin/yyout a stdin/stdout\n"
-"       --noansi-definitions estil antic de definicions de funcions\n"
-"       --noansi-prototypes  llista de paràmetres buida als prototips\n"
-"       --nounistd          no inclogues <unistd.h>\n"
-"       --noFUNCIÓ          no generes una FUNCIÓ en particular\n"
-"\n"
-"Miscel·lània:\n"
+"Diversos:\n"
 "  -c                      opció POSIX sense efecte\n"
 "  -n                      opció POSIX sense efecte\n"
 "  -?\n"
-"  -h, --help              mostra aquest missatge d'ajuda\n"
-"  -V, --version           informa de la versió de %s\n"
+"  -h, --help              mostrar aquest missatge d'ajuda\n"
+"  -V, --version           mostrar la versió de %s\n"
 
-#: src/misc.c:64
-msgid "allocation of sko_stack failed"
-msgstr "Ha fallat l'assignació de «sko_stack»"
-
-#: src/misc.c:100
+# machine translation (Claude), not reviewed by a native speaker
+#: src/misc.c:116
 #, c-format
-msgid "name \"%s\" ridiculously long"
-msgstr "el nom «%s» és ridículament llarg"
+msgid "bad character '%s' detected in %s()"
+msgstr "s'ha detectat el caràcter incorrecte «%s» en %s()"
 
-#: src/misc.c:155
-msgid "memory allocation failed in allocate_array()"
-msgstr "ha fallat l'assignació de memòria en allocate_array()"
-
-#: src/misc.c:205
-#, c-format
-msgid "bad character '%s' detected in check_char()"
-msgstr "caràcter incorrecte «%s» detectat en check_char()"
-
-#: src/misc.c:210
+#: src/misc.c:121
 #, c-format
 msgid "scanner requires -8 flag to use the character %s"
 msgstr "l'analitzador requereix l'opció -8 per a fer servir el caràcter %s"
 
-#: src/misc.c:229
-#, fuzzy
-msgid "memory allocation failure in xstrdup()"
-msgstr "ha fallat l'assignació de memòria en allocate_array()"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/main.c:1293
+#, c-format
+msgid "the value of '%s' must be a C identifier"
+msgstr "el valor de «%s» ha de ser un identificador de C"
 
-#: src/misc.c:303
+# machine translation (Claude), not reviewed by a native speaker
+#: src/misc.c:227
+#, c-format
+msgid "the value of '%s' must not contain '[' or ']'"
+msgstr "el valor de «%s» no pot contenir «[» ni «]»"
+
+#: src/misc.c:238
 #, c-format
 msgid "%s: fatal internal error, %s\n"
 msgstr "%s: error intern fatal, %s\n"
 
-#: src/misc.c:671
+#: src/misc.c:594 src/misc.c:610
 msgid "attempt to increase array size failed"
 msgstr "ha fallat l'intent d'augmentar la mida de la matriu"
 
-#: src/misc.c:795
-msgid "bad line in skeleton file"
-msgstr "línia incorrecta en el fitxer d'esquema"
-
-#: src/misc.c:845
-msgid "memory allocation failed in yy_flex_xmalloc()"
-msgstr "ha fallat l'assignació de memòria en yy_flex_xmalloc()"
-
-#: src/nfa.c:100
+#: src/nfa.c:102
 #, c-format
 msgid ""
 "\n"
@@ -743,243 +576,773 @@ msgstr ""
 "\n"
 "********** s'està començant el bolcat de l'afn amb l'estat inicial %d\n"
 
-#: src/nfa.c:111
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:171
 #, c-format
-msgid "state # %4d\t"
-msgstr "estat # %4d\t"
+msgid "empty machine in %s()"
+msgstr "màquina buida en %s()"
 
-#: src/nfa.c:126
-#, c-format
-msgid "********** end of dump\n"
-msgstr "********** final del bolcat\n"
-
-#: src/nfa.c:169
-msgid "empty machine in dupmachine()"
-msgstr "màquina buida en dupmachine()"
-
-#: src/nfa.c:234
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/nfa.c:240
 #, c-format
 msgid "Variable trailing context rule at line %d\n"
 msgstr "Regla de context posterior variable en la línia %d\n"
 
-#: src/nfa.c:357
-msgid "bad state type in mark_beginning_as_normal()"
-msgstr "tipus d'estat incorrecte en mark_beginning_as_normal()"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:358
+#, c-format
+msgid "bad state type in %s()"
+msgstr "tipus d'estat incorrecte en %s()"
 
-#: src/nfa.c:595
+#: src/nfa.c:598
 #, c-format
 msgid "input rules are too complicated (>= %d NFA states)"
 msgstr "les regles d'entrada són massa complicades (>= %d estats AFN)"
 
-#: src/nfa.c:673
-msgid "found too many transitions in mkxtion()"
-msgstr "s'han trobat massa transicions en mkxtion()"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/nfa.c:676
+#, c-format
+msgid "found too many transitions in %s()"
+msgstr "s'han trobat massa transicions en %s()"
 
-#: src/nfa.c:699
+#: src/nfa.c:702
 #, c-format
 msgid "too many rules (> %d)!"
 msgstr "massa regles (> %d)!"
 
-#: src/parse.y:159
+#: src/parse.y:167
 msgid "unknown error processing section 1"
 msgstr "s'ha produït un error desconegut en processar la secció 1"
 
-#: src/parse.y:184 src/parse.y:353
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off.
+#: src/parse.y:195 src/parse.y:390
 msgid "bad start condition list"
 msgstr "condició de començament incorrecta"
 
-#: src/parse.y:204
-msgid "Prefix must not contain [ or ]"
-msgstr ""
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:300
+#, c-format
+msgid "%s operator results in sub-optimal performance"
+msgstr "l'operador %s dóna un rendiment subòptim"
 
-#: src/parse.y:317
-msgid "unrecognized rule"
-msgstr "regla no reconeguda"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:345
+#, c-format
+msgid "all start conditions already have %s rules"
+msgstr "totes les condicions d'activació ja tenen regles %s"
 
-#: src/parse.y:436 src/parse.y:449 src/parse.y:518
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:354
+msgid "syntax error: this is not a valid rule"
+msgstr "error de sintaxi: aquesta no és una regla vàlida"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:397
+#, c-format
+msgid "undeclared start condition %s"
+msgstr "condició d'activació %s no declarada"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:405
+#, c-format
+msgid "<%s> specified twice"
+msgstr "<%s> especificat dues vegades"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:441 src/parse.y:501
+#, c-format
+msgid "trailing context made variable due to preceding '%s' action"
+msgstr "el context posterior s'ha fet variable a causa de l'acció «%s» anterior"
+
+#. TRANSLATORS: "Trailing context" is the part of a
+#. rule that must match after the text of the rule,
+#. written r/s or with a $ at the end of the rule. A
+#. rule can have only one.
+#: src/parse.y:478 src/parse.y:491 src/parse.y:561
 msgid "trailing context used twice"
 msgstr "s'ha utilitzat el context posterior dos vegades"
 
-#: src/parse.y:554 src/parse.y:564 src/parse.y:637 src/parse.y:647
-msgid "bad iteration values"
-msgstr "valors d'iteració incorrectes"
+# machine translation (Claude), not reviewed by a native speaker
+#. TRANSLATORS: A "repeat range" is a pair of
+#. numbers in braces after a pattern, such as
+#. {2,5}, that sets how many times the
+#. pattern may repeat.
+#: src/parse.y:601 src/parse.y:612 src/parse.y:686 src/parse.y:697
+msgid ""
+"invalid repeat range in braces: the first number must not be larger than the "
+"second, and the second must be at least 1"
+msgstr "rang de repetició no vàlid entre claus: el primer nombre no pot ser més gran que el segon, i el segon ha de ser com a mínim 1"
 
-#: src/parse.y:582 src/parse.y:600 src/parse.y:665 src/parse.y:683
-msgid "iteration value must be positive"
-msgstr "el valor d'iteració ha de ser positiu"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:631 src/parse.y:649 src/parse.y:716 src/parse.y:734
+msgid "the repeat count in braces must be at least 1"
+msgstr "el comptador de repetició entre claus ha de ser com a mínim 1"
 
-#: src/parse.y:806 src/parse.y:816
+#: src/parse.y:857 src/parse.y:867
 #, c-format
 msgid "the character range [%c-%c] is ambiguous in a case-insensitive scanner"
 msgstr ""
 "el rang de caràcters [%c-%c] és ambigu en un analitzador insensible a les "
 "majúscules i minúscules"
 
-#: src/parse.y:821
+#: src/parse.y:872
 msgid "negative range in character class"
 msgstr "rang negatiu en classe de caràcter"
 
-#: src/parse.y:918
-msgid "[:^lower:] is ambiguous in case insensitive scanner"
-msgstr ""
-"[:^lower:] és ambigu en un analitzador insensible a les majúscules i "
-"minúscules"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:969
+msgid "[:^lower:] is ambiguous in a case-insensitive scanner"
+msgstr "[:^lower:] és ambigu en un analitzador insensible a les majúscules i minúscules"
 
-#: src/parse.y:924
-msgid "[:^upper:] ambiguous in case insensitive scanner"
-msgstr ""
-"[:^upper:] és ambigu en un analitzador insensible a les majúscules i "
-"minúscules"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:975
+msgid "[:^upper:] is ambiguous in a case-insensitive scanner"
+msgstr "[:^upper:] és ambigu en un analitzador insensible a les majúscules i minúscules"
 
-#: src/scan.l:82 src/scan.l:644 src/scan.l:702
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:1019
+#, c-format
+msgid "multiple %s rules for start condition %s"
+msgstr "diverses regles %s per a la condició d'activació %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/parse.y:1117
+#, c-format
+msgid "warning, %s"
+msgstr "avís, %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/regex.c:60
+#, c-format
+msgid "Unable to allocate buffer to report %s"
+msgstr "no s'ha pogut assignar un búfer per a informar de %s"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/regex.c:83
+msgid "Unable to allocate a copy of the match"
+msgstr "no s'ha pogut assignar una còpia de la coincidència"
+
+#: src/scan.l:73 src/scan.l:671 src/scan.l:724
 msgid "Input line too long\n"
 msgstr "La línia d'entrada és massa llarga\n"
 
-#: src/scan.l:183
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:186
 #, c-format
-msgid "malformed '%top' directive"
-msgstr "directiva «%top» malformada"
+msgid "malformed '%s' directive"
+msgstr "directiva «%s» mal formada"
 
-#: src/scan.l:205
+#. TRANSLATORS: A "directive" is a line in the first section of the
+#. input that starts with a percent sign, such as %option or %top.
+#. Do not translate the directive names.
+#: src/scan.l:211
 #, no-c-format
 msgid "unrecognized '%' directive"
 msgstr "directiva «%» no reconeguda"
 
-#: src/scan.l:214
+#: src/scan.l:220
 msgid "Definition name too long\n"
 msgstr "El nom de la definició és massa llarg\n"
 
-#: src/scan.l:309
+#: src/scan.l:315
 msgid "Unmatched '{'"
 msgstr "«|» no emparellat"
 
-#: src/scan.l:325
+#: src/scan.l:331
 #, c-format
 msgid "Definition value for {%s} too long\n"
 msgstr "El valor de la definició de {%s} és massa llarg\n"
 
-#: src/scan.l:342
+#: src/scan.l:348
 msgid "incomplete name definition"
 msgstr "definició del nom incompleta"
 
-#: src/scan.l:467
+#: src/scan.l:490
 msgid "Option line too long\n"
 msgstr "La línia d'opcions és massa llarga\n"
 
-#: src/scan.l:475
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:501
 #, c-format
-msgid "unrecognized %%option: %s"
-msgstr "%%opció no reconeguda: %s"
+msgid "unrecognized %s: %s"
+msgstr "%s no reconegut: %s"
 
-#: src/scan.l:659 src/scan.l:832
-msgid "bad character class"
-msgstr "classe de caràcter incorrecta"
-
-#: src/scan.l:709
+#: src/scan.l:731
 #, c-format
 msgid "undefined definition {%s}"
 msgstr "definició no definida {%s}"
 
-#: src/scan.l:772
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:794
 msgid "unbalanced parenthesis"
-msgstr ""
+msgstr "parèntesi sense aparellar"
 
-#: src/scan.l:787
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. It is written between < and > in front of a
+#. rule.
+#: src/scan.l:813
 #, c-format
 msgid "bad <start condition>: %s"
 msgstr "<condició d'activació> incorrecta: %s"
 
-#: src/scan.l:800
-msgid "missing quote"
-msgstr "manca una cometa"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:826
+msgid "missing closing quotation mark: the line ended inside a quoted string"
+msgstr "falta el signe de cometes de tancament: la línia ha acabat dins d'una cadena entre cometes"
 
-#: src/scan.l:866
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:858
+msgid "unterminated character class: the line ended before the closing ]"
+msgstr "classe de caràcters sense acabar: la línia ha acabat abans del ] de tancament"
+
+#: src/scan.l:892
 #, c-format
 msgid "bad character class expression: %s"
 msgstr "expressió de la classe de caràcters incorrecta: %s"
 
-#: src/scan.l:888
+#: src/scan.l:914
 msgid "bad character inside {}'s"
 msgstr "caràcter incorrecte dins de {}"
 
-#: src/scan.l:894
+#: src/scan.l:920
 msgid "missing }"
 msgstr "manca una }"
 
-#: src/scan.l:972
+#: src/scan.l:1028
 msgid "EOF encountered inside an action"
 msgstr "s'ha trobat un EOF dins d'una acció"
 
-#: src/scan.l:977
+#: src/scan.l:1033
 msgid "EOF encountered inside pattern"
 msgstr "s'ha trobat un EOF dins d'un patró"
 
-#: src/scan.l:1010
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scan.l:1066
 #, c-format
-msgid "bad character: %s"
-msgstr "caràcter incorrecte: %s"
+msgid "unexpected character: %s"
+msgstr "caràcter inesperat: %s"
 
-#: src/scan.l:1038
+# machine translation (Claude), not reviewed by a native speaker
+#: src/scanflags.c:70
 #, c-format
-msgid "can't open %s"
-msgstr "no es pot obrir %s"
+msgid "Unable to allocate %zu of stack"
+msgstr "no s'ha pogut assignar %zu de pila"
 
-#: src/scanopt.c:259
+#: src/scanopt.c:250
 #, c-format
 msgid "Usage: %s [OPTIONS]...\n"
 msgstr "Forma d'ús: %s [OPCIONS]...\n"
 
-#: src/scanopt.c:524
+#: src/scanopt.c:486
 #, c-format
 msgid "option `%s' doesn't allow an argument\n"
 msgstr "l'opció «%s» no accepta arguments\n"
 
-#: src/scanopt.c:529
+#: src/scanopt.c:491
 #, c-format
 msgid "option `%s' requires an argument\n"
 msgstr "l'opció «%s» requereix un argument\n"
 
-#: src/scanopt.c:533
+#: src/scanopt.c:495
 #, c-format
 msgid "option `%s' is ambiguous\n"
 msgstr "l'opció «%s» és ambígua\n"
 
-#: src/scanopt.c:537
+#: src/scanopt.c:499
 #, c-format
 msgid "Unrecognized option `%s'\n"
 msgstr "Opció no reconeguda «%s»\n"
 
-#: src/scanopt.c:541
+#: src/scanopt.c:503
 #, c-format
 msgid "Unknown error=(%d)\n"
 msgstr "Error desconegut=(%d)\n"
 
-#: src/sym.c:92
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:118
+msgid "no such back end"
+msgstr "no existeix aquest «back end»"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:182
+msgid "unterminated or too long property name"
+msgstr "nom de propietat sense acabar o massa llarg"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:191
+msgid "garbled property line"
+msgstr "línia de propietat malmesa"
+
+# machine translation (Claude), not reviewed by a native speaker
+#: src/skeletons.c:200
+msgid "unterminated or too long property value"
+msgstr "valor de propietat sense acabar o massa llarg"
+
+#: src/skeletons.c:247
+msgid "bad line in skeleton file"
+msgstr "línia incorrecta en el fitxer d'esquema"
+
+#: src/sym.c:93
 msgid "symbol table memory allocation failed"
 msgstr "ha fallat l'assignació de memòria per a la taula de símbols"
 
-#: src/sym.c:183
-msgid "name defined twice"
-msgstr "el nom ha sigut definit dos vegades"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/sym.c:177
+#, c-format
+msgid "name \"%s\" is defined twice"
+msgstr "el nom \"%s\" està definit dues vegades"
 
-#: src/sym.c:231
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. %s is its name.
+#: src/sym.c:223
 #, c-format
 msgid "start condition %s declared twice"
 msgstr "la condició d'activació %s ha sigut declarada dos vegades"
 
-#: src/yylex.c:57
-msgid "premature EOF"
-msgstr "EOF prematur"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/tables.c:230
+msgid "error while writing tables"
+msgstr "error en escriure les taules"
 
-#: src/yylex.c:200
-#, c-format
-msgid "End Marker\n"
-msgstr "Marcador de fi\n"
+# machine translation (Claude), not reviewed by a native speaker
+#: src/yylex.c:58
+msgid ""
+"unexpected end of file: the line that starts the rules section is missing"
+msgstr "final de fitxer inesperat: falta la línia que inicia la secció de regles"
 
-#: src/yylex.c:206
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "DFA Dump:\n"
+#~ "\n"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Bolcat AFD:\n"
+#~ "\n"
+
 #, c-format
-msgid "*Something Weird* - tok: %d val: %d\n"
-msgstr "*Quelcom estrany* - terminal: %d val: %d\n"
+#~ msgid "state # %d:\n"
+#~ msgstr "estat # %d:\n"
+
+#~ msgid "Could not write yynxt_tbl[][]"
+#~ msgstr "No s'ha pogut escriure yynxt_tbl[][]"
+
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "Equivalence Classes:\n"
+#~ "\n"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Classes d'equivalència:\n"
+#~ "\n"
+
+#, c-format
+#~ msgid "state # %d accepts: [%d]\n"
+#~ msgstr "l'estat # %d accepta: [%d]\n"
+
+#, c-format
+#~ msgid "state # %d accepts: "
+#~ msgstr "l'estat # %d accepta: "
+
+#~ msgid "Could not write yyacclist_tbl"
+#~ msgstr "No s'ha pogut escriure yyacclist_tbl"
+
+#~ msgid "Could not write yyacc_tbl"
+#~ msgstr "No s'ha pogut escriure yyacc_tbl"
+
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "Meta-Equivalence Classes:\n"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Classes de metaequivalència:\n"
+
+#~ msgid "Could not write yymeta_tbl"
+#~ msgstr "No s'ha pogut escriure yymeta_tbl"
+
+#~ msgid "Could not write yybase_tbl"
+#~ msgstr "No s'ha pogut escriure yybase_tbl"
+
+#~ msgid "Could not write yydef_tbl"
+#~ msgstr "No s'ha pogut escriure yydef_tbl"
+
+#~ msgid "Could not write yynxt_tbl"
+#~ msgstr "No s'ha pogut escriure yynxt_tbl"
+
+#~ msgid "Could not write yychk_tbl"
+#~ msgstr "No s'ha pogut escriure yychk_tbl"
+
+#~ msgid "Could not write ftbl"
+#~ msgstr "No s'ha pogut escriure ftbl"
+
+#~ msgid "Could not write ssltbl"
+#~ msgstr "No s'ha pogut escriure ssltbl"
+
+#~ msgid "Could not write eoltbl"
+#~ msgstr "No s'ha pogut escriure eoltbl"
+
+#~ msgid "Could not write yynultrans_tbl"
+#~ msgstr "No s'ha pogut escriure yynultrans_tbl"
+
+#, fuzzy
+#~ msgid "Can't use --ctrl.reentrant or --bison-bridge with -l option"
+#~ msgstr "No es pot fer servir --reentrant o --bison-bridge amb l'opció -l"
+
+#~ msgid "-Cf and -CF are mutually exclusive"
+#~ msgstr "-Cf i -CF són mútuament excloents"
+
+#~ msgid "Can't use -+ with -CF option"
+#~ msgstr "No es pot fer servir -+ amb l'opció -CF"
+
+#, c-format
+#~ msgid "%s version %s usage statistics:\n"
+#~ msgstr "estadístiques d'ús de %s versió %s:\n"
+
+#, c-format
+#~ msgid "  scanner options: -"
+#~ msgstr "  opcions de l'analitzador: -"
+
+# NFA == Autómata finit no-determinista. jm
+#, c-format
+#~ msgid "  %d/%d NFA states\n"
+#~ msgstr "  %d/%d estats AFN\n"
+
+# DFA == Autómata finit deterministic. jm
+#, c-format
+#~ msgid "  %d/%d DFA states (%d words)\n"
+#~ msgstr "  %d/%d estats AFD (%d paraules)\n"
+
+#, c-format
+#~ msgid "  %d rules\n"
+#~ msgstr "  %d regles\n"
+
+#, c-format
+#~ msgid "  No backing up\n"
+#~ msgstr "  Sense retrocés\n"
+
+#, c-format
+#~ msgid "  %d backing-up (non-accepting) states\n"
+#~ msgstr "  %d estats de retrocés (no-acceptació)\n"
+
+# Es refereix a còpia de seguretat, o retrocés? jm
+#, c-format
+#~ msgid "  Compressed tables always back-up\n"
+#~ msgstr "  Sempre es realitza còpia de seguretat de les taules comprimides\n"
+
+#, c-format
+#~ msgid "  Beginning-of-line patterns used\n"
+#~ msgstr "  Utilitzats patrons de principi-de-línia\n"
+
+#, c-format
+#~ msgid "  %d/%d start conditions\n"
+#~ msgstr "  %d/%d condicions d'activació\n"
+
+#, c-format
+#~ msgid "  %d epsilon states, %d double epsilon states\n"
+#~ msgstr "  %d estats èpsilon, %d estats doble èpsilon\n"
+
+#, c-format
+#~ msgid "  no character classes\n"
+#~ msgstr "  sense classes de caràcter\n"
+
+#, c-format
+#~ msgid "  %d/%d character classes needed %d/%d words of storage, %d reused\n"
+#~ msgstr ""
+#~ "  les classes de caràcters %d/%d necessitaren %d/%d paraules de "
+#~ "magatzement, %d reutilitzades\n"
+
+#, c-format
+#~ msgid "  %d state/nextstate pairs created\n"
+#~ msgstr "  %d parells estat/estat-següent creats\n"
+
+#, c-format
+#~ msgid "  %d/%d unique/duplicate transitions\n"
+#~ msgstr "  %d/%d transicions úniques/duplicades\n"
+
+#, c-format
+#~ msgid "  %d table entries\n"
+#~ msgstr "  %d entrades de la taula\n"
+
+#, c-format
+#~ msgid "  %d/%d base-def entries created\n"
+#~ msgstr "  %d/%d entrades base-def creades\n"
+
+#, c-format
+#~ msgid "  %d/%d (peak %d) nxt-chk entries created\n"
+#~ msgstr "  %d/%d (pic %d) entrades nxt-chk creades\n"
+
+#, c-format
+#~ msgid "  %d/%d (peak %d) template nxt-chk entries created\n"
+#~ msgstr "  %d/%d (pic %d) entrades de plantilla nxt-chk creades\n"
+
+#, c-format
+#~ msgid "  %d empty table entries\n"
+#~ msgstr "  %d entrades de la tabla buides\n"
+
+#, c-format
+#~ msgid "  %d protos created\n"
+#~ msgstr "  %d prototips creats\n"
+
+#, c-format
+#~ msgid "  %d templates created, %d uses\n"
+#~ msgstr "  %d plantilles creades, %d usos\n"
+
+#, c-format
+#~ msgid "  %d/%d equivalence classes created\n"
+#~ msgstr "  %d/%d classes d'equivalència creades\n"
+
+#, c-format
+#~ msgid "  %d/%d meta-equivalence classes created\n"
+#~ msgstr "  %d/%d classes de meta-equivalència creades\n"
+
+# Hash? jm
+# segons un company de treballa que estudia a la UOC, allí
+# les "hashtables" s'anomenen "taules de DISPERSIÓ". En aquest context
+# no sé que dir-te. ear
+#, c-format
+#~ msgid "  %d (%d saved) hash collisions, %d DFAs equal\n"
+#~ msgstr "  %d (%d desades) col·lisions d'ubicació («hash»), %d AFD iguals\n"
+
+#, c-format
+#~ msgid "  %d sets of reallocations needed\n"
+#~ msgstr "  es necessiten %d conjunts de relocalització\n"
+
+#, c-format
+#~ msgid "  %d total table entries needed\n"
+#~ msgstr "  es necessiten %d entrades totals de la taula\n"
+
+#, c-format
+#~ msgid ""
+#~ "-l AT&T lex compatibility option entails a large performance penalty\n"
+#~ msgstr ""
+#~ "-l l'opció de compatibilitat amb AT&T lex implica una penalització del "
+#~ "rendiment molt gran\n"
+
+#, c-format
+#~ msgid "%option yylineno cannot be used with REJECT"
+#~ msgstr "l'%opció yylineno no es pot fer servir amb REJECT"
+
+# Al grep jo sempre he traduït match com a coincidir. No sé, no m'agrada
+# molt això de text emparellat.
+# Encara que coincident tampoc no m'acaba de convéncer. ear
+# I que faig amb "reentrant" i "parser"? jm
+#, fuzzy, c-format
+#~ msgid ""
+#~ "Generates programs that perform pattern-matching on text.\n"
+#~ "\n"
+#~ "Table Compression:\n"
+#~ "  -Ca, --align      trade off larger tables for better memory alignment\n"
+#~ "  -Ce, --ecs        construct equivalence classes\n"
+#~ "  -Cf               do not compress tables; use -f representation\n"
+#~ "  -CF               do not compress tables; use -F representation\n"
+#~ "  -Cm, --meta-ecs   construct meta-equivalence classes\n"
+#~ "  -Cr, --read       use read() instead of stdio for scanner input\n"
+#~ "  -f, --full        generate fast, large scanner. Same as -Cfr\n"
+#~ "  -F, --fast        use alternate table representation. Same as -CFr\n"
+#~ "  -Cem              default compression (same as --ecs --meta-ecs)\n"
+#~ "\n"
+#~ "Debugging:\n"
+#~ "  -d, --debug             enable debug mode in scanner\n"
+#~ "  -b, --backup            write backing-up information to %s\n"
+#~ "  -p, --perf-report       write performance report to stderr\n"
+#~ "  -s, --nodefault         suppress default rule to ECHO unmatched text\n"
+#~ "  -T, --env.trace             %s should run in env.trace mode\n"
+#~ "  -w, --nowarn            do not generate warnings\n"
+#~ "  -v, --verbose           write summary of scanner statistics to stdout\n"
+#~ "      --hex               use hexadecimal numbers instead of octal in "
+#~ "debug outputs\n"
+#~ "\n"
+#~ "Files:\n"
+#~ "  -o, --outfile=FILE      specify output filename\n"
+#~ "  -S, --skel=FILE         specify skeleton file\n"
+#~ "  -t, --stdout            write scanner on stdout instead of %s\n"
+#~ "      --yyclass=NAME      name of C++ class\n"
+#~ "      --header-file=FILE   create a C header file in addition to the "
+#~ "scanner\n"
+#~ "      --tables-file[=FILE] write tables to FILE\n"
+#~ "      --backup-file=FILE  write backing-up information to FILE\n"
+#~ "\n"
+#~ "Scanner behavior:\n"
+#~ "  -7, --7bit              generate 7-bit scanner\n"
+#~ "  -8, --8bit              generate 8-bit scanner\n"
+#~ "  -B, --batch             generate batch scanner (opposite of -I)\n"
+#~ "  -i, --case-insensitive  ignore case in patterns\n"
+#~ "  -l, --lex-compat        maximal compatibility with original lex\n"
+#~ "  -X, --posix-compat      maximal compatibility with POSIX lex\n"
+#~ "  -I, --interactive       generate interactive scanner (opposite of -B)\n"
+#~ "      --yylineno          track line count in yylineno\n"
+#~ "\n"
+#~ "Generated code:\n"
+#~ "  -+,  --c++               generate C++ scanner class\n"
+#~ "  -Dmacro[=defn]           #define macro defn  (default defn is '1')\n"
+#~ "  -e,  --emit=LANG         Specify target language\n"
+#~ "  -L,  --noline            suppress #line directives in scanner\n"
+#~ "  -P,  --prefix=STRING     use STRING as prefix instead of \"yy\"\n"
+#~ "  -R,  --reentrant         generate a reentrant scanner\n"
+#~ "       --bison-bridge      scanner for Bison pure parser.\n"
+#~ "       --bison-locations   include yylloc support.\n"
+#~ "       --stdinit           initialize yyin/yyout to stdin/stdout\n"
+#~ "       --nounistd          do not include <unistd.h>\n"
+#~ "       --noFUNCTION        do not generate a particular FUNCTION\n"
+#~ "\n"
+#~ "Miscellaneous:\n"
+#~ "  -c                      do-nothing POSIX option\n"
+#~ "  -n                      do-nothing POSIX option\n"
+#~ "  -?\n"
+#~ "  -h, --help              produce this help message\n"
+#~ "  -V, --version           report %s version\n"
+#~ msgstr ""
+#~ "Genera programes que realitzen emparellaments de patrons en text.\n"
+#~ "\n"
+#~ "Compressió de taules:\n"
+#~ "  -Ca, --align      renuncia a taules més grans a canvi de una millor "
+#~ "alineació\n"
+#~ "  -Ce, --ecs        construeix classes d'equivalència\n"
+#~ "  -Cf               no comprimeixes les taules; utilitza la representació "
+#~ "-f\n"
+#~ "  -CF               no comprimeixes les taules; utilitza la representació "
+#~ "-F\n"
+#~ "  -Cm, --meta-ecs   construeix classes de metaequivalència\n"
+#~ "  -Cr, --read       utilitza read() en lloc de stdio com a entrada de "
+#~ "l'analitzador\n"
+#~ "  -f, --full        genera un analitzador ràpid i gran. El mateix que "
+#~ "-Cfr\n"
+#~ "  -F, --fast        usa una representació alternativa de taules. El "
+#~ "mateix que -CFr\n"
+#~ "  -Cem              compressió per defecte (el mateix que --ecs --meta-"
+#~ "ecs)\n"
+#~ "\n"
+#~ "Depuració:\n"
+#~ "  -d, --debug             activa el mode de depuració en l'analitzador\n"
+#~ "  -b, --backup            escriu l'informació dels retrocessos en %s\n"
+#~ "  -p, --perf-report       escriu l'informe de rendiment en stderr\n"
+#~ "  -s, --nodefault         suprimeix la regla per defecte de visualitzar "
+#~ "(ECHO) el text no emparellat\n"
+#~ "  -T, --trace             %s hauria d'executar-se en mode traça\n"
+#~ "  -w, --nowarn            no generes avisos\n"
+#~ "  -v, --verbose           escriu un resum de les estadístiques de "
+#~ "l'analitzador en stdout\n"
+#~ "\n"
+#~ "Fitxers:\n"
+#~ "  -o, --outfile=FITXER    especifica el fitxer d'eixida\n"
+#~ "  -S, --skel=FITXER       especifica el fitxer d'esquema\n"
+#~ "  -t, --stdout            escriu l'analitzador en stdout en lloc de %s\n"
+#~ "      --yyclass=NOM       nom de la classe C++\n"
+#~ "      --header-file=FITXER   crea un fitxer de capçaleres de C a més de "
+#~ "l'analitzador\n"
+#~ "      --tables-file=[FITXER] escriu les taules en FITXER\n"
+#~ "\n"
+#~ "Comportament de l'analitzador:\n"
+#~ "  -7, --7bit              genera un analitzador de 7 bits\n"
+#~ "  -8, --8bit              genera un analitzador de 8 bits\n"
+#~ "  -B, --batch             genera un analitzador no interactiu (el "
+#~ "contrari a -I)\n"
+#~ "  -i, --case-insensitive  Ignora les diferències de majúscules i "
+#~ "minúscules en els patrons\n"
+#~ "  -l, --lex-compat        compatibilitat màxima amb el lex original\n"
+#~ "  -X, --posix-compat      compatibilitat màxima amb el lex POSIX\n"
+#~ "  -I, --interactive       genera un analitzador interactiu (el contrari a "
+#~ "-B)\n"
+#~ "      --yylineno          traça el compte de línies en yylineno\n"
+#~ "\n"
+#~ "Codi generat:\n"
+#~ "  -+,  --c++               genera un analitzador de la classe C++\n"
+#~ "  -Dmacro[=defn]           #define macro defn (defn és «1» per defecte)\n"
+#~ "  -L,  --noline            suprimeix les directives #line en "
+#~ "l'analitzador\n"
+#~ "  -P,  --prefix=CADENA     utilitza CADENA com prefix en comptes de «yy»\n"
+#~ "  -R,  --reentrant         genera un analitzador de C reentrant\n"
+#~ "       --bison-bridge      analitzador per a l'analitzador pur de bison\n"
+#~ "       --bison-locations   inclou suport per a yylloc\n"
+#~ "       --stdinit           inicialitza yyin/yyout a stdin/stdout\n"
+#~ "       --noansi-definitions estil antic de definicions de funcions\n"
+#~ "       --noansi-prototypes  llista de paràmetres buida als prototips\n"
+#~ "       --nounistd          no inclogues <unistd.h>\n"
+#~ "       --noFUNCIÓ          no generes una FUNCIÓ en particular\n"
+#~ "\n"
+#~ "Miscel·lània:\n"
+#~ "  -c                      opció POSIX sense efecte\n"
+#~ "  -n                      opció POSIX sense efecte\n"
+#~ "  -?\n"
+#~ "  -h, --help              mostra aquest missatge d'ajuda\n"
+#~ "  -V, --version           informa de la versió de %s\n"
+
+#~ msgid "memory allocation failed in allocate_array()"
+#~ msgstr "ha fallat l'assignació de memòria en allocate_array()"
+
+#~ msgid "memory allocation failed in yy_flex_xmalloc()"
+#~ msgstr "ha fallat l'assignació de memòria en yy_flex_xmalloc()"
+
+#, c-format
+#~ msgid "state # %4d\t"
+#~ msgstr "estat # %4d\t"
+
+#, c-format
+#~ msgid "********** end of dump\n"
+#~ msgstr "********** final del bolcat\n"
+
+#~ msgid "bad state type in mark_beginning_as_normal()"
+#~ msgstr "tipus d'estat incorrecte en mark_beginning_as_normal()"
+
+#~ msgid "unrecognized rule"
+#~ msgstr "regla no reconeguda"
+
+#~ msgid "bad iteration values"
+#~ msgstr "valors d'iteració incorrectes"
+
+#~ msgid "iteration value must be positive"
+#~ msgstr "el valor d'iteració ha de ser positiu"
+
+#~ msgid "bad character class"
+#~ msgstr "classe de caràcter incorrecta"
+
+#~ msgid "missing quote"
+#~ msgstr "manca una cometa"
+
+#~ msgid "premature EOF"
+#~ msgstr "EOF prematur"
+
+#, c-format
+#~ msgid "End Marker\n"
+#~ msgstr "Marcador de fi\n"
+
+#, c-format
+#~ msgid "*Something Weird* - tok: %d val: %d\n"
+#~ msgstr "*Quelcom estrany* - terminal: %d val: %d\n"
+
+#~ msgid "Allocation of buffer for line directive failed"
+#~ msgstr "Ha fallat l'assignació d'un buffer per a la directiva de línia"
+
+#~ msgid "Allocation of buffer for m4 def failed"
+#~ msgstr "Ha fallat l'assignació d'un búfer per la definició m4"
+
+#~ msgid "Allocation of buffer for m4 undef failed"
+#~ msgstr "Ha fallat l'assignació d'un búfer per la indefinició m4"
+
+#~ msgid "error creating header file %s"
+#~ msgstr "s'ha produït un error en crear el fitxer de capçalera %s"
+
+#~ msgid "%s %s\n"
+#~ msgstr "%s %s\n"
+
+#~ msgid "allocation of sko_stack failed"
+#~ msgstr "Ha fallat l'assignació de «sko_stack»"
+
+#~ msgid "name \"%s\" ridiculously long"
+#~ msgstr "el nom «%s» és ridículament llarg"
 
 #~ msgid "dynamic memory failure in copy_string()"
 #~ msgstr "errada de la memòria dinàmica en copy_string()"

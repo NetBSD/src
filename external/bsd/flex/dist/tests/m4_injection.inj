@@ -1,0 +1,379 @@
+#!/bin/sh
+
+# Test that text from %option values and command-line options cannot
+# escape into the m4 input that flex generates, where it could run m4
+# builtins such as m4_syscmd while flex itself is running.
+#
+# Each payload tries to create a file named PWNED.  Values containing
+# '[' or ']' must be rejected.  Values with no brackets must be passed
+# through as plain text.
+
+FLEX=$1
+case $FLEX in
+    /*) ;;
+    *) FLEX=$(pwd)/$FLEX ;;
+esac
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/m4inj.XXXXXX") || exit 99
+trap 'rm -rf "$work"' EXIT HUP INT QUIT TERM
+
+failures=0
+n=0
+
+fail () {
+    echo "FAIL: $*" >&2
+    failures=$((failures + 1))
+}
+
+# run_flex NAME LFILE-CONTENT [FLEX-ARGS...]
+# Runs flex in a fresh directory.  Sets $dir and $status.
+run_flex () {
+    n=$((n + 1))
+    dir=$work/$n
+    mkdir "$dir"
+    printf '%s\n%%%%\n.	;\n%%%%\n' "$2" > "$dir/a.l"
+    shift 2
+    status=0
+    (cd "$dir" && "$FLEX" "$@" a.l >out.txt 2>err.txt) || status=$?
+}
+
+# expect_rejected NAME LFILE-CONTENT [FLEX-ARGS...]
+expect_rejected () {
+    name=$1
+    run_flex "$@"
+    if [ -e "$dir/PWNED" ]; then
+        fail "$name: injected command ran"
+    elif [ "$status" -eq 0 ]; then
+        fail "$name: value with brackets was accepted"
+    fi
+}
+
+# expect_literal NAME LFILE-CONTENT [FLEX-ARGS...]
+# The payload has no brackets: flex must succeed, must not run it, and
+# must keep it as text in lex.yy.c.
+expect_literal () {
+    name=$1
+    run_flex "$@"
+    if [ -e "$dir/PWNED" ]; then
+        fail "$name: injected command ran"
+    elif [ "$status" -ne 0 ]; then
+        fail "$name: flex failed: $(cat "$dir/err.txt")"
+    elif ! grep -F 'm4_syscmd(touch PWNED)' "$dir"/lex.yy.c >/dev/null; then
+        fail "$name: value did not reach the output as text"
+    fi
+}
+
+q=']]m4_syscmd(touch PWNED)m4_dnl[['
+p='x) m4_syscmd(touch PWNED) ('
+
+# Values with brackets, set in the scanner file.
+expect_rejected outfile       "%option outfile=\"a$q.c\""
+expect_rejected header-file   "%option header-file=\"a$q.h\""
+expect_rejected yydecl        "%option yydecl=\"int f(void)$q\""
+expect_rejected yyclass       "%option c++ yyclass=\"a$q\""
+expect_rejected extra-type    "%option reentrant extra-type=\"a$q\""
+expect_rejected pre-action    "%option pre-action=\"a$q\""
+expect_rejected post-action   "%option post-action=\"a$q\""
+expect_rejected yyterminate   "%option yyterminate=\"a$q\""
+expect_rejected user-init     "%option user-init=\"a$q\""
+expect_rejected prefix        "%option prefix=\"a$q\""
+
+# Values with brackets, set on the command line.
+expect_rejected cmdline-o            "" -o "a$q.c"
+expect_rejected cmdline-header-file  "" --header-file="a$q.h"
+expect_rejected cmdline-yyclass      "" --c++ --yyclass="a$q"
+expect_rejected cmdline-prefix       "" -P"a$q"
+
+# A '#line' directive inside the scanner file sets the file name that is
+# written into the m4 input, so its value must be rejected the same way.
+expect_rejected line-directive       "#line 1 \"a$q.c\""
+
+# The name of the input file itself is written into the m4 input the same
+# way, so a bracketed input file name on the command line must be rejected.
+dir=$work/cmdline-input
+mkdir "$dir"
+printf '%%%%\n.	;\n%%%%\n' > "$dir/a$q.l"
+status=0
+(cd "$dir" && "$FLEX" -t "a$q.l" >out.txt 2>err.txt) || status=$?
+if [ -e "$dir/PWNED" ]; then
+    fail "cmdline-input: injected command ran"
+elif [ "$status" -eq 0 ]; then
+    fail "cmdline-input: bracketed input file name was accepted"
+fi
+
+# Values with no brackets, which used to be expanded by m4 anyway.
+expect_literal yydecl-plain     "%option yydecl=\"int f$p\""
+expect_literal user-init-plain  "%option user-init=\"$p\""
+expect_literal pre-action-plain "%option pre-action=\"$p\""
+expect_literal post-action-plain "%option post-action=\"$p\""
+expect_literal extra-type-plain "%option reentrant extra-type=\"$p\""
+expect_literal yyterminate-plain "%option yyterminate=\"$p\""
+# The C++ output is named lex.yy.cc, so name it as the check expects.
+expect_literal yyclass-plain "%option c++ yyclass=\"$p\"" -o lex.yy.c
+
+# A file name is also expanded by m4 when it is written to #line.
+run_flex outfile-plain "%option outfile=\"o)m4_syscmd(touch PWNED)(.c\""
+if [ -e "$dir/PWNED" ]; then
+    fail "outfile-plain: injected command ran"
+elif [ "$status" -ne 0 ]; then
+    fail "outfile-plain: flex failed: $(cat "$dir/err.txt")"
+fi
+
+run_flex header-plain "%option header-file=\"h)m4_syscmd(touch PWNED)(.h\""
+if [ -e "$dir/PWNED" ]; then
+    fail "header-plain: injected command ran"
+elif [ "$status" -ne 0 ]; then
+    fail "header-plain: flex failed: $(cat "$dir/err.txt")"
+fi
+
+# With %option c++ the header file holds FlexLexer.h and the scanner
+# includes it by name, so the name is written into the m4 input as well.
+# The C++ output is named lex.yy.cc, so name it as the check expects.
+expect_literal cxx-header-plain "%option c++ header-file=\"h)m4_syscmd(touch PWNED)(.h\"" -o lex.yy.c
+
+# A single '[' or ']' is harmless to m4, so a '#line' file name that has
+# one must still be accepted and reach the output unchanged.
+run_flex line-directive-plain '#line 1 "a[1].c"'
+if [ "$status" -ne 0 ]; then
+    fail "line-directive-plain: flex rejected a single-bracket file name: $(cat "$dir/err.txt")"
+elif ! grep -F '"a[1].c"' "$dir/lex.yy.c" >/dev/null; then
+    fail "line-directive-plain: file name did not reach the output"
+fi
+
+# The prefix becomes part of C identifiers, so one that cannot be part of
+# an identifier is refused.
+for bad in a-b 1abc 'a b' a.b; do
+    run_flex bad-prefix "" -P"$bad"
+    if [ "$status" -eq 0 ]; then
+        fail "prefix '$bad' was accepted on the command line"
+    fi
+    run_flex bad-prefix "%option prefix=\"$bad\""
+    if [ "$status" -eq 0 ]; then
+        fail "prefix '$bad' was accepted in the scanner file"
+    fi
+done
+run_flex good-prefix "" -P_Ab_12
+if [ "$status" -ne 0 ]; then
+    fail "good-prefix: flex failed: $(cat "$dir/err.txt")"
+fi
+run_flex empty-prefix '%option prefix=""'
+if [ "$status" -ne 0 ]; then
+    fail "empty-prefix: flex failed: $(cat "$dir/err.txt")"
+fi
+
+# Ordinary values still work.
+run_flex ordinary '%option yydecl="int foobar(void)" user-init="count = 0;"'
+if [ "$status" -ne 0 ]; then
+    fail "ordinary: flex failed: $(cat "$dir/err.txt")"
+elif ! grep -F 'int foobar(void)' "$dir/lex.yy.c" >/dev/null; then
+    fail "ordinary: yydecl value is missing from the output"
+elif ! grep -F 'count = 0;' "$dir/lex.yy.c" >/dev/null; then
+    fail "ordinary: user-init value is missing from the output"
+fi
+
+# Calls parsed by whole_call() in rule actions (yyless, yypanic, yyunput,
+# yybegin, yysetbol, yystart) must keep their arguments m4-quoted and escape
+# any [[ or ]] quote delimiters across all backends.
+run_raw () {
+    name=$1
+    body=$2
+    shift 2
+    n=$((n + 1))
+    dir=$work/$n
+    mkdir "$dir"
+    printf '%s\n' "$body" > "$dir/a.l"
+    status=0
+    (cd "$dir" && "$FLEX" "$@" a.l >out.txt 2>err.txt) || status=$?
+}
+
+expect_raw_literal () {
+    name=$1
+    needle=$2
+    body=$3
+    shift 3
+    run_raw "$name" "$body" "$@"
+    if [ -e "$dir/PWNED" ]; then
+        fail "$name: injected command ran"
+    elif [ "$status" -ne 0 ]; then
+        fail "$name: flex failed: $(cat "$dir/err.txt")"
+    elif ! grep -F "$needle" "$dir"/lex.* >/dev/null; then
+        fail "$name: expected literal text missing from output"
+    fi
+}
+
+expect_raw_literal yyless-plain 'm4_syscmd(touch PWNED)' \
+'%%
+a { yyless(m4_syscmd(touch PWNED)); }
+%%'
+
+expect_raw_literal yyless-brackets ']]m4_syscmd(touch PWNED)[[' \
+'%%
+a { yyless("]]m4_syscmd(touch PWNED)[["[0]); }
+%%'
+
+expect_raw_literal yyless-c99-plain 'm4_syscmd(touch PWNED)' \
+'%option emit="c99"
+%%
+a { yyless(m4_syscmd(touch PWNED)); }
+%%'
+
+expect_raw_literal yyless-c99-brackets ']]m4_syscmd(touch PWNED)[[' \
+'%option emit="c99"
+%%
+a { yyless("]]m4_syscmd(touch PWNED)[["[0]); }
+%%'
+
+run_raw yyless-c99-second-arg '%option emit="c99"
+%%
+a { yyless(1, m4_syscmd(touch PWNED)); }
+%%'
+if [ -e "$dir/PWNED" ]; then
+    fail "yyless-c99-second-arg: injected command ran"
+elif [ "$status" -ne 0 ]; then
+    fail "yyless-c99-second-arg: flex failed: $(cat "$dir/err.txt")"
+fi
+
+expect_raw_literal yypanic-brackets ']]m4_syscmd(touch PWNED)[[' \
+'%%
+a { yypanic("]]m4_syscmd(touch PWNED)[["); }
+%%'
+
+expect_raw_literal yypanic-c99-brackets ']]m4_syscmd(touch PWNED)[[' \
+'%option emit="c99"
+%%
+a { yypanic("]]m4_syscmd(touch PWNED)[["); }
+%%'
+
+expect_raw_literal yyunput-brackets ']]m4_syscmd(touch PWNED)[[' \
+'%%
+a { yyunput("]]m4_syscmd(touch PWNED)[["[0]); }
+%%'
+
+expect_raw_literal yybegin-brackets ']]m4_syscmd(touch PWNED)[[' \
+'%%
+a { yybegin("]]m4_syscmd(touch PWNED)[["[0]); }
+%%'
+
+expect_raw_literal yysetbol-brackets ']]m4_syscmd(touch PWNED)[[' \
+'%%
+a { yysetbol("]]m4_syscmd(touch PWNED)[["[0]); }
+%%'
+
+# A yyunput() with two arguments, and a call in an <<EOF>> action.
+expect_raw_literal yyunput-two-args ']]m4_syscmd(touch PWNED)[[' \
+'%%
+a { yyunput("]]m4_syscmd(touch PWNED)[["[0], yytext); }
+%%'
+
+expect_raw_literal eof-yypanic ']]m4_syscmd(touch PWNED)[[' \
+'%%
+<<EOF>> { yypanic("]]m4_syscmd(touch PWNED)[["); }
+%%'
+
+# An argument that ends in "]" sits next to the closing quote in the back
+# ends that split yyless() in two.
+expect_raw_literal yyless-c99-subscript 'x[y[0]]' \
+'%option emit="c99"
+%%
+a { yyless(x[y[0]]); }
+%%'
+
+expect_raw_literal yyless-go-subscript 'x[y[0]]' \
+'%option emit="go"
+%%
+a { yyless(x[y[0]]) }
+%%'
+
+# User code blocks outside rule actions must be quoted too.
+expect_raw_literal top-plain 'm4_syscmd(touch PWNED)' \
+'%top{
+/* m4_syscmd(touch PWNED) */
+}
+%%
+.	;
+%%'
+
+expect_raw_literal top-brackets ']]m4_syscmd(touch PWNED)m4_dnl[[' \
+'%top{
+/* ]]m4_syscmd(touch PWNED)m4_dnl[[ */
+}
+%%
+.	;
+%%'
+
+expect_raw_literal top-attr '[[nodiscard]] int f(void);' \
+'%top{
+[[nodiscard]] int f(void);
+}
+%%
+.	;
+%%'
+
+expect_raw_literal top-multi-header 'm4_syscmd(touch PWNED)' \
+'%top{
+/* first */
+}
+%top{
+/* m4_syscmd(touch PWNED) */
+}
+%%
+.	;
+%%' --header-file=a.h
+
+expect_raw_literal top-c99 'm4_syscmd(touch PWNED)' \
+'%option emit="c99"
+%top{
+/* m4_syscmd(touch PWNED) */
+}
+%%
+.	;
+%%'
+
+expect_raw_literal sect2-percent-brace 'm4_syscmd(touch PWNED)' \
+'%%
+a	;
+%{
+/* m4_syscmd(touch PWNED) */
+%}
+b	;
+%%'
+
+expect_raw_literal sect2-indented-comment 'm4_syscmd(touch PWNED)' \
+'%%
+a	;
+    /* m4_syscmd(touch PWNED) */
+b	;
+%%'
+
+expect_raw_literal sect2-prolog-trailing 'm4_syscmd(touch PWNED)' \
+'%%
+%{ /* m4_syscmd(touch PWNED) */
+int x = 0;
+%} /* m4_syscmd(touch PWNED) */
+a	;
+%%'
+
+# A line of a code block at the start of section 2, and a backslash in
+# front of a quote delimiter in a string or character constant.
+expect_raw_literal sect2-prolog-block ']]m4_syscmd(touch PWNED)[[' \
+'%%
+%{
+/* ]]m4_syscmd(touch PWNED)[[ */
+%}
+a	;
+%%'
+
+expect_raw_literal action-string-backslash '\]]m4_syscmd(touch PWNED)\[[' \
+'%%
+a	{ f("\]]m4_syscmd(touch PWNED)\[["); }
+%%'
+
+expect_raw_literal action-char-backslash '\]]m4_syscmd(touch PWNED)\[[' \
+"%%
+a	{ f('\]]m4_syscmd(touch PWNED)\[['); }
+%%"
+
+if [ "$failures" -ne 0 ]; then
+    exit 1
+fi
+echo "m4 injection tests passed"

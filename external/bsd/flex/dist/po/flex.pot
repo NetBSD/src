@@ -5,9 +5,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: flex 2.6.4\n"
+"Project-Id-Version: flex 2.7.27\n"
 "Report-Msgid-Bugs-To: flex-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2017-05-06 10:49-0400\n"
+"POT-Creation-Date: 2026-12-28 13:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,510 +15,347 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/buf.c:79
+#: src/buf.c:63
 msgid "Allocation of buffer to print string failed"
 msgstr ""
 
-#: src/buf.c:107
-msgid "Allocation of buffer for line directive failed"
+#: src/ccl.c:82
+msgid "internal error: trying to add a char to a non-last ccl.\n"
 msgstr ""
 
-#: src/buf.c:177
-msgid "Allocation of buffer for m4 def failed"
-msgstr ""
-
-#: src/buf.c:198
-msgid "Allocation of buffer for m4 undef failed"
-msgstr ""
-
-#: src/dfa.c:59
+#. TRANSLATORS: This starts one line of the
+#. report written by the -b option. A
+#. "non-accepting" state is one in which no
+#. rule has been matched yet, so the
+#. scanner may have to back up to an
+#. earlier position in the input.
+#: src/dfa.c:68
 #, c-format
 msgid "State #%d is non-accepting -\n"
 msgstr ""
 
-#: src/dfa.c:119
+#. TRANSLATORS: "Trailing context"
+#. is the part of a rule that must
+#. match after the text of the rule,
+#. written r/s or with a $ at the
+#. end of the rule. It is dangerous
+#. when the two parts can match the
+#. same characters.
+#: src/dfa.c:134
 msgid "dangerous trailing context"
 msgstr ""
 
-#: src/dfa.c:159
+#. TRANSLATORS: The line numbers, in the flex input, of the rules
+#. that can still match from this state.
+#: src/dfa.c:176
+msgid "associated rule line numbers:"
+msgstr ""
+
+#. TRANSLATORS: The characters that take the scanner from this state
+#. to another state.
+#: src/dfa.c:212
+msgid "out-transitions:"
+msgstr ""
+
+#. TRANSLATORS: The characters that have no transition from this
+#. state.
+#: src/dfa.c:222
+msgid "jam-transitions:"
+msgstr ""
+
+#: src/dfa.c:351
 #, c-format
-msgid " associated rule line numbers:"
+msgid "consistency check failed in %s()"
 msgstr ""
 
-#: src/dfa.c:193
-#, c-format
-msgid " out-transitions: "
-msgstr ""
-
-#: src/dfa.c:201
-#, c-format
-msgid ""
-"\n"
-" jam-transitions: EOF "
-msgstr ""
-
-#: src/dfa.c:331
-msgid "consistency check failed in epsclosure()"
-msgstr ""
-
-#: src/dfa.c:419
-msgid ""
-"\n"
-"\n"
-"DFA Dump:\n"
-"\n"
-msgstr ""
-
-#: src/dfa.c:587
+#: src/dfa.c:581
 msgid "could not create unique end-of-buffer state"
 msgstr ""
 
-#: src/dfa.c:608
+#. TRANSLATORS: %s is the name of a table in
+#. the generated scanner.
+#: src/dfa.c:761 src/gen.c:609 src/gen.c:688 src/gen.c:703 src/gen.c:743
+#: src/gen.c:803 src/gen.c:834 src/gen.c:873 src/gen.c:906 src/gen.c:961
+#: src/gen.c:967 src/gen.c:975 src/gen.c:993 src/gen.c:1001 src/gen.c:1050
+#: src/gen.c:1096
 #, c-format
-msgid "state # %d:\n"
+msgid "Could not write %s"
 msgstr ""
 
-#: src/dfa.c:768
-msgid "Could not write yynxt_tbl[][]"
-msgstr ""
-
-#: src/dfa.c:1028
-msgid "bad transition character detected in sympartition()"
-msgstr ""
-
-#: src/gen.c:480
-msgid ""
-"\n"
-"\n"
-"Equivalence Classes:\n"
-"\n"
-msgstr ""
-
-#: src/gen.c:669 src/gen.c:698 src/gen.c:1218
+#: src/dfa.c:1023
 #, c-format
-msgid "state # %d accepts: [%d]\n"
+msgid "bad transition character detected in %s()"
 msgstr ""
 
-#: src/gen.c:1115
+#: src/filter.c:54 src/filter.c:73 src/filter.c:108 src/misc.c:142
+#: src/misc.c:644 src/misc.c:660 src/misc.c:708 src/scan.l:1409 src/scan.l:1430
+#: src/scan.l:1446
 #, c-format
-msgid "state # %d accepts: "
+msgid "memory allocation failed in %s()"
 msgstr ""
 
-#: src/gen.c:1162
-msgid "Could not write yyacclist_tbl"
+#: src/filter.c:153
+msgid "pipe failed"
 msgstr ""
 
-#: src/gen.c:1236
-msgid "Could not write yyacc_tbl"
+#: src/filter.c:156
+msgid "fork failed"
 msgstr ""
 
-#: src/gen.c:1251 src/gen.c:1623 src/gen.c:1646
-msgid "Could not write ecstbl"
-msgstr ""
-
-#: src/gen.c:1271
-msgid ""
-"\n"
-"\n"
-"Meta-Equivalence Classes:\n"
-msgstr ""
-
-#: src/gen.c:1293
-msgid "Could not write yymeta_tbl"
-msgstr ""
-
-#: src/gen.c:1352
-msgid "Could not write yybase_tbl"
-msgstr ""
-
-#: src/gen.c:1384
-msgid "Could not write yydef_tbl"
-msgstr ""
-
-#: src/gen.c:1422
-msgid "Could not write yynxt_tbl"
-msgstr ""
-
-#: src/gen.c:1456
-msgid "Could not write yychk_tbl"
-msgstr ""
-
-#: src/gen.c:1608 src/gen.c:1637
-msgid "Could not write ftbl"
-msgstr ""
-
-#: src/gen.c:1614
-msgid "Could not write ssltbl"
-msgstr ""
-
-#: src/gen.c:1665
-msgid "Could not write eoltbl"
-msgstr ""
-
-#: src/gen.c:1722
-msgid "Could not write yynultrans_tbl"
-msgstr ""
-
-#: src/main.c:178
-msgid "rule cannot be matched"
-msgstr ""
-
-#: src/main.c:183
-msgid "-s option given but default rule can be matched"
-msgstr ""
-
-#: src/main.c:221
-msgid "Can't use -+ with -l option"
-msgstr ""
-
-#: src/main.c:224
-msgid "Can't use -f or -F with -l option"
-msgstr ""
-
-#: src/main.c:228
-msgid "Can't use --reentrant or --bison-bridge with -l option"
-msgstr ""
-
-#: src/main.c:260
-msgid "-Cf/-CF and -Cm don't make sense together"
-msgstr ""
-
-#: src/main.c:263
-msgid "-Cf/-CF and -I are incompatible"
-msgstr ""
-
-#: src/main.c:267
-msgid "-Cf/-CF are incompatible with lex-compatibility mode"
-msgstr ""
-
-#: src/main.c:272
-msgid "-Cf and -CF are mutually exclusive"
-msgstr ""
-
-#: src/main.c:276
-msgid "Can't use -+ with -CF option"
-msgstr ""
-
-#: src/main.c:279
+#: src/filter.c:170 src/filter.c:181 src/filter.c:197 src/filter.c:249
+#: src/filter.c:254
 #, c-format
-msgid "%array incompatible with -+ option"
+msgid "%s failed"
 msgstr ""
 
-#: src/main.c:284
-msgid "Options -+ and --reentrant are mutually exclusive."
-msgstr ""
-
-#: src/main.c:287
-msgid "bison bridge not supported for the C++ scanner."
-msgstr ""
-
-#: src/main.c:336 src/main.c:419
+#: src/filter.c:187
 #, c-format
-msgid "could not create %s"
+msgid "exec of %s failed"
 msgstr ""
 
-#: src/main.c:431
-msgid "could not write tables header"
-msgstr ""
-
-#: src/main.c:435
-#, c-format
-msgid "can't open skeleton file %s"
-msgstr ""
-
-#: src/main.c:450
-msgid "Prefix cannot include '[' or ']'"
-msgstr ""
-
-#: src/main.c:474
-msgid "allocation of macro definition failed"
-msgstr ""
-
-#: src/main.c:521
-#, c-format
-msgid "input error reading skeleton file %s"
-msgstr ""
-
-#: src/main.c:525
-#, c-format
-msgid "error closing skeleton file %s"
-msgstr ""
-
-#: src/main.c:709
-#, c-format
-msgid "error creating header file %s"
-msgstr ""
-
-#: src/main.c:717
+#: src/filter.c:303 src/filter.c:313 src/filter.c:411 src/main.c:554
 #, c-format
 msgid "error writing output file %s"
 msgstr ""
 
-#: src/main.c:721
+#: src/filter.c:307 src/filter.c:317 src/filter.c:415 src/main.c:558
 #, c-format
 msgid "error closing output file %s"
 msgstr ""
 
-#: src/main.c:725
+#: src/flexdef.h:875
+#, c-format
+msgid "%s: fatal internal error at %s:%d (%s): %s\n"
+msgstr ""
+
+#: src/flexdef.h:884
+#, c-format
+msgid "%s: fatal internal error at %s:%d %s\n"
+msgstr ""
+
+#: src/main.c:184
+msgid "rule cannot be matched"
+msgstr ""
+
+#: src/main.c:194
+#, c-format
+msgid "%s option given but default rule can be matched"
+msgstr ""
+
+#: src/main.c:342 src/scan.l:1257
+#, c-format
+msgid "can't open %s: %s"
+msgstr ""
+
+#: src/main.c:351
+#, c-format
+msgid "can't write %s: %s"
+msgstr ""
+
+#: src/main.c:382 src/main.c:439
+#, c-format
+msgid "Can't use %s with %s option"
+msgstr ""
+
+#: src/main.c:385 src/main.c:389
+#, c-format
+msgid "Can't use %s or %s with %s option"
+msgstr ""
+
+#: src/main.c:421
+#, c-format
+msgid "%s and %s don't make sense together"
+msgstr ""
+
+#: src/main.c:425
+#, c-format
+msgid "%s and %s are incompatible"
+msgstr ""
+
+#: src/main.c:429
+#, c-format
+msgid "%s are incompatible with lex-compatibility mode"
+msgstr ""
+
+#: src/main.c:434 src/main.c:451
+#, c-format
+msgid "Options %s and %s are mutually exclusive."
+msgstr ""
+
+#: src/main.c:444
+#, c-format
+msgid "%s incompatible with %s option"
+msgstr ""
+
+#: src/main.c:455
+msgid "bison bridge not supported for the C++ scanner."
+msgstr ""
+
+#: src/main.c:495 src/main.c:1373
+#, c-format
+msgid "could not create %s"
+msgstr ""
+
+#: src/main.c:539
+#, c-format
+msgid "%s only meaningful for C++ scanners"
+msgstr ""
+
+#: src/main.c:544
+#, c-format
+msgid "input error reading skeleton file %s"
+msgstr ""
+
+#: src/main.c:548
+#, c-format
+msgid "error closing skeleton file %s"
+msgstr ""
+
+#: src/main.c:563
 #, c-format
 msgid "error deleting output file %s"
 msgstr ""
 
-#: src/main.c:732
+#: src/main.c:570
 #, c-format
 msgid "No backing up.\n"
 msgstr ""
 
-#: src/main.c:736
+#: src/main.c:573
 #, c-format
-msgid "%d backing up (non-accepting) states.\n"
-msgstr ""
+msgid "%d backing up (non-accepting) state.\n"
+msgid_plural "%d backing up (non-accepting) states.\n"
+msgstr[0] ""
+msgstr[1] ""
 
-#: src/main.c:740
+#: src/main.c:579
 #, c-format
 msgid "Compressed tables always back up.\n"
 msgstr ""
 
-#: src/main.c:743
+#: src/main.c:582
 #, c-format
 msgid "error writing backup file %s"
 msgstr ""
 
-#: src/main.c:747
+#: src/main.c:586
 #, c-format
 msgid "error closing backup file %s"
 msgstr ""
 
-#: src/main.c:752
-#, c-format
-msgid "%s version %s usage statistics:\n"
-msgstr ""
-
-#: src/main.c:755
-#, c-format
-msgid "  scanner options: -"
-msgstr ""
-
-#: src/main.c:834
-#, c-format
-msgid "  %d/%d NFA states\n"
-msgstr ""
-
-#: src/main.c:836
-#, c-format
-msgid "  %d/%d DFA states (%d words)\n"
-msgstr ""
-
-#: src/main.c:838
-#, c-format
-msgid "  %d rules\n"
-msgstr ""
-
-#: src/main.c:843
-#, c-format
-msgid "  No backing up\n"
-msgstr ""
-
-#: src/main.c:847
-#, c-format
-msgid "  %d backing-up (non-accepting) states\n"
-msgstr ""
-
-#: src/main.c:852
-#, c-format
-msgid "  Compressed tables always back-up\n"
-msgstr ""
-
-#: src/main.c:856
-#, c-format
-msgid "  Beginning-of-line patterns used\n"
-msgstr ""
-
-#: src/main.c:858
-#, c-format
-msgid "  %d/%d start conditions\n"
-msgstr ""
-
-#: src/main.c:862
-#, c-format
-msgid "  %d epsilon states, %d double epsilon states\n"
-msgstr ""
-
-#: src/main.c:866
-#, c-format
-msgid "  no character classes\n"
-msgstr ""
-
-#: src/main.c:870
-#, c-format
-msgid "  %d/%d character classes needed %d/%d words of storage, %d reused\n"
-msgstr ""
-
-#: src/main.c:875
-#, c-format
-msgid "  %d state/nextstate pairs created\n"
-msgstr ""
-
-#: src/main.c:878
-#, c-format
-msgid "  %d/%d unique/duplicate transitions\n"
-msgstr ""
-
-#: src/main.c:883
-#, c-format
-msgid "  %d table entries\n"
-msgstr ""
-
-#: src/main.c:891
-#, c-format
-msgid "  %d/%d base-def entries created\n"
-msgstr ""
-
-#: src/main.c:895
-#, c-format
-msgid "  %d/%d (peak %d) nxt-chk entries created\n"
-msgstr ""
-
-#: src/main.c:899
-#, c-format
-msgid "  %d/%d (peak %d) template nxt-chk entries created\n"
-msgstr ""
-
-#: src/main.c:903
-#, c-format
-msgid "  %d empty table entries\n"
-msgstr ""
-
-#: src/main.c:905
-#, c-format
-msgid "  %d protos created\n"
-msgstr ""
-
-#: src/main.c:908
-#, c-format
-msgid "  %d templates created, %d uses\n"
-msgstr ""
-
-#: src/main.c:916
-#, c-format
-msgid "  %d/%d equivalence classes created\n"
-msgstr ""
-
-#: src/main.c:924
-#, c-format
-msgid "  %d/%d meta-equivalence classes created\n"
-msgstr ""
-
-#: src/main.c:930
-#, c-format
-msgid "  %d (%d saved) hash collisions, %d DFAs equal\n"
-msgstr ""
-
-#: src/main.c:932
-#, c-format
-msgid "  %d sets of reallocations needed\n"
-msgstr ""
-
-#: src/main.c:934
-#, c-format
-msgid "  %d total table entries needed\n"
-msgstr ""
-
-#: src/main.c:1008
+#: src/main.c:827
 #, c-format
 msgid "Internal error. flexopts are malformed.\n"
 msgstr ""
 
-#: src/main.c:1018
+#: src/main.c:837
 #, c-format
 msgid "Try `%s --help' for more information.\n"
 msgstr ""
 
-#: src/main.c:1075
+#: src/main.c:898
 #, c-format
-msgid "unknown -C option '%c'"
+msgid "unknown %s option '%c'"
 msgstr ""
 
-#: src/main.c:1204
-#, c-format
-msgid "%s %s\n"
-msgstr ""
-
-#: src/main.c:1476
+#: src/main.c:1302
 msgid "fatal parse error"
 msgstr ""
 
-#: src/main.c:1508
+#: src/main.c:1332
+#, c-format
+msgid "the value of '%s' must be a C identifier"
+msgstr ""
+
+#: src/main.c:1346
+msgid "the name of the header file must not contain '\"' with C++"
+msgstr ""
+
+#: src/main.c:1387
+msgid "could not write tables header"
+msgstr ""
+
+#: src/main.c:1393
+#, c-format
+msgid "can't open skeleton file %s"
+msgstr ""
+
+#: src/main.c:1461
 #, c-format
 msgid "could not create backing-up info file %s"
 msgstr ""
 
-#: src/main.c:1529
-#, c-format
-msgid "-l AT&T lex compatibility option entails a large performance penalty\n"
-msgstr ""
-
-#: src/main.c:1532
-#, c-format
-msgid " and may be the actual source of other reported performance penalties\n"
-msgstr ""
-
-#: src/main.c:1538
+#: src/main.c:1481
 #, c-format
 msgid ""
-"%%option yylineno entails a performance penalty ONLY on rules that can match "
-"newline characters\n"
+"%s AT&T lex compatibility option entails a large performance penalty\n"
+" and may be the actual source of other reported performance penalties\n"
 msgstr ""
 
-#: src/main.c:1545
+#: src/main.c:1487
 #, c-format
-msgid "-I (interactive) entails a minor performance penalty\n"
+msgid ""
+"%s entails a performance penalty ONLY on rules that can match newline "
+"characters\n"
 msgstr ""
 
-#: src/main.c:1550
+#: src/main.c:1494
 #, c-format
-msgid "yymore() entails a minor performance penalty\n"
+msgid "%s (interactive) entails a minor performance penalty\n"
 msgstr ""
 
-#: src/main.c:1556
+#: src/main.c:1499
 #, c-format
-msgid "REJECT entails a large performance penalty\n"
+msgid "%s entails a minor performance penalty\n"
 msgstr ""
 
-#: src/main.c:1561
+#: src/main.c:1505
+#, c-format
+msgid "%s entails a large performance penalty\n"
+msgstr ""
+
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/main.c:1515
 #, c-format
 msgid "Variable trailing context rules entail a large performance penalty\n"
 msgstr ""
 
-#: src/main.c:1573
-msgid "REJECT cannot be used with -f or -F"
-msgstr ""
-
-#: src/main.c:1576
+#: src/main.c:1526
 #, c-format
-msgid "%option yylineno cannot be used with REJECT"
+msgid "%s cannot be used with %s or %s"
 msgstr ""
 
-#: src/main.c:1579
-msgid "variable trailing context rules cannot be used with -f or -F"
-msgstr ""
-
-#: src/main.c:1704
+#: src/main.c:1529
 #, c-format
-msgid "%option yyclass only meaningful for C++ scanners"
+msgid "%s cannot be used with %s"
 msgstr ""
 
-#: src/main.c:1791
+#: src/main.c:1532
+#, c-format
+msgid "variable trailing context rules cannot be used with %s or %s"
+msgstr ""
+
+#: src/main.c:1568
+msgid "allocation of macro definition failed"
+msgstr ""
+
+#: src/main.c:1892
 #, c-format
 msgid "Usage: %s [OPTIONS] [FILE]...\n"
 msgstr ""
 
-#: src/main.c:1794
-#, c-format
+#: src/main.c:1893
+msgid "Generates programs that perform pattern-matching on text.\n"
+msgstr ""
+
+#: src/main.c:1896
 msgid ""
-"Generates programs that perform pattern-matching on text.\n"
-"\n"
 "Table Compression:\n"
 "  -Ca, --align      trade off larger tables for better memory alignment\n"
 "  -Ce, --ecs        construct equivalence classes\n"
@@ -529,7 +366,11 @@ msgid ""
 "  -f, --full        generate fast, large scanner. Same as -Cfr\n"
 "  -F, --fast        use alternate table representation. Same as -CFr\n"
 "  -Cem              default compression (same as --ecs --meta-ecs)\n"
-"\n"
+msgstr ""
+
+#: src/main.c:1908
+#, c-format
+msgid ""
 "Debugging:\n"
 "  -d, --debug             enable debug mode in scanner\n"
 "  -b, --backup            write backing-up information to %s\n"
@@ -540,16 +381,23 @@ msgid ""
 "  -v, --verbose           write summary of scanner statistics to stdout\n"
 "      --hex               use hexadecimal numbers instead of octal in debug "
 "outputs\n"
-"\n"
+msgstr ""
+
+#: src/main.c:1920
+#, c-format
+msgid ""
 "Files:\n"
 "  -o, --outfile=FILE      specify output filename\n"
 "  -S, --skel=FILE         specify skeleton file\n"
 "  -t, --stdout            write scanner on stdout instead of %s\n"
 "      --yyclass=NAME      name of C++ class\n"
-"      --header-file=FILE   create a C header file in addition to the "
-"scanner\n"
+"      --header-file=FILE   write a header file in addition to the scanner\n"
 "      --tables-file[=FILE] write tables to FILE\n"
-"\n"
+"      --backup-file=FILE  write backing-up information to FILE\n"
+msgstr ""
+
+#: src/main.c:1931
+msgid ""
 "Scanner behavior:\n"
 "  -7, --7bit              generate 7-bit scanner\n"
 "  -8, --8bit              generate 8-bit scanner\n"
@@ -559,19 +407,31 @@ msgid ""
 "  -X, --posix-compat      maximal compatibility with POSIX lex\n"
 "  -I, --interactive       generate interactive scanner (opposite of -B)\n"
 "      --yylineno          track line count in yylineno\n"
-"\n"
+msgstr ""
+
+#: src/main.c:1942
+msgid ""
 "Generated code:\n"
 "  -+,  --c++               generate C++ scanner class\n"
 "  -Dmacro[=defn]           #define macro defn  (default defn is '1')\n"
+"  -e,  --emit=LANG         Specify target language\n"
 "  -L,  --noline            suppress #line directives in scanner\n"
 "  -P,  --prefix=STRING     use STRING as prefix instead of \"yy\"\n"
-"  -R,  --reentrant         generate a reentrant C scanner\n"
-"       --bison-bridge      scanner for bison pure parser.\n"
+"  -R,  --reentrant         generate a reentrant scanner\n"
+msgstr ""
+
+#: src/main.c:1949
+msgid ""
+"       --bison-bridge      scanner for Bison pure parser.\n"
 "       --bison-locations   include yylloc support.\n"
 "       --stdinit           initialize yyin/yyout to stdin/stdout\n"
 "       --nounistd          do not include <unistd.h>\n"
 "       --noFUNCTION        do not generate a particular FUNCTION\n"
-"\n"
+msgstr ""
+
+#: src/main.c:1956
+#, c-format
+msgid ""
 "Miscellaneous:\n"
 "  -c                      do-nothing POSIX option\n"
 "  -n                      do-nothing POSIX option\n"
@@ -580,51 +440,31 @@ msgid ""
 "  -V, --version           report %s version\n"
 msgstr ""
 
-#: src/misc.c:64
-msgid "allocation of sko_stack failed"
-msgstr ""
-
-#: src/misc.c:100
+#: src/misc.c:118
 #, c-format
-msgid "name \"%s\" ridiculously long"
+msgid "bad character '%s' detected in %s()"
 msgstr ""
 
-#: src/misc.c:155
-msgid "memory allocation failed in allocate_array()"
-msgstr ""
-
-#: src/misc.c:205
-#, c-format
-msgid "bad character '%s' detected in check_char()"
-msgstr ""
-
-#: src/misc.c:210
+#: src/misc.c:123
 #, c-format
 msgid "scanner requires -8 flag to use the character %s"
 msgstr ""
 
 #: src/misc.c:229
-msgid "memory allocation failure in xstrdup()"
+#, c-format
+msgid "the value of '%s' must not contain '[' or ']'"
 msgstr ""
 
-#: src/misc.c:303
+#: src/misc.c:240
 #, c-format
 msgid "%s: fatal internal error, %s\n"
 msgstr ""
 
-#: src/misc.c:671
+#: src/misc.c:642 src/misc.c:658
 msgid "attempt to increase array size failed"
 msgstr ""
 
-#: src/misc.c:795
-msgid "bad line in skeleton file"
-msgstr ""
-
-#: src/misc.c:845
-msgid "memory allocation failed in yy_flex_xmalloc()"
-msgstr ""
-
-#: src/nfa.c:100
+#: src/nfa.c:102
 #, c-format
 msgid ""
 "\n"
@@ -632,234 +472,346 @@ msgid ""
 "********** beginning dump of nfa with start state %d\n"
 msgstr ""
 
-#: src/nfa.c:111
+#: src/nfa.c:171
 #, c-format
-msgid "state # %4d\t"
+msgid "empty machine in %s()"
 msgstr ""
 
-#: src/nfa.c:126
-#, c-format
-msgid "********** end of dump\n"
-msgstr ""
-
-#: src/nfa.c:169
-msgid "empty machine in dupmachine()"
-msgstr ""
-
-#: src/nfa.c:234
+#. TRANSLATORS: A rule has "variable
+#. trailing context" when neither the text
+#. before the trailing context nor the
+#. trailing context itself has a fixed
+#. length.
+#: src/nfa.c:240
 #, c-format
 msgid "Variable trailing context rule at line %d\n"
 msgstr ""
 
-#: src/nfa.c:357
-msgid "bad state type in mark_beginning_as_normal()"
+#: src/nfa.c:363
+#, c-format
+msgid "bad state type in %s()"
 msgstr ""
 
-#: src/nfa.c:595
+#: src/nfa.c:603
 #, c-format
 msgid "input rules are too complicated (>= %d NFA states)"
 msgstr ""
 
-#: src/nfa.c:673
-msgid "found too many transitions in mkxtion()"
+#: src/nfa.c:681
+#, c-format
+msgid "found too many transitions in %s()"
 msgstr ""
 
-#: src/nfa.c:699
+#: src/nfa.c:707
 #, c-format
 msgid "too many rules (> %d)!"
 msgstr ""
 
-#: src/parse.y:159
+#: src/parse.y:169
 msgid "unknown error processing section 1"
 msgstr ""
 
-#: src/parse.y:184 src/parse.y:353
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off.
+#: src/parse.y:197 src/parse.y:464
 msgid "bad start condition list"
 msgstr ""
 
-#: src/parse.y:204
-msgid "Prefix must not contain [ or ]"
+#: src/parse.y:374
+#, c-format
+msgid "%s operator results in sub-optimal performance"
 msgstr ""
 
-#: src/parse.y:317
-msgid "unrecognized rule"
+#: src/parse.y:419
+#, c-format
+msgid "all start conditions already have %s rules"
 msgstr ""
 
-#: src/parse.y:436 src/parse.y:449 src/parse.y:518
+#: src/parse.y:428
+msgid "syntax error: this is not a valid rule"
+msgstr ""
+
+#: src/parse.y:471
+#, c-format
+msgid "undeclared start condition %s"
+msgstr ""
+
+#: src/parse.y:479
+#, c-format
+msgid "<%s> specified twice"
+msgstr ""
+
+#: src/parse.y:515 src/parse.y:575
+#, c-format
+msgid "trailing context made variable due to preceding '%s' action"
+msgstr ""
+
+#. TRANSLATORS: "Trailing context" is the part of a
+#. rule that must match after the text of the rule,
+#. written r/s or with a $ at the end of the rule. A
+#. rule can have only one.
+#: src/parse.y:552 src/parse.y:565 src/parse.y:635
 msgid "trailing context used twice"
 msgstr ""
 
-#: src/parse.y:554 src/parse.y:564 src/parse.y:637 src/parse.y:647
-msgid "bad iteration values"
+#. TRANSLATORS: A "repeat range" is a pair of
+#. numbers in braces after a pattern, such as
+#. {2,5}, that sets how many times the
+#. pattern may repeat.
+#: src/parse.y:675 src/parse.y:686 src/parse.y:760 src/parse.y:771
+msgid ""
+"invalid repeat range in braces: the first number must not be larger than the "
+"second, and the second must be at least 1"
 msgstr ""
 
-#: src/parse.y:582 src/parse.y:600 src/parse.y:665 src/parse.y:683
-msgid "iteration value must be positive"
+#: src/parse.y:705 src/parse.y:723 src/parse.y:790 src/parse.y:808
+msgid "the repeat count in braces must be at least 1"
 msgstr ""
 
-#: src/parse.y:806 src/parse.y:816
+#: src/parse.y:931 src/parse.y:941
 #, c-format
 msgid "the character range [%c-%c] is ambiguous in a case-insensitive scanner"
 msgstr ""
 
-#: src/parse.y:821
+#: src/parse.y:946
 msgid "negative range in character class"
 msgstr ""
 
-#: src/parse.y:918
-msgid "[:^lower:] is ambiguous in case insensitive scanner"
+#: src/parse.y:1043
+msgid "[:^lower:] is ambiguous in a case-insensitive scanner"
 msgstr ""
 
-#: src/parse.y:924
-msgid "[:^upper:] ambiguous in case insensitive scanner"
+#: src/parse.y:1049
+msgid "[:^upper:] is ambiguous in a case-insensitive scanner"
 msgstr ""
 
-#: src/scan.l:82 src/scan.l:644 src/scan.l:702
+#: src/parse.y:1093
+#, c-format
+msgid "multiple %s rules for start condition %s"
+msgstr ""
+
+#. TRANSLATORS: %s is a %option directive, such as "%option prefix".
+#: src/parse.y:1148
+#, c-format
+msgid "%s needs a value"
+msgstr ""
+
+#. TRANSLATORS: %s is a %option directive, such as "%option bufsize".
+#. %d is the largest value it accepts.
+#: src/parse.y:1168
+#, c-format
+msgid "%s must be from 1 to %d"
+msgstr ""
+
+#: src/parse.y:1230
+#, c-format
+msgid "warning, %s"
+msgstr ""
+
+#: src/regex.c:67
+#, c-format
+msgid "Unable to allocate buffer to report %s"
+msgstr ""
+
+#: src/regex.c:90
+msgid "Unable to allocate a copy of the match"
+msgstr ""
+
+#: src/scan.l:73 src/scan.l:751 src/scan.l:804
 msgid "Input line too long\n"
 msgstr ""
 
-#: src/scan.l:183
+#: src/scan.l:210
 #, c-format
-msgid "malformed '%top' directive"
+msgid "malformed '%s' directive"
 msgstr ""
 
-#: src/scan.l:205
+#. TRANSLATORS: A "directive" is a line in the first section of the
+#. input that starts with a percent sign, such as %option or %top.
+#. Do not translate the directive names.
+#: src/scan.l:235
 #, no-c-format
 msgid "unrecognized '%' directive"
 msgstr ""
 
-#: src/scan.l:214
+#: src/scan.l:244
 msgid "Definition name too long\n"
 msgstr ""
 
-#: src/scan.l:309
+#: src/scan.l:308
+msgid "'#line' file name contains an m4 quote delimiter"
+msgstr ""
+
+#: src/scan.l:361
 msgid "Unmatched '{'"
 msgstr ""
 
-#: src/scan.l:325
+#: src/scan.l:377
 #, c-format
 msgid "Definition value for {%s} too long\n"
 msgstr ""
 
-#: src/scan.l:342
+#: src/scan.l:394
 msgid "incomplete name definition"
 msgstr ""
 
-#: src/scan.l:467
+#: src/scan.l:547
 msgid "Option line too long\n"
 msgstr ""
 
-#: src/scan.l:475
+#: src/scan.l:560
 #, c-format
-msgid "unrecognized %%option: %s"
+msgid "unrecognized %s: %s"
 msgstr ""
 
-#: src/scan.l:659 src/scan.l:832
-msgid "bad character class"
-msgstr ""
-
-#: src/scan.l:709
+#: src/scan.l:811
 #, c-format
 msgid "undefined definition {%s}"
 msgstr ""
 
-#: src/scan.l:772
+#: src/scan.l:816
+#, c-format
+msgid "definition {%s} is recursive"
+msgstr ""
+
+#: src/scan.l:879
 msgid "unbalanced parenthesis"
 msgstr ""
 
-#: src/scan.l:787
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. It is written between < and > in front of a
+#. rule.
+#: src/scan.l:898
 #, c-format
 msgid "bad <start condition>: %s"
 msgstr ""
 
-#: src/scan.l:800
-msgid "missing quote"
+#: src/scan.l:911
+msgid "missing closing quotation mark: the line ended inside a quoted string"
 msgstr ""
 
-#: src/scan.l:866
+#: src/scan.l:943
+msgid "unterminated character class: the line ended before the closing ]"
+msgstr ""
+
+#: src/scan.l:977
 #, c-format
 msgid "bad character class expression: %s"
 msgstr ""
 
-#: src/scan.l:888
+#. TRANSLATORS: A "repeat count" is a number
+#. in braces after a pattern, such as the 5
+#. in {2,5}. %s is that number.
+#: src/scan.l:994
+#, c-format
+msgid "the repeat count %s is too large"
+msgstr ""
+
+#: src/scan.l:1011
 msgid "bad character inside {}'s"
 msgstr ""
 
-#: src/scan.l:894
+#: src/scan.l:1017
 msgid "missing }"
 msgstr ""
 
-#: src/scan.l:972
+#: src/scan.l:1181
 msgid "EOF encountered inside an action"
 msgstr ""
 
-#: src/scan.l:977
+#: src/scan.l:1186
 msgid "EOF encountered inside pattern"
 msgstr ""
 
-#: src/scan.l:1010
+#: src/scan.l:1219
 #, c-format
-msgid "bad character: %s"
+msgid "unexpected character: %s"
 msgstr ""
 
-#: src/scan.l:1038
+#: src/scan.l:1250
 #, c-format
-msgid "can't open %s"
+msgid "input file name must not contain '%s' or '%s'"
 msgstr ""
 
-#: src/scanopt.c:259
+#: src/scanflags.c:70
+#, c-format
+msgid "Unable to allocate %zu of stack"
+msgstr ""
+
+#: src/scanopt.c:250
 #, c-format
 msgid "Usage: %s [OPTIONS]...\n"
 msgstr ""
 
-#: src/scanopt.c:524
+#: src/scanopt.c:486
 #, c-format
 msgid "option `%s' doesn't allow an argument\n"
 msgstr ""
 
-#: src/scanopt.c:529
+#: src/scanopt.c:491
 #, c-format
 msgid "option `%s' requires an argument\n"
 msgstr ""
 
-#: src/scanopt.c:533
+#: src/scanopt.c:495
 #, c-format
 msgid "option `%s' is ambiguous\n"
 msgstr ""
 
-#: src/scanopt.c:537
+#: src/scanopt.c:499
 #, c-format
 msgid "Unrecognized option `%s'\n"
 msgstr ""
 
-#: src/scanopt.c:541
+#: src/scanopt.c:503
 #, c-format
 msgid "Unknown error=(%d)\n"
 msgstr ""
 
-#: src/sym.c:92
+#: src/skeletons.c:140
+msgid "no such back end"
+msgstr ""
+
+#: src/skeletons.c:209
+msgid "unterminated or too long property name"
+msgstr ""
+
+#: src/skeletons.c:218
+msgid "garbled property line"
+msgstr ""
+
+#: src/skeletons.c:227
+msgid "unterminated or too long property value"
+msgstr ""
+
+#: src/skeletons.c:274
+msgid "bad line in skeleton file"
+msgstr ""
+
+#: src/sym.c:93 src/sym.c:279
 msgid "symbol table memory allocation failed"
 msgstr ""
 
-#: src/sym.c:183
-msgid "name defined twice"
+#: src/sym.c:177
+#, c-format
+msgid "name \"%s\" is defined twice"
 msgstr ""
 
-#: src/sym.c:231
+#. TRANSLATORS: A "start condition" is a named state
+#. of the scanner that turns groups of rules on and
+#. off. %s is its name.
+#: src/sym.c:342
 #, c-format
 msgid "start condition %s declared twice"
 msgstr ""
 
-#: src/yylex.c:57
-msgid "premature EOF"
+#: src/tables.c:230
+msgid "error while writing tables"
 msgstr ""
 
-#: src/yylex.c:200
-#, c-format
-msgid "End Marker\n"
-msgstr ""
-
-#: src/yylex.c:206
-#, c-format
-msgid "*Something Weird* - tok: %d val: %d\n"
+#: src/yylex.c:58
+msgid ""
+"unexpected end of file: the line that starts the rules section is missing"
 msgstr ""
