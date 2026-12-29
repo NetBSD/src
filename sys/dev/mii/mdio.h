@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.52 2026/12/29 09:11:48 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.53 2026/12/29 09:12:21 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -920,7 +920,7 @@
 #define   AN_EEEADVERT2_2P5G_T	0x0001
 
 #define MDIO_AN_EEELPABLTY2	63  /* EEE LP ability 2 */
-	/* Bitmap is the same as MDIO_AN_EEEADVERT2(7.61). */
+	/* Bitmap is the same as MDIO_AN_EEEADVERT2(7.62). */
 
 #define MDIO_AN_MULTGT_ANCTRL2	64  /* MultiGBASE-T AN control 2 */
 #define MDIO_AN_MULTGT_ANSTAT2	65  /* MultiGBASE-T AN status 2 */
