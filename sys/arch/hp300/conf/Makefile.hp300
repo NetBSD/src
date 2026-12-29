@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile.hp300,v 1.97 2026/04/20 09:47:45 thorpej Exp $
+#	$NetBSD: Makefile.hp300,v 1.98 2026/12/29 15:49:31 tsutsui Exp $
 
 # Makefile for NetBSD
 #
@@ -95,6 +95,9 @@ dma.o hpux_machdep.o locore.o machdep.o pmap.o pmap_bootstrap.o sys_machdep.o tr
 ## (9) port independent kernel machinery
 ##
 .include "$S/conf/Makefile.kern.inc"
+
+# Disable -ftrivial-auto-var-init=pattern that breaks MMU-off bootstrap calls
+COPT_AUTOINIT=
 
 ##
 ## (10) Appending make options.
