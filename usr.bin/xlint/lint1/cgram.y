@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.545 2026/12/19 11:01:59 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.546 2026/12/29 13:14:37 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.545 2026/12/19 11:01:59 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.546 2026/12/29 13:14:37 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -163,7 +163,7 @@ unconst_tnode(const tnode_t *p)
 
 %}
 
-%expect 27
+%expect 7
 
 %union {
 	val_t	*y_val;
@@ -338,6 +338,8 @@ unconst_tnode(const tnode_t *p)
 %token			T_ATTRIBUTE
 
 %right	T_ALIGNAS T_ATTRIBUTE T_PACKED
+%right	T_LBRACK
+%right	T_ASM T_SYMBOLRENAME
 %left	T_THEN
 %left	T_ELSE
 
@@ -1812,7 +1814,7 @@ abstract_decl_param_list:	/* specific to lint */
 ;
 
 abstract_decl_lparen:		/* specific to lint */
-	T_LPAREN {
+	T_LPAREN %prec T_ATTRIBUTE {
 		block_level++;
 		begin_declaration_level(DLK_PROTO_PARAMS);
 	}
@@ -2071,7 +2073,7 @@ attribute_argument_clause:
 /* The rule 'balanced_token' is inlined into 'balanced_token_sequence'. */
 
 asm_or_symbolrename_opt:	/* GCC extensions */
-	/* empty */ {
+	/* empty */ %prec T_ATTRIBUTE {
 		$$ = NULL;
 	}
 |	T_ASM T_LPAREN T_STRING T_RPAREN gcc_attribute_specifier_list_opt
