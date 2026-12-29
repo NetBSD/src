@@ -1,4 +1,4 @@
-/*	$NetBSD: kobj_machdep.c,v 1.6 2024/01/18 03:36:24 msaitoh Exp $	*/
+/*	$NetBSD: kobj_machdep.c,v 1.7 2026/12/29 08:04:05 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2014,2023 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 
-__RCSID("$NetBSD: kobj_machdep.c,v 1.6 2024/01/18 03:36:24 msaitoh Exp $");
+__RCSID("$NetBSD: kobj_machdep.c,v 1.7 2026/12/29 08:04:05 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -87,8 +87,8 @@ kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
 			}
 #endif
 			/*
-			 * If this symbol doesn't is global and we're doing
-			 * the local symbols at this point then we can't
+			 * If this symbol is global and we're doing the
+			 * local symbols at this point then we can't
 			 * resolve it yet, so tell our caller.
 			 */
 			const Elf_Sym *sym = kobj_symbol(ko, symidx);
