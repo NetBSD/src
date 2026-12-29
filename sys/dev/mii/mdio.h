@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.62 2026/12/29 09:21:20 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.63 2026/12/29 09:21:47 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -1040,13 +1040,13 @@
 	/* Value 21 is reserved */
 #define MDIO_PHYXS_EEEWKERRCNT	22  /* EEE wake error counter */
 	/* Value 23 is reserved */
-#define MDIO_PHYXS_10GXGXSLNSTAT 24 /* 10G PHY XGXS lane status */
-#define   PHYXS_10GXGXSLNSTAT_ALIGNED	0x1000	/* TX Lanes Aligned */
-#define   PHYXS_10GXGXSLNSTAT_TST	0x0800	/* Pattern Testing ability */
-#define   PHYXS_10GXGXSLNSTAT_LOOPBACK	0x0400	/* Loopback ability */
-#define   PHYXS_10GXGXSLNSTAT_SYNC_LANE(x) (1U << (x))	/* Lane X Sync */
+#define MDIO_PHYXS_XGXS_LANESTAT 24 /* 10G PHY XGXS Lane Status */
+#define   PHYXS_XGXS_LANESTAT_ALIGNED	0x1000	/* TX Lanes Aligned */
+#define   PHYXS_XGXS_LANESTAT_TST	0x0800	/* Pattern Testing ability */
+#define   PHYXS_XGXS_LANESTAT_LOOPBACK	0x0400	/* Loopback ability */
+#define   PHYXS_XGXS_LANESTAT_SYNC_LANE(x) (1U << (x))	/* Lane X Sync */
 
-#define MDIO_PHYXS_10GXGXSTSCTRL 25 /* 10G PHY XGXS test control */
+#define MDIO_PHYXS_XGXS_TSCTRL 25 /* 10G PHY XGXS test control */
 	/* Values from 26 to 31 are reserved */
 	/* Values from 33 to 41 are reserved */
 	/* Values from 43 to 49 are reserved */
@@ -1088,8 +1088,8 @@
 	/* Value 21 is reserved */
 #define MDIO_DTEXS_EEEWKERRCNT	22  /* EEE wake error counter */
 	/* Value 23 is reserved */
-#define MDIO_DTEXS_10GXGXSLNSTAT 24 /* 10G DTE XGXS lane status */
-#define MDIO_DTEXS_10GXGXSTSCTRL 25 /* 10G DTE XGXS test control */
+#define MDIO_DTEXS_XGXS_LANE_STAT 24 /* 10G DTE XGXS lane status */
+#define MDIO_DTEXS_XGXS_TSCTRL 25 /* 10G DTE XGXS test control */
 	/* Values from 26 to 31 are reserved */
 	/* Values from 33 to 41 are reserved */
 	/* Values from 43 to 49 are reserved */
