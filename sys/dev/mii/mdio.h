@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.57 2026/12/29 09:14:38 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.58 2026/12/29 09:15:00 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -50,10 +50,12 @@
  *	CAP:	Capability
  *	CTRL:	Control
  *	EXTABLTY: Extended Ability
- *	STAT:	Status
  *	MGN:	Margin
  *	MULTGT: MultiGBASE-T
+ *	RX:	Receive
+ *	STAT:	Status
  *	TSYNC:	TimeSync
+ *	TX:	Transmit
  */
 
 /*
@@ -624,10 +626,10 @@
 	/* Values from 34 to 36 are reserved */
 #define MDIO_WIS_10GFARENDPBERRCNT 37 /* 10G WIS far end path block errcnt */
 	/* Value 38 is reserved */
-#define MDIO_WIS_J1XMIT(x)	    /* 10G WIS J1 transmit */		      \
+#define MDIO_WIS_J1_TX(x)	    /* 10G WIS J1 Transmit */		      \
 				(39 + ((x) / 2)) /* 0to15. L8=even, H8=odd */
 
-#define MDIO_WIS_J1RCV(x)	    /* 10G WIS J1 receive */		      \
+#define MDIO_WIS_J1_RX(x)	    /* 10G WIS J1 Receive */		      \
 				(47 + ((x) / 2)) /* 0to15. L8=even, H8=odd */
 #define MDIO_WIS_FARENDLBIPERR1	55  /* 10G WIS far end line BIP errors 1 */
 #define MDIO_WIS_FARENDLBIPERR2	56  /*				       2 */
@@ -636,10 +638,10 @@
 #define MDIO_WIS_PBERRCNT	59  /* 10G WIS path block error count */
 #define MDIO_WIS_SECBIPERRCNT	60  /* 10G WIS section BIP error count */
 	/* Values from 61 to 63 are reserved */
-#define MDIO_WIS_J0XMIT(x)	    /* 10G WIS J0 transmit */		      \
+#define MDIO_WIS_J0_TX(x)	    /* 10G WIS J0 Transmit */		      \
 				(64 + ((x) / 2)) /* 0to15. L8=even, H8=odd */
 
-#define MDIO_WIS_J0RCV(x)	    /* 10G WIS J0 receive */		      \
+#define MDIO_WIS_J0_RX(x)	    /* 10G WIS J0 Receive */		      \
 				(72 + ((x) / 2)) /* 0to15. L8=even, H8=odd */
 	/* Values from 80 to 1799 are reserved */
 #define MDIO_WIS_TSYNC_CAP	1800 /* TimeSync WIS capability */
@@ -1066,9 +1068,9 @@
 #define MDIO_AN_LPBPABLTY1	19  /* AN LP base page ability 1 */
 #define MDIO_AN_LPBPABLTY2	20  /*			       2 */
 #define MDIO_AN_LPBPABLTY3	21  /*			       3 */
-#define MDIO_AN_XNPXMIT1	22  /* AN XNP transmit 1 */
-#define MDIO_AN_XNPXMIT2	23  /*		       2 */
-#define MDIO_AN_XNPXMIT3	24  /*		       3 */
+#define MDIO_AN_XNP_TX1		22  /* AN XNP Transmit 1 */
+#define MDIO_AN_XNP_TX2		23  /*		       2 */
+#define MDIO_AN_XNP_TX3		24  /*		       3 */
 #define MDIO_AN_LPXNPABLTY1	25  /* AN LP XNP ability 1 */
 #define MDIO_AN_LPXNPABLTY2	26  /*			 2 */
 #define MDIO_AN_LPXNPABLTY3	27  /*			 3 */
