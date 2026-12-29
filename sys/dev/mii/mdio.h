@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.53 2026/12/29 09:12:21 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.54 2026/12/29 09:12:50 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -106,9 +106,32 @@
 #define   PMAPMD_CTRL1_SPEED_10G     PMAPMD_CTRL1_SPEED_SEL52
 
 #define MDIO_PMAPMD_STAT1	1   /* PMA/PMD status 1 */
+#define   PMAPMD_STAT1_PIASA	0x0200 /* PMA Ingress AUI Stop Ability */
+#define   PMAPMD_STAT1_PEASA	0x0100 /* PMA Egress AUI Stop Ability */
+#define   PMAPMD_STAT1_FAULT	0x0080 /* Fault condition detected */
+#define   PMAPMD_STAT1_LINK	0x0004 /* Receive Link status */
+#define   PMAPMD_STAT1_LOWPWR_ABLTY 0x0002 /* Low Power ability */
+
 #define MDIO_PMAPMD_DEVID1	2   /* PMA/PMD device identifier 1 */
 #define MDIO_PMAPMD_DEVID2	3   /*				 2 */
-#define MDIO_PMAPMD_SPEED	4   /* PMA/PMD speed ability */
+#define MDIO_PMAPMD_SPEED_ABLTY	4   /* PMA/PMD Speed Ability */
+#define   PMAPMD_SPEED_ABLTY_400G	0x8000
+#define   PMAPMD_SPEED_ABLTY_5G		0x4000
+#define   PMAPMD_SPEED_ABLTY_2P5G	0x2000
+#define   PMAPMD_SPEED_ABLTY_200G	0x1000
+#define   PMAPMD_SPEED_ABLTY_25G	0x0800
+#define   PMAPMD_SPEED_ABLTY_10GPASS_XR 0x0400
+#define   PMAPMD_SPEED_ABLTY_100G	0x0200
+#define   PMAPMD_SPEED_ABLTY_40G	0x0100
+#define   PMAPMD_SPEED_ABLTY_10G1G	0x0080 /* 10G downstream 1G upstream */
+#define   PMAPMD_SPEED_ABLTY_10M	0x0040
+#define   PMAPMD_SPEED_ABLTY_100M	0x0020
+#define   PMAPMD_SPEED_ABLTY_1G		0x0010
+#define   PMAPMD_SPEED_ABLTY_50G	0x0008
+#define   PMAPMD_SPEED_ABLTY_10PASS_TS	0x0004
+#define   PMAPMD_SPEED_ABLTY_2BASE_TL	0x0002
+#define   PMAPMD_SPEED_ABLTY_10G	0x0001
+
 #define MDIO_PMAPMD_DEVS1	5   /* PMA/PMD devices in package 1 */
 #define MDIO_PMAPMD_DEVS2	6   /*				  2 */
 
@@ -225,6 +248,13 @@
 #define   PMAPMD_CTRL2_TYPE_10G_CX4	0x00
 
 #define MDIO_PMAPMD_STAT2	8   /* PMA/PMD status 2 */
+#define   PMAPMD_STAT2_DEVPRES		0xc000 /* Device Present */
+#define   PMAPMD_STAT2_DEVPRES_RESPOND	2 /*
+					   * Device Responding at this address.
+					   * Note that a number other than 2
+					   * means that there is no device
+					   * responding at this address.
+					   */
 #define   PMAPMD_STAT2_TXFAULT_ABLTY	0x2000 /* Transmit fault ability */
 #define   PMAPMD_STAT2_RXFAULT_ABLTY	0x1000 /* Receive fault ability */
 #define   PMAPMD_STAT2_TXFAULT		0x0800 /* Transmit fault */
@@ -245,6 +275,8 @@
 #define   PMAPMD_TXDIS_GLOBAL_PMD	0x0001 /* Global PMD transmit dis. */
 
 #define MDIO_PMAPMD_RXSIGDTCT	10  /* PMD receive signal detect */
+#define   PMAPMD_RXSIGDTCT_LANE(x)	(2U << (x)) /* RX Sigdtct. Lane x */
+#define   PMAPMD_RXSIGDTCT_GLOBAL_PMD	0x0001 /* Global PMD Receive Signal */
 
 #define MDIO_PMAPMD_EXTABLTY	11  /* PMA/PMD extended ability */
 #define   PMAPMD_EXTABLTY_BASE_H	0x8000 /* BASE-H */
@@ -277,11 +309,11 @@
 #define MDIO_PMAPMD_25G		19  /* 25G PMA/PMD extended ability */
 #define MDIO_PMAPMD_50G		20  /* 50G PMA/PMD extended ability */
 
-#define MDIO_PMAPMD_2P5G5GABLTY	21  /* 2.5G/5G PMA/PMD extended ability */
-#define   PMAPMD_2P5G5GABLTY_5G_KR	0x0008
-#define   PMAPMD_2P5G5GABLTY_2P5G_KX	0x0004
-#define   PMAPMD_2P5G5GABLTY_5G_T	0x0002
-#define   PMAPMD_2P5G5GABLTY_2P5G_T	0x0001
+#define MDIO_PMAPMD_EXTABLTY_2P5G5G 21  /* 2.5G/5G PMA/PMD extended ability */
+#define   PMAPMD_EXTABLTY_2P5G5G_5G_KR	0x0008
+#define   PMAPMD_EXTABLTY_2P5G5G_2P5G_KX 0x0004
+#define   PMAPMD_EXTABLTY_2P5G5G_5G_T	0x0002
+#define   PMAPMD_EXTABLTY_2P5G5G_2P5G_T	0x0001
 
 #define MDIO_PMAPMD_BASE_H	  22 /* BASE-H PMA/PMD extended ability */
 #define MDIO_PMAPMD_200G	  23 /* 200G PMA/PMD extended ability */
@@ -625,20 +657,140 @@
  * Table 45-233
  */
 #define MDIO_PCS_CTRL1		0   /* PCS control 1 */
+#define   PCS_CTRL1_RESET	0x8000	/* Reset */
+#define   PCS_CTRL1_LOOP	0x4000	/* Loopback */
+#define   PCS_CTRL1_SPEED0	0x2000	/* Speed selection */
+#define   PCS_CTRL1_LOWPWR	0x0800	/* Low Power */
+#define   PCS_CTRL1_CLKSTOP_LPI	0x0400	/* Clock Stop during LPI */
+#define   PCS_CTRL1_SPEED1	0x0040	/* Speed selection */
+#define   PCS_CTRL1_SPEED2	0x003c	/* Speed selection */
+#define   PCS_CTRL1_SPEED_SEL52 (PCS_CTRL1_SPEED0 | PCS_CTRL1_SPEED1)
+#define   PCS_CTRL1_SPEED_MASK  (PCS_CTRL1_SPEED_SEL52 | PCS_CTRL1_SPEED2)
+#define   PCS_CTRL1_SPEED_25G10G (PCS_CTRL1_SPEED_SEL52 | (11 << 2))
+#define   PCS_CTRL1_SPEED_400G	 (PCS_CTRL1_SPEED_SEL52 | (10 << 2))
+#define   PCS_CTRL1_SPEED_200G	 (PCS_CTRL1_SPEED_SEL52 | (9 << 2))
+#define   PCS_CTRL1_SPEED_5G	 (PCS_CTRL1_SPEED_SEL52 | (8 << 2))
+#define   PCS_CTRL1_SPEED_2P5G	 (PCS_CTRL1_SPEED_SEL52 | (7 << 2))
+#define   PCS_CTRL1_SPEED_50G	 (PCS_CTRL1_SPEED_SEL52 | (6 << 2))
+#define   PCS_CTRL1_SPEED_25G	 (PCS_CTRL1_SPEED_SEL52 | (5 << 2))
+#define   PCS_CTRL1_SPEED_100G	 (PCS_CTRL1_SPEED_SEL52 | (4 << 2))
+#define   PCS_CTRL1_SPEED_40G	 (PCS_CTRL1_SPEED_SEL52 | (3 << 2))
+#define   PCS_CTRL1_SPEED_10G1G	 (PCS_CTRL1_SPEED_SEL52 | (2 << 2))
+#define   PCS_CTRL1_SPEED_10PASS (PCS_CTRL1_SPEED_SEL52 | (1 << 2))
+#define   PCS_CTRL1_SPEED_10G	  PCS_CTRL1_SPEED_SEL52
+
 #define MDIO_PCS_STAT1		1   /* PCS status 1 */
+#define    PCS_STAT1_TX_LPI_RCVD 0x0800	/* TX LPI Received */
+#define    PCS_STAT1_RX_LPI_RCVD 0x0400	/* RX		   */
+#define    PCS_STAT1_TX_LPI_INDI 0x0200	/* TX LPI Indication */
+#define    PCS_STAT1_RX_LPI_INDI 0x0100	/* RX		     */
+#define    PCS_STAT1_FAULT	 0x0080	/* Fault condition detected */
+#define    PCS_STAT1_CLKSTOP_LPI 0x0040	/* Clock Stop capable */
+#define    PCS_STAT1_LINK	 0x0004 /* Link up */
+#define    PCS_STAT1_LOWPWR_ABLTY 0x0002
+
 #define MDIO_PCS_DEVID1		2   /* PCS device identifier 1 */
 #define MDIO_PCS_DEVID2		3   /*			     2 */
-#define MDIO_PCS_SPEED		4   /* PCS speed ability */
+#define MDIO_PCS_SPEED_ABLTY	4   /* PCS Speed Ability */
+#define   PCS_SPEED_ABLTY_400G	0x0200
+#define   PCS_SPEED_ABLTY_200G	0x0100
+#define   PCS_SPEED_ABLTY_5G	0x0080
+#define   PCS_SPEED_ABLTY_2P5G	0x0040
+#define   PCS_SPEED_ABLTY_50G	0x0020
+#define   PCS_SPEED_ABLTY_25G	0x0010
+#define   PCS_SPEED_ABLTY_100G	0x0008
+#define   PCS_SPEED_ABLTY_40G	0x0004
+#define   PCS_SPEED_ABLTY_10P2B	0x0002 /* 10P/2B PCS */
+#define   PCS_SPEED_ABLTY_10G	0x0001
+
 #define MDIO_PCS_DEVS1		5   /* PCS devices in package 1 */
 #define MDIO_PCS_DEVS2		6   /*			      2 */
 #define MDIO_PCS_CTRL2		7   /* PCS control 2 */
-#define MDIO_PCS_STAT2		8   /* PCS status 2 */
-	/* Values from 9 to 13 are reserved */
+#define   PCS_CTRL2_TYPE_MASK	0x001f /* PCS Type selection */
+#define   PCS_CTRL2_TYPE_25G_PQ	0x13
+#define   PCS_CTRL2_TYPE_25G10G_PQ 0x12
+#define   PCS_CTRL2_TYPE_25G_PQ_TX 0x11
+#define   PCS_CTRL2_TYPE_25G_PQ_RX 0x10
+#define   PCS_CTRL2_TYPE_5G_R	0x0f
+#define   PCS_CTRL2_TYPE_2P5G_X	0x0e
+#define   PCS_CTRL2_TYPE_400G_R	0x0d
+#define   PCS_CTRL2_TYPE_200G_R	0x0c
+#define   PCS_CTRL2_TYPE_5G_T	0x0b
+#define   PCS_CTRL2_TYPE_2P5G_T	0x0a
+#define   PCS_CTRL2_TYPE_25G_T	0x09
+#define   PCS_CTRL2_TYPE_50G_R	0x08
+#define   PCS_CTRL2_TYPE_25G_R	0x07
+#define   PCS_CTRL2_TYPE_40G_T	0x06
+#define   PCS_CTRL2_TYPE_100G_R	0x05
+#define   PCS_CTRL2_TYPE_40G_R	0x04
+#define   PCS_CTRL2_TYPE_10G_T	0x03
+#define   PCS_CTRL2_TYPE_10G_W	0x02
+#define   PCS_CTRL2_TYPE_10G_X	0x01
+#define   PCS_CTRL2_TYPE_10G_R	0x00
+
+#define MDIO_PCS_STAT2		8   /* PCS Status 2 */
+#define   PCS_STAT2_DEVPRES	0xc000 /* Device Present */
+#define   PCS_STAT2_DEVPRES_RESPOND	2 /*
+					   * Device Responding at this address.
+					   * Note that a number other than 2
+					   * means that there is no device
+					   * responding at this address.
+					   */
+#define   PCS_STAT2_5G_T_ABLTY	0x2000 /* PCS 5GBASE-T Ability */
+#define   PCS_STAT2_2P5G_T_ABLTY 0x1000 /* PCS 2.5GBASE-T Ability */
+#define   PCS_STAT2_TXFAULT	0x0800 /* PCS Transmit Fault */
+#define   PCS_STAT2_RXFAULT	0x0400 /* PCS Receive Fault */
+#define   PCS_STAT2_25G_T_ABLTY	0x0200 /* PCS 25GBASE-T Ability */
+#define   PCS_STAT2_50G_R_ABLTY	0x0100 /* PCS 50GBASE-R Ability */
+#define   PCS_STAT2_25G_R_ABLTY	0x0080 /* PCS 25GBASE-R Ability */
+#define   PCS_STAT2_40G_T_ABLTY	0x0040 /* PCS 40GBASE-T Ability */
+#define   PCS_STAT2_100G_R_ABLTY 0x0020 /* PCS 100GBASE-R Ability */
+#define   PCS_STAT2_40G_R_ABLTY	0x0010 /* PCS 40GBASE-R Ability */
+#define   PCS_STAT2_10G_T_ABLTY	0x0008 /* PCS 10GBASE-T Ability */
+#define   PCS_STAT2_10G_W_ABLTY	0x0004 /* PCS 10GBASE-W Ability */
+#define   PCS_STAT2_10G_X_ABLTY	0x0002 /* PCS 10GBASE-X Ability */
+#define   PCS_STAT2_10G_R_ABLTY	0x0001 /* PCS 10GBASE-R Ability */
+
+#define MDIO_PCS_STAT3		9   /* PCS Status 3 */
+#define   PCS_STAT3_25G_PQ	0x0080
+#define   PCS_STAT3_25G10G_PQ	0x0040
+#define   PCS_STAT3_25G_PQ_RX	0x0020
+#define   PCS_STAT3_25G_PQ_TX	0x0010
+#define   PCS_STAT3_5G_R	0x0008
+#define   PCS_STAT3_2P5G_X	0x0004
+#define   PCS_STAT3_400G_R	0x0002
+#define   PCS_STAT3_200G_R	0x0001
+
+	/* Values from 10 to 13 are reserved */
 #define MDIO_PCS_PKGID1		14  /* PCS package identifier 1 */
 #define MDIO_PCS_PKGID2		15  /*			      2 */
 	/* Values from 16 to 19 are reserved */
-#define MDIO_PCS_EEECTRLCAP	20  /* EEE control and capability */
-	/* Value 21 is reserved */
+#define MDIO_PCS_EEECTRLCAP1	20  /* EEE Control and Capability 1 */
+#define   PCS_EEECTRLCAP1_50G_R_FW  0x4000 /* Support Fast Wake */
+#define   PCS_EEECTRLCAP1_100G_R_DS 0x2000 /* Support Deep Sleep */
+#define   PCS_EEECTRLCAP1_100G_R_FW 0x1000
+#define   PCS_EEECTRLCAP1_25G_R_DS  0x0800
+#define   PCS_EEECTRLCAP1_25G_R_FW  0x0400
+#define   PCS_EEECTRLCAP1_40G_R_DS  0x0200
+#define   PCS_EEECTRLCAP1_40G_R_FW  0x0100
+#define   PCS_EEECTRLCAP1_40G_T	    0x0080
+#define   PCS_EEECTRLCAP1_10G_KR    0x0040
+#define   PCS_EEECTRLCAP1_10G_KX4   0x0020
+#define   PCS_EEECTRLCAP1_1000_KX   0x0010
+#define   PCS_EEECTRLCAP1_10G_T	    0x0008
+#define   PCS_EEECTRLCAP1_1000_T    0x0004
+#define   PCS_EEECTRLCAP1_100_TX    0x0002
+#define   PCS_EEECTRLCAP1_LPI_FW    0x0001 /* Fast Wake is used for LPI */
+
+#define MDIO_PCS_EEECTRLCAP2	21  /* EEE Control and Capability 2 */
+#define   PCS_EEECTRLCAP2_5G_KR	    0x0100
+#define   PCS_EEECTRLCAP2_2P5G_KX   0x0080
+#define   PCS_EEECTRLCAP2_400G_R_FW 0x0040
+#define   PCS_EEECTRLCAP2_200G_R_FW 0x0008
+#define   PCS_EEECTRLCAP2_25G_T	    0x0004
+#define   PCS_EEECTRLCAP2_5G_T	    0x0002
+#define   PCS_EEECTRLCAP2_2P5G_T    0x0001
+
 #define MDIO_PCS_EEEWKERRCNT	22  /* EEE wake error counter */
 	/* Value 23 is reserved */
 #define MDIO_PCS_10GXSTAT	24  /* 10G-X PCS status */
@@ -707,6 +859,20 @@
  * Table 45-314
  */
 #define MDIO_PHYXS_CTRL1	0   /* PHY XS control 1 */
+#define   PHYXS_CTRL1_RESET	0x8000	/* Reset */
+#define   PHYXS_CTRL1_LOOP	0x4000	/* Loopback */
+#define   PHYXS_CTRL1_SPEED0	0x2000	/* Speed selection */
+#define   PHYXS_CTRL1_LOWPWR	0x0800	/* Low Power */
+#define   PHYXS_CTRL1_CLKSTOP_LPI 0x0400	/* Clock Stop during LPI */
+#define   PHYXS_CTRL1_XAUISTOP_LPI 0x0200 /* XAUI Stop during LPI */
+#define   PHYXS_CTRL1_SPEED1	0x0040	/* Speed selection */
+#define   PHYXS_CTRL1_SPEED2	0x003c	/* Speed selection */
+#define   PHYXS_CTRL1_SPEED_SEL52 (PHYXS_CTRL1_SPEED0 | PHYXS_CTRL1_SPEED1)
+#define   PHYXS_CTRL1_SPEED_MASK  (PHYXS_CTRL1_SPEED_SEL52 | PHYXS_CTRL1_SPEED2)
+#define   PHYXS_CTRL1_SPEED_400G  (PHYXS_CTRL1_SPEED_SEL52 | (10 << 2))
+#define   PHYXS_CTRL1_SPEED_200G  (PHYXS_CTRL1_SPEED_SEL52 | (9 << 2))
+#define   PHYXS_CTRL1_SPEED_10G    PHYXS_CTRL1_SPEED_SEL52
+
 #define MDIO_PHYXS_STAT1	1   /* PHY XS status 1 */
 #define MDIO_PHYXS_DEVID1	2   /* PHY XS device identifier 1 */
 #define MDIO_PHYXS_DEVID2	3   /*				2 */
@@ -715,7 +881,18 @@
 #define MDIO_PHYXS_DEVS2	6   /*				 2 */
 	/* Value 7 is reserved */
 #define MDIO_PHYXS_STAT2	8   /* PHY XS status 2 */
+#define   PHYXS_STAT2_DEVPRES		0xc000 /* Device Present */
+#define   PHYXS_STAT2_DEVPRES_RESPOND	2 /*
+					   * Device Responding at this address.
+					   * Note that a number other than 2
+					   * means that there is no device
+					   * responding at this address.
+					   */
+#define   PHYXS_STAT2_TXFAULT		0x0800 /* Transmit Fault */
+#define   PHYXS_STAT2_RXFAULT		0x0400 /* Receive Fault */
+
 	/* Values from 9 to 13 are reserved */
+
 #define MDIO_PHYXS_PKGID1	14  /* PHY XS package identifier 1 */
 #define MDIO_PHYXS_PKGID2	15  /*				 2 */
 	/* Values from 16 to 19 are reserved */
@@ -724,6 +901,11 @@
 #define MDIO_PHYXS_EEEWKERRCNT	22  /* EEE wake error counter */
 	/* Value 23 is reserved */
 #define MDIO_PHYXS_10GXGXSLNSTAT 24 /* 10G PHY XGXS lane status */
+#define   PHYXS_10GXGXSLNSTAT_ALIGNED	0x1000	/* TX Lanes Aligned */
+#define   PHYXS_10GXGXSLNSTAT_TST	0x0800	/* Pattern Testing ability */
+#define   PHYXS_10GXGXSLNSTAT_LOOPBACK	0x0400	/* Loopback ability */
+#define   PHYXS_10GXGXSLNSTAT_SYNC_LANE(x) (1U << (x))	/* Lane X Sync */
+
 #define MDIO_PHYXS_10GXGXSTSCTRL 25 /* 10G PHY XGXS test control */
 	/* Values from 26 to 1799 are reserved */
 #define MDIO_PHYXS_TSYNC_CSP	   1800 /* TimeSync PHY XS capability */
@@ -824,6 +1006,15 @@
 #define   AN_CTRL1_STARTNEG	0x0200 /* Restart Auto-Negotiation */
 
 #define MDIO_AN_STAT1		1   /* AN status 1 */
+#define   AN_STAT1_PDF		0x0200 /* Parallel Detection Fault */
+#define   AN_STAT1_XNP		0x0080 /* eXtended Next Page is used */
+#define   AN_STAT1_PAGE_RCV	0x0040 /* Page Received */
+#define   AN_STAT1_AN_COMP	0x0020 /* Autonegotiation Complete */
+#define   AN_STAT1_RF		0x0010 /* Remote Fault */
+#define   AN_STAT1_AN		0x0008 /* Autonegotiation capable */
+#define   AN_STAT1_LINK		0x0004 /* Link status */
+#define   AN_STAT1_LP_AN	0x0001 /* LP Autonegotiation capable */
+
 #define MDIO_AN_DEVID1		2   /* AN device identifier 1 */
 #define MDIO_AN_DEVID2		3   /*			    2 */
 	/* Value 4 is reserved */
@@ -838,6 +1029,13 @@
 #define   AN_ADVERT1_ACK	0x4000  /* Ack. */
 #define   AN_ADVERT1_RF		0x2000  /* Remote Fault */
 #define   AN_ADVERT1_TA		0x1fe0  /* Technology Ability (28.2.1.2(28B.2)) */
+#define   AN_ADVERT1_PAUSE_ASYM	0x0800
+#define   AN_ADVERT1_PAUSE_SYM	0x0400
+#define   AN_ADVERT1_T4		0x0200
+#define   AN_ADVERT1_TX_FD	0x0100
+#define   AN_ADVERT1_TX		0x0080
+#define   AN_ADVERT1_10_FD	0x0040
+#define   AN_ADVERT1_10		0x0020
 #define   AN_ADVERT1_SELECT	0x001f  /* Selector (73.6(28A)) */
 
 #define MDIO_AN_ADVERT2		17  /* AN advertisement 2 */
@@ -927,6 +1125,16 @@
 	/* Values from 66 to 511 are reserved */
 	/* Values from 528 to 32767 are reserved */
 	/* Values from 32768 to 65535 are vendor specific */
+
+/*
+ * OFDM PMA/PMD registers.
+ * Table 45-403
+ */
+
+/*
+ * Power Unit registers.
+ * Table 45-410
+ */
 
 /*
  * Clause 22 extension registers.
