@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2326 2026/12/29 14:15:59 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2327 2026/12/29 14:17:26 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1637,10 +1637,11 @@ Notes:
 
 Package:	mpfr
 Version:	4.2.1
-Current Vers:	4.2.1
+Current Vers:	4.2.2
 Maintainer:
 Archive Site:	http://www.mpfr.org/mpfr-current/
 Home Page:	http://www.mpfr.org/
+Date:		2026-12-29
 Mailing List:	http://websympa.loria.fr/wwsympa/arc/mpfr-announce
 Responsible:	mrg
 License:	LGPL3
