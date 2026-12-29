@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2332 2026/12/29 14:35:13 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2333 2026/12/29 14:36:47 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -2372,11 +2372,11 @@ Notes:
 
 Package:	libsodium
 Version:	1.0.16
-Current Vers:	1.0.18
+Current Vers:	1.0.23
 Maintainer:	Frank Denis
 Archive Site:	https://github.com/jedisct1/libsodium
 Home Page:	https://libsodium.org/
-Date:		2020-08-20
+Date:		2026-12-29
 Mailing List:	sodium-subscribe@pureftpd.org
 Responsible:	riastradh
 License:	bsd
