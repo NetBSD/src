@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.56 2026/12/29 09:13:35 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.57 2026/12/29 09:14:38 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -380,8 +380,8 @@
 #define MDIO_PMAPMD_2B_LPCODEVIOERR   90 /* 2B LP code violation errors cnt */
 #define MDIO_PMAPMD_2B_ERRSECCNT      91 /* 2B errored seconds counter */
 #define MDIO_PMAPMD_2B_LPERRSEC	      92 /* 2B LP errored seconds */
-#define MDIO_PMAPMD_2B_SEVERRSECCNT   93 /* 2B severely errored seconds cnt */
-#define MDIO_PMAPMD_2B_LPSEVERRSECCNT 94 /* 2B LP severely errored secs cnt */
+#define MDIO_PMAPMD_2B_SESCNT	      93 /* 2B SES Count */
+#define MDIO_PMAPMD_2B_LPSESCCNT      94 /* 2B LP SES Count */
 #define MDIO_PMAPMD_2B_LOSWCNT	      95 /* 2B LOSW counter */
 #define MDIO_PMAPMD_2B_LPLOSW	      96 /* 2B LP LOSW */
 #define MDIO_PMAPMD_2B_UNAVSECCNT     97 /* 2B unavailable seconds counter */
@@ -414,10 +414,10 @@
 					    * PHY short reach setting
 					    */
 #define MDIO_PMAPMD_MULTGT_TSTMODE     132 /* MultiGBASE-T test mode */
-#define MDIO_PMAPMD_SNROMGNA	       133 /* SNR operating margin chann. A */
-#define MDIO_PMAPMD_SNROMGNB	       134 /*				  B */
-#define MDIO_PMAPMD_SNROMGNC	       135 /*				  C */
-#define MDIO_PMAPMD_SNROMGND	       136 /*				  D */
+#define MDIO_PMAPMD_SNR_COM_A	       133 /* SNR COM for Channel A */
+#define MDIO_PMAPMD_SNR_COM_B	       134 /*			  B */
+#define MDIO_PMAPMD_SNR_COM_C	       135 /*			  C */
+#define MDIO_PMAPMD_SNR_COM_D	       136 /*			  D */
 #define MDIO_PMAPMD_MINMGNA	       137 /* Minimum margin channel A */
 #define MDIO_PMAPMD_MINMGNB	       138 /*			     B */
 #define MDIO_PMAPMD_MINMGNC	       139 /*			     C */
@@ -444,11 +444,11 @@
 	/* Values from 158 to 159 are reserved */
 #define MDIO_PMAPMD_1000KXCTRL		160 /* 1000BASE-KX/2.5GBASE-KX ctrl */
 #define MDIO_PMAPMD_1000KXSTAT		161 /* 1000BASE-KX/2.5GBASE-KX stat */
-#define MDIO_PMAPMD_PMAOVHDCTRL1	162 /* PMA Overhead Control 1 */
-#define MDIO_PMAPMD_PMAOVHDCTRL2	163 /*			    2 */
-#define MDIO_PMAPMD_PMAOVHDCTRL3	164 /*			    3 */
-#define MDIO_PMAPMD_PMAOVHDSTAT1	165 /* PMA Overhead Status 1 */
-#define MDIO_PMAPMD_PMAOVHDSTAT2	166 /*			   2 */
+#define MDIO_PMAPMD_PMAOHCTRL1		162 /* PMA Overhead Control 1 */
+#define MDIO_PMAPMD_PMAOHCTRL2		163 /*			    2 */
+#define MDIO_PMAPMD_PMAOHCTRL3		164 /*			    3 */
+#define MDIO_PMAPMD_PMAOHSTAT1		165 /* PMA Overhead Status 1 */
+#define MDIO_PMAPMD_PMAOHSTAT2		166 /*			   2 */
 	/* Values from 167 to 169 are reserved */
 #define MDIO_PMAPMD_BASER_FECABLTY	170 /* BASE-R FEC ability */
 #define MDIO_PMAPMD_BASER_FECCTRL	171 /* BASE-R FEC control */
@@ -473,7 +473,7 @@
 #define MDIO_PMAPMD_RSFECCORRCWCNTH	203 /*				   H */
 #define MDIO_PMAPMD_RSFECUNCORRCWCNTL	204 /* RS-FEC uncorre. codeword cntL */
 #define MDIO_PMAPMD_RSFECUNCORRCWCNTH	205 /*				   H */
-#define MDIO_PMAPMD_RSFECLANEMAP	206 /* RS-FEC Lane Mapping */
+#define MDIO_PMAPMD_RSFECLMAP		206 /* RS-FEC Lane Mapping */
 	/* Values from 207 to 209 are reserved */
 #define MDIO_PMAPMD_RSFECSMBLERRCNTL(x)	    /* RS-FEC Symbol Error CntLow */ \
 					(210 + ((x) * 2)) /* lane 0 to 3 */
@@ -1024,7 +1024,7 @@
  */
 #define MDIO_AN_CTRL1		0   /* AN control 1 */
 #define   AN_CTRL1_ANRESET	0x8000 /* AN reset */
-#define   AN_CTRL1_ENP		0x2000 /* Extended Next Page */
+#define   AN_CTRL1_XNP		0x2000 /* eXtended Next Page */
 #define   AN_CTRL1_AUTOEN	0x1000 /* Auto-Negotiation enable */
 #define   AN_CTRL1_STARTNEG	0x0200 /* Restart Auto-Negotiation */
 
