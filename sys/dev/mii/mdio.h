@@ -1,4 +1,4 @@
-/*	$NetBSD: mdio.h,v 1.51 2026/12/29 09:11:11 msaitoh Exp $	*/
+/*	$NetBSD: mdio.h,v 1.52 2026/12/29 09:11:48 msaitoh Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -576,7 +576,7 @@
 #define MDIO_WIS_STAT1		1   /* WIS status 1 */
 #define MDIO_WIS_DEVID1		2   /* WIS device identifier 1 */
 #define MDIO_WIS_DEVID2		3   /*			     2 */
-#define MDIO_WIS_SPEED		4   /* WIS speed ability */
+#define MDIO_WIS_SPEED_ABLTY	4   /* WIS Speed Ability */
 #define MDIO_WIS_DEVS1		5   /* WIS devices in package 1 */
 #define MDIO_WIS_DEVS2		6   /*			      2 */
 #define MDIO_WIS_10GCTRL2	7   /* 10G WIS control 2 */
@@ -710,7 +710,7 @@
 #define MDIO_PHYXS_STAT1	1   /* PHY XS status 1 */
 #define MDIO_PHYXS_DEVID1	2   /* PHY XS device identifier 1 */
 #define MDIO_PHYXS_DEVID2	3   /*				2 */
-#define MDIO_PHYXS_SPEED	4   /* PHY XS speed ability */
+#define MDIO_PHYXS_SPEED_ABLTY	4   /* PHY XS Speed Ability */
 #define MDIO_PHYXS_DEVS1	5   /* PHY XS devices in package 1 */
 #define MDIO_PHYXS_DEVS2	6   /*				 2 */
 	/* Value 7 is reserved */
@@ -746,7 +746,7 @@
 #define MDIO_DTEXS_STAT1	1   /* DTE XS status 1 */
 #define MDIO_DTEXS_DEVID1	2   /* DTE XS device identifier 1 */
 #define MDIO_DTEXS_DEVID2	3   /*				2 */
-#define MDIO_DTEXS_SPEED	4   /* DTE XS speed ability */
+#define MDIO_DTEXS_SPEED_ABLTY	4   /* DTE XS Speed Ability */
 #define MDIO_DTEXS_DEVS1	5   /* DTE XS devices in package 1 */
 #define MDIO_DTEXS_DEVS2	6   /*				 2 */
 	/* Value 7 is reserved */
@@ -782,7 +782,7 @@
 	/* Value 1 is reserved */
 #define MDIO_TC_DEVID1		2   /* TC device identifier 1 */
 #define MDIO_TC_DEVID2		3   /*			    2 */
-#define MDIO_TC_SPEED		4   /* TC speed ability */
+#define MDIO_TC_SPEED_ABLTY	4   /* TC Speed Ability */
 #define MDIO_TC_DEVS1		5   /* TC devices in package 1 */
 #define MDIO_TC_DEVS2		6   /*			     2 */
 	/* Values from 7 to 13 are reserved */
