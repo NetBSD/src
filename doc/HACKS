@@ -1,4 +1,4 @@
-# $NetBSD: HACKS,v 1.260 2026/12/26 15:57:48 riastradh Exp $
+# $NetBSD: HACKS,v 1.261 2026/12/30 09:46:55 kre Exp $
 #
 # This file is intended to document workarounds for currently unsolved
 # (mostly) compiler bugs.
@@ -1058,4 +1058,23 @@ descr
 	gcc-14 thinks that the needed size for malloc is 
 	0x7fffffffffffffff. Add a conditional before that to bail
 	if it is larger than UINT_MAX / 2, so teach it that it is not.
+kcah
+
+hack	libdtrace: flex generates bad code
+cdate	Wed Dec 30 09:32:56 UTC 2026 (2026-12-30 09:32:56 +0000)
+who	kre
+file	src/external/cddl/osnet/dist/lib/libdtrace/common/dt_lex.l : 1.6 : 408 : 410
+descr
+	flex 2.7.27 seems to generate bad code for
+
+		<S0>\"{RGX_STR}$ |
+		<S3>\"{RGX_STR}$ xyerror(...);
+
+	split into two
+
+		<S0>\"{RGX_STR}$ xyerror(...);
+
+		<S3>\"{RGX_STR}$ xyerror(...);
+
+	it seems to work (at least the resulting .c file compiles).
 kcah
