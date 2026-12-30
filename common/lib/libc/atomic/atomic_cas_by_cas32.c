@@ -1,4 +1,4 @@
-/*	$NetBSD: atomic_cas_by_cas32.c,v 1.5 2026/05/03 11:48:02 skrll Exp $	*/
+/*	$NetBSD: atomic_cas_by_cas32.c,v 1.6 2026/12/30 10:11:27 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 2014 The NetBSD Foundation, Inc.
@@ -31,6 +31,7 @@
 
 #include <sys/types.h>
 #include <sys/inttypes.h>
+#include <sys/endian.h>
 
 #include "atomic_op_namespace.h"
 
@@ -48,7 +49,11 @@ _atomic_cas_16(volatile uint16_t *addr, uint16_t old, uint16_t new)
 	const uintptr_t base = (uintptr_t)addr & ~3;
 	const size_t off = (uintptr_t)addr - base;
 	volatile uint32_t * ptr = (volatile uint32_t *)base;
+#if BYTE_ORDER == LITTLE_ENDIAN
 	const size_t shift = off*8;
+#else
+	const size_t shift = (2 - off) * 8;
+#endif
 	const uint32_t mask = 0x0ffff << shift;
 	const uint32_t old32_part = (uint32_t)old << shift;
 	const uint32_t new32_part = (uint32_t)new << shift;
@@ -70,7 +75,11 @@ _atomic_cas_8(volatile uint8_t *addr, uint8_t old, uint8_t new)
 	const uintptr_t base = (uintptr_t)addr & ~3;
 	const size_t off = (uintptr_t)addr - base;
 	volatile uint32_t * ptr = (volatile uint32_t *)base;
+#if BYTE_ORDER == LITTLE_ENDIAN
 	const size_t shift = off*8;
+#else
+	const size_t shift = (3 - off) * 8;
+#endif
 	const uint32_t mask = 0x0ff << shift;
 	const uint32_t old32_part = (uint32_t)old << shift;
 	const uint32_t new32_part = (uint32_t)new << shift;
