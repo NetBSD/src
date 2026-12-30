@@ -1,4 +1,4 @@
-/*	$NetBSD: kobj_machdep.c,v 1.6 2024/01/18 03:36:24 msaitoh Exp $	*/
+/*	$NetBSD: kobj_machdep.c,v 1.6.4.1 2026/12/30 17:24:18 martin Exp $	*/
 
 /*-
  * Copyright (c) 2014,2023 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 
-__RCSID("$NetBSD: kobj_machdep.c,v 1.6 2024/01/18 03:36:24 msaitoh Exp $");
+__RCSID("$NetBSD: kobj_machdep.c,v 1.6.4.1 2026/12/30 17:24:18 martin Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -47,6 +47,15 @@ struct hi20 {
 	long addend;
 	bool local;
 } last_hi20;
+
+static inline bool
+kobj_disp_ok(long addend, u_int bits)
+{
+	KASSERT(bits < sizeof(long) * NBBY - 1);
+	const long limit = 1L << bits;
+
+	return addend >= -limit && addend < limit && (addend & 1) == 0;
+}
 
 static int
 kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
@@ -87,17 +96,16 @@ kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
 			}
 #endif
 			/*
-			 * If this symbol doesn't is global and we're doing
-			 * the local symbols at this point then we can't
+			 * If this symbol is global and we're doing the
+			 * local symbols at this point then we can't
 			 * resolve it yet, so tell our caller.
 			 */
 			const Elf_Sym *sym = kobj_symbol(ko, symidx);
 			if (local && ELF_ST_BIND(sym->st_info) != STB_LOCAL) {
-				last_hi20.local = false;
 				return 1;
 			}
 
-			last_hi20.local = true;
+			last_hi20.local = ELF_ST_BIND(sym->st_info) == STB_LOCAL;
 
 			Elf_Addr addr;
 			const int error = kobj_sym_lookup(ko, symidx, &addr);
@@ -106,10 +114,10 @@ kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
 
 			long addend = rela->r_addend;	/* needs to be signed */
 			addend -= (intptr_t)where;
+			addend += addr;
 
 			last_hi20.where = where;
 			last_hi20.addend = addend;
-			addend += addr;
 
 			return 0;
 		}
@@ -222,8 +230,8 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 			last_hi20.local = ELF_ST_BIND(sym->st_info) == STB_LOCAL;
 
 			/*
-			 * If this is the 2nd pass then and the symbol is
-			 * local then it's already been fixed up.
+			 * If this is the 2nd pass and the symbol is local
+			 * then it's already been fixed up.
 			 */
 			if (!local && last_hi20.local) {
 //				last_hi20.global = false;
@@ -327,12 +335,17 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 		*bwhere -= addend;
 		break;
 
-	case R_RISCV_SUB6:	/* word6 V - S - A */
-		// XXXNH
-		*bwhere -= addend;
+	case R_RISCV_SUB6: {	/* word6 V - S - A */
+		const uint8_t mask = __BITS(5, 0);
+
+		*bwhere = (*bwhere & ~mask) |
+		    (((*bwhere & mask) - addend) & mask);
 		break;
+	    }
 
 	case R_RISCV_BRANCH: {
+		if (!kobj_disp_ok(addend, 12))
+			return -1;
 		/*
 		 * B-type
 		 *   31    | 30     25 | ... | 11     8 |    7     | ...
@@ -355,6 +368,8 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 	    }
 
 	case R_RISCV_JAL: {
+		if (!kobj_disp_ok(addend, 20))
+			return -1;
 		/*
 		 * J-type
 		 *   31    | 30     21 |   20    | 19      12 | ...
@@ -450,19 +465,16 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 			// Convert the auipc/jalr to a jal/nop
 			wwhere[0] = addend | (wwhere[1] & 0xf80) | 0x6f;
 			wwhere[1] = 0x00000013;	// nop (addi x0, x0, 0)
-			printf("%s: %s where (%p) [0] -> %x, [1] -> %x\n", __func__,
-			    "R_RISCV_CALL", wwhere, wwhere[0], wwhere[1]);
 			break;
 		}
 		wwhere[0] = ((addend + 0x800) & 0xfffff000)
 		    | (wwhere[0] & 0xfff);
 		wwhere[1] = (addend << 20) | (wwhere[1] & 0x000fffff);
-		printf("%s: %s where (%p) [0] -> %x, [1] -> %x\n", __func__,
-		    "R_RISCV_CALL", wwhere, wwhere[0], wwhere[1]);
-
 		break;
 	    }
 	case R_RISCV_RVC_BRANCH: {
+		if (!kobj_disp_ok(addend, 8))
+			return -1;
 		/*
 		 * CB-type
 		 *
@@ -487,6 +499,8 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 	    }
 
 	case R_RISCV_RVC_JUMP: {
+		if (!kobj_disp_ok(addend, 11))
+			return -1;
 		/*
 		 * CJ-type
 		 *
