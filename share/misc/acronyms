@@ -1,4 +1,4 @@
-$NetBSD: acronyms,v 1.324 2026/04/03 11:39:37 nia Exp $
+$NetBSD: acronyms,v 1.325 2026/12/30 19:24:11 nia Exp $
 10Q	thank you
 10X	thanks
 1337	elite ("leet")
@@ -240,6 +240,8 @@ H8	hate
 HAND	have a nice day
 HE	how embarrassing
 HF	have fun
+HFIC	have fun, it compiles!
+HFIW	have fun, it works!
 HHIS	hanging head in shame
 HHOS	ha ha, only serious
 HICA	here it comes again
