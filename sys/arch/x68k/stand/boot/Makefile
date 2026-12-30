@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.34 2020/08/10 07:00:49 rin Exp $
+#	$NetBSD: Makefile,v 1.34.28.1 2026/12/30 17:30:05 martin Exp $
 
 NOMAN=		# defined
 
@@ -21,7 +21,7 @@ BINDIR=		/usr/mdec
 BINMODE=	444
 STRIPFLAG=
 
-SRCS=		srt0.S boot.c conf.c switch.c exec_image.S
+SRCS=		srt0.S boot.c conf.c switch.c
 SRCS+=		if_ne.c ne.c dp8390.c
 S=		${.CURDIR}/../../../..
 M=		${.CURDIR}/../..
