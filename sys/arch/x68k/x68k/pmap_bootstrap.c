@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.75 2026/12/23 22:49:17 thorpej Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.76 2026/12/30 07:16:47 tsutsui Exp $	*/
 
 /* 
  * Copyright (c) 1991, 1993
@@ -36,7 +36,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.75 2026/12/23 22:49:17 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.76 2026/12/30 07:16:47 tsutsui Exp $");
 
 #include "opt_m68k_arch.h"
 
@@ -387,7 +387,7 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t firstpa)
 	 */
 	RELOC(lwp0uarea, vaddr_t) = lwp0upa - firstpa;
 
-	RELOC(virtual_end, vaddr_t) = VM_MAX_KERNEL_ADDRESS;
+	RELOC(virtual_end, vaddr_t) = RELOC(kernel_virtual_max, vaddr_t);
 
 	/*
 	 * Allocate some fixed, special purpose kernel virtual addresses
