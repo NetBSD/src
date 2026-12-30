@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-11.2,v 1.1.2.12 2026/12/17 16:48:03 martin Exp $
+# $NetBSD: CHANGES-11.2,v 1.1.2.13 2026/12/30 17:31:44 martin Exp $
 
 A complete list of changes between the 11.1 release on 2026-11-02
 until the 11.2 release:
@@ -590,4 +590,60 @@ sys/netinet/ip_input.c				1.408
 	inet: do not treat reject/blackhole routes as error,
 	causing eroneous ICMP replies
 	[ozaki-r, ticket #617]
+
+usr.sbin/npf/npfctl/npf_bpf_comp.c		1.20
+usr.sbin/npf/npftest/npftest.conf		1.22
+
+	npf: PR 61162: fix port range matching.
+	[joe, ticket #618]
+
+etc/ssh/ssh_known_hosts				1.11-1.19
+
+	/etc/ssh/ssh_known_hosts: PR 61218: update various host keys.
+	[riastradh, ticket #619]
+
+usr.bin/mail/mail.1				1.71,1.72
+usr.bin/mail/main.c				1.33
+
+	mail(1): PR 61204: synopsis & usage message minor correction.
+	[kre, ticket #620]
+
+sbin/newfs/mkfs.c				1.138
+tests/sbin/fsck_ffs/t_extattr.sh		1.7
+
+	mkfs(1), newfs(1): fix FFSv2ea superblock magic and byte swapping.
+	[berte, ticket #621]
+
+share/man/man4/arcmsr.4				1.9
+sys/dev/pci/arcmsr.c				1.46-1.48
+sys/dev/pci/arcmsrvar.h				1.17
+
+	arcmsr(4): support a bunch of newer cards with interface
+	differences.
+	[jnemeth, ticket #622]
+
+sys/arch/riscv/riscv/kobj_machdep.c		1.7-1.12
+
+	riscv: fix various issues in the kernel module loader.
+	[skrll, ticket #623]
+
+sys/arch/x68k/stand/boot/boot.c			1.33
+
+	x68k boot(8): fix an issue where the boot device was set to "sd0"
+	in an error path eroneously.
+	[isaki, ticket #624]
+
+sys/arch/x68k/stand/boot/Makefile		1.36
+sys/arch/x68k/stand/boot/boot.c			1.34
+sys/arch/x68k/stand/boot/srt0.S			1.5
+sys/arch/x68k/stand/boot/version		1.10
+sys/arch/x68k/stand/boot_ufs/bootmain.c		1.15,1.16
+sys/arch/x68k/stand/boot_ufs/version		1.5
+sys/arch/x68k/stand/common/exec_image.S		1.4-1.6
+sys/arch/x68k/stand/common/exec_image.h		1.2
+sys/arch/x68k/stand/xxboot/bootmain.c		1.10
+sys/arch/x68k/stand/xxboot/version		1.5
+
+	x68k/boot: bugfix in msgbuf handling.
+	[isaki, ticket #625]
 
