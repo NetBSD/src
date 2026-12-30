@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.199 2026/12/30 00:04:09 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.200 2026/12/30 22:35:45 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -59,9 +59,14 @@
 #include <m68k/m68k/locore_data.s>
 
 	.text
+#ifndef __HAVE_NEW_PMAP_68K
 GLOBAL(kernel_text)
+#endif
 	.long	0x4ef80400+PAGE_SIZE	/* jmp jmp0.w */
 	.fill	PAGE_SIZE/4-1,4,0/*xdeadbeef*/
+#ifdef __HAVE_NEW_PMAP_68K
+GLOBAL(kernel_text)
+#endif
 
 #include <amiga/amiga/vectors.s>
 #include <amiga/amiga/custom.h>

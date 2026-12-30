@@ -1,4 +1,4 @@
-/*	$NetBSD: zbus.c,v 1.80 2026/12/19 17:06:59 thorpej Exp $ */
+/*	$NetBSD: zbus.c,v 1.81 2026/12/30 22:35:45 thorpej Exp $ */
 
 /*
  * Copyright (c) 1994 Christian E. Hopps
@@ -31,12 +31,14 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: zbus.c,v 1.80 2026/12/19 17:06:59 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: zbus.c,v 1.81 2026/12/30 22:35:45 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/device.h>
 #include <sys/systm.h>
 #include <sys/bus.h>
+
+#include <uvm/uvm_extern.h>
 
 #include <machine/cpu.h>
 #include <machine/pte.h>
@@ -411,11 +413,11 @@ zbusprint(void *aux, const char *pnp)
  * range check done here.
  */
 void *
-zbusmap(void *pa, u_int size)
+zbusmap(void *vpa, u_int size)
 {
 #if defined(__m68k__)
 	static vaddr_t nextkva = 0;
-	vaddr_t kva;
+	vaddr_t kva, rv;
 
 	if (nextkva == 0)
 		nextkva = zbus_vaddr;
@@ -424,16 +426,27 @@ zbusmap(void *pa, u_int size)
 		return 0;
 
 	/* size better be an integral multiple of the page size... */
-	kva = nextkva;
+	rv = kva = nextkva;
 	nextkva += size;
 	if (nextkva > zbus_vaddr + zbus_avail)
 		panic("allocating too much Zorro I/O address space");
-	physaccess((void *)kva, (void *)pa, size, PG_RW|PG_CI);
-	return((void *)kva);
+#ifdef __HAVE_NEW_PMAP_68K
+	paddr_t pa = (paddr_t)vpa;
+	while (size != 0) {
+		pmap_kenter_pa(kva, pa, VM_PROT_READ | VM_PROT_WRITE,
+			       PMAP_NOCACHE);
+		kva += PAGE_SIZE;
+		pa += PAGE_SIZE;
+		size -= PAGE_SIZE;
+	}
+#else
+	physaccess((void *)kva, (void *)vpa, size, PG_RW|PG_CI);
+#endif
+	return((void *)rv);
 #else
 /*
  * XXX we use direct constant mapping
  */
-	return(pa);
+	return(vpa);
 #endif
 }

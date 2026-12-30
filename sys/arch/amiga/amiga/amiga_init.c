@@ -1,4 +1,4 @@
-/*	$NetBSD: amiga_init.c,v 1.167 2026/12/27 05:49:13 thorpej Exp $	*/
+/*	$NetBSD: amiga_init.c,v 1.168 2026/12/30 22:35:45 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1994 Michael L. Hitch
@@ -38,7 +38,7 @@
 #include "ser.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.167 2026/12/27 05:49:13 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.168 2026/12/30 22:35:45 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -72,8 +72,7 @@ __KERNEL_RCSID(0, "$NetBSD: amiga_init.c,v 1.167 2026/12/27 05:49:13 thorpej Exp
 #include <amiga/dev/zbusvar.h>
 #include <amiga/dev/z3rambdvar.h>
 
-#define	RELOC_ADDR(v, t) ((t*)((u_int)&(v) + reloff))
-#define RELOC(v, t)	*RELOC_ADDR(v, t)
+#define	RELOC(v, t)	*((t *)PMAP_BOOTSTRAP_RELOC_GLOB(&(v)))
 
 extern u_int	lowram;
 extern u_int	Umap;
@@ -131,6 +130,10 @@ u_long scsi_nosync;
 int shift_nosync;
 
 extern paddr_t	msgbufpa;
+
+#if defined(DRACO) && defined(DEBUG_KERNEL_START)
+vaddr_t drblt_vaddr;
+#endif
 
 void  start_c(int, u_int, u_int, u_int, char *, u_int, u_long, u_long, u_int);
 void rollcolor(int);
@@ -334,35 +337,21 @@ alloc_z2mem(long amount)
 
 int kernel_copyback = 1;
 
-#if defined(DRACO) && defined(DEBUG_KERNEL_START)
-vaddr_t drblt_vaddr;
-#endif
-
 __attribute__ ((no_instrument_function))
 void
 start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	char *esym_addr, u_int flags, u_long inh_sync, u_long boot_part,
 	u_int reloff)
 {
+#ifdef __HAVE_NEW_PMAP_68K
+	extern paddr_t Sysseg_pa;
+#endif
 	extern char end[];
 	struct cfdev *cd;
 	paddr_t nextpa;
 	vaddr_t nextva;
-	paddr_t ptpa;
-	psize_t ptsize;
-	u_int ptextra, kstsize;
-	paddr_t Sysptmap_pa;
-	register st_entry_t sg_proto, *sg;
-#if defined(M68040) || defined(M68060)
-	register st_entry_t *esg;
-#endif
-	register pt_entry_t pg_proto, *pg, *epg;
 	vaddr_t end_loaded;
-	u_int ncd;
-#if defined(M68040) || defined(M68060)
-	u_int i, nl1desc, nl2desc;
-#endif
-	vaddr_t kva;
+	u_int i, ncd;
 	struct boot_memlist *ml;
 
 #ifdef DEBUG_KERNEL_START
@@ -465,7 +454,8 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * Now populate the phys_seg_list[] for loading the pages into
 	 * UVM later.
 	 */
-	phys_seg_list_t *ps = RELOC_ADDR(phys_seg_list[0], phys_seg_list_t);
+	phys_seg_list_t *ps = (phys_seg_list_t *)
+	    PMAP_BOOTSTRAP_RELOC_GLOB(phys_seg_list);
 	for (sp = ml->m_seg, esp = sp + ml->m_nseg, i = 0;
 	     sp < esp && i < VM_PHYSSEG_MAX; sp++) {
 		if ((sp->ms_attrib & MEMF_FAST) == 0) {
@@ -547,7 +537,8 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 */
 	struct pmap_bootmap *pmbm_base;
 
-	pmbm_base = RELOC_ADDR(machine_bootmap[0], struct pmap_bootmap);
+	pmbm_base = (struct pmap_bootmap *)
+	    PMAP_BOOTSTRAP_RELOC_GLOB(machine_bootmap);
 	if (RELOC(z2mem_end, paddr_t)) {
 		pmbm_base[PMBM_I_ZTWOMEM].pmbm_paddr =
 		    RELOC(z2mem_start, paddr_t);
@@ -589,8 +580,40 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	}
 
 	/*
-	 * Now count up the number of PTEs that are needed for all of
-	 * these static mappings so it can be factored into the initial
+	 * We can start allocating virtual addresses at the end
+	 * of the statically-loaded content (kernel + dev config
+	 * data + mem lists).
+	 */
+	__CTASSERT(VM_MIN_KERNEL_ADDRESS == 0);
+	nextva = end_loaded;
+	nextva = m68k_round_page(nextva);
+	nextpa = (paddr_t)nextva + fphystart;
+
+#ifdef __HAVE_NEW_PMAP_68K
+
+	paddr_t (*bootstrap_fn)(paddr_t, paddr_t);
+	bootstrap_fn = (void *)PMAP_BOOTSTRAP_RELOC_GLOB(pmap_bootstrap1);
+	nextpa = (*bootstrap_fn)(nextpa, reloff);
+
+#else /* ! __HAVE_NEW_PMAP_68K */
+
+	register st_entry_t sg_proto, *sg;
+#if defined(M68040) || defined(M68060)
+	register st_entry_t *esg;
+#endif
+	register pt_entry_t pg_proto, *pg, *epg;
+#if defined(M68040) || defined(M68060)
+	u_int nl1desc, nl2desc;
+#endif
+	paddr_t ptpa;
+	psize_t ptsize;
+	u_int ptextra, kstsize;
+	paddr_t Sysptmap_pa;
+	vaddr_t kva;
+
+	/*
+	 * Count up the number of PTEs that are needed for all of
+	 * the static mappings so it can be factored into the initial
 	 * kernel PT size.
 	 */
 	for (i = 0, ptextra = 0; pmbm_base[i].pmbm_vaddr != -1; i++) {
@@ -599,15 +622,6 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		}
 		ptextra += m68k_btop(pmbm_base[i].pmbm_size);
 	}
-
-	/*
-	 * assume KVA_MIN == 0.  We subtract the kernel code (and
-	 * the configdev's and memlists) from the virtual and
-	 * physical starts and ends.
-	 */
-	nextva = end_loaded;
-	nextva = m68k_round_page(nextva);
-	nextpa = (paddr_t)nextva + fphystart;
 
 	/*
 	 * save KVA of lwp0 u-area and allocate it.
@@ -872,6 +886,8 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	RELOC(virtual_avail, u_int) = nextva;
 	RELOC(virtual_end, u_int) = VM_MAX_KERNEL_ADDRESS;
 
+#endif /* __HAVE_NEW_PMAP_68K */
+
 #if defined(M68020) || defined(M68030)
 	/*
 	 * set this before copying the kernel, so the variable is updated in
@@ -897,6 +913,7 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 	 * to fastram.  DONT use bcopy(), this beast is much larger
 	 * than 128k !
 	 */
+	RELOC(kernel_reloc_offset, paddr_t) = fphystart;
 	if (reloff == 0) {
 		register paddr_t *lp, *le, *fp;
 
@@ -906,7 +923,6 @@ start_c(int id, u_int fphystart, u_int fphysize, u_int cphysize,
 		while (lp < le)
 			*fp++ = *lp++;
 	}
-	RELOC(kernel_reloc_offset, paddr_t) = fphystart;
 
 #ifdef DEBUG_KERNEL_START
 	if ((id>>24)==0x7D) {
@@ -966,11 +982,12 @@ start_c_finish(void)
 
 #ifdef DEBUG_KERNEL_START
 #ifdef DRACO
-	if ((id >> 24) == 0x7D) { /* mapping on, is_draco() is valid */
+	if (is_draco()) {
 		int i;
 		/* XXX experimental Altais register mapping only */
-		altaiscolpt = (volatile u_int8_t *)(drblt_vaddr + 0x3c8);
-		altaiscol = altaiscolpt + 1;
+		volatile u_int8_t * altaiscolpt =
+		    (volatile u_int8_t *)(drblt_vaddr + 0x3c8);
+		volatile u_int8_t * altaiscol = altaiscolpt + 1;
 		for (i=0; i<140000; i++) {
 			*altaiscolpt = 0;
 			*altaiscol = 0;
