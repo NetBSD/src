@@ -1,4 +1,4 @@
-/*	$NetBSD: msg_132.c,v 1.59 2026/06/16 05:37:27 rillig Exp $	*/
+/*	$NetBSD: msg_132.c,v 1.60 2026/12/30 22:14:52 rillig Exp $	*/
 # 3 "msg_132.c"
 
 // Test for message: conversion from '%s' to '%s' may lose accuracy [132]
@@ -644,14 +644,24 @@ combine_arithmetic_and_bit_operations(void)
 	return 0xc0 | (u32 & 0x07c0) / 64;
 }
 
-long write(int, const void *, size_t);
-long read(int, void *, size_t);
+struct sockaddr {
+	unsigned protocol;
+};
 
 size_t strlen(const char *);
 size_t strcspn(const char *, const char *);
 size_t strspn(const char *, const char *);
 size_t strlcpy(char *, const char *, size_t);
 size_t strlcat(char *, const char *, size_t);
+
+long read(int, void *, size_t);
+long write(int, const void *, size_t);
+long recv(int, void *, size_t);
+long recvfrom(int, void * restrict, size_t, int,
+    struct sockaddr * restrict, unsigned * restrict);
+long send(int, void *, size_t);
+long sendto(int, const void *, size_t, int, const struct sockaddr *, unsigned);
+long readlink(const char *, char * restrict, size_t);
 
 
 void
@@ -670,9 +680,28 @@ limited_range_functions(void)
 	s32 = strlcat(buf128, "", sizeof(buf128));
 
 	s8 = read(0, buf127, sizeof(buf127));
-	s8 = write(1, buf127, sizeof(buf127));
 	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
 	s8 = read(0, buf128, sizeof(buf128));
+	s8 = write(1, buf127, sizeof(buf127));
 	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
 	s8 = write(1, buf128, sizeof(buf128));
+	s8 = recv(0, buf127, sizeof(buf127));
+	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
+	s8 = recv(0, buf128, sizeof(buf128));
+	s8 = recvfrom(0, buf127, sizeof(buf127), 0, (void *)0, 0);
+	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
+	s8 = recvfrom(0, buf128, sizeof(buf128), 0, (void *)0, 0);
+	s8 = send(1, buf127, sizeof(buf127));
+	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
+	s8 = send(1, buf128, sizeof(buf128));
+	s8 = sendto(0, buf127, sizeof(buf127), 0, (void *)0, 0);
+	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
+	s8 = sendto(0, buf128, sizeof(buf128), 0, (void *)0, 0);
+	s8 = readlink("", buf127, sizeof(buf127));
+	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
+	s8 = readlink("", buf128, sizeof(buf128));
+
+	s8 = read(0, buf128, s8);
+	/* expect+1: warning: conversion from 'long' to 'signed char' may lose accuracy [132] */
+	s8 = read(0, buf128, s8 + 1);
 }

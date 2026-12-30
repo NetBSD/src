@@ -1,4 +1,4 @@
-/*	$NetBSD: tree.c,v 1.720 2026/11/18 05:31:50 rillig Exp $	*/
+/*	$NetBSD: tree.c,v 1.721 2026/12/30 22:14:52 rillig Exp $	*/
 
 /*
  * Copyright (c) 1994, 1995 Jochen Pohl
@@ -37,7 +37,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: tree.c,v 1.720 2026/11/18 05:31:50 rillig Exp $");
+__RCSID("$NetBSD: tree.c,v 1.721 2026/12/30 22:14:52 rillig Exp $");
 #endif
 
 #include <float.h>
@@ -545,6 +545,8 @@ ic_signed_range(int64_t minimum, int64_t maximum)
 	return c;
 }
 
+static integer_constraints ic_expr(const tnode_t *);
+
 static integer_constraints
 ic_call(const function_call *call)
 {
@@ -560,12 +562,17 @@ ic_call(const function_call *call)
 	    || strcmp(name, "strlcpy") == 0
 	    || strcmp(name, "strlcat") == 0)
 		return ic_unsigned_range(0, INT_MAX - 1);
-	if ((strcmp(name, "read") == 0 || strcmp(name, "write") == 0)
-	    && call->args_len == 3
-	    && call->args[2]->tn_op == CON
-	    && is_uinteger(call->args[2]->tn_type->t_tspec)
-	    && call->args[2]->u.value.u.integer >= 0)
-		return ic_signed_range(-1, call->args[2]->u.value.u.integer);
+	if ((strcmp(name, "read") == 0 || strcmp(name, "write") == 0
+		|| strcmp(name, "recv") == 0 || strcmp(name, "recvfrom") == 0
+		|| strcmp(name, "send") == 0 || strcmp(name, "sendto") == 0
+		|| strcmp(name, "readlink") == 0)
+	    && call->args_len > 2
+	    && is_integer(call->args[2]->tn_type->t_tspec)) {
+		integer_constraints c = ic_expr(call->args[2]);
+		int64_t maximum = is_uinteger(call->args[2]->tn_type->t_tspec)
+		    && c.umax <= INT64_MAX ? (int64_t)c.umax : c.smax;
+		return ic_signed_range(-1, maximum);
+	}
 
 	// https://gcc.gnu.org/onlinedocs/gcc/Bit-Operation-Builtins.html
 	if (strcmp(name, "__builtin_clz") == 0
