@@ -1,4 +1,4 @@
-/*	$NetBSD: kobj_machdep.c,v 1.11 2026/12/30 15:55:06 skrll Exp $	*/
+/*	$NetBSD: kobj_machdep.c,v 1.12 2026/12/30 16:00:06 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2014,2023 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 
-__RCSID("$NetBSD: kobj_machdep.c,v 1.11 2026/12/30 15:55:06 skrll Exp $");
+__RCSID("$NetBSD: kobj_machdep.c,v 1.12 2026/12/30 16:00:06 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -102,7 +102,6 @@ kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
 			 */
 			const Elf_Sym *sym = kobj_symbol(ko, symidx);
 			if (local && ELF_ST_BIND(sym->st_info) != STB_LOCAL) {
-				last_hi20.local = false;
 				return 1;
 			}
 
