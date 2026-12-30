@@ -1,4 +1,4 @@
-/*	$NetBSD: locore_el2.S,v 1.19 2026/12/30 09:05:15 skrll Exp $	*/
+/*	$NetBSD: locore_el2.S,v 1.20 2026/12/30 09:09:44 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2012-2014 Andrew Turner
@@ -31,7 +31,7 @@
 #include <aarch64/asm.h>
 #include "assym.h"
 
-RCSID("$NetBSD: locore_el2.S,v 1.19 2026/12/30 09:05:15 skrll Exp $")
+RCSID("$NetBSD: locore_el2.S,v 1.20 2026/12/30 09:09:44 skrll Exp $")
 
 /*
  * For use in #include "locore_el2.S".
@@ -64,7 +64,7 @@ in_el2:
 	mrs	x2, hcr_el2
 	tbz	x2, #34, no_el2_host_mode	/* HCR_E2H not set? */
 
-	/* EL2 host mode supported, nothing to do, leave. */
+	/* EL2 host mode enabled, nothing to do, leave. */
 	ret
 
 no_el2_host_mode:
