@@ -1,4 +1,4 @@
-/*	$NetBSD: kobj_machdep.c,v 1.10 2026/12/30 10:11:24 skrll Exp $	*/
+/*	$NetBSD: kobj_machdep.c,v 1.11 2026/12/30 15:55:06 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2014,2023 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 
-__RCSID("$NetBSD: kobj_machdep.c,v 1.10 2026/12/30 10:11:24 skrll Exp $");
+__RCSID("$NetBSD: kobj_machdep.c,v 1.11 2026/12/30 15:55:06 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -47,6 +47,15 @@ struct hi20 {
 	long addend;
 	bool local;
 } last_hi20;
+
+static inline bool
+kobj_disp_ok(long addend, u_int bits)
+{
+	KASSERT(bits < sizeof(long) * NBBY - 1);
+	const long limit = 1L << bits;
+
+	return addend >= -limit && addend < limit && (addend & 1) == 0;
+}
 
 static int
 kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
@@ -336,8 +345,7 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 	    }
 
 	case R_RISCV_BRANCH: {
-		if (addend < -(1L << 12) || addend >= (1L << 12) ||
-		    (addend & 1) != 0)
+		if (!kobj_disp_ok(addend, 12))
 			return -1;
 		/*
 		 * B-type
@@ -361,8 +369,7 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 	    }
 
 	case R_RISCV_JAL: {
-		if (addend < -(1L << 20) || addend >= (1L << 20) ||
-		    (addend & 1) != 0)
+		if (!kobj_disp_ok(addend, 20))
 			return -1;
 		/*
 		 * J-type
@@ -467,8 +474,7 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 		break;
 	    }
 	case R_RISCV_RVC_BRANCH: {
-		if (addend < -(1L << 8) || addend >= (1L << 8) ||
-		    (addend & 1) != 0)
+		if (!kobj_disp_ok(addend, 8))
 			return -1;
 		/*
 		 * CB-type
@@ -494,8 +500,7 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 	    }
 
 	case R_RISCV_RVC_JUMP: {
-		if (addend < -(1L << 11) || addend >= (1L << 11) ||
-		    (addend & 1) != 0)
+		if (!kobj_disp_ok(addend, 11))
 			return -1;
 		/*
 		 * CJ-type
