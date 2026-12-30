@@ -1,4 +1,4 @@
-# $NetBSD: CHANGES-10.3,v 1.1.2.41 2026/12/27 16:28:41 martin Exp $
+# $NetBSD: CHANGES-10.3,v 1.1.2.42 2026/12/30 17:20:55 martin Exp $
 
 A complete list of changes from the NetBSD 10.2 release on 2026-09-15
 until the 10.3 release:
@@ -2173,4 +2173,21 @@ sys/netinet/ip_input.c				1.408
 	inet: do not treat reject/blackhole routes as error,
 	causing eroneous ICMP replies
 	[ozaki-r, ticket #1445]
+
+etc/ssh/ssh_known_hosts				1.11-1.19
+
+	/etc/ssh/ssh_known_hosts: PR 61218: update various host keys.
+	[riastradh, ticket #1446]
+
+usr.bin/mail/mail.1				1.71,1.72
+usr.bin/mail/main.c				1.33
+
+	mail(1): PR 61204: synopsis & usage message minor correction.
+	[kre, ticket #1447]
+
+sbin/newfs/mkfs.c				1.138 (patch)
+tests/sbin/fsck_ffs/t_extattr.sh		1.7 (patch)
+
+	mkfs(1), newfs(1): fix FFSv2ea superblock magic and byte swapping.
+	[berte, ticket #1448]
 
