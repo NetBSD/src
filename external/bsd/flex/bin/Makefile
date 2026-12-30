@@ -1,5 +1,5 @@
 #	from: @(#)Makefile	5.4 (Berkeley) 6/24/90
-#	$NetBSD: Makefile,v 1.18 2026/12/29 21:33:42 christos Exp $
+#	$NetBSD: Makefile,v 1.19 2026/12/30 07:45:30 kre Exp $
 #
 # By default, flex will be configured to generate 8-bit scanners only if the
 # -8 flag is given.  If you want it to always generate 8-bit scanners, add
@@ -69,6 +69,7 @@ ${i}-flex.h: ${i}-flex.skl mkskel.sh flexint.h tables_shared.h
 	    ${HOST_SH} ${IDIST}/mkskel.sh ${i} \
 		${IDIST} ${TOOL_M4} ${VERSION} > ${.TARGET}
 skeletons.${OBJSUFFIX}: ${i}-flex.h
+skeletons.d: ${i}-flex.h
 CLEANFILES+= ${i}-flex.h
 .endfor
 
@@ -78,6 +79,7 @@ flexlexer-flex.h: FlexLexer.h
 	    -e 's/[\\"]/\\&/g' \
 	    -e 's/.*/  "&",/' ${.ALLSRC} > ${.TARGET}
 skeletons.${OBJSUFFIX}: flexlexer-flex.h
+skeletons.d: flexlexer-flex.h
 CLEANFILES+= flelexer-flex.h
 
 
