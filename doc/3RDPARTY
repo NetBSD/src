@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2337 2026/12/29 21:50:45 wiz Exp $
+#	$NetBSD: 3RDPARTY,v 1.2338 2026/12/30 21:23:22 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -770,7 +770,7 @@ Current Vers:	2.03.44
 Maintainer:	lvm-devel@redhat.com
 Archive Site:	ftp://sources.redhat.com/pub/lvm2/
 Home Page:	http://sources.redhat.com/lvm2/
-Date:		2026-09-27
+Date:		2026-12-29
 Responsible:	haad
 License:	LGPLv2.1
 Location:	external/gpl2/lvm2/dist/libdm
@@ -806,11 +806,11 @@ All changes should come via import from upstream SVN.
 
 Package:	lvm2tools
 Version:	2.02.56
-Current Vers:	2.03.42
+Current Vers:	2.03.44
 Maintainer:	lvm-devel@redhat.com
 Archive Site:	ftp://sources.redhat.com/pub/lvm2/
 Home Page:	http://sources.redhat.com/lvm2/
-Date:		2026-09-27
+Date:		2026-12-29
 Responsible:	haad
 License:	GPLv2
 Location:	external/gpl2/lvm2/dist
