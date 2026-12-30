@@ -1,4 +1,4 @@
-#	$NetBSD: 3RDPARTY,v 1.2338 2026/12/30 21:23:22 kim Exp $
+#	$NetBSD: 3RDPARTY,v 1.2339 2026/12/30 21:24:40 kim Exp $
 #
 # This file contains a list of the software that has been integrated into
 # NetBSD where we are not the primary maintainer.
@@ -1794,6 +1794,7 @@ Current Vers:	4.0.4
 Maintainer:	https://github.com/ncroxon/gnu-efi
 Archive Site:	https://github.com/ncroxon/gnu-efi/releases
 Home Page:	https://github.com/ncroxon/gnu-efi
+Date:		2026-12-29
 Responsible:
 License:	BSD-like (3-clause)
 Location:	sys/external/bsd/gnu-efi
