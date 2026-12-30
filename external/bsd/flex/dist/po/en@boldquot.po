@@ -29,10 +29,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: flex 2.7.27\n"
+"Project-Id-Version: flex 2.7.28\n"
 "Report-Msgid-Bugs-To: flex-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2026-12-28 13:41+0000\n"
-"PO-Revision-Date: 2026-12-28 13:41+0000\n"
+"POT-Creation-Date: 2026-12-30 19:02+0000\n"
+"PO-Revision-Date: 2026-12-30 19:02+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: en@boldquot\n"
@@ -573,62 +573,62 @@ msgstr "empty machine in %s()"
 msgid "Variable trailing context rule at line %d\n"
 msgstr "Variable trailing context rule at line %d\n"
 
-#: src/nfa.c:363
+#: src/nfa.c:347
 #, c-format
 msgid "bad state type in %s()"
 msgstr "bad state type in %s()"
 
-#: src/nfa.c:603
+#: src/nfa.c:587
 #, c-format
 msgid "input rules are too complicated (>= %d NFA states)"
 msgstr "input rules are too complicated (>= %d NFA states)"
 
-#: src/nfa.c:681
+#: src/nfa.c:665
 #, c-format
 msgid "found too many transitions in %s()"
 msgstr "found too many transitions in %s()"
 
-#: src/nfa.c:707
+#: src/nfa.c:691
 #, c-format
 msgid "too many rules (> %d)!"
 msgstr "too many rules (> %d)!"
 
-#: src/parse.y:169
+#: src/parse.y:175
 msgid "unknown error processing section 1"
 msgstr "unknown error processing section 1"
 
 #. TRANSLATORS: A "start condition" is a named state
 #. of the scanner that turns groups of rules on and
 #. off.
-#: src/parse.y:197 src/parse.y:464
+#: src/parse.y:203 src/parse.y:478
 msgid "bad start condition list"
 msgstr "bad start condition list"
 
-#: src/parse.y:374
+#: src/parse.y:388
 #, c-format
 msgid "%s operator results in sub-optimal performance"
 msgstr "%s operator results in sub-optimal performance"
 
-#: src/parse.y:419
+#: src/parse.y:433
 #, c-format
 msgid "all start conditions already have %s rules"
 msgstr "all start conditions already have %s rules"
 
-#: src/parse.y:428
+#: src/parse.y:442
 msgid "syntax error: this is not a valid rule"
 msgstr "syntax error: this is not a valid rule"
 
-#: src/parse.y:471
+#: src/parse.y:485
 #, c-format
 msgid "undeclared start condition %s"
 msgstr "undeclared start condition %s"
 
-#: src/parse.y:479
+#: src/parse.y:493
 #, c-format
 msgid "<%s> specified twice"
 msgstr "<%s> specified twice"
 
-#: src/parse.y:515 src/parse.y:575
+#: src/parse.y:529 src/parse.y:589
 #, c-format
 msgid "trailing context made variable due to preceding '%s' action"
 msgstr "trailing context made variable due to preceding ‘[1m%s[0m’ action"
@@ -637,7 +637,7 @@ msgstr "trailing context made variable due to preceding ‘[1m%s[0m’ action"
 #. rule that must match after the text of the rule,
 #. written r/s or with a $ at the end of the rule. A
 #. rule can have only one.
-#: src/parse.y:552 src/parse.y:565 src/parse.y:635
+#: src/parse.y:566 src/parse.y:579 src/parse.y:649
 msgid "trailing context used twice"
 msgstr "trailing context used twice"
 
@@ -645,7 +645,7 @@ msgstr "trailing context used twice"
 #. numbers in braces after a pattern, such as
 #. {2,5}, that sets how many times the
 #. pattern may repeat.
-#: src/parse.y:675 src/parse.y:686 src/parse.y:760 src/parse.y:771
+#: src/parse.y:689 src/parse.y:700 src/parse.y:774 src/parse.y:785
 msgid ""
 "invalid repeat range in braces: the first number must not be larger than the "
 "second, and the second must be at least 1"
@@ -653,46 +653,46 @@ msgstr ""
 "invalid repeat range in braces: the first number must not be larger than the "
 "second, and the second must be at least 1"
 
-#: src/parse.y:705 src/parse.y:723 src/parse.y:790 src/parse.y:808
+#: src/parse.y:719 src/parse.y:737 src/parse.y:804 src/parse.y:822
 msgid "the repeat count in braces must be at least 1"
 msgstr "the repeat count in braces must be at least 1"
 
-#: src/parse.y:931 src/parse.y:941
+#: src/parse.y:945 src/parse.y:955
 #, c-format
 msgid "the character range [%c-%c] is ambiguous in a case-insensitive scanner"
 msgstr "the character range [%c-%c] is ambiguous in a case-insensitive scanner"
 
-#: src/parse.y:946
+#: src/parse.y:960
 msgid "negative range in character class"
 msgstr "negative range in character class"
 
-#: src/parse.y:1043
+#: src/parse.y:1057
 msgid "[:^lower:] is ambiguous in a case-insensitive scanner"
 msgstr "[:^lower:] is ambiguous in a case-insensitive scanner"
 
-#: src/parse.y:1049
+#: src/parse.y:1063
 msgid "[:^upper:] is ambiguous in a case-insensitive scanner"
 msgstr "[:^upper:] is ambiguous in a case-insensitive scanner"
 
-#: src/parse.y:1093
+#: src/parse.y:1107
 #, c-format
 msgid "multiple %s rules for start condition %s"
 msgstr "multiple %s rules for start condition %s"
 
 #. TRANSLATORS: %s is a %option directive, such as "%option prefix".
-#: src/parse.y:1148
+#: src/parse.y:1162
 #, c-format
 msgid "%s needs a value"
 msgstr "%s needs a value"
 
 #. TRANSLATORS: %s is a %option directive, such as "%option bufsize".
 #. %d is the largest value it accepts.
-#: src/parse.y:1168
+#: src/parse.y:1182
 #, c-format
 msgid "%s must be from 1 to %d"
 msgstr "%s must be from 1 to %d"
 
-#: src/parse.y:1230
+#: src/parse.y:1244
 #, c-format
 msgid "warning, %s"
 msgstr "warning, %s"
@@ -878,11 +878,11 @@ msgstr "unterminated or too long property value"
 msgid "bad line in skeleton file"
 msgstr "bad line in skeleton file"
 
-#: src/sym.c:93 src/sym.c:279
+#: src/sym.c:92 src/sym.c:150 src/sym.c:346
 msgid "symbol table memory allocation failed"
 msgstr "symbol table memory allocation failed"
 
-#: src/sym.c:177
+#: src/sym.c:244
 #, c-format
 msgid "name \"%s\" is defined twice"
 msgstr "name “[1m%s[0m” is defined twice"
@@ -890,7 +890,7 @@ msgstr "name “[1m%s[0m” is defined twice"
 #. TRANSLATORS: A "start condition" is a named state
 #. of the scanner that turns groups of rules on and
 #. off. %s is its name.
-#: src/sym.c:342
+#: src/sym.c:409
 #, c-format
 msgid "start condition %s declared twice"
 msgstr "start condition %s declared twice"

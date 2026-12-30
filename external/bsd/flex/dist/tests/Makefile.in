@@ -282,11 +282,11 @@ am__EXEEXT_2 = alloc_extra_r$(EXEEXT) alloc_extra_c99$(EXEEXT) \
 	fatal_error_name$(EXEEXT) user_yy_functions$(EXEEXT) \
 	no_backing_up$(EXEEXT) yy_break$(EXEEXT) full_8bit$(EXEEXT) \
 	eof_continued$(EXEEXT) fast_nul$(EXEEXT) \
-	fast_nul_tables$(EXEEXT) batch_nul$(EXEEXT) \
-	batch_nul_c99$(EXEEXT) yyinput_buffer$(EXEEXT) \
-	yyinput_buffer_c99$(EXEEXT) restart_null$(EXEEXT) \
-	restart_null_r$(EXEEXT) restart_null_c99$(EXEEXT) \
-	restart_empty_string$(EXEEXT) \
+	fast_nul_tables$(EXEEXT) bar_eol$(EXEEXT) batch_nul$(EXEEXT) \
+	batch_nul_c99$(EXEEXT) nul_ec_c99$(EXEEXT) \
+	yyinput_buffer$(EXEEXT) yyinput_buffer_c99$(EXEEXT) \
+	restart_null$(EXEEXT) restart_null_r$(EXEEXT) \
+	restart_null_c99$(EXEEXT) restart_empty_string$(EXEEXT) \
 	restart_empty_string_c99$(EXEEXT) \
 	restart_string_reject$(EXEEXT) \
 	restart_string_reject_c99$(EXEEXT) realloc_failure$(EXEEXT) \
@@ -318,12 +318,13 @@ am__EXEEXT_2 = alloc_extra_r$(EXEEXT) alloc_extra_c99$(EXEEXT) \
 	start_stack_top_reentrant$(EXEEXT) \
 	start_stack_underflow$(EXEEXT) \
 	start_stack_underflow_c99$(EXEEXT) string_nr$(EXEEXT) \
-	string_r$(EXEEXT) string_c99$(EXEEXT) \
-	tables_fload_bad$(EXEEXT) tables_verify_bad$(EXEEXT) \
-	top$(EXEEXT) user_input_r$(EXEEXT) yyextra_nr$(EXEEXT) \
-	yyextra_c99$(EXEEXT) yyextra_value_r$(EXEEXT) \
-	yyextra_value_c99$(EXEEXT) yyreject_implicit_nr$(EXEEXT) \
-	yyreject_implicit_r$(EXEEXT) yyreject_implicit_c99$(EXEEXT)
+	string_r$(EXEEXT) string_c99$(EXEEXT) string_lineno_r$(EXEEXT) \
+	string_lineno_c99$(EXEEXT) tables_fload_bad$(EXEEXT) \
+	tables_verify_bad$(EXEEXT) top$(EXEEXT) user_input_r$(EXEEXT) \
+	yyextra_nr$(EXEEXT) yyextra_c99$(EXEEXT) \
+	yyextra_value_r$(EXEEXT) yyextra_value_c99$(EXEEXT) \
+	yyreject_implicit_nr$(EXEEXT) yyreject_implicit_r$(EXEEXT) \
+	yyreject_implicit_c99$(EXEEXT)
 am__EXEEXT_3 = include_by_buffer.direct$(EXEEXT) \
 	include_by_push.direct$(EXEEXT) \
 	include_by_reentrant.direct$(EXEEXT) rescan_nr.direct$(EXEEXT) \
@@ -357,6 +358,9 @@ at_bol_fast_LDADD = $(LDADD)
 am_at_bol_member_OBJECTS = at_bol_member.$(OBJEXT)
 at_bol_member_OBJECTS = $(am_at_bol_member_OBJECTS)
 at_bol_member_LDADD = $(LDADD)
+am_bar_eol_OBJECTS = bar_eol.$(OBJEXT)
+bar_eol_OBJECTS = $(am_bar_eol_OBJECTS)
+bar_eol_LDADD = $(LDADD)
 am_basic_c99_OBJECTS = basic_c99.$(OBJEXT)
 basic_c99_OBJECTS = $(am_basic_c99_OBJECTS)
 basic_c99_LDADD = $(LDADD)
@@ -756,6 +760,9 @@ noyyread_cxx_LDADD = $(LDADD)
 am_noyyread_r_OBJECTS = noyyread_r.$(OBJEXT)
 noyyread_r_OBJECTS = $(am_noyyread_r_OBJECTS)
 noyyread_r_LDADD = $(LDADD)
+am_nul_ec_c99_OBJECTS = nul_ec_c99.$(OBJEXT)
+nul_ec_c99_OBJECTS = $(am_nul_ec_c99_OBJECTS)
+nul_ec_c99_LDADD = $(LDADD)
 am_posix_c99_OBJECTS = posix_c99.$(OBJEXT)
 posix_c99_OBJECTS = $(am_posix_c99_OBJECTS)
 posix_c99_LDADD = $(LDADD)
@@ -901,6 +908,12 @@ state_buf_push_direct_LDADD = $(LDADD)
 am_string_c99_OBJECTS = string_c99.$(OBJEXT)
 string_c99_OBJECTS = $(am_string_c99_OBJECTS)
 string_c99_LDADD = $(LDADD)
+am_string_lineno_c99_OBJECTS = string_lineno_c99.$(OBJEXT)
+string_lineno_c99_OBJECTS = $(am_string_lineno_c99_OBJECTS)
+string_lineno_c99_LDADD = $(LDADD)
+am_string_lineno_r_OBJECTS = string_lineno_r.$(OBJEXT)
+string_lineno_r_OBJECTS = $(am_string_lineno_r_OBJECTS)
+string_lineno_r_LDADD = $(LDADD)
 am_string_nr_OBJECTS = string_nr.$(OBJEXT)
 string_nr_OBJECTS = $(am_string_nr_OBJECTS)
 string_nr_LDADD = $(LDADD)
@@ -1617,10 +1630,11 @@ am__depfiles_remade = ./$(DEPDIR)/alloc_extra_c99.Po \
 	./$(DEPDIR)/alloc_extra_r.Po ./$(DEPDIR)/array_c99.Po \
 	./$(DEPDIR)/array_nr.Po ./$(DEPDIR)/array_r.Po \
 	./$(DEPDIR)/at_bol_fast.Po ./$(DEPDIR)/at_bol_member.Po \
-	./$(DEPDIR)/basic_c99.Po ./$(DEPDIR)/basic_nr.Po \
-	./$(DEPDIR)/basic_r.Po ./$(DEPDIR)/batch_nul.Po \
-	./$(DEPDIR)/batch_nul_c99.Po ./$(DEPDIR)/bison_nr_main.Po \
-	./$(DEPDIR)/bison_nr_parser.Po ./$(DEPDIR)/bison_nr_scanner.Po \
+	./$(DEPDIR)/bar_eol.Po ./$(DEPDIR)/basic_c99.Po \
+	./$(DEPDIR)/basic_nr.Po ./$(DEPDIR)/basic_r.Po \
+	./$(DEPDIR)/batch_nul.Po ./$(DEPDIR)/batch_nul_c99.Po \
+	./$(DEPDIR)/bison_nr_main.Po ./$(DEPDIR)/bison_nr_parser.Po \
+	./$(DEPDIR)/bison_nr_scanner.Po \
 	./$(DEPDIR)/bison_yylloc_main.Po \
 	./$(DEPDIR)/bison_yylloc_parser.Po \
 	./$(DEPDIR)/bison_yylloc_scanner.Po \
@@ -1694,12 +1708,13 @@ am__depfiles_remade = ./$(DEPDIR)/alloc_extra_c99.Po \
 	./$(DEPDIR)/noyypanic_cxx.Po \
 	./$(DEPDIR)/noyypanic_reentrant.Po ./$(DEPDIR)/noyyread.Po \
 	./$(DEPDIR)/noyyread_cxx.Po ./$(DEPDIR)/noyyread_r.Po \
-	./$(DEPDIR)/posix_c99.Po ./$(DEPDIR)/posix_nr.Po \
-	./$(DEPDIR)/posix_r.Po ./$(DEPDIR)/posixlycorrect_nr.Po \
-	./$(DEPDIR)/prefix_c99.Po ./$(DEPDIR)/prefix_nr.Po \
-	./$(DEPDIR)/prefix_r.Po ./$(DEPDIR)/preposix_c99.Po \
-	./$(DEPDIR)/preposix_nr.Po ./$(DEPDIR)/preposix_r.Po \
-	./$(DEPDIR)/pthread.Po ./$(DEPDIR)/quoteincomment_c99.Po \
+	./$(DEPDIR)/nul_ec_c99.Po ./$(DEPDIR)/posix_c99.Po \
+	./$(DEPDIR)/posix_nr.Po ./$(DEPDIR)/posix_r.Po \
+	./$(DEPDIR)/posixlycorrect_nr.Po ./$(DEPDIR)/prefix_c99.Po \
+	./$(DEPDIR)/prefix_nr.Po ./$(DEPDIR)/prefix_r.Po \
+	./$(DEPDIR)/preposix_c99.Po ./$(DEPDIR)/preposix_nr.Po \
+	./$(DEPDIR)/preposix_r.Po ./$(DEPDIR)/pthread.Po \
+	./$(DEPDIR)/quoteincomment_c99.Po \
 	./$(DEPDIR)/quoteincomment_nr.Po \
 	./$(DEPDIR)/quoteincomment_r.Po ./$(DEPDIR)/quotes.Po \
 	./$(DEPDIR)/realloc_failure.Po \
@@ -1722,8 +1737,10 @@ am__depfiles_remade = ./$(DEPDIR)/alloc_extra_c99.Po \
 	./$(DEPDIR)/state_buf.direct.Po \
 	./$(DEPDIR)/state_buf_multiple.direct.Po \
 	./$(DEPDIR)/state_buf_push.direct.Po ./$(DEPDIR)/string_c99.Po \
-	./$(DEPDIR)/string_nr.Po ./$(DEPDIR)/string_r.Po \
-	./$(DEPDIR)/tableopts_c99.Po ./$(DEPDIR)/tableopts_nr.Po \
+	./$(DEPDIR)/string_lineno_c99.Po \
+	./$(DEPDIR)/string_lineno_r.Po ./$(DEPDIR)/string_nr.Po \
+	./$(DEPDIR)/string_r.Po ./$(DEPDIR)/tableopts_c99.Po \
+	./$(DEPDIR)/tableopts_nr.Po \
 	./$(DEPDIR)/tableopts_opt_c99-Ca.opt.Po \
 	./$(DEPDIR)/tableopts_opt_c99-Cae.opt.Po \
 	./$(DEPDIR)/tableopts_opt_c99-Caef.opt.Po \
@@ -1923,12 +1940,13 @@ am__v_YACC_1 =
 SOURCES = $(alloc_extra_c99_SOURCES) $(alloc_extra_r_SOURCES) \
 	$(array_c99_SOURCES) $(array_nr_SOURCES) $(array_r_SOURCES) \
 	$(at_bol_fast_SOURCES) $(at_bol_member_SOURCES) \
-	$(basic_c99_SOURCES) $(basic_nr_SOURCES) $(basic_r_SOURCES) \
-	$(batch_nul_SOURCES) $(batch_nul_c99_SOURCES) \
-	$(bison_nr_SOURCES) $(nodist_bison_nr_SOURCES) \
-	$(bison_yylloc_SOURCES) $(nodist_bison_yylloc_SOURCES) \
-	$(bison_yylval_SOURCES) $(nodist_bison_yylval_SOURCES) \
-	$(bol_c99_SOURCES) $(bol_nr_SOURCES) $(bol_r_SOURCES) \
+	$(bar_eol_SOURCES) $(basic_c99_SOURCES) $(basic_nr_SOURCES) \
+	$(basic_r_SOURCES) $(batch_nul_SOURCES) \
+	$(batch_nul_c99_SOURCES) $(bison_nr_SOURCES) \
+	$(nodist_bison_nr_SOURCES) $(bison_yylloc_SOURCES) \
+	$(nodist_bison_yylloc_SOURCES) $(bison_yylval_SOURCES) \
+	$(nodist_bison_yylval_SOURCES) $(bol_c99_SOURCES) \
+	$(bol_nr_SOURCES) $(bol_r_SOURCES) \
 	$(buf_size_section1_SOURCES) $(buffer_size_SOURCES) \
 	$(buffer_size_c99_SOURCES) $(buffer_size_cxx_SOURCES) \
 	$(buffer_size_r_SOURCES) $(buffer_typedef_legacy_SOURCES) \
@@ -1975,9 +1993,10 @@ SOURCES = $(alloc_extra_c99_SOURCES) $(alloc_extra_r_SOURCES) \
 	$(no_input_unput_r_SOURCES) $(noyypanic_SOURCES) \
 	$(noyypanic_cxx_SOURCES) $(noyypanic_reentrant_SOURCES) \
 	$(noyyread_SOURCES) $(noyyread_cxx_SOURCES) \
-	$(noyyread_r_SOURCES) $(posix_c99_SOURCES) $(posix_nr_SOURCES) \
-	$(posix_r_SOURCES) $(posixlycorrect_nr_SOURCES) \
-	$(prefix_c99_SOURCES) $(prefix_nr_SOURCES) $(prefix_r_SOURCES) \
+	$(noyyread_r_SOURCES) $(nul_ec_c99_SOURCES) \
+	$(posix_c99_SOURCES) $(posix_nr_SOURCES) $(posix_r_SOURCES) \
+	$(posixlycorrect_nr_SOURCES) $(prefix_c99_SOURCES) \
+	$(prefix_nr_SOURCES) $(prefix_r_SOURCES) \
 	$(preposix_c99_SOURCES) $(preposix_nr_SOURCES) \
 	$(preposix_r_SOURCES) $(pthread_pthread_SOURCES) \
 	$(quoteincomment_c99_SOURCES) $(quoteincomment_nr_SOURCES) \
@@ -1999,6 +2018,7 @@ SOURCES = $(alloc_extra_c99_SOURCES) $(alloc_extra_r_SOURCES) \
 	$(state_buf_direct_SOURCES) \
 	$(state_buf_multiple_direct_SOURCES) \
 	$(state_buf_push_direct_SOURCES) $(string_c99_SOURCES) \
+	$(string_lineno_c99_SOURCES) $(string_lineno_r_SOURCES) \
 	$(string_nr_SOURCES) $(string_r_SOURCES) \
 	$(tableopts_c99_SOURCES) $(tableopts_nr_SOURCES) \
 	$(tableopts_opt_c99_Ca_opt_SOURCES) \
@@ -2138,9 +2158,10 @@ SOURCES = $(alloc_extra_c99_SOURCES) $(alloc_extra_r_SOURCES) \
 DIST_SOURCES = $(alloc_extra_c99_SOURCES) $(alloc_extra_r_SOURCES) \
 	$(array_c99_SOURCES) $(array_nr_SOURCES) $(array_r_SOURCES) \
 	$(at_bol_fast_SOURCES) $(at_bol_member_SOURCES) \
-	$(basic_c99_SOURCES) $(basic_nr_SOURCES) $(basic_r_SOURCES) \
-	$(batch_nul_SOURCES) $(batch_nul_c99_SOURCES) \
-	$(am__bison_nr_SOURCES_DIST) $(am__bison_yylloc_SOURCES_DIST) \
+	$(bar_eol_SOURCES) $(basic_c99_SOURCES) $(basic_nr_SOURCES) \
+	$(basic_r_SOURCES) $(batch_nul_SOURCES) \
+	$(batch_nul_c99_SOURCES) $(am__bison_nr_SOURCES_DIST) \
+	$(am__bison_yylloc_SOURCES_DIST) \
 	$(am__bison_yylval_SOURCES_DIST) $(bol_c99_SOURCES) \
 	$(bol_nr_SOURCES) $(bol_r_SOURCES) \
 	$(buf_size_section1_SOURCES) $(buffer_size_SOURCES) \
@@ -2191,9 +2212,9 @@ DIST_SOURCES = $(alloc_extra_c99_SOURCES) $(alloc_extra_r_SOURCES) \
 	$(am__noyypanic_cxx_SOURCES_DIST) \
 	$(noyypanic_reentrant_SOURCES) $(noyyread_SOURCES) \
 	$(am__noyyread_cxx_SOURCES_DIST) $(noyyread_r_SOURCES) \
-	$(posix_c99_SOURCES) $(posix_nr_SOURCES) $(posix_r_SOURCES) \
-	$(posixlycorrect_nr_SOURCES) $(prefix_c99_SOURCES) \
-	$(prefix_nr_SOURCES) $(prefix_r_SOURCES) \
+	$(nul_ec_c99_SOURCES) $(posix_c99_SOURCES) $(posix_nr_SOURCES) \
+	$(posix_r_SOURCES) $(posixlycorrect_nr_SOURCES) \
+	$(prefix_c99_SOURCES) $(prefix_nr_SOURCES) $(prefix_r_SOURCES) \
 	$(preposix_c99_SOURCES) $(preposix_nr_SOURCES) \
 	$(preposix_r_SOURCES) $(pthread_pthread_SOURCES) \
 	$(quoteincomment_c99_SOURCES) $(quoteincomment_nr_SOURCES) \
@@ -2215,6 +2236,7 @@ DIST_SOURCES = $(alloc_extra_c99_SOURCES) $(alloc_extra_r_SOURCES) \
 	$(am__state_buf_direct_SOURCES_DIST) \
 	$(am__state_buf_multiple_direct_SOURCES_DIST) \
 	$(state_buf_push_direct_SOURCES) $(string_c99_SOURCES) \
+	$(string_lineno_c99_SOURCES) $(string_lineno_r_SOURCES) \
 	$(string_nr_SOURCES) $(string_r_SOURCES) \
 	$(tableopts_c99_SOURCES) $(tableopts_nr_SOURCES) \
 	$(tableopts_opt_c99_Ca_opt_SOURCES) \
@@ -2642,22 +2664,26 @@ am__test_logs22 = $(am__test_logs21:.rco.log=.log)
 RCO_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
 RCO_LOG_COMPILE = $(RCO_LOG_COMPILER) $(AM_RCO_LOG_FLAGS) \
 	$(RCO_LOG_FLAGS)
-am__test_logs23 = $(am__test_logs22:.i3.log=.log)
+am__test_logs23 = $(am__test_logs22:.mdf.log=.log)
+MDF_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
+MDF_LOG_COMPILE = $(MDF_LOG_COMPILER) $(AM_MDF_LOG_FLAGS) \
+	$(MDF_LOG_FLAGS)
+am__test_logs24 = $(am__test_logs23:.i3.log=.log)
 I3_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
 I3_LOG_COMPILE = $(I3_LOG_COMPILER) $(AM_I3_LOG_FLAGS) $(I3_LOG_FLAGS)
-am__test_logs24 = $(am__test_logs23:.pthread.log=.log)
+am__test_logs25 = $(am__test_logs24:.pthread.log=.log)
 PTHREAD_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
 PTHREAD_LOG_COMPILE = $(PTHREAD_LOG_COMPILER) $(AM_PTHREAD_LOG_FLAGS) \
 	$(PTHREAD_LOG_FLAGS)
-am__test_logs25 = $(am__test_logs24:.opt.log=.log)
+am__test_logs26 = $(am__test_logs25:.opt.log=.log)
 OPT_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
 OPT_LOG_COMPILE = $(OPT_LOG_COMPILER) $(AM_OPT_LOG_FLAGS) \
 	$(OPT_LOG_FLAGS)
-am__test_logs26 = $(am__test_logs25:.ser.log=.log)
+am__test_logs27 = $(am__test_logs26:.ser.log=.log)
 SER_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
 SER_LOG_COMPILE = $(SER_LOG_COMPILER) $(AM_SER_LOG_FLAGS) \
 	$(SER_LOG_FLAGS)
-TEST_LOGS = $(am__test_logs26:.ver.log=.log)
+TEST_LOGS = $(am__test_logs27:.ver.log=.log)
 VER_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
 VER_LOG_COMPILE = $(VER_LOG_COMPILER) $(AM_VER_LOG_FLAGS) \
 	$(VER_LOG_FLAGS)
@@ -2666,25 +2692,25 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/ruleset.am \
 	$(top_srcdir)/build-aux/test-driver \
 	$(top_srcdir)/build-aux/ylwrap README alloc_extra_c99.c \
 	alloc_extra_r.c array_c99.c array_nr.c array_r.c at_bol_fast.c \
-	at_bol_member.c basic_c99.c basic_nr.c basic_r.c batch_nul.c \
-	batch_nul_c99.c bison_nr_parser.c bison_nr_parser.h \
-	bison_nr_scanner.c bison_yylloc_parser.c bison_yylloc_parser.h \
-	bison_yylloc_scanner.c bison_yylval_parser.c \
-	bison_yylval_parser.h bison_yylval_scanner.c bol_c99.c \
-	bol_nr.c bol_r.c buf_size_section1.c buffer_size.c \
-	buffer_size_c99.c buffer_size_cxx.cc buffer_size_r.c \
-	buffer_typedef_legacy.c bufsize_const_c99.c ccl_c99.c ccl_nr.c \
-	ccl_r.c cxx_basic.cc cxx_buffer_stack.cc \
-	cxx_buffer_typedef_legacy.cc cxx_c_buffer_state_cpp.cc \
-	cxx_legacy_members.cc cxx_multiple_scanners_1.cc \
-	cxx_multiple_scanners_2.cc cxx_nodefault.cc cxx_reject.cc \
-	cxx_restart.cc cxx_yy_input.cc cxx_yydecl_yyclass.cc \
-	cxx_yyinput_eof.cc cxx_yyunput_member.cc cxx_yywrap.cc \
-	debug_c99.c debug_nr.c debug_r.c declared_yyinput.c \
-	declared_yyinput_r.c declared_yyunput.c defaultrule_c99.c \
-	defaultrule_nr.c defaultrule_r.c echo_override_r.c \
-	eof_continued.c extended_c99.c extended_nr.c extended_r.c \
-	fast_nul.c fast_nul_tables.c fatal_error_name.c \
+	at_bol_member.c bar_eol.c basic_c99.c basic_nr.c basic_r.c \
+	batch_nul.c batch_nul_c99.c bison_nr_parser.c \
+	bison_nr_parser.h bison_nr_scanner.c bison_yylloc_parser.c \
+	bison_yylloc_parser.h bison_yylloc_scanner.c \
+	bison_yylval_parser.c bison_yylval_parser.h \
+	bison_yylval_scanner.c bol_c99.c bol_nr.c bol_r.c \
+	buf_size_section1.c buffer_size.c buffer_size_c99.c \
+	buffer_size_cxx.cc buffer_size_r.c buffer_typedef_legacy.c \
+	bufsize_const_c99.c ccl_c99.c ccl_nr.c ccl_r.c cxx_basic.cc \
+	cxx_buffer_stack.cc cxx_buffer_typedef_legacy.cc \
+	cxx_c_buffer_state_cpp.cc cxx_legacy_members.cc \
+	cxx_multiple_scanners_1.cc cxx_multiple_scanners_2.cc \
+	cxx_nodefault.cc cxx_reject.cc cxx_restart.cc cxx_yy_input.cc \
+	cxx_yydecl_yyclass.cc cxx_yyinput_eof.cc cxx_yyunput_member.cc \
+	cxx_yywrap.cc debug_c99.c debug_nr.c debug_r.c \
+	declared_yyinput.c declared_yyinput_r.c declared_yyunput.c \
+	defaultrule_c99.c defaultrule_nr.c defaultrule_r.c \
+	echo_override_r.c eof_continued.c extended_c99.c extended_nr.c \
+	extended_r.c fast_nul.c fast_nul_tables.c fatal_error_name.c \
 	fixedtrailing_c99.c fixedtrailing_nr.c fixedtrailing_r.c \
 	flex_debug_nr_scanner.c flex_debug_prefix_nr_scanner.c \
 	flexname_c99.c flexname_nr.c flexname_r.c full_8bit.c \
@@ -2698,11 +2724,12 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/ruleset.am \
 	multiple_scanners_nr_2.c multiple_scanners_r_1.c \
 	multiple_scanners_r_2.c no_backing_up.c no_input_unput_r.c \
 	noyypanic.c noyypanic_cxx.cc noyypanic_reentrant.c noyyread.c \
-	noyyread_cxx.cc noyyread_r.c posix_c99.c posix_nr.c posix_r.c \
-	posixlycorrect_nr.c prefix_c99.c prefix_nr.c prefix_r.c \
-	preposix_c99.c preposix_nr.c preposix_r.c pthread.c \
-	quoteincomment_c99.c quoteincomment_nr.c quoteincomment_r.c \
-	quotes.c realloc_failure.c realloc_failure_c99.c reject_c99.c \
+	noyyread_cxx.cc noyyread_r.c nul_ec_c99.c posix_c99.c \
+	posix_nr.c posix_r.c posixlycorrect_nr.c prefix_c99.c \
+	prefix_nr.c prefix_r.c preposix_c99.c preposix_nr.c \
+	preposix_r.c pthread.c quoteincomment_c99.c \
+	quoteincomment_nr.c quoteincomment_r.c quotes.c \
+	realloc_failure.c realloc_failure_c99.c reject_c99.c \
 	reject_nr.c reject_r.c rescan_nr.direct.c rescan_r.direct.c \
 	restart_empty_string.c restart_empty_string_c99.c \
 	restart_null.c restart_null_c99.c restart_null_r.c \
@@ -2711,65 +2738,65 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/ruleset.am \
 	start_stack_top_c99.c start_stack_top_cxx.cc \
 	start_stack_top_reentrant.c start_stack_underflow.c \
 	start_stack_underflow_c99.c state_buf_push.direct.c \
-	string_c99.c string_nr.c string_r.c tableopts_c99.c \
-	tableopts_nr.c tableopts_opt_c99-Ca.opt.c \
-	tableopts_opt_c99-Cae.opt.c tableopts_opt_c99-Caef.opt.c \
-	tableopts_opt_c99-Caem.opt.c tableopts_opt_c99-CaexF.opt.c \
-	tableopts_opt_c99-Cam.opt.c tableopts_opt_c99-Ce.opt.c \
-	tableopts_opt_c99-Cem.opt.c tableopts_opt_c99-Cf.opt.c \
-	tableopts_opt_c99-Cm.opt.c tableopts_opt_c99-CxF.opt.c \
-	tableopts_opt_nr-Ca.opt.c tableopts_opt_nr-Cae.opt.c \
-	tableopts_opt_nr-Caef.opt.c tableopts_opt_nr-Caem.opt.c \
-	tableopts_opt_nr-CaexF.opt.c tableopts_opt_nr-Cam.opt.c \
-	tableopts_opt_nr-Ce.opt.c tableopts_opt_nr-Cem.opt.c \
-	tableopts_opt_nr-Cf.opt.c tableopts_opt_nr-Cm.opt.c \
-	tableopts_opt_nr-CxF.opt.c tableopts_opt_r-Ca.opt.c \
-	tableopts_opt_r-Cae.opt.c tableopts_opt_r-Caef.opt.c \
-	tableopts_opt_r-Caem.opt.c tableopts_opt_r-CaexF.opt.c \
-	tableopts_opt_r-Cam.opt.c tableopts_opt_r-Ce.opt.c \
-	tableopts_opt_r-Cem.opt.c tableopts_opt_r-Cf.opt.c \
-	tableopts_opt_r-Cm.opt.c tableopts_opt_r-CxF.opt.c \
-	tableopts_r.c tableopts_ser_c99-Ca.ser.c \
-	tableopts_ser_c99-Cae.ser.c tableopts_ser_c99-Caef.ser.c \
-	tableopts_ser_c99-Caem.ser.c tableopts_ser_c99-CaexF.ser.c \
-	tableopts_ser_c99-Cam.ser.c tableopts_ser_c99-Ce.ser.c \
-	tableopts_ser_c99-Cem.ser.c tableopts_ser_c99-Cf.ser.c \
-	tableopts_ser_c99-Cm.ser.c tableopts_ser_c99-CxF.ser.c \
-	tableopts_ser_nr-Ca.ser.c tableopts_ser_nr-Cae.ser.c \
-	tableopts_ser_nr-Caef.ser.c tableopts_ser_nr-Caem.ser.c \
-	tableopts_ser_nr-CaexF.ser.c tableopts_ser_nr-Cam.ser.c \
-	tableopts_ser_nr-Ce.ser.c tableopts_ser_nr-Cem.ser.c \
-	tableopts_ser_nr-Cf.ser.c tableopts_ser_nr-Cm.ser.c \
-	tableopts_ser_nr-CxF.ser.c tableopts_ser_r-Ca.ser.c \
-	tableopts_ser_r-Cae.ser.c tableopts_ser_r-Caef.ser.c \
-	tableopts_ser_r-Caem.ser.c tableopts_ser_r-CaexF.ser.c \
-	tableopts_ser_r-Cam.ser.c tableopts_ser_r-Ce.ser.c \
-	tableopts_ser_r-Cem.ser.c tableopts_ser_r-Cf.ser.c \
-	tableopts_ser_r-Cm.ser.c tableopts_ser_r-CxF.ser.c \
-	tableopts_ver_c99-Ca.ver.c tableopts_ver_c99-Cae.ver.c \
-	tableopts_ver_c99-Caef.ver.c tableopts_ver_c99-Caem.ver.c \
-	tableopts_ver_c99-CaexF.ver.c tableopts_ver_c99-Cam.ver.c \
-	tableopts_ver_c99-Ce.ver.c tableopts_ver_c99-Cem.ver.c \
-	tableopts_ver_c99-Cf.ver.c tableopts_ver_c99-Cm.ver.c \
-	tableopts_ver_c99-CxF.ver.c tableopts_ver_nr-Ca.ver.c \
-	tableopts_ver_nr-Cae.ver.c tableopts_ver_nr-Caef.ver.c \
-	tableopts_ver_nr-Caem.ver.c tableopts_ver_nr-CaexF.ver.c \
-	tableopts_ver_nr-Cam.ver.c tableopts_ver_nr-Ce.ver.c \
-	tableopts_ver_nr-Cem.ver.c tableopts_ver_nr-Cf.ver.c \
-	tableopts_ver_nr-Cm.ver.c tableopts_ver_nr-CxF.ver.c \
-	tableopts_ver_r-Ca.ver.c tableopts_ver_r-Cae.ver.c \
-	tableopts_ver_r-Caef.ver.c tableopts_ver_r-Caem.ver.c \
-	tableopts_ver_r-CaexF.ver.c tableopts_ver_r-Cam.ver.c \
-	tableopts_ver_r-Ce.ver.c tableopts_ver_r-Cem.ver.c \
-	tableopts_ver_r-Cf.ver.c tableopts_ver_r-Cm.ver.c \
-	tableopts_ver_r-CxF.ver.c tables_fload_bad.c \
-	tables_verify_bad.c top.c unput_input.c user_input_r.c \
-	user_yy_functions.c vartrailing_c99.c vartrailing_nr.c \
-	vartrailing_r.c yy_break.c yyextra_c99.c yyextra_nr.c \
-	yyextra_value_c99.c yyextra_value_r.c yyinput_buffer.c \
-	yyinput_buffer_c99.c yyinput_eof.c yyinput_eof_c99.c \
-	yyinput_eof_r.c yyless_c99.c yyless_nr.c yyless_r.c \
-	yylessbol0_c99.c yylessbol0_nr.c yylessbol0_r.c \
+	string_c99.c string_lineno_c99.c string_lineno_r.c string_nr.c \
+	string_r.c tableopts_c99.c tableopts_nr.c \
+	tableopts_opt_c99-Ca.opt.c tableopts_opt_c99-Cae.opt.c \
+	tableopts_opt_c99-Caef.opt.c tableopts_opt_c99-Caem.opt.c \
+	tableopts_opt_c99-CaexF.opt.c tableopts_opt_c99-Cam.opt.c \
+	tableopts_opt_c99-Ce.opt.c tableopts_opt_c99-Cem.opt.c \
+	tableopts_opt_c99-Cf.opt.c tableopts_opt_c99-Cm.opt.c \
+	tableopts_opt_c99-CxF.opt.c tableopts_opt_nr-Ca.opt.c \
+	tableopts_opt_nr-Cae.opt.c tableopts_opt_nr-Caef.opt.c \
+	tableopts_opt_nr-Caem.opt.c tableopts_opt_nr-CaexF.opt.c \
+	tableopts_opt_nr-Cam.opt.c tableopts_opt_nr-Ce.opt.c \
+	tableopts_opt_nr-Cem.opt.c tableopts_opt_nr-Cf.opt.c \
+	tableopts_opt_nr-Cm.opt.c tableopts_opt_nr-CxF.opt.c \
+	tableopts_opt_r-Ca.opt.c tableopts_opt_r-Cae.opt.c \
+	tableopts_opt_r-Caef.opt.c tableopts_opt_r-Caem.opt.c \
+	tableopts_opt_r-CaexF.opt.c tableopts_opt_r-Cam.opt.c \
+	tableopts_opt_r-Ce.opt.c tableopts_opt_r-Cem.opt.c \
+	tableopts_opt_r-Cf.opt.c tableopts_opt_r-Cm.opt.c \
+	tableopts_opt_r-CxF.opt.c tableopts_r.c \
+	tableopts_ser_c99-Ca.ser.c tableopts_ser_c99-Cae.ser.c \
+	tableopts_ser_c99-Caef.ser.c tableopts_ser_c99-Caem.ser.c \
+	tableopts_ser_c99-CaexF.ser.c tableopts_ser_c99-Cam.ser.c \
+	tableopts_ser_c99-Ce.ser.c tableopts_ser_c99-Cem.ser.c \
+	tableopts_ser_c99-Cf.ser.c tableopts_ser_c99-Cm.ser.c \
+	tableopts_ser_c99-CxF.ser.c tableopts_ser_nr-Ca.ser.c \
+	tableopts_ser_nr-Cae.ser.c tableopts_ser_nr-Caef.ser.c \
+	tableopts_ser_nr-Caem.ser.c tableopts_ser_nr-CaexF.ser.c \
+	tableopts_ser_nr-Cam.ser.c tableopts_ser_nr-Ce.ser.c \
+	tableopts_ser_nr-Cem.ser.c tableopts_ser_nr-Cf.ser.c \
+	tableopts_ser_nr-Cm.ser.c tableopts_ser_nr-CxF.ser.c \
+	tableopts_ser_r-Ca.ser.c tableopts_ser_r-Cae.ser.c \
+	tableopts_ser_r-Caef.ser.c tableopts_ser_r-Caem.ser.c \
+	tableopts_ser_r-CaexF.ser.c tableopts_ser_r-Cam.ser.c \
+	tableopts_ser_r-Ce.ser.c tableopts_ser_r-Cem.ser.c \
+	tableopts_ser_r-Cf.ser.c tableopts_ser_r-Cm.ser.c \
+	tableopts_ser_r-CxF.ser.c tableopts_ver_c99-Ca.ver.c \
+	tableopts_ver_c99-Cae.ver.c tableopts_ver_c99-Caef.ver.c \
+	tableopts_ver_c99-Caem.ver.c tableopts_ver_c99-CaexF.ver.c \
+	tableopts_ver_c99-Cam.ver.c tableopts_ver_c99-Ce.ver.c \
+	tableopts_ver_c99-Cem.ver.c tableopts_ver_c99-Cf.ver.c \
+	tableopts_ver_c99-Cm.ver.c tableopts_ver_c99-CxF.ver.c \
+	tableopts_ver_nr-Ca.ver.c tableopts_ver_nr-Cae.ver.c \
+	tableopts_ver_nr-Caef.ver.c tableopts_ver_nr-Caem.ver.c \
+	tableopts_ver_nr-CaexF.ver.c tableopts_ver_nr-Cam.ver.c \
+	tableopts_ver_nr-Ce.ver.c tableopts_ver_nr-Cem.ver.c \
+	tableopts_ver_nr-Cf.ver.c tableopts_ver_nr-Cm.ver.c \
+	tableopts_ver_nr-CxF.ver.c tableopts_ver_r-Ca.ver.c \
+	tableopts_ver_r-Cae.ver.c tableopts_ver_r-Caef.ver.c \
+	tableopts_ver_r-Caem.ver.c tableopts_ver_r-CaexF.ver.c \
+	tableopts_ver_r-Cam.ver.c tableopts_ver_r-Ce.ver.c \
+	tableopts_ver_r-Cem.ver.c tableopts_ver_r-Cf.ver.c \
+	tableopts_ver_r-Cm.ver.c tableopts_ver_r-CxF.ver.c \
+	tables_fload_bad.c tables_verify_bad.c top.c unput_input.c \
+	user_input_r.c user_yy_functions.c vartrailing_c99.c \
+	vartrailing_nr.c vartrailing_r.c yy_break.c yyextra_c99.c \
+	yyextra_nr.c yyextra_value_c99.c yyextra_value_r.c \
+	yyinput_buffer.c yyinput_buffer_c99.c yyinput_eof.c \
+	yyinput_eof_c99.c yyinput_eof_r.c yyless_c99.c yyless_nr.c \
+	yyless_r.c yylessbol0_c99.c yylessbol0_nr.c yylessbol0_r.c \
 	yylessbol_c99.c yylessbol_nr.c yylessbol_r.c yymore_c99.c \
 	yymore_nr.c yymore_r.c yymorearray_c99.c yymorearray_nr.c \
 	yymorearray_r.c yymorearraybol_c99.c yymorearraybol_nr.c \
@@ -2956,14 +2983,14 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 AM_CFLAGS = $(WARNINGFLAGS)
-TESTS = $(check_PROGRAMS) options.cn skel_option.skel m4_injection.inj header_file_error.hfe fallthrough.ft bufsiz.bs flexlexer_header.hdr prefix_odr.odr names_compat.nc quoted_nul.nul line_placement.lp line_filename.lf define_option.def call_arguments.ca option_value.ov yywrap_declaration.ywd outfile_delete.od recursive_definition.rd repeat_count_overflow.rco
+TESTS = $(check_PROGRAMS) options.cn skel_option.skel m4_injection.inj header_file_error.hfe fallthrough.ft bufsiz.bs flexlexer_header.hdr prefix_odr.odr names_compat.nc quoted_nul.nul line_placement.lp line_filename.lf define_option.def call_arguments.ca option_value.ov yywrap_declaration.ywd outfile_delete.od recursive_definition.rd repeat_count_overflow.rco many_definitions.mdf
 
 # The script testwrapper.sh will run most tests as is. A couple tests
 # in the suite end in .direct, .cn. and the like so that we can pass
 # different arguments to the test runner. We list those extensions so
 # automake knows how to distinguish between the various kinds of tests
 # we have.
-TEST_EXTENSIONS = .direct .cn .skel .inj .hfe .ft .bs .hdr .odr .nc .nul .lp .lf .def .ca .ov .ywd .od .rd .rco .i3 .pthread .opt .ser .ver
+TEST_EXTENSIONS = .direct .cn .skel .inj .hfe .ft .bs .hdr .odr .nc .nul .lp .lf .def .ca .ov .ywd .od .rd .rco .mdf .i3 .pthread .opt .ser .ver
 LOG_COMPILER = $(SHELL) $(srcdir)/testwrapper.sh
 AM_LOG_FLAGS = -d $(srcdir) -r
 DIRECT_LOG_COMPILER = $(SHELL) $(srcdir)/testwrapper-direct.sh
@@ -3006,6 +3033,8 @@ OD_LOG_COMPILER = $(SHELL) $(srcdir)/outfile_delete.od
 AM_OD_LOG_FLAGS = $(FLEX)
 RD_LOG_COMPILER = $(SHELL) $(srcdir)/recursive_definition.rd
 AM_RD_LOG_FLAGS = $(FLEX)
+MDF_LOG_COMPILER = $(SHELL) $(srcdir)/many_definitions.mdf
+AM_MDF_LOG_FLAGS = $(FLEX)
 I3_LOG_COMPILER = $(SHELL) $(srcdir)/testwrapper.sh
 AM_I3_LOG_FLAGS = -i $(srcdir)/cxx_yywrap.txt -i $(srcdir)/cxx_yywrap.txt -i $(srcdir)/cxx_yywrap.txt
 PTHREAD_LOG_COMPILER = $(SHELL) $(srcdir)/testwrapper.sh
@@ -3051,8 +3080,10 @@ SPORADIC_TESTS = \
 	eof_continued \
 	fast_nul \
 	fast_nul_tables \
+	bar_eol \
 	batch_nul \
 	batch_nul_c99 \
+	nul_ec_c99 \
 	yyinput_buffer \
 	yyinput_buffer_c99 \
 	restart_null \
@@ -3121,6 +3152,8 @@ SPORADIC_TESTS = \
 	string_nr \
 	string_r \
 	string_c99 \
+	string_lineno_r \
+	string_lineno_c99 \
 	tables_fload_bad \
 	tables_verify_bad \
 	top \
@@ -3289,8 +3322,10 @@ full_8bit_SOURCES = full_8bit.l
 eof_continued_SOURCES = eof_continued.l
 fast_nul_SOURCES = fast_nul.l
 fast_nul_tables_SOURCES = fast_nul_tables.l
+bar_eol_SOURCES = bar_eol.l
 batch_nul_SOURCES = batch_nul.l
 batch_nul_c99_SOURCES = batch_nul_c99.l
+nul_ec_c99_SOURCES = nul_ec_c99.l
 yyinput_buffer_SOURCES = yyinput_buffer.l
 yyinput_buffer_c99_SOURCES = yyinput_buffer_c99.l
 restart_null_SOURCES = restart_null.l
@@ -3356,6 +3391,8 @@ start_stack_underflow_c99_SOURCES = start_stack_underflow_c99.l
 string_nr_SOURCES = string_nr.l
 string_r_SOURCES = string_r.l
 string_c99_SOURCES = string_c99.l
+string_lineno_r_SOURCES = string_lineno_r.l
+string_lineno_c99_SOURCES = string_lineno_c99.l
 tables_fload_bad_SOURCES = tables_fload_bad.l
 tables_verify_bad_SOURCES = tables_verify_bad.l
 top_SOURCES = top.l top_main.c
@@ -3423,8 +3460,10 @@ CLEANFILES = \
 	fast_nul.c \
 	fast_nul_tables.c \
 	fast_nul_tables.tables \
+	bar_eol.c \
 	batch_nul.c \
 	batch_nul_c99.c \
+	nul_ec_c99.c \
 	yyinput_buffer.c \
 	yyinput_buffer_c99.c \
 	restart_null.c \
@@ -3515,6 +3554,8 @@ CLEANFILES = \
 	string_r.c \
 	string_c99.c \
 	string_c99.c \
+	string_lineno_r.c \
+	string_lineno_c99.c \
 	tables_fload_bad.c \
 	tables_fload_bad.tables \
 	tables_verify_bad.c \
@@ -3642,6 +3683,7 @@ dist_check_SCRIPTS = \
 	yywrap_declaration.ywd \
 	outfile_delete.od \
 	recursive_definition.rd \
+	many_definitions.mdf \
 	testwrapper-direct.sh \
 	testwrapper.sh
 
@@ -4241,7 +4283,7 @@ RULESET_REMOVABLES = array_nr array_nr.c array_nr.l basic_nr \
 all: all-am
 
 .SUFFIXES:
-.SUFFIXES: .bs .bs$(EXEEXT) .c .ca .ca$(EXEEXT) .cc .cn .cn$(EXEEXT) .def .def$(EXEEXT) .direct .direct$(EXEEXT) .ft .ft$(EXEEXT) .hdr .hdr$(EXEEXT) .hfe .hfe$(EXEEXT) .i3 .i3$(EXEEXT) .inj .inj$(EXEEXT) .l .lf .lf$(EXEEXT) .ll .lll .lo .log .lp .lp$(EXEEXT) .nc .nc$(EXEEXT) .nul .nul$(EXEEXT) .o .obj .od .od$(EXEEXT) .odr .odr$(EXEEXT) .opt .opt$(EXEEXT) .ov .ov$(EXEEXT) .pthread .pthread$(EXEEXT) .rco .rco$(EXEEXT) .rd .rd$(EXEEXT) .ser .ser$(EXEEXT) .skel .skel$(EXEEXT) .trs .ver .ver$(EXEEXT) .y .ywd .ywd$(EXEEXT)
+.SUFFIXES: .bs .bs$(EXEEXT) .c .ca .ca$(EXEEXT) .cc .cn .cn$(EXEEXT) .def .def$(EXEEXT) .direct .direct$(EXEEXT) .ft .ft$(EXEEXT) .hdr .hdr$(EXEEXT) .hfe .hfe$(EXEEXT) .i3 .i3$(EXEEXT) .inj .inj$(EXEEXT) .l .lf .lf$(EXEEXT) .ll .lll .lo .log .lp .lp$(EXEEXT) .mdf .mdf$(EXEEXT) .nc .nc$(EXEEXT) .nul .nul$(EXEEXT) .o .obj .od .od$(EXEEXT) .odr .odr$(EXEEXT) .opt .opt$(EXEEXT) .ov .ov$(EXEEXT) .pthread .pthread$(EXEEXT) .rco .rco$(EXEEXT) .rd .rd$(EXEEXT) .ser .ser$(EXEEXT) .skel .skel$(EXEEXT) .trs .ver .ver$(EXEEXT) .y .ywd .ywd$(EXEEXT)
 $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(srcdir)/ruleset.am $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
@@ -4309,6 +4351,10 @@ at_bol_fast$(EXEEXT): $(at_bol_fast_OBJECTS) $(at_bol_fast_DEPENDENCIES) $(EXTRA
 at_bol_member$(EXEEXT): $(at_bol_member_OBJECTS) $(at_bol_member_DEPENDENCIES) $(EXTRA_at_bol_member_DEPENDENCIES) 
 	@rm -f at_bol_member$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(at_bol_member_OBJECTS) $(at_bol_member_LDADD) $(LIBS)
+
+bar_eol$(EXEEXT): $(bar_eol_OBJECTS) $(bar_eol_DEPENDENCIES) $(EXTRA_bar_eol_DEPENDENCIES) 
+	@rm -f bar_eol$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(bar_eol_OBJECTS) $(bar_eol_LDADD) $(LIBS)
 
 basic_c99$(EXEEXT): $(basic_c99_OBJECTS) $(basic_c99_DEPENDENCIES) $(EXTRA_basic_c99_DEPENDENCIES) 
 	@rm -f basic_c99$(EXEEXT)
@@ -4695,6 +4741,10 @@ noyyread_r$(EXEEXT): $(noyyread_r_OBJECTS) $(noyyread_r_DEPENDENCIES) $(EXTRA_no
 	@rm -f noyyread_r$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(noyyread_r_OBJECTS) $(noyyread_r_LDADD) $(LIBS)
 
+nul_ec_c99$(EXEEXT): $(nul_ec_c99_OBJECTS) $(nul_ec_c99_DEPENDENCIES) $(EXTRA_nul_ec_c99_DEPENDENCIES) 
+	@rm -f nul_ec_c99$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(nul_ec_c99_OBJECTS) $(nul_ec_c99_LDADD) $(LIBS)
+
 posix_c99$(EXEEXT): $(posix_c99_OBJECTS) $(posix_c99_DEPENDENCIES) $(EXTRA_posix_c99_DEPENDENCIES) 
 	@rm -f posix_c99$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(posix_c99_OBJECTS) $(posix_c99_LDADD) $(LIBS)
@@ -4858,6 +4908,14 @@ state_buf_push.direct$(EXEEXT): $(state_buf_push_direct_OBJECTS) $(state_buf_pus
 string_c99$(EXEEXT): $(string_c99_OBJECTS) $(string_c99_DEPENDENCIES) $(EXTRA_string_c99_DEPENDENCIES) 
 	@rm -f string_c99$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(string_c99_OBJECTS) $(string_c99_LDADD) $(LIBS)
+
+string_lineno_c99$(EXEEXT): $(string_lineno_c99_OBJECTS) $(string_lineno_c99_DEPENDENCIES) $(EXTRA_string_lineno_c99_DEPENDENCIES) 
+	@rm -f string_lineno_c99$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(string_lineno_c99_OBJECTS) $(string_lineno_c99_LDADD) $(LIBS)
+
+string_lineno_r$(EXEEXT): $(string_lineno_r_OBJECTS) $(string_lineno_r_DEPENDENCIES) $(EXTRA_string_lineno_r_DEPENDENCIES) 
+	@rm -f string_lineno_r$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(string_lineno_r_OBJECTS) $(string_lineno_r_LDADD) $(LIBS)
 
 string_nr$(EXEEXT): $(string_nr_OBJECTS) $(string_nr_DEPENDENCIES) $(EXTRA_string_nr_DEPENDENCIES) 
 	@rm -f string_nr$(EXEEXT)
@@ -5544,6 +5602,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/array_r.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/at_bol_fast.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/at_bol_member.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/bar_eol.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/basic_c99.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/basic_nr.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/basic_r.Po@am__quote@ # am--include-marker
@@ -5659,6 +5718,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/noyyread.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/noyyread_cxx.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/noyyread_r.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/nul_ec_c99.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/posix_c99.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/posix_nr.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/posix_r.Po@am__quote@ # am--include-marker
@@ -5700,6 +5760,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/state_buf_multiple.direct.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/state_buf_push.direct.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/string_c99.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/string_lineno_c99.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/string_lineno_r.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/string_nr.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/string_r.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tableopts_c99.Po@am__quote@ # am--include-marker
@@ -7001,6 +7063,13 @@ fast_nul_tables.log: fast_nul_tables$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+bar_eol.log: bar_eol$(EXEEXT)
+	@p='bar_eol$(EXEEXT)'; \
+	b='bar_eol'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 batch_nul.log: batch_nul$(EXEEXT)
 	@p='batch_nul$(EXEEXT)'; \
 	b='batch_nul'; \
@@ -7011,6 +7080,13 @@ batch_nul.log: batch_nul$(EXEEXT)
 batch_nul_c99.log: batch_nul_c99$(EXEEXT)
 	@p='batch_nul_c99$(EXEEXT)'; \
 	b='batch_nul_c99'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+nul_ec_c99.log: nul_ec_c99$(EXEEXT)
+	@p='nul_ec_c99$(EXEEXT)'; \
+	b='nul_ec_c99'; \
 	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
@@ -7491,6 +7567,20 @@ string_c99.log: string_c99$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+string_lineno_r.log: string_lineno_r$(EXEEXT)
+	@p='string_lineno_r$(EXEEXT)'; \
+	b='string_lineno_r'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+string_lineno_c99.log: string_lineno_c99$(EXEEXT)
+	@p='string_lineno_c99$(EXEEXT)'; \
+	b='string_lineno_c99'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 tables_fload_bad.log: tables_fload_bad$(EXEEXT)
 	@p='tables_fload_bad$(EXEEXT)'; \
 	b='tables_fload_bad'; \
@@ -7848,6 +7938,20 @@ yyreject_implicit_c99.log: yyreject_implicit_c99$(EXEEXT)
 @am__EXEEXT_TRUE@	--log-file $$b.log --trs-file $$b.trs \
 @am__EXEEXT_TRUE@	$(am__common_driver_flags) $(AM_RCO_LOG_DRIVER_FLAGS) $(RCO_LOG_DRIVER_FLAGS) -- $(RCO_LOG_COMPILE) \
 @am__EXEEXT_TRUE@	"$$tst" $(AM_TESTS_FD_REDIRECT)
+.mdf.log:
+	@p='$<'; \
+	$(am__set_b); \
+	$(am__check_pre) $(MDF_LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_MDF_LOG_DRIVER_FLAGS) $(MDF_LOG_DRIVER_FLAGS) -- $(MDF_LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+@am__EXEEXT_TRUE@.mdf$(EXEEXT).log:
+@am__EXEEXT_TRUE@	@p='$<'; \
+@am__EXEEXT_TRUE@	$(am__set_b); \
+@am__EXEEXT_TRUE@	$(am__check_pre) $(MDF_LOG_DRIVER) --test-name "$$f" \
+@am__EXEEXT_TRUE@	--log-file $$b.log --trs-file $$b.trs \
+@am__EXEEXT_TRUE@	$(am__common_driver_flags) $(AM_MDF_LOG_DRIVER_FLAGS) $(MDF_LOG_DRIVER_FLAGS) -- $(MDF_LOG_COMPILE) \
+@am__EXEEXT_TRUE@	"$$tst" $(AM_TESTS_FD_REDIRECT)
 .i3.log:
 	@p='$<'; \
 	$(am__set_b); \
@@ -8002,6 +8106,7 @@ maintainer-clean-generic:
 	-rm -f array_r.c
 	-rm -f at_bol_fast.c
 	-rm -f at_bol_member.c
+	-rm -f bar_eol.c
 	-rm -f basic_c99.c
 	-rm -f basic_nr.c
 	-rm -f basic_r.c
@@ -8102,6 +8207,7 @@ maintainer-clean-generic:
 	-rm -f noyyread.c
 	-rm -f noyyread_cxx.cc
 	-rm -f noyyread_r.c
+	-rm -f nul_ec_c99.c
 	-rm -f posix_c99.c
 	-rm -f posix_nr.c
 	-rm -f posix_r.c
@@ -8141,6 +8247,8 @@ maintainer-clean-generic:
 	-rm -f start_stack_underflow_c99.c
 	-rm -f state_buf_push.direct.c
 	-rm -f string_c99.c
+	-rm -f string_lineno_c99.c
+	-rm -f string_lineno_r.c
 	-rm -f string_nr.c
 	-rm -f string_r.c
 	-rm -f tableopts_c99.c
@@ -8322,6 +8430,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/array_r.Po
 	-rm -f ./$(DEPDIR)/at_bol_fast.Po
 	-rm -f ./$(DEPDIR)/at_bol_member.Po
+	-rm -f ./$(DEPDIR)/bar_eol.Po
 	-rm -f ./$(DEPDIR)/basic_c99.Po
 	-rm -f ./$(DEPDIR)/basic_nr.Po
 	-rm -f ./$(DEPDIR)/basic_r.Po
@@ -8437,6 +8546,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/noyyread.Po
 	-rm -f ./$(DEPDIR)/noyyread_cxx.Po
 	-rm -f ./$(DEPDIR)/noyyread_r.Po
+	-rm -f ./$(DEPDIR)/nul_ec_c99.Po
 	-rm -f ./$(DEPDIR)/posix_c99.Po
 	-rm -f ./$(DEPDIR)/posix_nr.Po
 	-rm -f ./$(DEPDIR)/posix_r.Po
@@ -8478,6 +8588,8 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/state_buf_multiple.direct.Po
 	-rm -f ./$(DEPDIR)/state_buf_push.direct.Po
 	-rm -f ./$(DEPDIR)/string_c99.Po
+	-rm -f ./$(DEPDIR)/string_lineno_c99.Po
+	-rm -f ./$(DEPDIR)/string_lineno_r.Po
 	-rm -f ./$(DEPDIR)/string_nr.Po
 	-rm -f ./$(DEPDIR)/string_r.Po
 	-rm -f ./$(DEPDIR)/tableopts_c99.Po
@@ -8699,6 +8811,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/array_r.Po
 	-rm -f ./$(DEPDIR)/at_bol_fast.Po
 	-rm -f ./$(DEPDIR)/at_bol_member.Po
+	-rm -f ./$(DEPDIR)/bar_eol.Po
 	-rm -f ./$(DEPDIR)/basic_c99.Po
 	-rm -f ./$(DEPDIR)/basic_nr.Po
 	-rm -f ./$(DEPDIR)/basic_r.Po
@@ -8814,6 +8927,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/noyyread.Po
 	-rm -f ./$(DEPDIR)/noyyread_cxx.Po
 	-rm -f ./$(DEPDIR)/noyyread_r.Po
+	-rm -f ./$(DEPDIR)/nul_ec_c99.Po
 	-rm -f ./$(DEPDIR)/posix_c99.Po
 	-rm -f ./$(DEPDIR)/posix_nr.Po
 	-rm -f ./$(DEPDIR)/posix_r.Po
@@ -8855,6 +8969,8 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/state_buf_multiple.direct.Po
 	-rm -f ./$(DEPDIR)/state_buf_push.direct.Po
 	-rm -f ./$(DEPDIR)/string_c99.Po
+	-rm -f ./$(DEPDIR)/string_lineno_c99.Po
+	-rm -f ./$(DEPDIR)/string_lineno_r.Po
 	-rm -f ./$(DEPDIR)/string_nr.Po
 	-rm -f ./$(DEPDIR)/string_r.Po
 	-rm -f ./$(DEPDIR)/tableopts_c99.Po

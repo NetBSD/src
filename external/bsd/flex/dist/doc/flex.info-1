@@ -49,8 +49,8 @@ This manual describes 'flex', a tool for generating programs that
 perform pattern-matching on text.  The manual includes both tutorial and
 reference sections.
 
-   This edition of 'The flex Manual' documents 'flex' version 2.7.27.
-It was last updated on 28 December 2026.
+   This edition of 'The flex Manual' documents 'flex' version 2.7.28.
+It was last updated on 30 December 2026.
 
    This manual was written by Vern Paxson, Will Estes and John Millaway.
 
@@ -1917,7 +1917,9 @@ input buffer for scanning the string, and return a corresponding
 'yybuffer' handle (which you should delete with 'yy_delete_buffer()'
 when done with it).  They also switch to the new buffer using
 'yy_switch_to_buffer()', so the next call to 'yylex()' will start
-scanning the string.
+scanning the string.  In a scanner that counts lines, each of them
+starts at line 1 and column 0, as a buffer made with
+'yy_create_buffer()' does.
 
  -- Function: yybuffer yy_scan_string ( char *str )
      scans a string.  This declaration is correct for C/C++, in which
@@ -5366,7 +5368,7 @@ Is there a way to make flex treat NUL like a regular character?
 ===============================================================
 
 Yes, '\0' and '\x00' should both do the trick.  Perhaps you have an
-ancient version of 'flex'.  The latest release is version 2.7.27.
+ancient version of 'flex'.  The latest release is version 2.7.28.
 
 
 File: flex.info,  Node: Whenever flex cannot match the input it says "flex scanner jammed".,  Next: Why doesn't flex have non-greedy operators like perl does?,  Prev: Is there a way to make flex treat NUL like a regular character?,  Up: FAQ

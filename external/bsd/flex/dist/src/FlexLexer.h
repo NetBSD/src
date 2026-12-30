@@ -63,7 +63,7 @@
 // build with one clear message.
 #define YY_FLEXLEXER_MAJOR_VERSION 2
 #define YY_FLEXLEXER_MINOR_VERSION 7
-#define YY_FLEXLEXER_SUBMINOR_VERSION 27
+#define YY_FLEXLEXER_SUBMINOR_VERSION 28
 
 #include <iostream>
 

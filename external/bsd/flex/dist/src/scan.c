@@ -44,7 +44,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 27
+#define YY_FLEX_SUBMINOR_VERSION 28
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -6847,6 +6847,8 @@ yybuffer yy_scan_buffer  (char * base, yy_size_t  size )
 	b->yy_is_interactive = 0;
 	b->yy_at_bol = 1;
 	b->yy_at_bol_before_match = 1;
+	b->yy_bs_lineno = 1;
+	b->yy_bs_column = 0;
 	b->yy_fill_buffer = 0;
 	b->yy_buffer_status = YY_BUFFER_NEW;
 

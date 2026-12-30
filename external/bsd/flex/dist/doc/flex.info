@@ -42,7 +42,7 @@ END-INFO-DIR-ENTRY
 
 Indirect:
 flex.info-1: 1585
-flex.info-2: 302669
+flex.info-2: 302795
 
 Tag Table:
 (Indirect)
@@ -66,231 +66,231 @@ Node: Generated Scanner47178
 Node: Start Conditions52569
 Node: Multiple Input Buffers63249
 Ref: Scanning Strings69849
-Node: EOF72159
-Node: Misc Controls73571
-Node: User Values76828
-Node: Line Numbers79719
-Node: Yacc81791
-Node: Scanner Options82928
-Node: Options for Specifying Filenames85687
-Ref: option-header85913
-Ref: option-outfile87234
-Ref: option-stdout87559
-Node: Options Affecting Scanner Behavior88545
-Ref: option-emit88786
-Ref: option-rewrite89795
-Ref: option-case-insensitive90361
-Ref: option-lex-compat90794
-Ref: option-batch91390
-Ref: option-interactive91909
-Ref: option-7bit93263
-Ref: option-8bit94316
-Ref: option-default94740
-Ref: option-always-interactive94804
-Ref: option-posix95414
-Ref: option-stack96561
-Ref: option-stdinit96669
-Ref: option-yylineno97147
-Ref: option-yywrap97604
-Node: Code-Level And API Options97871
-Ref: option-ansi-definitions98098
-Ref: option-ansi-prototypes98173
-Ref: option-bison-bridge98246
-Ref: option-bison-locations98587
-Ref: option-noline98847
-Ref: option-reentrant99361
-Ref: option-c++99973
-Ref: option-array100099
-Ref: option-pointer100207
-Ref: option-prefix100334
-Ref: option-main101862
-Ref: option-yyterminate102046
-Ref: option-noyypanic102273
-Ref: option-nounistd102995
-Ref: option-yyclass103878
-Ref: option-yymore104362
-Node: Options for Scanner Speed and Size104807
-Ref: option-align105357
-Ref: option-ecs105859
-Ref: option-meta-ecs106906
-Ref: option-read107394
-Ref: option-full109415
-Ref: option-fast109611
-Node: Debugging Options110535
-Ref: option-backup110722
-Ref: option-debug111265
-Ref: option-perf-report111987
-Ref: option-nodefault112617
-Ref: option-trace112935
-Ref: option-nowarn113226
-Ref: option-verbose113294
-Ref: option-warn113723
-Ref: option-bufsize113937
-Node: Miscellaneous Options114344
-Node: Performance114800
-Node: Cxx124853
-Node: Reentrant133465
-Node: Reentrant Uses134237
-Node: Reentrant Overview135746
-Node: Reentrant Example136741
-Node: Reentrant Detail137486
-Node: Specify Reentrant137917
-Node: Extra Reentrant Argument138542
-Node: Global Replacement140112
-Node: Init and Destroy Functions141530
-Node: Accessor Methods144542
-Node: Extra Data145903
-Node: About yyscan_t148422
-Node: Reentrant Functions148829
-Ref: bison-functions150323
-Node: Lex and Posix151066
-Node: Memory Management158608
-Ref: memory-management158754
-Node: The Default Memory Management159063
-Ref: The Default Memory Management-Footnote-1163318
-Node: Overriding The Default Memory Management163471
-Ref: Overriding The Default Memory Management-Footnote-1165985
-Node: A Note About yytext And Memory166149
-Node: Serialized Tables167488
-Ref: serialization167632
-Node: Creating Serialized Tables168478
-Node: Loading and Unloading Serialized Tables170092
-Node: Tables File Format171864
-Node: Diagnostics178885
-Ref: yymore_used_but_not_detected-undefined179866
-Node: Limitations182251
-Node: Bibliography184268
-Node: FAQ184938
-Node: When was flex born?189122
-Node: How do I expand backslash-escape sequences in C-style quoted strings?189499
-Node: Why do flex scanners call fileno if it is not ANSI compatible?190802
-Node: Does flex support recursive pattern definitions?191599
-Node: How do I skip huge chunks of input (tens of megabytes) while using flex?192446
-Node: Flex is not matching my patterns in the same order that I defined them.192913
-Node: My actions are executing out of order or sometimes not at all.194662
-Node: How can I have multiple input sources feed into the same scanner at the same time?195445
-Node: Can I build nested parsers that work with the same input file?197430
-Node: How can I match text only at the end of a file?198437
-Node: How can I make yyreject() cascade across start condition boundaries?199245
-Node: Why can't I use fast or full tables with interactive mode?200286
-Node: How much faster is -F or -f than -C?201548
-Node: If I have a simple grammar can't I just parse it with flex?201862
-Node: Why doesn't yyrestart() set the start state back to INITIAL?202345
-Node: How can I match C-style comments?202973
-Node: The period isn't working the way I expected.203787
-Node: Can I get the flex manual in another format?205032
-Node: Does there exist a "faster" NDFA->DFA algorithm?205522
-Node: How does flex compile the DFA so quickly?206032
-Node: How can I use more than 8192 rules?206998
-Node: How do I abandon a file in the middle of a scan and switch to a new file?208408
-Node: How do I execute code only during initialization (only before the first scan)?208962
-Node: How do I execute code at termination?209736
-Node: Where else can I find help?210062
-Node: Can I include comments in the "rules" section of the file?210386
-Node: I get an error about undefined yywrap().210766
-Node: How can I change the matching pattern at run time?211242
-Node: How can I expand macros in the input?211604
-Node: How can I build a two-pass scanner?212804
-Node: How do I match any string not matched in the preceding rules?213722
-Node: I am trying to port code from AT&T lex that uses yysptr and yysbuf.214631
-Node: Is there a way to make flex treat NUL like a regular character?215429
-Node: Whenever flex cannot match the input it says "flex scanner jammed".215946
-Node: Why doesn't flex have non-greedy operators like perl does?216596
-Node: Memory leak - 16386 bytes allocated by malloc.217953
-Ref: faq-memory-leak218251
-Node: How do I track the byte offset for lseek()?219224
-Node: How do I use my own I/O classes in a C++ scanner?220739
-Node: How do I skip as many chars as possible?221582
-Node: deleteme00222672
-Node: Are certain equivalent patterns faster than others?223117
-Node: Is backing up a big deal?226627
-Node: Can I fake multi-byte character support?228612
-Node: deleteme01230142
-Node: Can you discuss some flex internals?231280
-Node: yyunput() messes up yyatbol233583
-Node: The | operator is not doing what I want234735
-Node: Why can't flex understand this variable trailing context pattern?236375
-Node: The ^ operator isn't working237653
-Node: Trailing context is getting confused with trailing optional patterns238980
-Node: Is flex GNU or not?240262
-Node: ERASEME53241989
-Node: I need to scan if-then-else blocks and while loops242798
-Node: ERASEME55244031
-Node: ERASEME56245236
-Node: ERASEME57246650
-Node: Is there a repository for flex scanners?247718
-Node: How can I conditionally compile or preprocess my flex input file?248034
-Node: Where can I find grammars for lex and yacc?248507
-Node: I get an end-of-buffer message for each character scanned.248854
-Node: unnamed-faq-62249449
-Node: unnamed-faq-63250526
-Node: unnamed-faq-64251854
-Node: unnamed-faq-65252871
-Node: unnamed-faq-66253686
-Node: unnamed-faq-67254830
-Node: unnamed-faq-68255846
-Node: unnamed-faq-69257021
-Node: unnamed-faq-70257768
-Node: unnamed-faq-71258558
-Node: unnamed-faq-72259805
-Node: unnamed-faq-73260971
-Node: unnamed-faq-74261929
-Node: unnamed-faq-75262913
-Node: unnamed-faq-76264134
-Node: unnamed-faq-77264869
-Node: unnamed-faq-78265792
-Node: unnamed-faq-79266819
-Node: unnamed-faq-80268568
-Node: unnamed-faq-81269925
-Node: unnamed-faq-82272800
-Node: unnamed-faq-83273789
-Node: unnamed-faq-84275604
-Node: unnamed-faq-85276736
-Node: unnamed-faq-86277808
-Node: unnamed-faq-87278802
-Node: unnamed-faq-88279477
-Node: unnamed-faq-90280347
-Node: unnamed-faq-91281659
-Node: unnamed-faq-92284157
-Node: unnamed-faq-93284685
-Node: unnamed-faq-94285642
-Node: unnamed-faq-95287099
-Node: unnamed-faq-96288646
-Node: unnamed-faq-97289465
-Node: unnamed-faq-98290161
-Node: unnamed-faq-99290865
-Node: unnamed-faq-100291836
-Node: unnamed-faq-101292575
-Node: Why do I get "conflicting types for yylex" error?293416
-Node: How do I access the values set in a Flex action from within a Bison action?293938
-Node: Appendices294367
-Node: Makefiles and Flex294623
-Ref: Makefiles and Flex-Footnote-1297865
-Ref: Makefiles and Flex-Footnote-2297982
-Ref: Makefiles and Flex-Footnote-3298169
-Node: Bison Bridge298220
-Ref: Bison Bridge-Footnote-1300892
-Node: M4 Dependency302669
-Ref: M4 Dependency-Footnote-1304083
-Node: Common Patterns304219
-Node: Numbers304535
-Node: Identifiers305516
-Node: Quoted Constructs306343
-Node: Addresses307415
-Node: Retargeting Flex308727
-Node: Overview309056
-Node: Getting Started310786
-Ref: Getting Started-Footnote-1313632
-Node: Development Steps313719
-Node: Translation Guidelines315730
-Node: Deprecated Interfaces317584
-Node: Indices322129
-Node: Concept Index322356
-Node: Index of Functions348697
-Node: Index of Variables353560
-Node: Index of Data Types355215
-Node: Index of Hooks356103
-Node: Index of Scanner Options356813
+Node: EOF72285
+Node: Misc Controls73697
+Node: User Values76954
+Node: Line Numbers79845
+Node: Yacc81917
+Node: Scanner Options83054
+Node: Options for Specifying Filenames85813
+Ref: option-header86039
+Ref: option-outfile87360
+Ref: option-stdout87685
+Node: Options Affecting Scanner Behavior88671
+Ref: option-emit88912
+Ref: option-rewrite89921
+Ref: option-case-insensitive90487
+Ref: option-lex-compat90920
+Ref: option-batch91516
+Ref: option-interactive92035
+Ref: option-7bit93389
+Ref: option-8bit94442
+Ref: option-default94866
+Ref: option-always-interactive94930
+Ref: option-posix95540
+Ref: option-stack96687
+Ref: option-stdinit96795
+Ref: option-yylineno97273
+Ref: option-yywrap97730
+Node: Code-Level And API Options97997
+Ref: option-ansi-definitions98224
+Ref: option-ansi-prototypes98299
+Ref: option-bison-bridge98372
+Ref: option-bison-locations98713
+Ref: option-noline98973
+Ref: option-reentrant99487
+Ref: option-c++100099
+Ref: option-array100225
+Ref: option-pointer100333
+Ref: option-prefix100460
+Ref: option-main101988
+Ref: option-yyterminate102172
+Ref: option-noyypanic102399
+Ref: option-nounistd103121
+Ref: option-yyclass104004
+Ref: option-yymore104488
+Node: Options for Scanner Speed and Size104933
+Ref: option-align105483
+Ref: option-ecs105985
+Ref: option-meta-ecs107032
+Ref: option-read107520
+Ref: option-full109541
+Ref: option-fast109737
+Node: Debugging Options110661
+Ref: option-backup110848
+Ref: option-debug111391
+Ref: option-perf-report112113
+Ref: option-nodefault112743
+Ref: option-trace113061
+Ref: option-nowarn113352
+Ref: option-verbose113420
+Ref: option-warn113849
+Ref: option-bufsize114063
+Node: Miscellaneous Options114470
+Node: Performance114926
+Node: Cxx124979
+Node: Reentrant133591
+Node: Reentrant Uses134363
+Node: Reentrant Overview135872
+Node: Reentrant Example136867
+Node: Reentrant Detail137612
+Node: Specify Reentrant138043
+Node: Extra Reentrant Argument138668
+Node: Global Replacement140238
+Node: Init and Destroy Functions141656
+Node: Accessor Methods144668
+Node: Extra Data146029
+Node: About yyscan_t148548
+Node: Reentrant Functions148955
+Ref: bison-functions150449
+Node: Lex and Posix151192
+Node: Memory Management158734
+Ref: memory-management158880
+Node: The Default Memory Management159189
+Ref: The Default Memory Management-Footnote-1163444
+Node: Overriding The Default Memory Management163597
+Ref: Overriding The Default Memory Management-Footnote-1166111
+Node: A Note About yytext And Memory166275
+Node: Serialized Tables167614
+Ref: serialization167758
+Node: Creating Serialized Tables168604
+Node: Loading and Unloading Serialized Tables170218
+Node: Tables File Format171990
+Node: Diagnostics179011
+Ref: yymore_used_but_not_detected-undefined179992
+Node: Limitations182377
+Node: Bibliography184394
+Node: FAQ185064
+Node: When was flex born?189248
+Node: How do I expand backslash-escape sequences in C-style quoted strings?189625
+Node: Why do flex scanners call fileno if it is not ANSI compatible?190928
+Node: Does flex support recursive pattern definitions?191725
+Node: How do I skip huge chunks of input (tens of megabytes) while using flex?192572
+Node: Flex is not matching my patterns in the same order that I defined them.193039
+Node: My actions are executing out of order or sometimes not at all.194788
+Node: How can I have multiple input sources feed into the same scanner at the same time?195571
+Node: Can I build nested parsers that work with the same input file?197556
+Node: How can I match text only at the end of a file?198563
+Node: How can I make yyreject() cascade across start condition boundaries?199371
+Node: Why can't I use fast or full tables with interactive mode?200412
+Node: How much faster is -F or -f than -C?201674
+Node: If I have a simple grammar can't I just parse it with flex?201988
+Node: Why doesn't yyrestart() set the start state back to INITIAL?202471
+Node: How can I match C-style comments?203099
+Node: The period isn't working the way I expected.203913
+Node: Can I get the flex manual in another format?205158
+Node: Does there exist a "faster" NDFA->DFA algorithm?205648
+Node: How does flex compile the DFA so quickly?206158
+Node: How can I use more than 8192 rules?207124
+Node: How do I abandon a file in the middle of a scan and switch to a new file?208534
+Node: How do I execute code only during initialization (only before the first scan)?209088
+Node: How do I execute code at termination?209862
+Node: Where else can I find help?210188
+Node: Can I include comments in the "rules" section of the file?210512
+Node: I get an error about undefined yywrap().210892
+Node: How can I change the matching pattern at run time?211368
+Node: How can I expand macros in the input?211730
+Node: How can I build a two-pass scanner?212930
+Node: How do I match any string not matched in the preceding rules?213848
+Node: I am trying to port code from AT&T lex that uses yysptr and yysbuf.214757
+Node: Is there a way to make flex treat NUL like a regular character?215555
+Node: Whenever flex cannot match the input it says "flex scanner jammed".216072
+Node: Why doesn't flex have non-greedy operators like perl does?216722
+Node: Memory leak - 16386 bytes allocated by malloc.218079
+Ref: faq-memory-leak218377
+Node: How do I track the byte offset for lseek()?219350
+Node: How do I use my own I/O classes in a C++ scanner?220865
+Node: How do I skip as many chars as possible?221708
+Node: deleteme00222798
+Node: Are certain equivalent patterns faster than others?223243
+Node: Is backing up a big deal?226753
+Node: Can I fake multi-byte character support?228738
+Node: deleteme01230268
+Node: Can you discuss some flex internals?231406
+Node: yyunput() messes up yyatbol233709
+Node: The | operator is not doing what I want234861
+Node: Why can't flex understand this variable trailing context pattern?236501
+Node: The ^ operator isn't working237779
+Node: Trailing context is getting confused with trailing optional patterns239106
+Node: Is flex GNU or not?240388
+Node: ERASEME53242115
+Node: I need to scan if-then-else blocks and while loops242924
+Node: ERASEME55244157
+Node: ERASEME56245362
+Node: ERASEME57246776
+Node: Is there a repository for flex scanners?247844
+Node: How can I conditionally compile or preprocess my flex input file?248160
+Node: Where can I find grammars for lex and yacc?248633
+Node: I get an end-of-buffer message for each character scanned.248980
+Node: unnamed-faq-62249575
+Node: unnamed-faq-63250652
+Node: unnamed-faq-64251980
+Node: unnamed-faq-65252997
+Node: unnamed-faq-66253812
+Node: unnamed-faq-67254956
+Node: unnamed-faq-68255972
+Node: unnamed-faq-69257147
+Node: unnamed-faq-70257894
+Node: unnamed-faq-71258684
+Node: unnamed-faq-72259931
+Node: unnamed-faq-73261097
+Node: unnamed-faq-74262055
+Node: unnamed-faq-75263039
+Node: unnamed-faq-76264260
+Node: unnamed-faq-77264995
+Node: unnamed-faq-78265918
+Node: unnamed-faq-79266945
+Node: unnamed-faq-80268694
+Node: unnamed-faq-81270051
+Node: unnamed-faq-82272926
+Node: unnamed-faq-83273915
+Node: unnamed-faq-84275730
+Node: unnamed-faq-85276862
+Node: unnamed-faq-86277934
+Node: unnamed-faq-87278928
+Node: unnamed-faq-88279603
+Node: unnamed-faq-90280473
+Node: unnamed-faq-91281785
+Node: unnamed-faq-92284283
+Node: unnamed-faq-93284811
+Node: unnamed-faq-94285768
+Node: unnamed-faq-95287225
+Node: unnamed-faq-96288772
+Node: unnamed-faq-97289591
+Node: unnamed-faq-98290287
+Node: unnamed-faq-99290991
+Node: unnamed-faq-100291962
+Node: unnamed-faq-101292701
+Node: Why do I get "conflicting types for yylex" error?293542
+Node: How do I access the values set in a Flex action from within a Bison action?294064
+Node: Appendices294493
+Node: Makefiles and Flex294749
+Ref: Makefiles and Flex-Footnote-1297991
+Ref: Makefiles and Flex-Footnote-2298108
+Ref: Makefiles and Flex-Footnote-3298295
+Node: Bison Bridge298346
+Ref: Bison Bridge-Footnote-1301018
+Node: M4 Dependency302795
+Ref: M4 Dependency-Footnote-1304209
+Node: Common Patterns304345
+Node: Numbers304661
+Node: Identifiers305642
+Node: Quoted Constructs306469
+Node: Addresses307541
+Node: Retargeting Flex308853
+Node: Overview309182
+Node: Getting Started310912
+Ref: Getting Started-Footnote-1313758
+Node: Development Steps313845
+Node: Translation Guidelines315856
+Node: Deprecated Interfaces317710
+Node: Indices322255
+Node: Concept Index322482
+Node: Index of Functions348823
+Node: Index of Variables353686
+Node: Index of Data Types355341
+Node: Index of Hooks356229
+Node: Index of Scanner Options356939
 
 End Tag Table
 
