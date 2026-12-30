@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_bootstrap.c,v 1.73 2026/12/23 22:49:17 thorpej Exp $	*/
+/*	$NetBSD: pmap_bootstrap.c,v 1.74 2026/12/30 06:59:48 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1991, 1993
@@ -36,7 +36,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.73 2026/12/23 22:49:17 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_bootstrap.c,v 1.74 2026/12/30 06:59:48 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <uvm/uvm_extern.h>
@@ -434,7 +434,7 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t firstpa)
 	 * page so the msgbuf can be preserved.
 	 */
 
-	RELOC(virtual_end, vaddr_t) = VM_MAX_KERNEL_ADDRESS;
+	RELOC(virtual_end, vaddr_t) = RELOC(kernel_virtual_max, vaddr_t);
 
 	/*
 	 * Allocate some fixed, special purpose kernel virtual addresses
