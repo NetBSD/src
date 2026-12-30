@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.c,v 1.160 2026/12/02 08:58:32 skrll Exp $	*/
+/*	$NetBSD: pmap.c,v 1.161 2026/12/30 17:58:30 skrll Exp $	*/
 
 /*
  * Copyright (c) 2017 Ryo Shimizu
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.160 2026/12/02 08:58:32 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.161 2026/12/30 17:58:30 skrll Exp $");
 
 #include "opt_arm_debug.h"
 #include "opt_cpuoptions.h"
@@ -1730,6 +1730,11 @@ _pmap_get_pdp(struct pmap *pm, vaddr_t va, bool kenter, int flags,
 		if (pdppa == POOL_PADDR_INVALID) {
 			return ENOMEM;
 		}
+		/*
+		 * Ensure zero-init of the PDP is observed before it's linked
+		 * into the tree.
+		 */
+		membar_producer();
 		atomic_swap_64(&l0[idx], pdppa | L0_TABLE);
 		_pmap_pdp_setparent(pm, pdppg, &l0[idx]);
 	} else {
@@ -1749,6 +1754,11 @@ _pmap_get_pdp(struct pmap *pm, vaddr_t va, bool kenter, int flags,
 		if (pdppa == POOL_PADDR_INVALID) {
 			return ENOMEM;
 		}
+		/*
+		 * Ensure zero-init of the PDP is observed before it's linked
+		 * into the tree.
+		 */
+		membar_producer();
 		atomic_swap_64(&l1[idx], pdppa | L1_TABLE);
 		_pmap_pdp_addref(pm, pdppa0, pdppg0);	/* L1 occupancy++ */
 		_pmap_pdp_setparent(pm, pdppg, &l1[idx]);
@@ -1769,6 +1779,11 @@ _pmap_get_pdp(struct pmap *pm, vaddr_t va, bool kenter, int flags,
 		if (pdppa == POOL_PADDR_INVALID) {
 			return ENOMEM;
 		}
+		/*
+		 * Ensure zero-init of the PDP is observed before it's linked
+		 * into the tree.
+		 */
+		membar_producer();
 		atomic_swap_64(&l2[idx], pdppa | L2_TABLE);
 		_pmap_pdp_addref(pm, pdppa0, pdppg0);	/* L2 occupancy++ */
 		_pmap_pdp_setparent(pm, pdppg, &l2[idx]);
@@ -2029,6 +2044,12 @@ _pmap_enter(struct pmap *pm, vaddr_t va, paddr_t pa, vm_prot_t prot,
 	struct pmap_asid_info * const pai = PMAP_PAI(pm, cpu_tlb_info(ci));
 	const tlb_asid_t asid = pai->pai_asid;
 
+	/*
+	 * Ensure page content initialization (e.g. zero-init of an anon page
+	 * or page copy) is observed before it's mapped (the pte is stored
+	 * and made visible to the HW table walker).
+	 */
+	membar_producer();
 	if (need_sync_icache) {
 		/* non-exec -> exec */
 		UVMHIST_LOG(pmaphist,
