@@ -9145,7 +9145,7 @@ input(): May be written yyinput() in an action. The default C back end
 still names the function input(), as flex 2.6.4 did, and the C++ back
 end names it yyinput().
 
-@item:
+@item
 unput(): Replaced by yyunput().
 
 @item
@@ -9198,7 +9198,7 @@ C preprocessor. Test for YY_FLEX_SUBMINOR_VERSION instead.
 @item
 YY_BUF_SIZE: replaced by @code{%option bufsize}.
 
-@item:
+@item
 yyterminate(): Backends that don't use the C preprocessor cannot
 support redefining this hook with #define.  Instead, set it with
 the @code{yyterminate} option.
