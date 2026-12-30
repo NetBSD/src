@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.131 2026/12/29 16:47:56 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.132 2026/12/30 16:15:26 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -256,7 +256,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.131 2026/12/29 16:47:56 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.132 2026/12/30 16:15:26 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -5501,8 +5501,7 @@ extern void *	msgbufaddr;
  *	Returns:	nextpa		Updated value after all of the
  *					allocations performed.
  */
-paddr_t __attribute__((no_instrument_function,
-		       optimize("trivial-auto-var-init=uninitialized")))
+paddr_t __attribute__((no_instrument_function))
 pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 {
 	paddr_t stnext_endpa, stnext_pa;
@@ -5528,7 +5527,7 @@ pmap_bootstrap1(paddr_t nextpa, paddr_t reloff)
 		vaddr_t end_va;
 		paddr_t start_ptp;
 		paddr_t end_ptp;
-	} va_ranges[MAX_RANGES], *var;
+	} va_ranges[MAX_RANGES] __attribute__((uninitialized)), *var;
 	int nranges = INIT_NRANGES, r;
 
 #define	VA_IN_RANGE(va, var)				\
