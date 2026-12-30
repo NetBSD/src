@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.132 2026/12/30 16:15:26 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.133 2026/12/30 23:00:13 thorpej Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -230,15 +230,19 @@
  *
  * - Confirmed working on 68020+68851 (Macintosh II, 8MB RAM).
  *
- * - Ports that have been adapted: atari, cesfic (default), hp300 (default),
- *   luna68k (default), mac68k (default), mvme68k (default), news68k (default),
- *   next68k (default), virt68k (default), x68k.
+ * - Boots in WinUAE on 68030, 68040, and 68060 configurations with various
+ *   memory configs.
+ *
+ * - Ports that have been adapted: amiga, atari, cesfic (default),
+ *   hp300 (default), luna68k (default), mac68k (default),
+ *   mvme68k (default), news68k (default), next68k (default),
+ *   virt68k (default), x68k.
+ *
+ *   THAT'S EVERYONE!!  \o/
  *
  * XXX TODO XXX
  *
- * - Adapt amiga (hard, in-progress).
- * - Test on real HP MMU.
- * - More rigorous testing in various emulators (Nono, UAE?).
+ * - Test on real HP MMU (in-progress).
  * - Convert '851 / '030 to 3-level (maybe?).
  * - Tune ATC batch thresholds for each MMU type.
  * - Add some more instrumentation.
@@ -256,7 +260,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.132 2026/12/30 16:15:26 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.133 2026/12/30 23:00:13 thorpej Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
