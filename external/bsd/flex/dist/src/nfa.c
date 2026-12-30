@@ -1,4 +1,4 @@
-/*	$NetBSD: nfa.c,v 1.4 2026/12/29 21:33:43 christos Exp $	*/
+/*	$NetBSD: nfa.c,v 1.5 2026/12/30 21:34:53 christos Exp $	*/
 
 /* nfa - NFA construction routines */
 
@@ -35,7 +35,7 @@
 /*  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR */
 /*  PURPOSE. */
 #include "flexdef.h"
-__RCSID("$NetBSD: nfa.c,v 1.4 2026/12/29 21:33:43 christos Exp $");
+__RCSID("$NetBSD: nfa.c,v 1.5 2026/12/30 21:34:53 christos Exp $");
 
 
 
@@ -281,22 +281,6 @@ void    finish_rule (int mach, bool variable_trail_rule, int headcnt, int trailc
 			add_action
 				("M4_HOOK_TAKE_YYTEXT\n");
 		}
-	}
-
-	/* Okay, in the action code at this point yytext and yyleng have
-	 * their proper final values for this rule, so here's the point
-	 * to do any user action.  But don't do it for continued actions,
-	 * as that'll result in multiple rule-setup calls.
-	 */
-	if (!continued_action)
-		add_action ("M4_HOOK_SET_RULE_SETUP\n");
-
-	/* The default rule has no source line in the .l file. A rule whose
-	 * action is '|' has no action text of its own, so a directive here
-	 * would point at the case label of the next rule. */
-	if (num_rules != default_rule && !continued_action) {
-		line_directive_out(NULL, infilename, linenum);
-		add_action("[[");
 	}
 }
 

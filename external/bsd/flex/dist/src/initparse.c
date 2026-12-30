@@ -20,7 +20,6 @@
 
 #define YYPURE 0
 
-#line 38 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 /*  Copyright (c) 1990 The Regents of the University of California. */
 /*  All rights reserved. */
 
@@ -52,7 +51,7 @@
 /*  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR */
 /*  PURPOSE. */
 #include "flexdef.h"
-__RCSID("$NetBSD: initparse.c,v 1.5 2026/12/29 21:33:43 christos Exp $");
+__RCSID("$NetBSD: initparse.c,v 1.6 2026/12/30 21:34:53 christos Exp $");
 
 #include "tables.h"
 
@@ -108,7 +107,6 @@ static void check_option_range(const char *name, int max, int line);
  */
 #define YYSTYPE int
 
-#line 112 "parse.c"
 
 #if ! defined(YYSTYPE) && ! defined(YYSTYPE_IS_DECLARED)
 /* Default: YYSTYPE is the semantic value type. */
@@ -973,7 +971,6 @@ static YYINT  *yylexp = NULL;
 
 static YYINT  *yylexemes = NULL;
 #endif /* YYBTYACC */
-#line 1078 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 
 
 /* build_eof_action - build the "<<EOF>>" action for the active start
@@ -1151,7 +1148,6 @@ void yyerror( const char *msg )
 	{
 		(void)msg;
 	}
-#line 1155 "parse.c"
 
 /* For use in generated program */
 #define yydepth (int)(yystack.s_mark - yystack.s_base)
@@ -1822,7 +1818,6 @@ yyreduce:
     switch (yyn)
     {
 case 1:
-#line 129 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ /* add default rule */
 			int def_rule;
 
@@ -1840,6 +1835,12 @@ case 1:
 
 			finish_rule( def_rule, false, 0, 0, 0);
 
+			/* The default rule falls through from a final '|' rule,
+			 * and otherwise needs its own rule setup.  It has no
+			 * line in the scanner file, so it gets no directive. */
+			if ( ! continued_action )
+				add_action("M4_HOOK_SET_RULE_SETUP\n");
+
 			for ( i = 1; i <= lastsc; ++i )
 				scset[i] = mkbranch( scset[i], def_rule );
 
@@ -1852,325 +1853,227 @@ case 1:
 
 			add_action( "\n\tM4_HOOK_STATE_CASE_BREAK\n" );
 			}
-#line 1856 "parse.c"
 break;
 case 2:
-#line 161 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ /* initialize for processing rules */
 
 			/* Create default DFA start condition. */
 			scinstal( "INITIAL", false );
 			}
-#line 1865 "parse.c"
 break;
 case 6:
-#line 172 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ synerr( _("unknown error processing section 1") ); }
-#line 1870 "parse.c"
 break;
 case 7:
-#line 176 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			check_options();
 			scon_stk = allocate_integer_array( lastsc + 1 );
 			scon_stk_ptr = 0;
 			}
-#line 1879 "parse.c"
 break;
 case 8:
-#line 184 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ sc_is_exclusive = false; }
-#line 1884 "parse.c"
 break;
 case 9:
-#line 187 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ sc_is_exclusive = true; }
-#line 1889 "parse.c"
 break;
 case 10:
-#line 191 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ scinstal( nmstr, sc_is_exclusive ); }
-#line 1894 "parse.c"
 break;
 case 11:
-#line 194 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ scinstal( nmstr, sc_is_exclusive ); }
-#line 1899 "parse.c"
 break;
 case 12:
-#line 200 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ synerr( _("bad start condition list") ); }
-#line 1904 "parse.c"
 break;
 case 16:
-#line 211 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			reject_brackets_in_option_value("outfile", nmstr);
 			free(env.outfilename);
 			env.outfilename = xstrdup(nmstr);
 			env.did_outfilename = 1;
 			}
-#line 1914 "parse.c"
 break;
 case 17:
-#line 218 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("extra-type", nmstr);
 			  free(extra_type);
 			  extra_type = xstrdup(nmstr); }
-#line 1921 "parse.c"
 break;
 case 18:
-#line 222 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("prefix", nmstr);
 			  free(ctrl.prefix);
 			  ctrl.prefix = xstrdup(nmstr); }
-#line 1928 "parse.c"
 break;
 case 19:
-#line 226 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("yyclass", nmstr);
 			  free(ctrl.yyclass);
 			  ctrl.yyclass = xstrdup(nmstr); }
-#line 1935 "parse.c"
 break;
 case 20:
-#line 230 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("header-file", nmstr);
 			  free(env.headerfilename);
 			  env.headerfilename = xstrdup(nmstr); }
-#line 1942 "parse.c"
 break;
 case 21:
-#line 234 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ check_option_range("yylmax", INT_MAX, yystack.l_mark[-2]);
 			  ctrl.yylmax = nmval; }
-#line 1948 "parse.c"
 break;
 case 22:
-#line 237 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("yydecl", nmstr);
 			  free(ctrl.yydecl);
 			  ctrl.yydecl = xstrdup(nmstr); }
-#line 1955 "parse.c"
 break;
 case 23:
-#line 241 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("pre-action", nmstr);
 			  free(ctrl.preaction);
 			  ctrl.preaction = xstrdup(nmstr); }
-#line 1962 "parse.c"
 break;
 case 24:
-#line 245 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("post-action", nmstr);
 			  free(ctrl.postaction);
 			  ctrl.postaction = xstrdup(nmstr); }
-#line 1969 "parse.c"
 break;
 case 25:
-#line 250 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ check_option_range("bufsize", INT_MAX - 2, yystack.l_mark[-2]);
 			  ctrl.bufsize = nmval; }
-#line 1975 "parse.c"
 break;
 case 26:
-#line 253 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ free(ctrl.emit); ctrl.emit = xstrdup(nmstr); backend_by_name(ctrl.emit); }
-#line 1980 "parse.c"
 break;
 case 27:
-#line 255 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("user-init", nmstr);
 			  free(ctrl.userinit);
 			  ctrl.userinit = xstrdup(nmstr); }
-#line 1987 "parse.c"
 break;
 case 28:
-#line 259 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ reject_brackets_in_option_value("yyterminate", nmstr);
 			  free(ctrl.yyterminate);
 			  ctrl.yyterminate = xstrdup(nmstr); }
-#line 1994 "parse.c"
 break;
 case 29:
-#line 263 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ tablesext = true;
 			  free(tablesfilename);
 			  tablesfilename = xstrdup(nmstr); }
-#line 2001 "parse.c"
 break;
 case 30:
-#line 273 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("outfile", yystack.l_mark[0]); }
-#line 2006 "parse.c"
 break;
 case 31:
-#line 274 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("extra-type", yystack.l_mark[0]); }
-#line 2011 "parse.c"
 break;
 case 32:
-#line 275 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("prefix", yystack.l_mark[0]); }
-#line 2016 "parse.c"
 break;
 case 33:
-#line 276 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yyclass", yystack.l_mark[0]); }
-#line 2021 "parse.c"
 break;
 case 34:
-#line 277 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("header-file", yystack.l_mark[0]); }
-#line 2026 "parse.c"
 break;
 case 35:
-#line 278 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yylmax", yystack.l_mark[0]); }
-#line 2031 "parse.c"
 break;
 case 36:
-#line 279 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yydecl", yystack.l_mark[0]); }
-#line 2036 "parse.c"
 break;
 case 37:
-#line 280 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("pre-action", yystack.l_mark[0]); }
-#line 2041 "parse.c"
 break;
 case 38:
-#line 281 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("post-action", yystack.l_mark[0]); }
-#line 2046 "parse.c"
 break;
 case 39:
-#line 282 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("bufsize", yystack.l_mark[0]); }
-#line 2051 "parse.c"
 break;
 case 40:
-#line 283 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("emit", yystack.l_mark[0]); }
-#line 2056 "parse.c"
 break;
 case 41:
-#line 284 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("user-init", yystack.l_mark[0]); }
-#line 2061 "parse.c"
 break;
 case 42:
-#line 285 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yyterminate", yystack.l_mark[0]); }
-#line 2066 "parse.c"
 break;
 case 43:
-#line 286 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("tables-file", yystack.l_mark[0]); }
-#line 2071 "parse.c"
 break;
 case 44:
-#line 289 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("outfile", yystack.l_mark[-1]); }
-#line 2076 "parse.c"
 break;
 case 45:
-#line 290 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("extra-type", yystack.l_mark[-1]); }
-#line 2081 "parse.c"
 break;
 case 46:
-#line 291 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("prefix", yystack.l_mark[-1]); }
-#line 2086 "parse.c"
 break;
 case 47:
-#line 292 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yyclass", yystack.l_mark[-1]); }
-#line 2091 "parse.c"
 break;
 case 48:
-#line 293 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("header-file", yystack.l_mark[-1]); }
-#line 2096 "parse.c"
 break;
 case 49:
-#line 294 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yylmax", yystack.l_mark[-1]); }
-#line 2101 "parse.c"
 break;
 case 50:
-#line 295 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yydecl", yystack.l_mark[-1]); }
-#line 2106 "parse.c"
 break;
 case 51:
-#line 296 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("pre-action", yystack.l_mark[-1]); }
-#line 2111 "parse.c"
 break;
 case 52:
-#line 297 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("post-action", yystack.l_mark[-1]); }
-#line 2116 "parse.c"
 break;
 case 53:
-#line 298 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("bufsize", yystack.l_mark[-1]); }
-#line 2121 "parse.c"
 break;
 case 54:
-#line 299 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("emit", yystack.l_mark[-1]); }
-#line 2126 "parse.c"
 break;
 case 55:
-#line 300 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("user-init", yystack.l_mark[-1]); }
-#line 2131 "parse.c"
 break;
 case 56:
-#line 301 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("yyterminate", yystack.l_mark[-1]); }
-#line 2136 "parse.c"
 break;
 case 57:
-#line 302 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ option_needs_value("tables-file", yystack.l_mark[-1]); }
-#line 2141 "parse.c"
 break;
 case 58:
-#line 306 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			scon_stk_ptr = yystack.l_mark[-3];
 
-			/* An <<EOF>> rule is reduced before the scanner has
-			 * read its action, so this is the first place that
-			 * knows whether the action is '|'.  Like finish_rule(),
-			 * a '|' rule has no action text of its own, so it
-			 * gets neither the directive nor the opening quote
-			 * that the next rule's closing quote would pair with.
+			/* An <<EOF>> rule, or one that ends in '$', is reduced
+			 * before the scanner has read its action, so this is
+			 * the first place that knows whether the action is '|'.
+			 * A '|' rule has no action text of its own: it gets no
+			 * rule setup, which the rule it falls into does, and
+			 * neither the directive nor the opening quote that the
+			 * next rule's closing quote would pair with.
 			 */
 			if ( eof_rule_pending )
-				{
 				eof_rule_pending = false;
 
+			else
+				{
+				rule_linenum[num_rules] =
+					continued_action ? linenum - 1 : linenum;
+
 				if ( ! continued_action )
-					{
-					line_directive_out(NULL, infilename, linenum);
-					add_action("[[");
-					}
+					add_action("M4_HOOK_SET_RULE_SETUP\n");
+				}
+
+			if ( ! continued_action )
+				{
+				line_directive_out(NULL, infilename, linenum);
+				add_action("[[");
 				}
 			}
-#line 2166 "parse.c"
 break;
 case 59:
-#line 328 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ scon_stk_ptr = yystack.l_mark[-3]; }
-#line 2171 "parse.c"
 break;
 case 61:
-#line 333 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			/* Initialize for a parse of one rule. */
 			trlcontxt = variable_trail_rule = varlength = false;
@@ -2181,10 +2084,8 @@ case 61:
 
 			new_rule();
 			}
-#line 2185 "parse.c"
 break;
 case 62:
-#line 346 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			pat = yystack.l_mark[0];
 			finish_rule( pat, variable_trail_rule,
@@ -2220,10 +2121,8 @@ case 62:
 			"'^'" );
 				}
 			}
-#line 2224 "parse.c"
 break;
 case 63:
-#line 383 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			pat = yystack.l_mark[0];
 			finish_rule( pat, variable_trail_rule,
@@ -2246,10 +2145,8 @@ case 63:
 								pat );
 				}
 			}
-#line 2250 "parse.c"
 break;
 case 64:
-#line 407 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			if ( scon_stk_ptr > 0 )
 				build_eof_action();
@@ -2272,25 +2169,17 @@ case 64:
 					build_eof_action();
 				}
 			}
-#line 2276 "parse.c"
 break;
 case 65:
-#line 431 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ synerr( _("syntax error: this is not a valid rule") ); }
-#line 2281 "parse.c"
 break;
 case 66:
-#line 435 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = scon_stk_ptr; }
-#line 2286 "parse.c"
 break;
 case 67:
-#line 439 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = yystack.l_mark[-2]; }
-#line 2291 "parse.c"
 break;
 case 68:
-#line 442 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			yyval = scon_stk_ptr;
 
@@ -2306,20 +2195,14 @@ case 68:
 					scon_stk[++scon_stk_ptr] = i;
 				}
 			}
-#line 2310 "parse.c"
 break;
 case 69:
-#line 459 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = scon_stk_ptr; }
-#line 2315 "parse.c"
 break;
 case 72:
-#line 467 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ synerr( _("bad start condition list") ); }
-#line 2320 "parse.c"
 break;
 case 73:
-#line 471 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			if ( (scnum = sclookup( nmstr )) == 0 )
 				format_pinpoint_message(
@@ -2340,10 +2223,8 @@ case 73:
 					scon_stk[++scon_stk_ptr] = scnum;
 				}
 			}
-#line 2344 "parse.c"
 break;
 case 74:
-#line 494 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			if ( transchar[lastst[yystack.l_mark[0]]] != SYM_EPSILON )
 				/* Provide final transition \now/ so it
@@ -2399,15 +2280,11 @@ case 74:
 
 			yyval = link_machines( yystack.l_mark[-1], yystack.l_mark[0] );
 			}
-#line 2403 "parse.c"
 break;
 case 75:
-#line 555 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ synerr( _("trailing context used twice") ); }
-#line 2408 "parse.c"
 break;
 case 76:
-#line 558 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			headcnt = 0;
 			trailcnt = 1;
@@ -2450,10 +2327,8 @@ case 76:
 			yyval = link_machines( yystack.l_mark[-1],
 				link_machines( eps, mkstate( '\n' ) ) );
 			}
-#line 2454 "parse.c"
 break;
 case 77:
-#line 602 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			yyval = yystack.l_mark[0];
 
@@ -2468,23 +2343,17 @@ case 77:
 					trailcnt = rulelen;
 				}
 			}
-#line 2472 "parse.c"
 break;
 case 78:
-#line 620 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 			yyval = mkor( yystack.l_mark[-2], yystack.l_mark[0] );
 			}
-#line 2480 "parse.c"
 break;
 case 79:
-#line 626 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = yystack.l_mark[0]; }
-#line 2485 "parse.c"
 break;
 case 80:
-#line 631 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			/* This rule is written separately so the
 			 * reduction will occur before the trailing
@@ -2509,25 +2378,19 @@ case 80:
 			current_state_type = STATE_TRAILING_CONTEXT;
 			yyval = yystack.l_mark[-1];
 			}
-#line 2513 "parse.c"
 break;
 case 81:
-#line 658 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			/* This is where concatenation of adjacent patterns
 			 * gets done.
 			 */
 			yyval = link_machines( yystack.l_mark[-1], yystack.l_mark[0] );
 			}
-#line 2523 "parse.c"
 break;
 case 82:
-#line 666 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = yystack.l_mark[0]; }
-#line 2528 "parse.c"
 break;
 case 83:
-#line 669 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 
@@ -2560,10 +2423,8 @@ case 83:
 					yyval = mkrep( yystack.l_mark[-5], yystack.l_mark[-3], yystack.l_mark[-1] );
 				}
 			}
-#line 2564 "parse.c"
 break;
 case 84:
-#line 703 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 
@@ -2576,10 +2437,8 @@ case 84:
 			else
 				yyval = mkrep( yystack.l_mark[-4], yystack.l_mark[-2], INFINITE_REPEAT );
 			}
-#line 2580 "parse.c"
 break;
 case 85:
-#line 717 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			/* The series could be something like "(foo)",
 			 * in which case we have no idea what its length
@@ -2598,35 +2457,27 @@ case 85:
 				yyval = link_machines( yystack.l_mark[-3],
 						copysingl( yystack.l_mark[-3], yystack.l_mark[-1] - 1 ) );
 			}
-#line 2602 "parse.c"
 break;
 case 86:
-#line 739 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 
 			yyval = mkclos( yystack.l_mark[-1] );
 			}
-#line 2611 "parse.c"
 break;
 case 87:
-#line 746 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 			yyval = mkposcl( yystack.l_mark[-1] );
 			}
-#line 2619 "parse.c"
 break;
 case 88:
-#line 752 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 			yyval = mkopt( yystack.l_mark[-1] );
 			}
-#line 2627 "parse.c"
 break;
 case 89:
-#line 758 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 
@@ -2655,10 +2506,8 @@ case 89:
 					yyval = mkrep( yystack.l_mark[-5], yystack.l_mark[-3], yystack.l_mark[-1] );
 				}
 			}
-#line 2659 "parse.c"
 break;
 case 90:
-#line 788 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			varlength = true;
 
@@ -2671,10 +2520,8 @@ case 90:
 			else
 				yyval = mkrep( yystack.l_mark[-4], yystack.l_mark[-2], INFINITE_REPEAT );
 			}
-#line 2675 "parse.c"
 break;
 case 91:
-#line 802 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			/* The singleton could be something like "(foo)",
 			 * in which case we have no idea what its length
@@ -2692,10 +2539,8 @@ case 91:
 				yyval = link_machines( yystack.l_mark[-3],
 						copysingl( yystack.l_mark[-3], yystack.l_mark[-1] - 1 ) );
 			}
-#line 2696 "parse.c"
 break;
 case 92:
-#line 821 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			if ( ! madeany )
 				{
@@ -2728,10 +2573,8 @@ case 92:
             else
                 yyval = mkstate( -ccldot );
 			}
-#line 2732 "parse.c"
 break;
 case 93:
-#line 855 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 				/* Sort characters for fast searching.
 				 */
@@ -2748,10 +2591,8 @@ case 93:
 
 			yyval = mkstate( -yystack.l_mark[0] );
 			}
-#line 2752 "parse.c"
 break;
 case 94:
-#line 873 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			++rulelen;
 
@@ -2760,20 +2601,14 @@ case 94:
 
 			yyval = mkstate( -yystack.l_mark[0] );
 			}
-#line 2764 "parse.c"
 break;
 case 95:
-#line 883 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = yystack.l_mark[-1]; }
-#line 2769 "parse.c"
 break;
 case 96:
-#line 886 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = yystack.l_mark[-1]; }
-#line 2774 "parse.c"
 break;
 case 97:
-#line 889 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			++rulelen;
 
@@ -2786,33 +2621,23 @@ case 97:
             else
                 yyval = mkstate( yystack.l_mark[0] );
 			}
-#line 2790 "parse.c"
 break;
 case 98:
-#line 903 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = ccl_set_diff  (yystack.l_mark[-2], yystack.l_mark[0]); }
-#line 2795 "parse.c"
 break;
 case 99:
-#line 904 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = ccl_set_union (yystack.l_mark[-2], yystack.l_mark[0]); }
-#line 2800 "parse.c"
 break;
 case 101:
-#line 910 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = yystack.l_mark[-1]; }
-#line 2805 "parse.c"
 break;
 case 102:
-#line 913 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			cclnegate( yystack.l_mark[-1] );
 			yyval = yystack.l_mark[-1];
 			}
-#line 2813 "parse.c"
 break;
 case 103:
-#line 920 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 
 			if (sf_case_ins())
@@ -2871,10 +2696,8 @@ case 103:
 
 			yyval = yystack.l_mark[-3];
 			}
-#line 2875 "parse.c"
 break;
 case 104:
-#line 980 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			ccladd( yystack.l_mark[-1], yystack.l_mark[0] );
 			cclsorted = cclsorted && (yystack.l_mark[0] > lastchar);
@@ -2891,166 +2714,112 @@ case 104:
 
 			yyval = yystack.l_mark[-1];
 			}
-#line 2895 "parse.c"
 break;
 case 105:
-#line 998 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			/* Too hard to properly maintain cclsorted. */
 			cclsorted = false;
 			yyval = yystack.l_mark[-1];
 			}
-#line 2904 "parse.c"
 break;
 case 106:
-#line 1005 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			cclsorted = true;
 			lastchar = 0;
 			currccl = yyval = cclinit();
 			}
-#line 2913 "parse.c"
 break;
 case 107:
-#line 1013 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(isalnum); }
-#line 2918 "parse.c"
 break;
 case 108:
-#line 1014 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(isalpha); }
-#line 2923 "parse.c"
 break;
 case 109:
-#line 1015 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(IS_BLANK); }
-#line 2928 "parse.c"
 break;
 case 110:
-#line 1016 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(iscntrl); }
-#line 2933 "parse.c"
 break;
 case 111:
-#line 1017 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(isdigit); }
-#line 2938 "parse.c"
 break;
 case 112:
-#line 1018 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(isgraph); }
-#line 2943 "parse.c"
 break;
 case 113:
-#line 1019 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ 
                           CCL_EXPR(islower);
                           if (sf_case_ins())
                               CCL_EXPR(isupper);
                         }
-#line 2952 "parse.c"
 break;
 case 114:
-#line 1024 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(isprint); }
-#line 2957 "parse.c"
 break;
 case 115:
-#line 1025 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(ispunct); }
-#line 2962 "parse.c"
 break;
 case 116:
-#line 1026 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(isspace); }
-#line 2967 "parse.c"
 break;
 case 117:
-#line 1027 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_EXPR(isxdigit); }
-#line 2972 "parse.c"
 break;
 case 118:
-#line 1028 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
                     CCL_EXPR(isupper);
                     if (sf_case_ins())
                         CCL_EXPR(islower);
 				}
-#line 2981 "parse.c"
 break;
 case 119:
-#line 1034 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(isalnum); }
-#line 2986 "parse.c"
 break;
 case 120:
-#line 1035 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(isalpha); }
-#line 2991 "parse.c"
 break;
 case 121:
-#line 1036 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(IS_BLANK); }
-#line 2996 "parse.c"
 break;
 case 122:
-#line 1037 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(iscntrl); }
-#line 3001 "parse.c"
 break;
 case 123:
-#line 1038 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(isdigit); }
-#line 3006 "parse.c"
 break;
 case 124:
-#line 1039 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(isgraph); }
-#line 3011 "parse.c"
 break;
 case 125:
-#line 1040 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(isprint); }
-#line 3016 "parse.c"
 break;
 case 126:
-#line 1041 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(ispunct); }
-#line 3021 "parse.c"
 break;
 case 127:
-#line 1042 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(isspace); }
-#line 3026 "parse.c"
 break;
 case 128:
-#line 1043 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ CCL_NEG_EXPR(isxdigit); }
-#line 3031 "parse.c"
 break;
 case 129:
-#line 1044 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ 
 				if ( sf_case_ins() )
 					lwarn(_("[:^lower:] is ambiguous in a case-insensitive scanner"));
 				else
 					CCL_NEG_EXPR(islower);
 				}
-#line 3041 "parse.c"
 break;
 case 130:
-#line 1050 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 				if ( sf_case_ins() )
 					lwarn(_("[:^upper:] is ambiguous in a case-insensitive scanner"));
 				else
 					CCL_NEG_EXPR(isupper);
 				}
-#line 3051 "parse.c"
 break;
 case 131:
-#line 1059 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{
 			if ( yystack.l_mark[0] == nlch )
 				rule_has_nl[num_rules] = true;
@@ -3064,14 +2833,10 @@ case 131:
 
 			yyval = link_machines( yystack.l_mark[-1], yyval);
 			}
-#line 3068 "parse.c"
 break;
 case 132:
-#line 1074 "/net/quasar/src-5/NetBSD/src/external/bsd/flex/dist/src/parse.y"
 	{ yyval = mkstate( SYM_EPSILON ); }
-#line 3073 "parse.c"
 break;
-#line 3075 "parse.c"
     default:
         break;
     }

@@ -1,4 +1,4 @@
-/*	$NetBSD: FlexLexer.h,v 1.4 2026/12/29 21:33:43 christos Exp $	*/
+/*	$NetBSD: FlexLexer.h,v 1.5 2026/12/30 21:34:53 christos Exp $	*/
 
 // -*-C++-*-
 // FlexLexer.h -- define interfaces for lexical analyzer classes generated
@@ -65,7 +65,7 @@
 // build with one clear message.
 #define YY_FLEXLEXER_MAJOR_VERSION 2
 #define YY_FLEXLEXER_MINOR_VERSION 7
-#define YY_FLEXLEXER_SUBMINOR_VERSION 27
+#define YY_FLEXLEXER_SUBMINOR_VERSION 28
 
 #include <iostream>
 
