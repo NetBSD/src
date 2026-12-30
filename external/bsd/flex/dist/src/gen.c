@@ -1,4 +1,4 @@
-/*	$NetBSD: gen.c,v 1.6 2026/12/29 21:33:43 christos Exp $	*/
+/*	$NetBSD: gen.c,v 1.7 2026/12/30 08:09:11 kre Exp $	*/
 
 /* gen - actual generation (writing) of flex scanners */
 
@@ -35,7 +35,7 @@
 /*  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR */
 /*  PURPOSE. */
 #include "flexdef.h"
-__RCSID("$NetBSD: gen.c,v 1.6 2026/12/29 21:33:43 christos Exp $");
+__RCSID("$NetBSD: gen.c,v 1.7 2026/12/30 08:09:11 kre Exp $");
 
 #include "tables.h"
 
@@ -1011,7 +1011,7 @@ void make_tables (void)
 		gentabs ();
 	}
 
-	snprintf(buf, sizeof(buf), "footprint: %ld bytes\n", footprint);
+	snprintf(buf, sizeof(buf), "footprint: %zd bytes\n", footprint);
 	comment(buf);
 	snprintf(buf, sizeof(buf), "tblend: %d\n", tblend);
 	comment(buf);
