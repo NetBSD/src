@@ -1,4 +1,4 @@
-/*	$NetBSD: locore_el2.S,v 1.18 2026/12/26 08:10:33 skrll Exp $	*/
+/*	$NetBSD: locore_el2.S,v 1.19 2026/12/30 09:05:15 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2012-2014 Andrew Turner
@@ -31,7 +31,7 @@
 #include <aarch64/asm.h>
 #include "assym.h"
 
-RCSID("$NetBSD: locore_el2.S,v 1.18 2026/12/26 08:10:33 skrll Exp $")
+RCSID("$NetBSD: locore_el2.S,v 1.19 2026/12/30 09:05:15 skrll Exp $")
 
 /*
  * For use in #include "locore_el2.S".
@@ -125,8 +125,8 @@ no_el2_host_mode:
 	/* Configure GICv3 CPU interface */
 	mrs	x2, id_aa64pfr0_el1
 	/* Extract GIC bits from the register */
-	and	x2, x2, ID_AA64PFR0_EL1_GIC
-	lsr	x2, x2, ID_AA64PFR0_EL1_GIC_SHIFT
+	and	x2, x2, #ID_AA64PFR0_EL1_GIC
+	lsr	x2, x2, #ID_AA64PFR0_EL1_GIC_SHIFT
 	/* GIC[3:0] != 0000 - GIC CPU interface via special regs. supported */
 	cmp	x2, #ID_AA64PFR0_EL1_GIC_CPUIF_NONE
 	b.eq	2f
