@@ -1,4 +1,4 @@
-/*	$NetBSD: scan.l,v 1.1 2017/04/10 02:28:23 phil Exp $ */
+/*	$NetBSD: scan.l,v 1.2 2026/12/30 17:38:37 kre Exp $ */
 
 /*
  * Copyright (C) 1991-1994, 1997, 2006, 2008, 2012-2017 Free Software Foundation, Inc.
@@ -65,7 +65,7 @@ int yywrap (void);
 /* Have input call the following function. */
 #undef  YY_INPUT
 #define YY_INPUT(buf,result,max_size) \
-		bcel_input((char *)buf, (yy_size_t *)&result, max_size)
+		bcel_input((char *)buf, &result, max_size)
 
 /* Variables to help interface editline with bc. */
 static const char *bcel_line = (char *)NULL;
@@ -77,7 +77,7 @@ static int   bcel_len = 0;
 */
 
 static void
-bcel_input (char *buf, yy_size_t  *result, int max)
+bcel_input (char *buf, int  *result, int max)
 {
   ssize_t rdsize;
   if (!edit || yyin != stdin)
@@ -88,7 +88,7 @@ bcel_input (char *buf, yy_size_t  *result, int max)
 	    yyerror( "read() in flex scanner failed" );
 	    bc_exit (1);
 	  }
-      *result = (yy_size_t) rdsize;
+      *result = (int) rdsize;
       return;
     }
 
