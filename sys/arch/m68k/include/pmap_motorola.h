@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_motorola.h,v 1.69 2026/12/23 20:26:53 thorpej Exp $	*/
+/*	$NetBSD: pmap_motorola.h,v 1.70 2026/12/30 09:56:49 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1991, 1993
@@ -256,8 +256,8 @@ void	pmap_procwr(struct proc *, vaddr_t, size_t);
 
 #ifdef M68K_EC_VAC
 void	pmap_init_vac(size_t);
-void	pmap_prefer(vaddr_t, vaddr_t *);
-#define	PMAP_PREFER(foff, vap, sz, td)	pmap_prefer((foff), (vap))
+void	pmap_prefer(vaddr_t, vaddr_t *, int);
+/* PMAP_PREFER() defined in <machine/pmap.h> on machines where it's needed. */
 #endif
 
 /*

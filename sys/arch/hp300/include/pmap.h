@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.h,v 1.42 2026/04/30 05:46:13 thorpej Exp $	*/
+/*	$NetBSD: pmap.h,v 1.43 2026/12/30 09:56:49 tsutsui Exp $	*/
 
 /*
  * The Hibler/Utah pmap put the virtual kernel PTE array near the top of
@@ -21,11 +21,14 @@
  */
 #define	NULL_SEGTAB_PA	MAXADDR
 
+#else
+#include <m68k/pmap_motorola.h>
+#endif /* __HAVE_NEW_PMAP_68K */
+
 /*
  * Some hp300 systems have a virtually-addressed cache.  Enable
  * pmap_prefer() for cache alias avoidance on those machines.
  */
+#if defined(__HAVE_NEW_PMAP_68K) || defined(M68K_EC_VAC)
 #define	PMAP_PREFER(h, vap, sz, td)	pmap_prefer((h), (vap), (td))
-#else
-#include <m68k/pmap_motorola.h>
-#endif /* __HAVE_NEW_PMAP_68K */
+#endif

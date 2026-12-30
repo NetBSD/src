@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_motorola.c,v 1.118 2026/12/24 06:48:23 thorpej Exp $        */
+/*	$NetBSD: pmap_motorola.c,v 1.119 2026/12/30 09:56:49 tsutsui Exp $        */
 
 /*-
  * Copyright (c) 1999 The NetBSD Foundation, Inc.
@@ -122,7 +122,7 @@
 #include "opt_m68k_arch.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.118 2026/12/24 06:48:23 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_motorola.c,v 1.119 2026/12/30 09:56:49 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -2059,23 +2059,28 @@ pmap_phys_address(paddr_t ppn)
 /*
  * pmap_prefer:			[ INTERFACE ]
  *
- *	Find the first virtual address >= *vap that does not
- *	cause a virtually-addressed cache alias problem.
+ *	Find the first virtual address >= *vap (in bottom-up case)
+ *	or <= *vap (in top-down case) that does not cause a
+ *	virtually-addressed cache alias problem.
  */
 void
-pmap_prefer(vaddr_t foff, vaddr_t *vap)
+pmap_prefer(vaddr_t foff, vaddr_t *vap, int td)
 {
 	vaddr_t va;
-	vsize_t d;
+	vsize_t diff;
 
 #ifdef M68K_MMU_MOTOROLA
 	if (pmap_aliasmask)
 #endif
 	{
 		va = *vap;
-		d = foff - va;
-		d &= pmap_aliasmask;
-		*vap = va + d;
+		diff = (foff - va) & pmap_aliasmask;
+		if (diff != 0) {
+			if (td) {
+				va -= pmap_aliasmask + 1;
+			}
+			*vap = va + diff;
+		}
 	}
 }
 #endif /* M68K_EC_VAC */
