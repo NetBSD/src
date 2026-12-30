@@ -1,4 +1,4 @@
-/*	$NetBSD: kobj_machdep.c,v 1.8 2026/12/29 15:33:12 skrll Exp $	*/
+/*	$NetBSD: kobj_machdep.c,v 1.9 2026/12/30 09:24:40 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2014,2023 The NetBSD Foundation, Inc.
@@ -31,7 +31,7 @@
 
 #include <sys/cdefs.h>
 
-__RCSID("$NetBSD: kobj_machdep.c,v 1.8 2026/12/29 15:33:12 skrll Exp $");
+__RCSID("$NetBSD: kobj_machdep.c,v 1.9 2026/12/30 09:24:40 skrll Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -97,7 +97,7 @@ kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
 				return 1;
 			}
 
-			last_hi20.local = true;
+			last_hi20.local = ELF_ST_BIND(sym->st_info) == STB_LOCAL;
 
 			Elf_Addr addr;
 			const int error = kobj_sym_lookup(ko, symidx, &addr);
@@ -106,10 +106,10 @@ kobj_findhi20(kobj_t ko, uintptr_t relocbase, bool local, const Elf_Rela *lo12,
 
 			long addend = rela->r_addend;	/* needs to be signed */
 			addend -= (intptr_t)where;
+			addend += addr;
 
 			last_hi20.where = where;
 			last_hi20.addend = addend;
-			addend += addr;
 
 			return 0;
 		}
@@ -327,12 +327,18 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 		*bwhere -= addend;
 		break;
 
-	case R_RISCV_SUB6:	/* word6 V - S - A */
-		// XXXNH
-		*bwhere -= addend;
+	case R_RISCV_SUB6: {	/* word6 V - S - A */
+		const uint8_t mask = __BITS(5, 0);
+
+		*bwhere = (*bwhere & ~mask) |
+		    (((*bwhere & mask) - addend) & mask);
 		break;
+	    }
 
 	case R_RISCV_BRANCH: {
+		if (addend < -(1L << 12) || addend >= (1L << 12) ||
+		    (addend & 1) != 0)
+			return -1;
 		/*
 		 * B-type
 		 *   31    | 30     25 | ... | 11     8 |    7     | ...
@@ -355,6 +361,9 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 	    }
 
 	case R_RISCV_JAL: {
+		if (addend < -(1L << 20) || addend >= (1L << 20) ||
+		    (addend & 1) != 0)
+			return -1;
 		/*
 		 * J-type
 		 *   31    | 30     21 |   20    | 19      12 | ...
@@ -463,6 +472,9 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 		break;
 	    }
 	case R_RISCV_RVC_BRANCH: {
+		if (addend < -(1L << 8) || addend >= (1L << 8) ||
+		    (addend & 1) != 0)
+			return -1;
 		/*
 		 * CB-type
 		 *
@@ -487,6 +499,9 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data, bool isrela,
 	    }
 
 	case R_RISCV_RVC_JUMP: {
+		if (addend < -(1L << 11) || addend >= (1L << 11) ||
+		    (addend & 1) != 0)
+			return -1;
 		/*
 		 * CJ-type
 		 *
