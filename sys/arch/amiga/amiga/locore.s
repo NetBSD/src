@@ -1,4 +1,4 @@
-/*	$NetBSD: locore.s,v 1.198 2026/12/29 23:17:41 thorpej Exp $	*/
+/*	$NetBSD: locore.s,v 1.199 2026/12/30 00:04:09 thorpej Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -60,7 +60,6 @@
 
 	.text
 GLOBAL(kernel_text)
-L_base:
 	.long	0x4ef80400+PAGE_SIZE	/* jmp jmp0.w */
 	.fill	PAGE_SIZE/4-1,4,0/*xdeadbeef*/
 
@@ -370,9 +369,16 @@ BSS(esym,4)
 	.word	0
 	.word	0x0003			| loadbsd version required
 ASENTRY_NOPROFILE(start)
-	lea	%pc@(L_base),%a5	| initialize relocation register
-
 	movw	#PSL_HIGHIPL,%sr	| no interrupts
+
+	/*
+	 * Determine our relocation offset.  We need this to manually
+	 * translate the virtual addresses of global references to the
+	 * physical addresses we need to use before the MMU is enabled.
+	 */
+	lea	%pc@(_ASM_LABEL(start)),%a5 | %a5 = phys address of start
+	suba.l	#_ASM_LABEL(start),%a5      | %a5 -= virt address of start
+
 	ASRELOC(tmpstk,%a6)
 	INIT_KSP(%a6)			| give ourselves a temporary stack
 
