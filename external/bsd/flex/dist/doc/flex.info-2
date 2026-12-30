@@ -973,11 +973,11 @@ Index of Variables::.
 * yy_pop_state:                          Start Conditions.    (line 293)
 * yy_push_state:                         Start Conditions.    (line 285)
 * yy_scan_buffer:                        Multiple Input Buffers.
-                                                              (line 206)
+                                                              (line 208)
 * yy_scan_bytes:                         Multiple Input Buffers.
-                                                              (line 191)
+                                                              (line 193)
 * yy_scan_string:                        Multiple Input Buffers.
-                                                              (line 185)
+                                                              (line 187)
 * yy_set_interactive:                    Misc Controls.       (line  28)
 * yy_switch_to_buffer:                   Multiple Input Buffers.
                                                               (line  42)
@@ -1012,7 +1012,7 @@ expand to variables or constants.
 * yytext <1>:                            User Values.         (line   9)
 * yy_current_buffer():                   User Values.         (line  54)
 * YY_END_OF_BUFFER_CHAR:                 Multiple Input Buffers.
-                                                              (line 206)
+                                                              (line 208)
 * YY_NUM_RULES:                          Misc Controls.       (line  16)
 
 
@@ -1033,7 +1033,7 @@ Index of Data Types
 * yyscan_t (reentrant only):             About yyscan_t.      (line   6)
 * YYSTYPE:                               Bison Bridge.        (line   6)
 * yy_size_t:                             Multiple Input Buffers.
-                                                              (line 219)
+                                                              (line 221)
 
 
 File: flex.info,  Node: Index of Hooks,  Next: Index of Scanner Options,  Prev: Index of Data Types,  Up: Indices

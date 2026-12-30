@@ -21,7 +21,7 @@
 
 AM_CFLAGS = $(WARNINGFLAGS)
 
-TESTS = $(check_PROGRAMS) options.cn skel_option.skel m4_injection.inj header_file_error.hfe fallthrough.ft bufsiz.bs flexlexer_header.hdr prefix_odr.odr names_compat.nc quoted_nul.nul line_placement.lp line_filename.lf define_option.def call_arguments.ca option_value.ov yywrap_declaration.ywd outfile_delete.od recursive_definition.rd repeat_count_overflow.rco
+TESTS = $(check_PROGRAMS) options.cn skel_option.skel m4_injection.inj header_file_error.hfe fallthrough.ft bufsiz.bs flexlexer_header.hdr prefix_odr.odr names_compat.nc quoted_nul.nul line_placement.lp line_filename.lf define_option.def call_arguments.ca option_value.ov yywrap_declaration.ywd outfile_delete.od recursive_definition.rd repeat_count_overflow.rco many_definitions.mdf
 
 # The script testwrapper.sh will run most tests as is. A couple tests
 # in the suite end in .direct, .cn. and the like so that we can pass
@@ -29,7 +29,7 @@ TESTS = $(check_PROGRAMS) options.cn skel_option.skel m4_injection.inj header_fi
 # automake knows how to distinguish between the various kinds of tests
 # we have.
 
-TEST_EXTENSIONS = .direct .cn .skel .inj .hfe .ft .bs .hdr .odr .nc .nul .lp .lf .def .ca .ov .ywd .od .rd .rco .i3 .pthread .opt .ser .ver
+TEST_EXTENSIONS = .direct .cn .skel .inj .hfe .ft .bs .hdr .odr .nc .nul .lp .lf .def .ca .ov .ywd .od .rd .rco .mdf .i3 .pthread .opt .ser .ver
 
 LOG_COMPILER = $(SHELL) $(srcdir)/testwrapper.sh
 AM_LOG_FLAGS = -d $(srcdir) -r
@@ -76,6 +76,8 @@ OD_LOG_COMPILER = $(SHELL) $(srcdir)/outfile_delete.od
 AM_OD_LOG_FLAGS = $(FLEX)
 RD_LOG_COMPILER = $(SHELL) $(srcdir)/recursive_definition.rd
 AM_RD_LOG_FLAGS = $(FLEX)
+MDF_LOG_COMPILER = $(SHELL) $(srcdir)/many_definitions.mdf
+AM_MDF_LOG_FLAGS = $(FLEX)
 
 I3_LOG_COMPILER = $(SHELL) $(srcdir)/testwrapper.sh
 AM_I3_LOG_FLAGS = -i $(srcdir)/cxx_yywrap.txt -i $(srcdir)/cxx_yywrap.txt -i $(srcdir)/cxx_yywrap.txt
@@ -130,8 +132,10 @@ SPORADIC_TESTS = \
 	eof_continued \
 	fast_nul \
 	fast_nul_tables \
+	bar_eol \
 	batch_nul \
 	batch_nul_c99 \
+	nul_ec_c99 \
 	yyinput_buffer \
 	yyinput_buffer_c99 \
 	restart_null \
@@ -200,6 +204,8 @@ SPORADIC_TESTS = \
 	string_nr \
 	string_r \
 	string_c99 \
+	string_lineno_r \
+	string_lineno_c99 \
 	tables_fload_bad \
 	tables_verify_bad \
 	top \
@@ -374,8 +380,10 @@ full_8bit_SOURCES = full_8bit.l
 eof_continued_SOURCES = eof_continued.l
 fast_nul_SOURCES = fast_nul.l
 fast_nul_tables_SOURCES = fast_nul_tables.l
+bar_eol_SOURCES = bar_eol.l
 batch_nul_SOURCES = batch_nul.l
 batch_nul_c99_SOURCES = batch_nul_c99.l
+nul_ec_c99_SOURCES = nul_ec_c99.l
 yyinput_buffer_SOURCES = yyinput_buffer.l
 yyinput_buffer_c99_SOURCES = yyinput_buffer_c99.l
 restart_null_SOURCES = restart_null.l
@@ -443,6 +451,8 @@ start_stack_underflow_c99_SOURCES = start_stack_underflow_c99.l
 string_nr_SOURCES = string_nr.l
 string_r_SOURCES = string_r.l
 string_c99_SOURCES = string_c99.l
+string_lineno_r_SOURCES = string_lineno_r.l
+string_lineno_c99_SOURCES = string_lineno_c99.l
 tables_fload_bad_SOURCES = tables_fload_bad.l
 tables_verify_bad_SOURCES = tables_verify_bad.l
 top_SOURCES = top.l top_main.c
@@ -511,8 +521,10 @@ CLEANFILES = \
 	fast_nul.c \
 	fast_nul_tables.c \
 	fast_nul_tables.tables \
+	bar_eol.c \
 	batch_nul.c \
 	batch_nul_c99.c \
+	nul_ec_c99.c \
 	yyinput_buffer.c \
 	yyinput_buffer_c99.c \
 	restart_null.c \
@@ -603,6 +615,8 @@ CLEANFILES = \
 	string_r.c \
 	string_c99.c \
 	string_c99.c \
+	string_lineno_r.c \
+	string_lineno_c99.c \
 	tables_fload_bad.c \
 	tables_fload_bad.tables \
 	tables_verify_bad.c \
@@ -737,6 +751,7 @@ dist_check_SCRIPTS = \
 	yywrap_declaration.ywd \
 	outfile_delete.od \
 	recursive_definition.rd \
+	many_definitions.mdf \
 	testwrapper-direct.sh \
 	testwrapper.sh
 

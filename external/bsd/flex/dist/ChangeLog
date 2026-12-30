@@ -1,3 +1,66 @@
+2026-12-30  github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+
+	* NEWS, configure.ac: release: v2.7.28
+
+2026-12-30  Will Estes <westes@reground.org>
+
+	* NEWS: docs: add a NEWS entry for '$' rules next to '|' actions
+
+2026-12-30  Will Estes <westes@reground.org>
+
+	* src/nfa.c, src/parse.y, tests/.gitignore, tests/Makefile.am,
+	tests/bar_eol.l: fix(scanner): wait for the action before writing a
+	rule's setup A rule that ends in '$' is finished before the scanner has read its
+	action, so whether that action is '|' was taken from the previous
+	rule.  A scanner could be left holding an m4 macro, flex could fail,
+	and YY_USER_ACTION could run twice for a match or not at all.  Write the rule setup, the #line directive and the opening quote in
+	src/parse.y, once the action is known, where <<EOF>> rules already
+	do.  fixes #1035
+
+2026-12-30  Will Estes <westes@reground.org>
+
+	* NEWS: docs: reword the NEWS entries for the scanner changes The entries that came with the pull requests described the internals
+	of the changes and gave no credit.  Say in NEWS what a user of flex sees, and thank the contributors and
+	the reporter.
+
+2026-12-30  Will Estes <westes@reground.org>
+
+	* NEWS: docs: update NEWS for the de translation
+
+2026-12-30  Translation Project <robot@translationproject.org>
+
+	* po/de.po: chore(po): update de translation from the translation
+	project
+
+2026-12-30  Will Estes <westes@reground.org>
+
+	* src/sym.c: refactor(sym): use the full FNV-1a constants The offset basis in the symbol table hash was missing its last
+	digit, and where size_t is 32 bits both constants were cut short, so
+	the hash was not the FNV-1a that its comment names.  Compute the hash in uint64_t in src/sym.c with the correct offset
+	basis, and reduce it to the table size at the end.
+
+2026-12-30  nxn3232-svg <nxn3232@gmail.com>
+
+	* NEWS, src/sym.c, tests/Makefile.am, tests/many_definitions.mdf: 
+	perf(sym): grow symbol tables and hash the whole name
+
+2026-12-29  anshal ossaimi <anshal@medios.digiscrypt.com>
+
+	* NEWS, doc/flex.texi, src/c99-flex.skl, src/cpp-flex.skl,
+	src/go-flex.skl, tests/.gitignore, tests/Makefile.am,
+	tests/string_lineno_c99.l, tests/string_lineno_r.l: fix(skel): start
+	a string buffer at line 1 and column 0 Refs: #70
+
+2026-12-27  anshal ossaimi <anshal@medios.digiscrypt.com>
+
+	* NEWS, src/c99-flex.skl, src/go-flex.skl, tests/.gitignore,
+	tests/Makefile.am, tests/nul_ec_c99.l: fix(skel): give YY_NUL_EC a
+	type the NUL equivalence class fits in
+
+2026-12-28  github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+
+	* NEWS: release: start development after v2.7.27
+
 2026-12-28  github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
 
 	* NEWS, configure.ac: release: v2.7.27
