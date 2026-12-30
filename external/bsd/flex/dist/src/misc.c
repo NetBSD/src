@@ -1,4 +1,4 @@
-/*	$NetBSD: misc.c,v 1.5 2026/12/29 21:33:43 christos Exp $	*/
+/*	$NetBSD: misc.c,v 1.6 2026/12/30 08:10:05 kre Exp $	*/
 
 /* misc - miscellaneous flex routines */
 
@@ -36,9 +36,10 @@
 /*  PURPOSE. */
 
 #include "flexdef.h"
-__RCSID("$NetBSD: misc.c,v 1.5 2026/12/29 21:33:43 christos Exp $");
+__RCSID("$NetBSD: misc.c,v 1.6 2026/12/30 08:10:05 kre Exp $");
 
 #include "tables.h"
+#include <errno.h>
 #include <stdarg.h>
 
 /* Append "new_text" to the running buffer. */
