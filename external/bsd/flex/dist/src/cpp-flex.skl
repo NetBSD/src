@@ -271,6 +271,9 @@ m4_ifdef( [[M4_MODE_TABLESEXT]],
 
 /* begin standard C headers. */
 m4_ifdef([[M4_MODE_C_ONLY]], [[
+#ifdef _LIBC
+#include "namespace.h"
+#endif
 m4_ifdef( [[M4_YY_ALWAYS_INTERACTIVE]], ,
 [[m4_ifdef( [[M4_YY_NEVER_INTERACTIVE]], ,
 [[/* The scanner calls fileno(), which a strict ISO C mode does not declare.

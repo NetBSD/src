@@ -226,8 +226,11 @@ m4_ifelse(M4_MODE_PREFIX,yy,,
 
 /* STARTS platform-specific and compiler-specific definitions. */
 
-m4_ifdef( [[M4_YY_ALWAYS_INTERACTIVE]], ,
-[[m4_ifdef( [[M4_YY_NEVER_INTERACTIVE]], ,
+m4_ifdef( [[M4_YY_ALWAYS_INTERACTIVE]], ,[[
+#ifdef _LIBC
+#include "namespace.h"
+#endif
+m4_ifdef( [[M4_YY_NEVER_INTERACTIVE]], ,
 [[/* The scanner calls fileno(), which a strict ISO C mode does not declare.
  * Declare it here, and leave the feature test macros alone: defining them
  * before the program's own includes would hide declarations the program

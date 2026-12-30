@@ -143,6 +143,9 @@ m4_ifdef([[M4_YY_ALWAYS_INTERACTIVE]], ,
  * program's own includes would hide declarations the program uses.
  */]])]])
 
+#ifdef _LIBC
+#include "namespace.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
