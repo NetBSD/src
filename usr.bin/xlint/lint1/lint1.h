@@ -1,4 +1,4 @@
-/* $NetBSD: lint1.h,v 1.242 2026/11/14 15:02:46 rillig Exp $ */
+/* $NetBSD: lint1.h,v 1.243 2026/12/30 20:26:53 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -782,6 +782,7 @@ merge_type_attributes(type_attributes a, type_attributes b)
 {
 	return (type_attributes){
 		.used = a.used || b.used,
+		.defined = a.defined || b.defined,
 		.noreturn = a.noreturn || b.noreturn,
 		.bit_width = b.bit_width > 0 ? b.bit_width : a.bit_width,
 	};

@@ -1,5 +1,5 @@
 %{
-/* $NetBSD: cgram.y,v 1.548 2026/12/29 14:12:48 rillig Exp $ */
+/* $NetBSD: cgram.y,v 1.549 2026/12/30 20:26:53 rillig Exp $ */
 
 /*
  * Copyright (c) 1996 Christopher G. Demetriou.  All Rights Reserved.
@@ -35,7 +35,7 @@
 
 #include <sys/cdefs.h>
 #if defined(__RCSID)
-__RCSID("$NetBSD: cgram.y,v 1.548 2026/12/29 14:12:48 rillig Exp $");
+__RCSID("$NetBSD: cgram.y,v 1.549 2026/12/30 20:26:53 rillig Exp $");
 #endif
 
 #include <limits.h>
@@ -1086,7 +1086,7 @@ declmod:
 
 type_attribute_list_opt:
 	/* empty */ %prec T_ATTRIBUTE {
-		$$ = (type_attributes){ .used = false };
+		$$ = no_type_attributes();
 	}
 |	type_attribute_list %prec T_ATTRIBUTE
 ;
@@ -1100,7 +1100,7 @@ type_attribute_list:
 
 type_attribute:			/* See C11 6.7 declaration-specifiers */
 	gcc_attribute_specifier
-|	T_ALIGNAS T_LPAREN type_type_specifier T_RPAREN {		/* C11 6.7.5 */
+|	T_ALIGNAS T_LPAREN type_type_specifier T_RPAREN {	/* C11 6.7.5 */
 		dcs_add_alignas(alignment($3));
 		$$ = no_type_attributes();
 	}
@@ -2608,7 +2608,7 @@ gcc_attribute:
 			$$.noreturn = true;
 	}
 |	T_NAME T_LPAREN T_RPAREN {
-		$$ = (type_attributes){ .used = false };
+		$$ = no_type_attributes();
 	}
 |	T_NAME T_LPAREN argument_expression_list T_RPAREN {
 		const char *name = $1->sb_name;

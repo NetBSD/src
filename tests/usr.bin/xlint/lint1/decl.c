@@ -1,4 +1,4 @@
-/*	$NetBSD: decl.c,v 1.38 2026/11/14 15:02:46 rillig Exp $	*/
+/*	$NetBSD: decl.c,v 1.39 2026/12/30 20:26:53 rillig Exp $	*/
 # 3 "decl.c"
 
 /*
@@ -347,3 +347,7 @@ typedef int shl_overflow_negative[-1LL << 32 << 31];
 // to a global function defined elsewhere.
 static int __libc_fegetround_ref(void)
     __attribute__((__weakref__("fegetround")));
+
+static int weakdef_function_with_several_attributes(void)
+    __attribute__((__weakref__("external_definition")))
+    __attribute__(());
