@@ -1,5 +1,5 @@
 #	from: @(#)Makefile	5.4 (Berkeley) 6/24/90
-#	$NetBSD: Makefile,v 1.20 2026/12/31 18:50:21 christos Exp $
+#	$NetBSD: Makefile,v 1.21 2026/12/31 21:41:42 thorpej Exp $
 #
 # By default, flex will be configured to generate 8-bit scanners only if the
 # -8 flag is given.  If you want it to always generate 8-bit scanners, add
@@ -91,18 +91,11 @@ scan.c: scan.l
 
 scan.o yylex.o: parse.h
 
-# Ugh. Generates too large offsets with -O2.
-.if defined(HAVE_GCC) && ${HAVE_GCC} >= 7 && ${ACTIVE_CC} == "gcc"
-. if ${MACHINE_CPU} == "m68k" && empty(CFLAGS:M-O0)
-COPTS.scan.c+=        -O1
-. endif
-.endif
-
 COPTS.filter.c+=	${CC_WNO_FORMAT_TRUNCATION}
 COPTS.misc.c+=		${CC_WNO_FORMAT_TRUNCATION}
 COPTS.parse.c+=		${CC_WNO_FORMAT_TRUNCATION}
 .if ${MACHINE_CPU} == "m68k"
-COPTS.scan.c+=		-fno-jump-tables
+COPTS.scan.c+=		-mlong-jump-table-offsets
 .endif
 
 .include <bsd.prog.mk>
