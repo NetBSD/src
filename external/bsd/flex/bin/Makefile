@@ -1,5 +1,5 @@
 #	from: @(#)Makefile	5.4 (Berkeley) 6/24/90
-#	$NetBSD: Makefile,v 1.19 2026/12/30 07:45:30 kre Exp $
+#	$NetBSD: Makefile,v 1.20 2026/12/31 18:50:21 christos Exp $
 #
 # By default, flex will be configured to generate 8-bit scanners only if the
 # -8 flag is given.  If you want it to always generate 8-bit scanners, add
@@ -101,5 +101,8 @@ COPTS.scan.c+=        -O1
 COPTS.filter.c+=	${CC_WNO_FORMAT_TRUNCATION}
 COPTS.misc.c+=		${CC_WNO_FORMAT_TRUNCATION}
 COPTS.parse.c+=		${CC_WNO_FORMAT_TRUNCATION}
+.if ${MACHINE_CPU} == "m68k"
+COPTS.scan.c+=		-fno-jump-tables
+.endif
 
 .include <bsd.prog.mk>
