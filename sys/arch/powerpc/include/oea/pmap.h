@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.h,v 1.40 2026/06/30 17:21:18 rkujawa Exp $	*/
+/*	$NetBSD: pmap.h,v 1.41 2026/12/31 16:14:44 jmcneill Exp $	*/
 
 /*-
  * Copyright (C) 1995, 1996 Wolfgang Solfrank.
@@ -255,7 +255,6 @@ vaddr_t pmap_unsetusr (void);
 int pmap_setup_segment0_map(int use_large_pages, ...);
 #endif
 
-#define PMAP_MD_PREFETCHABLE		0x2000000
 #define PMAP_STEAL_MEMORY
 #define PMAP_NEED_PROCWR
 

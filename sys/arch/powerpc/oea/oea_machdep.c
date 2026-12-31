@@ -1,4 +1,4 @@
-/*	$NetBSD: oea_machdep.c,v 1.90 2026/12/13 13:48:29 jmcneill Exp $	*/
+/*	$NetBSD: oea_machdep.c,v 1.91 2026/12/31 16:14:44 jmcneill Exp $	*/
 
 /*
  * Copyright (C) 2002 Matt Thomas
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: oea_machdep.c,v 1.90 2026/12/13 13:48:29 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: oea_machdep.c,v 1.91 2026/12/31 16:14:44 jmcneill Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_altivec.h"
@@ -1263,7 +1263,7 @@ mapiodev(paddr_t pa, psize_t len, bool prefetchable)
 
 	for (; len > 0; len -= PAGE_SIZE) {
 		pmap_kenter_pa(taddr, faddr, VM_PROT_READ | VM_PROT_WRITE,
-		    PMAP_NOCACHE | (prefetchable ? PMAP_MD_PREFETCHABLE : 0));
+		    PMAP_NOCACHE | (prefetchable ? PMAP_WRITE_COMBINE : 0));
 		faddr += PAGE_SIZE;
 		taddr += PAGE_SIZE;
 	}

@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.c,v 1.125 2026/08/23 22:08:40 riastradh Exp $	*/
+/*	$NetBSD: pmap.c,v 1.126 2026/12/31 16:14:44 jmcneill Exp $	*/
 /*-
  * Copyright (c) 2001 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -63,7 +63,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.125 2026/08/23 22:08:40 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.126 2026/12/31 16:14:44 jmcneill Exp $");
 
 #define	PMAP_NOOPNAMES
 
@@ -1899,12 +1899,12 @@ pmap_enter(pmap_t pm, vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 	 * it's in our available memory array.  If it is in the memory array,
 	 * assume it's in memory coherent memory.
 	 */
-	if (flags & PMAP_MD_PREFETCHABLE) {
+	if (flags & PMAP_WRITE_COMBINE) {
 		pte_lo = 0;
 	} else
 		pte_lo = PTE_G;
 
-	if ((flags & PMAP_NOCACHE) == 0) {
+	if ((flags & (PMAP_NOCACHE | PMAP_WRITE_COMBINE)) == 0) {
 		for (mp = mem; mp->size; mp++) {
 			if (pa >= mp->start && pa < mp->start + mp->size) {
 				pte_lo = PTE_M;
@@ -1999,8 +1999,11 @@ pmap_kenter_pa(vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 	 * it's in our available memory array.  If it is in the memory array,
 	 * assume it's in memory coherent memory.
 	 */
-	pte_lo = PTE_IG;
-	if ((flags & PMAP_NOCACHE) == 0) {
+	pte_lo = PTE_I;
+	if ((flags & PMAP_WRITE_COMBINE) == 0) {
+		pte_lo |= PTE_G;
+	}
+	if ((flags & (PMAP_NOCACHE | PMAP_WRITE_COMBINE)) == 0) {
 		for (mp = mem; mp->size; mp++) {
 			if (pa >= mp->start && pa < mp->start + mp->size) {
 				pte_lo = PTE_M;

@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_kernel.c,v 1.14 2023/12/15 09:42:33 rin Exp $	*/
+/*	$NetBSD: pmap_kernel.c,v 1.15 2026/12/31 16:14:44 jmcneill Exp $	*/
 /*-
  * Copyright (c) 2011 The NetBSD Foundation, Inc.
  * All rights reserved.
@@ -30,7 +30,7 @@
 
 #include <sys/cdefs.h>
 
-__KERNEL_RCSID(1, "$NetBSD: pmap_kernel.c,v 1.14 2023/12/15 09:42:33 rin Exp $");
+__KERNEL_RCSID(1, "$NetBSD: pmap_kernel.c,v 1.15 2026/12/31 16:14:44 jmcneill Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_altivec.h"
@@ -59,7 +59,7 @@ powerpc_mmap_flags(paddr_t pa)
 	u_int flags = PMAP_NOCACHE;
 
 	if (pa & POWERPC_MMAP_FLAG_PREFETCHABLE)
-		flags |= PMAP_MD_PREFETCHABLE;
+		flags |= PMAP_WRITE_COMBINE;
 	if (pa & POWERPC_MMAP_FLAG_CACHEABLE)
 		flags &= ~PMAP_NOCACHE;
 	return flags;
