@@ -1,6 +1,6 @@
 #! /bin/sh
 #
-#	$NetBSD: flex2netbsd,v 1.6 2024/09/08 10:01:58 rillig Exp $
+#	$NetBSD: flex2netbsd,v 1.7 2026/12/31 08:13:19 rillig Exp $
 #
 # Copyright (c) 2000 The NetBSD Foundation, Inc.
 # All rights reserved.
@@ -34,11 +34,11 @@
 #
 #	$ cd /some/where/temporary
 #	$ tar xpfz /new/flex/release/tar/file
-#	$ sh /usr/src/external/bsd/flex/dist/flex2netbsd flex-2.6.x
+#	$ sh /usr/src/external/bsd/flex/flex2netbsd flex-2.6.x
 #	$ cd flex-2.6.x
 #	$ cvs import -m "Import flex 2.6.x" src/external/bsd/flex/dist FLEX flex-2-6-x
-#	$ run ./configure
-#	$ run make
+#	$ ./configure
+#	$ make
 #	check the config file and copy it to /usr/src/external/bsd/flex/include
 #	check the manual page against our copy if there are new options and
 #	update
@@ -48,7 +48,7 @@
 #	- nblex -L -t -p scan.l > initscan.c
 
 
-if [ $# -ne 1 ]; then echo "flex2netbsd src"; exit 1; fi
+if [ $# -ne 1 ]; then echo "Usage: flex2netbsd src" 1>&2; exit 1; fi
 
 r=$1
 
@@ -60,9 +60,7 @@ case "$r" in
 		;;
 esac
 
-cd "$r"
+cd "$r" || exit 1
 
 ### Remove the $'s around RCS tags
 cleantags .
-
-exit 0
