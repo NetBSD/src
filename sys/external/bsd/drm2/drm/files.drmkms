@@ -1,4 +1,4 @@
-#	$NetBSD: files.drmkms,v 1.83 2022/07/28 21:52:36 riastradh Exp $
+#	$NetBSD: files.drmkms,v 1.84 2026/12/31 21:18:32 jmcneill Exp $
 
 version	20180827
 
@@ -40,6 +40,8 @@ elifdef arm
 makeoptions	drmkms	"CPPFLAGS.drmkms"+="-DCONFIG_ARM"
 elifdef aarch64
 makeoptions	drmkms	"CPPFLAGS.drmkms"+="-DCONFIG_ARM64"
+elifdef powerpc
+makeoptions	drmkms	"CPPFLAGS.drmkms"+="-DCONFIG_PPC"
 elifdef alpha
 makeoptions	drmkms	"CPPFLAGS.drmkms"+="-Ualpha"
 endif
