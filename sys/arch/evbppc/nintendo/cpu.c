@@ -1,4 +1,4 @@
-/* $NetBSD: cpu.c,v 1.1 2026/01/09 22:54:28 jmcneill Exp $ */
+/* $NetBSD: cpu.c,v 1.2 2026/12/31 21:11:58 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2025 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cpu.c,v 1.1 2026/01/09 22:54:28 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cpu.c,v 1.2 2026/12/31 21:11:58 jmcneill Exp $");
 
 #include "opt_multiprocessor.h"
 
@@ -196,16 +196,13 @@ void
 md_sync_timebase(volatile struct cpu_hatch_data *h)
 {
 	/* Sync timebase. */
-	u_int tbu = h->hatch_tbu;
-	u_int tbl = h->hatch_tbl;
-
 	while (h->hatch_running == -1)
 		;
 
 	__asm volatile ("sync; isync" ::: "memory");
 	__asm volatile ("mttbl %0" :: "r"(0));
-	__asm volatile ("mttbu %0" :: "r"(tbu));
-	__asm volatile ("mttbl %0" :: "r"(tbl));
+	__asm volatile ("mttbu %0" :: "r"(h->hatch_tbu));
+	__asm volatile ("mttbl %0" :: "r"(h->hatch_tbl));
 }
 
 void
