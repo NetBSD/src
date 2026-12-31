@@ -1,7 +1,7 @@
-/* $NetBSD: pic_pi.h,v 1.1 2026/01/09 22:54:29 jmcneill Exp $ */
+/* $NetBSD: pic_pi.h,v 1.2 2026/12/31 21:16:50 jmcneill Exp $ */
 
 /*-
- * Copyright (c) 2025 Jared McNeill <jmcneill@invisible.ca>
+ * Copyright (c) 2025-2026 Jared McNeill <jmcneill@invisible.ca>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,6 +29,12 @@
 #ifndef _PIC_PI_H
 #define _PIC_PI_H
 
+#include "opt_multiprocessor.h"
+
 void	pi_init_intr(void);
+
+#ifdef MULTIPROCESSOR
+void	pi_ipi_update(uint32_t set, uint32_t clear);
+#endif
 
 #endif /* !_PIC_PI_H */

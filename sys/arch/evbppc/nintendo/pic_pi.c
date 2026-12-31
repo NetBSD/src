@@ -1,7 +1,7 @@
-/* $NetBSD: pic_pi.c,v 1.1 2026/01/09 22:54:29 jmcneill Exp $ */
+/* $NetBSD: pic_pi.c,v 1.2 2026/12/31 21:16:50 jmcneill Exp $ */
 
 /*-
- * Copyright (c) 2024-2025 Jared McNeill <jmcneill@invisible.ca>
+ * Copyright (c) 2024-2026 Jared McNeill <jmcneill@invisible.ca>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -32,7 +32,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pic_pi.c,v 1.1 2026/01/09 22:54:29 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pic_pi.c,v 1.2 2026/12/31 21:16:50 jmcneill Exp $");
 
 #include "opt_multiprocessor.h"
 
@@ -42,8 +42,10 @@ __KERNEL_RCSID(0, "$NetBSD: pic_pi.c,v 1.1 2026/01/09 22:54:29 jmcneill Exp $");
 #include <sys/bus.h>
 #include <sys/bitops.h>
 #include <sys/cpu.h>
+#include <sys/lock.h>
 #include <powerpc/include/spr.h>
 #include <powerpc/include/oea/spr.h>
+#include <powerpc/include/psl.h>
 #include <machine/pio.h>
 #include <machine/intr.h>
 #include <arch/powerpc/pic/picvar.h>
@@ -66,6 +68,9 @@ static struct pic_state pic_s[CPU_MAXNUM];
 #define RD4(reg)	in32(reg)
 
 #ifdef MULTIPROCESSOR
+
+static __cpu_simple_lock_t pi_ipi_lock = __SIMPLELOCK_UNLOCKED;
+
 extern struct ipi_ops ipiops;
 
 #define IRQ_IS_IPI(_irq)	\
@@ -102,13 +107,24 @@ pi_disable_irq(struct pic_ops *pic, int irq)
 }
 
 #ifdef MULTIPROCESSOR
-static void
-pi_ipi_ack(const u_int cpu_num, register_t spr)
+void
+pi_ipi_update(uint32_t set, uint32_t clear)
 {
-	do {
-		mtspr(SPR_SCR, spr & ~SPR_SCR_IPI_PEND(cpu_num));
-		spr = mfspr(SPR_SCR);
-	} while ((spr & SPR_SCR_IPI_PEND(cpu_num)) != 0);
+	register_t msr = mfmsr();
+	register_t spr;
+
+	mtmsr(msr & ~PSL_EE);
+	__cpu_simple_lock(&pi_ipi_lock);
+
+	asm volatile("sync" ::: "memory");
+	spr = mfspr(SPR_SCR);
+	spr &= ~clear;
+	spr |= set;
+	mtspr(SPR_SCR, spr);
+	asm volatile("sync; isync" ::: "memory");
+
+	__cpu_simple_unlock(&pi_ipi_lock);
+	mtmsr(msr);
 }
 #endif
 
@@ -124,7 +140,7 @@ pi_get_irq(struct pic_ops *pic, int mode)
 		register_t spr = mfspr(SPR_SCR);
 
 		if ((spr & SPR_SCR_IPI_PEND(cpu_num)) != 0) {
-			pi_ipi_ack(cpu_num, spr);
+			pi_ipi_update(0, SPR_SCR_IPI_PEND(cpu_num));
 			return WIIU_PI_IRQ_MB_CPU(cpu_num);
 		}
 	}

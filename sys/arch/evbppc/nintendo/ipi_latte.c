@@ -1,7 +1,7 @@
-/* $NetBSD: ipi_latte.c,v 1.1 2026/01/09 22:54:28 jmcneill Exp $ */
+/* $NetBSD: ipi_latte.c,v 1.2 2026/12/31 21:16:50 jmcneill Exp $ */
 
 /*-
- * Copyright (c) 2025 Jared McNeill <jmcneill@invisible.ca>
+ * Copyright (c) 2025-2026 Jared McNeill <jmcneill@invisible.ca>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -31,7 +31,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ipi_latte.c,v 1.1 2026/01/09 22:54:28 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ipi_latte.c,v 1.2 2026/12/31 21:16:50 jmcneill Exp $");
 
 #include "opt_multiprocessor.h"
 
@@ -45,6 +45,7 @@ __KERNEL_RCSID(0, "$NetBSD: ipi_latte.c,v 1.1 2026/01/09 22:54:28 jmcneill Exp $
 #include <machine/pio.h>
 #include <machine/wiiu.h>
 #include "ipi_latte.h"
+#include "pic_pi.h"
 
 #ifdef MULTIPROCESSOR
 
@@ -72,7 +73,7 @@ ipi_latte_send_ipi(cpuid_t target, uint32_t mesg)
 		scr_mask |= SPR_SCR_IPI_PEND(target);
 	}
 
-	mtspr(SPR_SCR, mfspr(SPR_SCR) | scr_mask);
+	pi_ipi_update(scr_mask, 0);
 }
 
 static void
