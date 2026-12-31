@@ -1,4 +1,4 @@
-/*	$NetBSD: fhpib.c,v 1.44 2024/01/16 05:48:28 thorpej Exp $	*/
+/*	$NetBSD: fhpib.c,v 1.45 2026/12/31 18:24:32 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997 The NetBSD Foundation, Inc.
@@ -65,7 +65,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: fhpib.c,v 1.44 2024/01/16 05:48:28 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: fhpib.c,v 1.45 2026/12/31 18:24:32 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -166,6 +166,7 @@ fhpibattach(device_t parent, device_t self, void *aux)
 	struct dio_attach_args *da = aux;
 	struct hpibdev_attach_args ha;
 	bus_space_handle_t bsh;
+	void *ih;
 
 	sc->sc_dev = self;
 	if (bus_space_map(da->da_bst, da->da_addr, da->da_size, 0, &bsh)) {
@@ -174,10 +175,17 @@ fhpibattach(device_t parent, device_t self, void *aux)
 	}
 	sc->sc_regs = bus_space_vaddr(da->da_bst, bsh);
 
+	/* Establish the interrupt handler. */
+	ih = dio_intr_establish(fhpibintr, sc, da->da_ipl, ISRPRI_BIO);
+	if (ih == NULL) {
+		aprint_error(": can't establish interrupt\n");
+		bus_space_unmap(da->da_bst, bsh, da->da_size);
+		return;
+	}
+
 	aprint_normal(": %s\n", DIO_DEVICE_DESC_FHPIB);
 
-	/* Establish the interrupt handler. */
-	(void)dio_intr_establish(fhpibintr, sc, da->da_ipl, ISRPRI_BIO);
+	dma_user_register(ih);
 
 	callout_init(&sc->sc_dmadone_ch, 0);
 	callout_init(&sc->sc_ppwatch_ch, 0);

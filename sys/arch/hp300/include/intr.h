@@ -1,4 +1,4 @@
-/*	$NetBSD: intr.h,v 1.39 2024/01/19 03:09:04 thorpej Exp $	*/
+/*	$NetBSD: intr.h,v 1.40 2026/12/31 18:24:33 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 2024 The NetBSD Foundation, Inc.
@@ -69,7 +69,7 @@
 #ifdef _M68K_INTR_PRIVATE
 struct hp300_intrhand {
 	struct m68k_intrhand       ih_super;
-	LIST_ENTRY(hp300_intrhand) ih_dio_link;
+	LIST_ENTRY(hp300_intrhand) ih_dma_link;
 };
 #endif
 

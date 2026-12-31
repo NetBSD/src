@@ -1,4 +1,4 @@
-/*	$NetBSD: dma.c,v 1.50 2026/03/29 14:23:45 thorpej Exp $	*/
+/*	$NetBSD: dma.c,v 1.51 2026/12/31 18:24:32 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997 The NetBSD Foundation, Inc.
@@ -67,7 +67,9 @@
 #include "opt_m68k_arch.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dma.c,v 1.50 2026/03/29 14:23:45 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dma.c,v 1.51 2026/12/31 18:24:32 tsutsui Exp $");
+
+#define	_M68K_INTR_PRIVATE
 
 #include <machine/hp300spu.h>	/* XXX param.h includes cpu.h */
 
@@ -81,6 +83,7 @@ __KERNEL_RCSID(0, "$NetBSD: dma.c,v 1.50 2026/03/29 14:23:45 thorpej Exp $");
 #include <uvm/uvm_extern.h>
 
 #include <machine/bus.h>
+#include <machine/intr.h>
 
 #include <m68k/cacheops.h>
 
@@ -141,6 +144,12 @@ static void	dmaattach(device_t, device_t, void *);
 CFATTACH_DECL_NEW(dma, sizeof(struct dma_softc),
     dmamatch, dmaattach, NULL, NULL);
 
+static LIST_HEAD(, hp300_intrhand) dma_users =
+    LIST_HEAD_INITIALIZER(dma_users);
+
+static void	dma_users_changed(void);
+static void	dmaupdateipl(int);
+
 static int	dmaintr(void *);
 
 #ifdef DEBUG
@@ -186,9 +195,6 @@ dmaattach(device_t parent, device_t self, void *aux)
 	char rev;
 
 	sc->sc_dev = self;
-
-	/* There's just one. */
-	dma_softc = sc;
 
 	sc->sc_bst = ia->ia_bst;
 	if (bus_space_map(sc->sc_bst, ia->ia_iobase, INTIO_DEVSIZE, 0,
@@ -252,17 +258,63 @@ dmaattach(device_t parent, device_t self, void *aux)
 	    rev, (rev == 'B') ? 16 : 32);
 
 	/*
-	 * Defer hooking up our interrupt until the first
-	 * DMA-using controller has hooked up theirs.
+	 * The interrupt handler will be established by dmaupdateipl()
+	 * if DMA users are registered.
 	 */
 	sc->sc_ih = NULL;
+
+	/* There's just one DMA, and initialization complete. */
+	dma_softc = sc;
+	dma_users_changed();
+}
+
+void
+dma_user_register(void *arg)
+{
+	struct hp300_intrhand *ih = arg;
+
+	LIST_INSERT_HEAD(&dma_users, ih, ih_dma_link);
+	dma_users_changed();
+}
+
+void
+dma_user_deregister(void *arg)
+{
+	struct hp300_intrhand *ih = arg;
+
+	LIST_REMOVE(ih, ih_dma_link);
+	dma_users_changed();
+}
+
+/*
+ * Enumerate the list of DMA controller users (the HPIB and SCSI
+ * controllers, essentially), and calculate what the highest
+ * auto-vector level used by those devices is.  Then tell the DMA
+ * controller to interrupt at that level.
+ */
+static void
+dma_users_changed(void)
+{
+	struct hp300_intrhand *ih;
+	int ipl = 0;
+
+	/* Return if dma(4) is not attached yet. */
+	if (dma_softc == NULL)
+		return;
+
+	LIST_FOREACH(ih, &dma_users, ih_dma_link) {
+		if (ih->ih_super.ih_ipl > ipl) {
+			ipl = ih->ih_super.ih_ipl;
+		}
+	}
+	dmaupdateipl(ipl);
 }
 
 /*
  * Compute the ipl and (re)establish the interrupt handler
  * for the DMA controller.
  */
-void
+static void
 dmaupdateipl(int ipl)
 {
 	struct dma_softc *sc = dma_softc;
@@ -274,6 +326,7 @@ dmaupdateipl(int ipl)
 
 	if (sc->sc_ih != NULL) {
 		intr_disestablish(sc->sc_ih);
+		sc->sc_ih = NULL;
 	}
 
 	if ((sc->sc_ipl = ipl) == 0) {

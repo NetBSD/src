@@ -1,4 +1,4 @@
-/*	$NetBSD: nhpib.c,v 1.46 2026/12/31 12:52:36 tsutsui Exp $	*/
+/*	$NetBSD: nhpib.c,v 1.47 2026/12/31 18:24:32 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997 The NetBSD Foundation, Inc.
@@ -65,7 +65,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: nhpib.c,v 1.46 2026/12/31 12:52:36 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: nhpib.c,v 1.47 2026/12/31 18:24:32 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -156,7 +156,7 @@ static void	nhpib_dio_attach(device_t, device_t, void *);
 static int	nhpib_intio_match(device_t, cfdata_t, void *);
 static void	nhpib_intio_attach(device_t, device_t, void *);
 
-static void	nhpib_common_attach(struct nhpib_softc *, const char *);
+static void	nhpib_common_attach(struct nhpib_softc *, const char *, void *);
 
 CFATTACH_DECL_NEW(nhpib_dio, sizeof(struct nhpib_softc),
     nhpib_dio_match, nhpib_dio_attach, NULL, NULL);
@@ -193,6 +193,7 @@ nhpib_intio_attach(device_t parent, device_t self, void *aux)
 	struct intio_attach_args *ia = aux;
 	bus_space_tag_t bst = ia->ia_bst;
 	const char *desc = "internal HP-IB";
+	void *ih;
 
 	sc->sc_dev = self;
 	if (bus_space_map(bst, ia->ia_iobase, INTIO_DEVSIZE, 0, &sc->sc_bsh)) {
@@ -204,10 +205,15 @@ nhpib_intio_attach(device_t parent, device_t self, void *aux)
 	sc->sc_myaddr = HPIBA_BA;
 	sc->sc_type = HPIBA;
 
-	nhpib_common_attach(sc, desc);
-
 	/* establish the interrupt handler */
-	(void)intio_intr_establish(nhpibintr, sc, ia->ia_ipl, ISRPRI_BIO);
+	ih = intio_intr_establish(nhpibintr, sc, ia->ia_ipl, ISRPRI_BIO);
+	if (ih == NULL) {
+		aprint_error(": can't establish interrupt\n");
+		bus_space_unmap(bst, sc->sc_bsh, INTIO_DEVSIZE);
+		return;
+	}
+
+	nhpib_common_attach(sc, desc, ih);
 }
 
 static void
@@ -217,6 +223,7 @@ nhpib_dio_attach(device_t parent, device_t self, void *aux)
 	struct dio_attach_args *da = aux;
 	bus_space_tag_t bst = da->da_bst;
 	const char *desc = DIO_DEVICE_DESC_NHPIB;
+	void *ih;
 
 	sc->sc_dev = self;
 	if (bus_space_map(bst, da->da_addr, da->da_size, 0, &sc->sc_bsh)) {
@@ -230,14 +237,19 @@ nhpib_dio_attach(device_t parent, device_t self, void *aux)
 	sc->sc_myaddr = bus_space_read_1(sc->sc_bst, sc->sc_bsh, 5);
 	sc->sc_type = HPIBB;
 
-	nhpib_common_attach(sc, desc);
-
 	/* establish the interrupt handler */
-	(void)dio_intr_establish(nhpibintr, sc, da->da_ipl, ISRPRI_BIO);
+	ih = dio_intr_establish(nhpibintr, sc, da->da_ipl, ISRPRI_BIO);
+	if (ih == NULL) {
+		aprint_error(": can't establish interrupt\n");
+		bus_space_unmap(bst, sc->sc_bsh, da->da_size);
+		return;
+	}
+
+	nhpib_common_attach(sc, desc, ih);
 }
 
 static void
-nhpib_common_attach(struct nhpib_softc *sc, const char *desc)
+nhpib_common_attach(struct nhpib_softc *sc, const char *desc, void *ih)
 {
 	struct hpibdev_attach_args ha;
 
@@ -247,6 +259,8 @@ nhpib_common_attach(struct nhpib_softc *sc, const char *desc)
 
 	callout_init(&sc->sc_read_ch, 0);
 	callout_init(&sc->sc_ppwatch_ch, 0);
+
+	dma_user_register(ih);
 
 	ha.ha_ops = &nhpib_controller;
 	ha.ha_type = sc->sc_type;			/* XXX */

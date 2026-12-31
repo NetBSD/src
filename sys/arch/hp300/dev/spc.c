@@ -1,4 +1,4 @@
-/* $NetBSD: spc.c,v 1.9 2024/01/16 05:48:28 thorpej Exp $ */
+/* $NetBSD: spc.c,v 1.10 2026/12/31 18:24:32 tsutsui Exp $ */
 
 /*-
  * Copyright (c) 2003 Izumi Tsutsui.  All rights reserved.
@@ -29,7 +29,7 @@
 
 #include <sys/cdefs.h>			/* RCS ID & Copyright macro defns */
 
-__KERNEL_RCSID(0, "$NetBSD: spc.c,v 1.9 2024/01/16 05:48:28 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: spc.c,v 1.10 2026/12/31 18:24:32 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -108,6 +108,7 @@ spc_dio_attach(device_t parent, device_t self, void *aux)
 	bus_space_tag_t iot = &dsc->sc_tag;
 	bus_space_handle_t iohsc, iohspc;
 	uint8_t id;
+	void *ih;
 
 	sc->sc_dev = self;
 	memcpy(iot, da->da_bst, sizeof(struct bus_space_tag));
@@ -120,6 +121,7 @@ spc_dio_attach(device_t parent, device_t self, void *aux)
 
 	if (bus_space_subregion(iot, iohsc, SPC_OFFSET, SPC_SIZE, &iohspc)) {
 		aprint_error(": can't map SPC registers\n");
+		bus_space_unmap(iot, iohsc, da->da_size);
 		return;
 	}
 
@@ -150,7 +152,13 @@ spc_dio_attach(device_t parent, device_t self, void *aux)
 	bus_space_write_1(iot, iohsc, HPSCSI_CSR, 0x00);
 	bus_space_write_1(iot, iohsc, HPSCSI_HCONF, 0x00);
 
-	dio_intr_establish(spc_intr, (void *)sc, da->da_ipl, ISRPRI_BIO);
+	ih = dio_intr_establish(spc_intr, (void *)sc, da->da_ipl, ISRPRI_BIO);
+	if (ih == NULL) {
+		aprint_error_dev(self, "can't establish interrupt\n");
+		bus_space_unmap(iot, iohsc, da->da_size);
+		return;
+	}
+	dma_user_register(ih);
 
 	spc_attach(sc);
 

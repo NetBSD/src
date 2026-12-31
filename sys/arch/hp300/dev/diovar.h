@@ -1,4 +1,4 @@
-/*	$NetBSD: diovar.h,v 1.13 2008/04/28 20:23:19 martin Exp $	*/
+/*	$NetBSD: diovar.h,v 1.14 2026/12/31 18:24:32 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 1998 The NetBSD Foundation, Inc.
@@ -70,7 +70,10 @@ struct dio_devdesc {
 
 #ifdef _KERNEL
 void	*dio_scodetopa(int);
-void	*dio_intr_establish(int (*)(void *), void *, int, int);
-void	dio_intr_disestablish(void *);
 void	dio_set_bus_space_oddbyte(bus_space_tag_t);
+
+#define dio_intr_establish(func, arg, ipl, priority)			\
+	intr_establish((func), (arg), (ipl), (priority))
+#define dio_intr_disestablish(arg)					\
+	intr_disestablish(arg)
 #endif /* _KERNEL */

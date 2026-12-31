@@ -1,4 +1,4 @@
-/*	$NetBSD: autoconf.c,v 1.120 2026/11/16 18:51:21 thorpej Exp $	*/
+/*	$NetBSD: autoconf.c,v 1.121 2026/12/31 18:24:32 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997, 2002 The NetBSD Foundation, Inc.
@@ -88,7 +88,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.120 2026/11/16 18:51:21 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.121 2026/12/31 18:24:32 tsutsui Exp $");
 
 #include "dvbox.h"
 #include "gbox.h"
@@ -284,11 +284,11 @@ mainbussearch(device_t parent, cfdata_t cf, const int *ldesc, void *aux)
 }
 
 /*
- * hp300 systems need to track all DIO interrupt handlers on a single
- * list in order to compute the auto-vector interrupt level the DMA
- * controller should interrupt at.  So, we provide a custom allocator
- * for the common interrupt dispatch code that allocates us handles
- * with linkage for this list.
+ * hp300 systems need to track the interrupt handlers of DMA-using
+ * devices on a single list in order to compute the auto-vector
+ * interrupt level the DMA controller should interrupt at.
+ * So, we provide a custom allocator for the common interrupt dispatch
+ * code that allocates us handles with linkage for this list.
  */
 static struct m68k_intrhand *
 hp300_ih_alloc(int km_flag)
