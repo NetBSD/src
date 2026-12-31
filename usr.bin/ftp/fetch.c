@@ -1,4 +1,4 @@
-/*	$NetBSD: fetch.c,v 1.249 2026/07/18 22:47:59 lukem Exp $	*/
+/*	$NetBSD: fetch.c,v 1.250 2026/12/31 17:37:47 is Exp $	*/
 
 /*-
  * Copyright (c) 1997-2026 The NetBSD Foundation, Inc.
@@ -37,7 +37,7 @@
 
 #include <sys/cdefs.h>
 #ifndef lint
-__RCSID("$NetBSD: fetch.c,v 1.249 2026/07/18 22:47:59 lukem Exp $");
+__RCSID("$NetBSD: fetch.c,v 1.250 2026/12/31 17:37:47 is Exp $");
 #endif /* not lint */
 
 /*
@@ -579,7 +579,7 @@ parse_url(const char *url, const char *desc, struct urlinfo *ui,
 #endif /* INET6 */
 		if ((cp = strchr(thost, ':')) != NULL)
 			*cp++ = '\0';
-	if (*thost != '\0')
+	if (*thost != '\0' || ui->utype == FILE_URL_T)
 		ui->host = thost;
 
 			/* look for [:port] */
