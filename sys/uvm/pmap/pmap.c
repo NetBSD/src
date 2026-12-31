@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap.c,v 1.109 2026/12/05 14:29:03 skrll Exp $	*/
+/*	$NetBSD: pmap.c,v 1.110 2026/12/31 08:22:19 skrll Exp $	*/
 
 /*-
  * Copyright (c) 1998, 2001 The NetBSD Foundation, Inc.
@@ -67,7 +67,7 @@
 
 #include <sys/cdefs.h>
 
-__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.109 2026/12/05 14:29:03 skrll Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap.c,v 1.110 2026/12/31 08:22:19 skrll Exp $");
 
 /*
  *	Manages physical address maps.
@@ -1586,6 +1586,12 @@ pmap_enter(pmap_t pmap, vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 	KASSERT(pte_valid_p(npte));
 
 	pmap_tlb_miss_lock_enter();
+	/*
+	 * Ensure page content initialization (e.g. zero-init of an anon page
+	 * or page copy) is observed before it's mapped (the pte is stored
+	 * and made visible).
+	 */
+	membar_producer();
 	pte_set(ptep, npte);
 	pmap_tlb_update_addr(pmap, va, npte, update_flags);
 	pmap_tlb_miss_lock_exit();
@@ -1682,6 +1688,12 @@ pmap_kenter_pa(vaddr_t va, paddr_t pa, vm_prot_t prot, u_int flags)
 	 * don't.  Instead let the next reference to the page do it.
 	 */
 	pmap_tlb_miss_lock_enter();
+	/*
+	 * Ensure page content initialization (e.g. zero-init of an anon page
+	 * or page copy) is observed before it's mapped (the pte is stored
+	 * and made visible).
+	 */
+	membar_producer();
 	pte_set(ptep, npte);
 	pmap_tlb_update_addr(pmap_kernel(), va, npte, 0);
 	pmap_tlb_miss_lock_exit();

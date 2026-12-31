@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_segtab.c,v 1.38 2026/08/23 22:08:41 riastradh Exp $	*/
+/*	$NetBSD: pmap_segtab.c,v 1.39 2026/12/31 08:22:19 skrll Exp $	*/
 
 /*-
  * Copyright (c) 1998, 2001 The NetBSD Foundation, Inc.
@@ -67,7 +67,7 @@
 
 #include <sys/cdefs.h>
 
-__KERNEL_RCSID(0, "$NetBSD: pmap_segtab.c,v 1.38 2026/08/23 22:08:41 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_segtab.c,v 1.39 2026/12/31 08:22:19 skrll Exp $");
 
 /*
  *	Manages physical address maps.
@@ -1056,6 +1056,13 @@ pmap_segtab_reserve(struct pmap *pmap, vaddr_t va)
 			pd_entry_t npde = pte_pde_pdetab(
 			    pmap_md_direct_mapped_vaddr_to_paddr((vaddr_t)ptb),
 			    pmap == pmap_kernel());
+			/*
+			 * Ensure zero-init of the pdetab is observed before
+			 * it's linked into the tree. It may not be linked in,
+			 * but we need to be sure the zeroisation is visible
+			 * if it is.
+			 */
+			membar_producer();
 			opde = pte_pde_cas(pde_p, opde, npde);
 			if (__predict_false(pte_pde_valid_p(opde))) {
 				const vaddr_t kva = (vaddr_t)ptb;
@@ -1168,6 +1175,15 @@ pmap_pte_reserve(pmap_t pmap, vaddr_t va, int flags)
 #if defined(PMAP_HWPAGEWALKER)
 		pd_entry_t npde = pte_pde_ptpage(pa, pmap == pmap_kernel());
 #endif
+
+		/*
+		 * Ensure zero-init of the {pde,seg}tab is observed before
+		 * it's linked into the tree. It may not be linked in,
+		 * but we need to be sure the zeroisation is visible
+		 * if it is.
+		 */
+		membar_producer();
+
 #if defined(PMAP_HWPAGEWALKER) && defined(PMAP_MAP_PDETABPAGE)
 		pd_entry_t opde = pte_pde_cas(pde_p, pte_invalid_pde(), npde);
 		if (__predict_false(pte_pde_valid_p(opde))) {
