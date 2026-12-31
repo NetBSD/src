@@ -1,4 +1,4 @@
-/*	$NetBSD: barrier.h,v 1.21 2023/02/25 12:23:36 riastradh Exp $	*/
+/*	$NetBSD: barrier.h,v 1.22 2026/12/31 21:17:45 jmcneill Exp $	*/
 
 /*-
  * Copyright (c) 2013 The NetBSD Foundation, Inc.
@@ -66,7 +66,7 @@
 #define	wmb()	x86_sfence()
 #define	rmb()	x86_lfence()
 #elif defined(__powerpc__)
-#define	mb()	__asm __volatile ("eieio" ::: "memory")
+#define	mb()	__asm __volatile ("sync" ::: "memory")
 #define	wmb()	mb()
 #define	rmb()	mb()
 #elif defined(__sparc__) || defined(__sparc64__)
