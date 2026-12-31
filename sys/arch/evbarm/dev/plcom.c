@@ -1,4 +1,4 @@
-/*	$NetBSD: plcom.c,v 1.71 2026/11/10 03:04:59 thorpej Exp $	*/
+/*	$NetBSD: plcom.c,v 1.72 2026/12/31 04:11:43 hkenken Exp $	*/
 
 /*-
  * Copyright (c) 2001 ARM Ltd
@@ -99,7 +99,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: plcom.c,v 1.71 2026/11/10 03:04:59 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: plcom.c,v 1.72 2026/12/31 04:11:43 hkenken Exp $");
 
 #include "opt_plcom.h"
 #include "opt_kgdb.h"
@@ -274,11 +274,8 @@ pwrite1(struct plcom_instance *pi, bus_size_t o, uint8_t val)
 	if (!ISSET(pi->pi_flags, PLC_FLAG_32BIT_ACCESS)) {
 		bus_space_write_1(pi->pi_iot, pi->pi_ioh, o, val);
 	} else {
-		const size_t shift = 8 * (o & 3);
-		o &= -4;
-		uint32_t tmp = bus_space_read_4(pi->pi_iot, pi->pi_ioh, o);
-		tmp = (val << shift) | (tmp & ~(0xff << shift));
-		bus_space_write_4(pi->pi_iot, pi->pi_ioh, o, tmp);
+		KASSERT((o & 3) == 0);
+		bus_space_write_4(pi->pi_iot, pi->pi_ioh, o, val);
 	}
 }
 
@@ -288,11 +285,8 @@ pwrite2(struct plcom_instance *pi, bus_size_t o, uint16_t val)
 	if (!ISSET(pi->pi_flags, PLC_FLAG_32BIT_ACCESS)) {
 		bus_space_write_2(pi->pi_iot, pi->pi_ioh, o, val);
 	} else {
-		const size_t shift = 8 * (o & 3);
-		o &= -4;
-		uint32_t tmp = bus_space_read_4(pi->pi_iot, pi->pi_ioh, o);
-		tmp = (val << shift) | (tmp & ~(0xffff << shift));
-		bus_space_write_4(pi->pi_iot, pi->pi_ioh, o, tmp);
+		KASSERT((o & 3) == 0);
+		bus_space_write_4(pi->pi_iot, pi->pi_ioh, o, val);
 	}
 }
 
