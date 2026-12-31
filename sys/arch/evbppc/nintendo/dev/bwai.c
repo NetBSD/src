@@ -1,7 +1,7 @@
-/* $NetBSD: bwai.c,v 1.1 2026/01/09 22:54:29 jmcneill Exp $ */
+/* $NetBSD: bwai.c,v 1.2 2026/12/31 12:28:58 jmcneill Exp $ */
 
 /*-
- * Copyright (c) 2024 Jared McNeill <jmcneill@invisible.ca>
+ * Copyright (c) 2024-2026 Jared McNeill <jmcneill@invisible.ca>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: bwai.c,v 1.1 2026/01/09 22:54:29 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: bwai.c,v 1.2 2026/12/31 12:28:58 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -53,7 +53,8 @@ __KERNEL_RCSID(0, "$NetBSD: bwai.c,v 1.1 2026/01/09 22:54:29 jmcneill Exp $");
 #define	 AI_CONTROL_AIINTMSK	__BIT(2)
 #define	 AI_CONTROL_AFR		__BIT(1)
 #define	 AI_CONTROL_PSTAT	__BIT(0)
-#define AI_AIIT			0x0c
+#define	AI_AISCNT		0x08
+#define	AI_AIIT			0x0c
 
 struct bwai_softc {
 	device_t		sc_dev;
@@ -90,20 +91,32 @@ static int
 bwai_intr(void *priv)
 {
 	struct bwai_softc * const sc = priv;
-	uint32_t val;
+	uint32_t val, scnt;
 
+	mutex_enter(sc->sc_intr_lock);
 	val = RD4(sc, AI_CONTROL);
 	if ((val & AI_CONTROL_AIINT) != 0) {
-		sc->sc_intrnext += sc->sc_intrstep;
-		WR4(sc, AI_AIIT, sc->sc_intrnext);
 		WR4(sc, AI_CONTROL, val);
 
-		mutex_enter(sc->sc_intr_lock);
 		if (sc->sc_intr) {
-			sc->sc_intr(sc->sc_intrarg);
+			unsigned nblk = 0;
+
+			for (;;) {
+				scnt = RD4(sc, AI_AISCNT) - sc->sc_intrnext;
+				if ((int32_t)scnt < 0) {
+					break;
+				}
+				sc->sc_intrnext += sc->sc_intrstep;
+				WR4(sc, AI_AIIT, sc->sc_intrnext);
+				nblk++;
+			}
+
+			while (nblk-- > 0) {
+				sc->sc_intr(sc->sc_intrarg);
+			}
 		}
-		mutex_exit(sc->sc_intr_lock);
 	}
+	mutex_exit(sc->sc_intr_lock);
 
 	return 1;
 }
