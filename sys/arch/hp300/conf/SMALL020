@@ -1,4 +1,4 @@
-# $NetBSD: SMALL020,v 1.4 2026/12/31 17:28:25 thorpej Exp $
+# $NetBSD: SMALL020,v 1.5 2026/12/31 17:56:27 thorpej Exp $
 #
 # GENERIC machine description file
 #
@@ -20,9 +20,9 @@
 
 include 	"arch/hp300/conf/std.hp300"
 
-options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
+#options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"GENERIC-$Revision: 1.4 $"
+#ident 		"GENERIC-$Revision: 1.5 $"
 
 makeoptions	COPTS="-Os"
 
@@ -49,9 +49,8 @@ options 	HP350
 
 # Standard system options
 options 	KTRACE		# system call tracing support
-#options 	INSECURE	# disable kernel security level
-options 	USERCONF	# userconf(4) support
-#options 	PIPE_SOCKETPAIR	# smaller, but slower pipe(2)
+#options 	USERCONF	# userconf(4) support
+options 	PIPE_SOCKETPAIR	# smaller, but slower pipe(2)
 #options 	SYSCTL_INCLUDE_DESCR	# Include sysctl descriptions in kernel
 #options 	RTC_OFFSET=0	# hardware clock is this many mins. west of GMT
 options 	NTP		# NTP phase/frequency locked loop
@@ -61,6 +60,7 @@ options 	SYSVSHM		# System V-style shared memory
 
 options 	MODULAR		# new style module(7) framework
 options 	MODULAR_DEFAULT_AUTOLOAD
+options 	INSECURE	# disable kernel security level (for autoload)
 
 # Alternate buffer queue strategies for better responsiveness under high
 # disk I/O load.
@@ -92,7 +92,7 @@ file-system	FDESC		# user file descriptor filesystem
 file-system	FFS		# fast filesystem
 file-system	KERNFS		# kernel data-structure filesystem
 #file-system	LFS		# log-structured file system
-file-system	MFS		# Memory-based filesystem
+#file-system	MFS		# Memory-based filesystem
 file-system	NFS		# Network filesystem client
 #file-system	NULLFS		# loopback file system
 #file-system	OVERLAY		# overlay file system
@@ -271,9 +271,9 @@ scsibus*	at spc?
 sd*		at scsibus? target ? lun ?	# SCSI disks
 st*		at scsibus? target ? lun ?	# SCSI tapes
 cd*		at scsibus? target ? lun ?	# SCSI CD-ROMs
-ch*		at scsibus? target ? lun ?	# SCSI changer devices
-ss*		at scsibus? target ? lun ?	# SCSI scanners
-uk*		at scsibus? target ? lun ?	# unknown SCSI devices
+#ch*		at scsibus? target ? lun ?	# SCSI changer devices
+#ss*		at scsibus? target ? lun ?	# SCSI scanners
+#uk*		at scsibus? target ? lun ?	# unknown SCSI devices
 
 # 425e digital audio
 #arcofi* 	at dio? scode ?
@@ -286,7 +286,7 @@ uk*		at scsibus? target ? lun ?	# unknown SCSI devices
 #
 
 # disk pseudo-devices
-pseudo-device	ccd			# concatenated disk devices
+#pseudo-device	ccd			# concatenated disk devices
 #pseudo-device	cgd			# cryptographic disk devices
 #pseudo-device	raid			# RAIDframe disk driver
 #options 	RAID_AUTOCONFIG		# auto-configuration of RAID components
@@ -310,7 +310,7 @@ pseudo-device	vnd			# vnode pseudo-disks
 pseudo-device	bpfilter		# Berkeley packet filter
 #pseudo-device	carp			# Common Address Redundancy Protocol
 #pseudo-device	faith			# IPv[46] tcp relay translation i/f
-pseudo-device	gif			# IPv[46] over IPv[46] tunnel (RFC1933)
+#pseudo-device	gif			# IPv[46] over IPv[46] tunnel (RFC1933)
 #pseudo-device	gre			# generic L3 over IP tunnel
 pseudo-device	loop			# loopback network interface
 #pseudo-device	npf			# NPF packet filter
