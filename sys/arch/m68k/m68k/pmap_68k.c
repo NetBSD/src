@@ -1,4 +1,4 @@
-/*	$NetBSD: pmap_68k.c,v 1.133 2026/12/30 23:00:13 thorpej Exp $	*/
+/*	$NetBSD: pmap_68k.c,v 1.134 2026/12/31 06:41:07 tsutsui Exp $	*/
 
 /*-     
  * Copyright (c) 2025, 2026 The NetBSD Foundation, Inc.
@@ -233,7 +233,7 @@
  * - Boots in WinUAE on 68030, 68040, and 68060 configurations with various
  *   memory configs.
  *
- * - Ports that have been adapted: amiga, atari, cesfic (default),
+ * - Ports that have been adapted: amiga, atari (default), cesfic (default),
  *   hp300 (default), luna68k (default), mac68k (default),
  *   mvme68k (default), news68k (default), next68k (default),
  *   virt68k (default), x68k.
@@ -260,7 +260,7 @@
 #include "opt_multiprocessor.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.133 2026/12/30 23:00:13 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: pmap_68k.c,v 1.134 2026/12/31 06:41:07 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
