@@ -1,4 +1,4 @@
-/*	$NetBSD: nhpib.c,v 1.45 2026/05/23 06:08:21 andvar Exp $	*/
+/*	$NetBSD: nhpib.c,v 1.46 2026/12/31 12:52:36 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997 The NetBSD Foundation, Inc.
@@ -65,7 +65,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: nhpib.c,v 1.45 2026/05/23 06:08:21 andvar Exp $");
+__KERNEL_RCSID(0, "$NetBSD: nhpib.c,v 1.46 2026/12/31 12:52:36 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -207,7 +207,7 @@ nhpib_intio_attach(device_t parent, device_t self, void *aux)
 	nhpib_common_attach(sc, desc);
 
 	/* establish the interrupt handler */
-	(void)intio_intr_establish(nhpibintr, sc, ia->ia_ipl, IPL_BIO);
+	(void)intio_intr_establish(nhpibintr, sc, ia->ia_ipl, ISRPRI_BIO);
 }
 
 static void
